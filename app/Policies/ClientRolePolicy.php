@@ -28,13 +28,15 @@ class ClientRolePolicy
      */
     public function update(ClientUser $actor, ClientRole $role): bool
     {
-        $plan = $actor->client->subscription?->plan;
+        return $actor->hasPermission(ClientPermission::RolesManage) && $role->isWithinPermissionsOf($actor);
+    }
 
-        return $actor->hasPermission(ClientPermission::RolesManage)
-            && $role->client_id === $actor->client_id
-            && $role->permissions
-                ->filter(fn (ClientPermission $permission): bool => $permission->isAvailableOn($plan))
-                ->every(fn (ClientPermission $permission): bool => $actor->hasPermission($permission));
+    /**
+     * Giving the role to an account: only roles within the actor's own permissions.
+     */
+    public function assign(ClientUser $actor, ClientRole $role): bool
+    {
+        return $actor->hasPermission(ClientPermission::UsersManage) && $role->isWithinPermissionsOf($actor);
     }
 
     public function delete(ClientUser $actor, ClientRole $role): bool

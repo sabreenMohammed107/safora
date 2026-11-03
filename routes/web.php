@@ -59,12 +59,19 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('clients/{client}/branches', [Admin\ClientBranchController::class, 'store'])->name('clients.branches.store');
             Route::get('clients/{client}/branches/{branch}/edit', [Admin\ClientBranchController::class, 'edit'])->name('clients.branches.edit');
             Route::put('clients/{client}/branches/{branch}', [Admin\ClientBranchController::class, 'update'])->name('clients.branches.update');
+            Route::patch('clients/{client}/branches/{branch}/status', [Admin\ClientBranchController::class, 'updateStatus'])->name('clients.branches.status');
 
             Route::get('clients/{client}/users/create', [Admin\ClientUserController::class, 'create'])->name('clients.users.create');
             Route::post('clients/{client}/users', [Admin\ClientUserController::class, 'store'])->name('clients.users.store');
             Route::get('clients/{client}/users/{user}/edit', [Admin\ClientUserController::class, 'edit'])->name('clients.users.edit');
             Route::put('clients/{client}/users/{user}', [Admin\ClientUserController::class, 'update'])->name('clients.users.update');
+            Route::patch('clients/{client}/users/{user}/status', [Admin\ClientUserController::class, 'updateStatus'])->name('clients.users.status');
             Route::post('clients/{client}/users/{user}/password', [Admin\ClientUserController::class, 'resetPassword'])->name('clients.users.password');
+        });
+
+        Route::middleware('can:plans.manage')->group(function () {
+            Route::get('plans', [Admin\PlanController::class, 'index'])->name('plans.index');
+            Route::put('plans/{plan:code}', [Admin\PlanController::class, 'update'])->name('plans.update');
         });
 
         Route::middleware('can:clients.sectors')->group(function () {
@@ -81,6 +88,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('programs', [Admin\HaccpProgramController::class, 'store'])->name('programs.store');
             Route::put('programs/{program:code}', [Admin\HaccpProgramController::class, 'update'])->name('programs.update');
             Route::delete('programs/{program:code}', [Admin\HaccpProgramController::class, 'destroy'])->name('programs.destroy');
+
+            Route::get('forms', [Admin\HaccpFormController::class, 'index'])->name('forms.index');
+            Route::get('forms/create', [Admin\HaccpFormController::class, 'create'])->name('forms.create');
+            Route::post('forms', [Admin\HaccpFormController::class, 'store'])->name('forms.store');
+            Route::get('forms/{form}/edit', [Admin\HaccpFormController::class, 'edit'])->name('forms.edit');
+            Route::put('forms/{form}', [Admin\HaccpFormController::class, 'update'])->name('forms.update');
+            Route::patch('forms/{form}/status', [Admin\HaccpFormController::class, 'updateStatus'])->name('forms.status');
+            Route::post('forms/{form}/copy', [Admin\HaccpFormController::class, 'copy'])->name('forms.copy');
+            Route::delete('forms/{form}', [Admin\HaccpFormController::class, 'destroy'])->name('forms.destroy');
+            Route::get('forms/{form}/print', [Admin\HaccpFormController::class, 'print'])->name('forms.print');
+            Route::get('forms/{form}/map', [Admin\HaccpFormController::class, 'map'])->name('forms.map');
         });
     });
 });
@@ -118,7 +136,12 @@ Route::prefix('portal')->name('portal.')->group(function () {
                 Route::post('branches', [Portal\CompanyBranchController::class, 'store'])->name('branches.store');
                 Route::get('branches/{companyBranch}/edit', [Portal\CompanyBranchController::class, 'edit'])->name('branches.edit');
                 Route::put('branches/{companyBranch}', [Portal\CompanyBranchController::class, 'update'])->name('branches.update');
+                Route::patch('branches/{companyBranch}/status', [Portal\CompanyBranchController::class, 'updateStatus'])->name('branches.status');
             });
+
+            Route::get('subscription', Portal\SubscriptionController::class)
+                ->middleware('can:subscription.view')
+                ->name('subscription');
 
             Route::get('team', Portal\TeamController::class)->name('team.index');
 
@@ -127,6 +150,8 @@ Route::prefix('portal')->name('portal.')->group(function () {
                 Route::post('team/members', [Portal\TeamMemberController::class, 'store'])->name('team.members.store');
                 Route::get('team/members/{teamMember}/edit', [Portal\TeamMemberController::class, 'edit'])->name('team.members.edit');
                 Route::put('team/members/{teamMember}', [Portal\TeamMemberController::class, 'update'])->name('team.members.update');
+                Route::patch('team/members/{teamMember}/status', [Portal\TeamMemberController::class, 'updateStatus'])->name('team.members.status');
+                Route::post('team/members/{teamMember}/password', [Portal\TeamMemberController::class, 'resetPassword'])->name('team.members.password');
             });
 
             Route::middleware('can:roles.manage')->group(function () {

@@ -8,9 +8,13 @@ use App\Enums\AdminPermission;
 use App\Enums\ProgramStatus;
 use App\Models\Admin;
 use App\Models\AdminRole;
+use App\Models\Client;
 use App\Models\HaccpProgram;
 use App\Models\HaccpProgramGroup;
+use App\Models\Plan;
+use App\Models\Subscription;
 use Database\Seeders\HaccpProgramSeeder;
+use Database\Seeders\PlanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -76,6 +80,23 @@ class HaccpProgramsTest extends TestCase
             ->assertOk()
             ->assertSee('PRP-13')
             ->assertSee('التخزين وسلسلة التبريد');
+    }
+
+    public function test_command_center_counts_active_clients_whose_plan_includes_prps(): void
+    {
+        $this->seed(PlanSeeder::class);
+        $haccp = Plan::where('code', Plan::HACCP)->value('id');
+        $iso = Plan::where('code', Plan::ISO)->value('id');
+        $withoutPrp = Plan::factory()->create();
+
+        Subscription::factory()->create(['plan_id' => $haccp]);
+        Subscription::factory()->create(['plan_id' => $iso]);
+        Subscription::factory()->create(['plan_id' => $withoutPrp->id]);
+        Subscription::factory()->for(Client::factory()->suspended())->create(['plan_id' => $haccp]);
+
+        $this->actingAs(Admin::factory()->create(), 'admin')
+            ->get(route('admin.haccp.programs.index'))
+            ->assertViewHas('stats', fn (array $stats): bool => $stats['clients'] === 2);
     }
 
     public function test_admin_edits_content_in_both_languages(): void

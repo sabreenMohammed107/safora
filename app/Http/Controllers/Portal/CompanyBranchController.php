@@ -11,6 +11,8 @@ use App\Services\ClientAccountService;
 use App\Services\PortalSession;
 use App\Services\PricingService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -62,6 +64,19 @@ class CompanyBranchController extends Controller
         $this->accounts->updateBranch($companyBranch, $request->branchData(), $this->portal->user());
 
         return redirect()->route('portal.branches.index')->with('status', __('accounts.flash.branch_updated', ['name' => $companyBranch->name]));
+    }
+
+    public function updateStatus(Request $request, ClientBranch $companyBranch): RedirectResponse
+    {
+        $active = $request->validate(['active' => ['required', 'boolean']])['active'];
+
+        try {
+            $this->accounts->setBranchActive($companyBranch, (bool) $active, $this->portal->user());
+        } catch (ValidationException $exception) {
+            return back()->with('error', $exception->validator->errors()->first());
+        }
+
+        return back()->with('status', __($companyBranch->active ? 'accounts.flash.branch_activated' : 'accounts.flash.branch_deactivated', ['name' => $companyBranch->name]));
     }
 
     private function form(ClientBranch $branch): View

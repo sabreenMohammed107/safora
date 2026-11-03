@@ -10,6 +10,8 @@ return [
     'impersonated' => 'Portal opened by a system administrator',
     'team_member_created' => 'Added user “:name”',
     'team_member_updated' => 'Updated user “:name”',
+    'team_member_activated' => 'Activated user “:name”',
+    'team_member_deactivated' => 'Deactivated user “:name”',
     'role_created' => 'Created role “:name”',
     'role_updated' => 'Updated role “:name”',
     'role_deleted' => 'Deleted role “:name”',

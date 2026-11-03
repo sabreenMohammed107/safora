@@ -52,9 +52,21 @@
                                 <td class="px-4 py-2.5">
                                     <span @class(['pill', 'bg-emerald-soft text-emerald-deep' => $member->active, 'bg-canvas text-ink/55' => ! $member->active])>{{ $member->active ? __('common.active') : __('common.inactive') }}</span>
                                 </td>
-                                <td class="px-4 py-2.5 text-end">
+                                <td class="px-4 py-2.5 text-end whitespace-nowrap">
                                     @can('update', $member)
-                                        <a href="{{ route('portal.team.members.edit', $member) }}" class="btn-ghost">{{ __('common.edit') }}</a>
+                                        <a href="{{ route('portal.team.members.edit', $member) }}" class="btn-ghost px-2.5!" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}"><i class="fa-solid fa-pen"></i></a>
+                                    @endcan
+                                    @can('manageAccess', $member)
+                                        <form method="POST" action="{{ route('portal.team.members.password', $member) }}" class="inline"
+                                              onsubmit="return confirm(@js(__('accounts.password.confirm_reset', ['name' => $member->name])))">
+                                            @csrf
+                                            <button type="submit" class="btn-ghost px-2.5!" title="{{ __('accounts.password.reset') }}" aria-label="{{ __('accounts.password.reset') }}"><i class="fa-solid fa-key"></i></button>
+                                        </form>
+                                        @include('partials.status-toggle', [
+                                            'action' => route('portal.team.members.status', $member),
+                                            'active' => $member->active,
+                                            'confirm' => __('accounts.status.confirm_deactivate_user', ['name' => $member->name]),
+                                        ])
                                     @endcan
                                 </td>
                             </tr>

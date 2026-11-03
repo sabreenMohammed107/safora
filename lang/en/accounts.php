@@ -3,6 +3,13 @@
 return [
     'must_change_password' => 'Your current password is temporary. Choose a new password to continue.',
 
+    'status' => [
+        'activate' => 'Activate',
+        'deactivate' => 'Deactivate',
+        'confirm_deactivate_branch' => 'Deactivate branch “:name”? Its users can no longer sign in to it; its records are kept.',
+        'confirm_deactivate_user' => 'Deactivate “:name”? They will be signed out and unable to sign in.',
+    ],
+
     'errors' => [
         'last_branch' => 'The last active branch cannot be deactivated.',
         'last_owner' => 'At least one active company manager must remain.',
@@ -64,5 +71,9 @@ return [
         'password_reset' => 'A temporary password was created for “:name”.',
         'password_changed' => 'Your password has been changed.',
         'profile_saved' => 'Your details have been saved.',
+        'branch_activated' => 'Branch “:name” activated.',
+        'branch_deactivated' => 'Branch “:name” deactivated. Its records are kept.',
+        'user_activated' => '“:name” can sign in again.',
+        'user_deactivated' => '“:name” deactivated and can no longer sign in.',
     ],
 ];

@@ -10,6 +10,8 @@ return [
     'impersonated' => 'معاينة البوابة بواسطة مدير النظام',
     'team_member_created' => 'إضافة المستخدم «:name»',
     'team_member_updated' => 'تعديل المستخدم «:name»',
+    'team_member_activated' => 'تفعيل المستخدم «:name»',
+    'team_member_deactivated' => 'إيقاف المستخدم «:name»',
     'role_created' => 'إنشاء الدور «:name»',
     'role_updated' => 'تعديل الدور «:name»',
     'role_deleted' => 'حذف الدور «:name»',

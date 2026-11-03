@@ -3,6 +3,13 @@
 return [
     'must_change_password' => 'كلمة المرور الحالية مؤقتة. اختر كلمة مرور جديدة للمتابعة.',
 
+    'status' => [
+        'activate' => 'تفعيل',
+        'deactivate' => 'إيقاف',
+        'confirm_deactivate_branch' => 'إيقاف الفرع «:name»؟ لن يتمكن مستخدموه من الدخول إليه، وتبقى سجلاته محفوظة.',
+        'confirm_deactivate_user' => 'إيقاف «:name»؟ سيتم إخراجه ولن يتمكن من الدخول.',
+    ],
+
     'errors' => [
         'last_branch' => 'لا يمكن إيقاف آخر فرع مفعّل.',
         'last_owner' => 'يجب أن يبقى مدير شركة واحد مفعّل على الأقل.',
@@ -64,5 +71,9 @@ return [
         'password_reset' => 'تم إنشاء كلمة مرور مؤقتة لـ «:name».',
         'password_changed' => 'تم تغيير كلمة المرور.',
         'profile_saved' => 'تم حفظ بياناتك.',
+        'branch_activated' => 'تم تفعيل الفرع «:name».',
+        'branch_deactivated' => 'تم إيقاف الفرع «:name» مع الاحتفاظ بسجلاته.',
+        'user_activated' => 'يمكن لـ «:name» الدخول مجدداً.',
+        'user_deactivated' => 'تم إيقاف «:name» ولم يعد بإمكانه الدخول.',
     ],
 ];

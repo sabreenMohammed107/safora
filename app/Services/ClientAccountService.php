@@ -44,7 +44,23 @@ class ClientAccountService
     }
 
     /**
-     * @param  array{name: string, city?: ?string, address?: ?string, manager?: ?string, phone?: ?string, active: bool}  $data
+     * One-click activate/deactivate, under the same rules as a full update.
+     */
+    public function setBranchActive(ClientBranch $branch, bool $active, ?Model $actor = null): ClientBranch
+    {
+        return $this->updateBranch($branch, ['active' => $active], $actor);
+    }
+
+    /**
+     * One-click activate/deactivate, under the same rules as a full update.
+     */
+    public function setUserActive(ClientUser $user, bool $active, ?Model $actor = null): ClientUser
+    {
+        return $this->updateUser($user, ['role' => $user->role, 'active' => $active], $actor);
+    }
+
+    /**
+     * @param  array{name?: string, city?: ?string, address?: ?string, manager?: ?string, phone?: ?string, active: bool}  $data
      */
     public function updateBranch(ClientBranch $branch, array $data, ?Model $actor = null): ClientBranch
     {
@@ -103,7 +119,7 @@ class ClientAccountService
      * Updates an account. A password given here was chosen by someone else (admin or manager)
      * unless the actor is the account holder.
      *
-     * @param  array{name: string, email: string, role: ClientUserRole, branch_id: ?int, client_role_id: ?int, active: bool, password?: string}  $data
+     * @param  array{name?: string, email?: string, role: ClientUserRole, branch_id?: ?int, client_role_id?: ?int, active: bool, password?: string}  $data
      */
     public function updateUser(ClientUser $user, array $data, ?Model $actor = null): ClientUser
     {
@@ -125,6 +141,7 @@ class ClientAccountService
             $password = $data['password'] ?? null;
             unset($data['password']);
 
+            $wasActive = $user->active;
             $user->fill($data);
 
             if ($password !== null) {
@@ -132,7 +149,13 @@ class ClientAccountService
             }
 
             $user->save();
-            $client->logActivity('team_member_updated', ['name' => $user->name], $actor);
+
+            $event = match (true) {
+                $wasActive && ! $user->active => 'team_member_deactivated',
+                ! $wasActive && $user->active => 'team_member_activated',
+                default => 'team_member_updated',
+            };
+            $client->logActivity($event, ['name' => $user->name], $actor);
 
             return $user;
         });

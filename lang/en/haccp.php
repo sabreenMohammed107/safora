@@ -11,6 +11,8 @@ return [
         'active' => 'Active',
         'custom' => 'Added manually',
         'untranslated' => 'Need English translation',
+        'forms' => 'Forms (active / draft)',
+        'clients' => 'Clients on a HACCP plan',
     ],
 
     'programs' => [
@@ -29,6 +31,10 @@ return [
         'unsaved' => 'Unsaved changes',
         'discard' => 'Discard',
         'delete' => 'Delete program',
+        'with_standard_forms' => 'Also create the two standard forms (verification checklist + nonconformity), as drafts',
+        'forms_heading' => 'Program forms',
+        'forms_hint' => 'Active forms appear to every client whose plan includes HACCP. Edit and New open the studio and come back here.',
+        'no_forms' => 'This program has no forms yet.',
     ],
 
     'fields' => [
@@ -54,5 +60,6 @@ return [
         'saved' => ':code saved.',
         'deleted' => 'Program :code deleted.',
         'library_locked' => 'V17 library programs cannot be deleted — set them to draft instead.',
+        'has_forms' => ':code still has forms — delete them first.',
     ],
 ];

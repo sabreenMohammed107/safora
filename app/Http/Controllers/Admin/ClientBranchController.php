@@ -11,6 +11,8 @@ use App\Models\ClientBranch;
 use App\Services\ClientAccountService;
 use App\Services\PricingService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -47,6 +49,19 @@ class ClientBranchController extends Controller
 
         return redirect()->route('admin.clients.show', $client)
             ->with('status', __('accounts.flash.branch_updated', ['name' => $branch->name]));
+    }
+
+    public function updateStatus(Request $request, Client $client, ClientBranch $branch): RedirectResponse
+    {
+        $active = $request->validate(['active' => ['required', 'boolean']])['active'];
+
+        try {
+            $this->accounts->setBranchActive($branch, (bool) $active, $request->user('admin'));
+        } catch (ValidationException $exception) {
+            return back()->with('error', $exception->validator->errors()->first());
+        }
+
+        return back()->with('status', __($branch->active ? 'accounts.flash.branch_activated' : 'accounts.flash.branch_deactivated', ['name' => $branch->name]));
     }
 
     private function form(Client $client, ClientBranch $branch): View

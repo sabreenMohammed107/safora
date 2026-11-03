@@ -85,6 +85,34 @@ class Plan extends Model
             || ($this->includedPlan?->hasModule($module) ?? false);
     }
 
+    /**
+     * Modules this plan gets from its included plan; they cannot be removed here.
+     *
+     * @return list<Module>
+     */
+    public function inheritedModules(): array
+    {
+        return array_values(array_filter(Module::cases(), fn (Module $module): bool => $this->includedPlan?->hasModule($module) ?? false));
+    }
+
+    /**
+     * Replaces the plan's own modules (inherited ones need no row of their own).
+     *
+     * @param  list<Module>  $modules
+     */
+    public function syncModules(array $modules): void
+    {
+        $keys = array_map(fn (Module $module): string => $module->value, $modules);
+
+        $this->modules()->whereNotIn('module_key', $keys)->delete();
+
+        foreach ($modules as $module) {
+            $this->modules()->firstOrCreate(['module_key' => $module]);
+        }
+
+        $this->unsetRelation('modules');
+    }
+
     #[Scope]
     protected function active(Builder $query): Builder
     {

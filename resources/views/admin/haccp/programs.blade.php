@@ -18,8 +18,8 @@
         <a href="{{ route('admin.haccp.programs.index', ['new' => 1]) }}" class="btn-primary"><i class="fa-solid fa-plus"></i> {{ __('haccp.programs.new') }}</a>
     </x-slot:actions>
 
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        @foreach (['total' => 'text-ink', 'active' => 'text-emerald', 'custom' => 'text-teal-deep', 'untranslated' => 'text-amber-deep'] as $key => $color)
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        @foreach (['total' => 'text-ink', 'active' => 'text-emerald', 'forms' => 'text-teal-deep', 'untranslated' => 'text-amber-deep', 'clients' => 'text-brand-deep'] as $key => $color)
             <div class="card px-4 py-3">
                 <p class="text-[11px] font-bold text-ink/65">{{ __('haccp.stats.'.$key) }}</p>
                 <p class="font-mono text-2xl font-bold mt-0.5 {{ $color }}">{{ $stats[$key] }}</p>
@@ -144,6 +144,13 @@
                     </div>
                 @endforeach
 
+                @unless ($editing)
+                    <label class="mx-5 mb-4 flex items-center gap-2 rounded-xl bg-teal-soft/50 px-4 py-3 text-[13px] font-bold">
+                        <input type="checkbox" name="with_standard_forms" value="1" @checked(old('with_standard_forms', true)) class="accent-brand">
+                        {{ __('haccp.programs.with_standard_forms') }}
+                    </label>
+                @endunless
+
                 <div class="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 px-5 py-3 border-t border-black/5 bg-white/95 backdrop-blur rounded-b-2xl">
                     <p x-show="dirty" x-cloak class="text-[12px] font-bold text-amber-deep"><i class="fa-solid fa-circle-dot text-[9px]"></i> {{ __('haccp.programs.unsaved') }}</p>
                     <div class="ms-auto flex gap-2">
@@ -152,6 +159,29 @@
                     </div>
                 </div>
             </form>
+
+            @if ($editing)
+                <section class="card">
+                    <header class="px-5 py-4 border-b border-black/5 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="font-extrabold">{{ __('haccp.programs.forms_heading') }} <span class="font-mono text-xs text-ink/50">{{ $program->forms->count() }}</span></h2>
+                            <p class="text-[11.5px] text-ink/60 mt-0.5">{{ __('haccp.programs.forms_hint') }}</p>
+                        </div>
+                        <a href="{{ route('admin.haccp.forms.create', ['program' => $program->code, 'return' => 'program']) }}" class="btn-ghost"><i class="fa-solid fa-plus"></i> {{ __('forms.studio.new') }}</a>
+                    </header>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-[13px] min-w-[760px]">
+                            <tbody>
+                                @forelse ($program->forms as $form)
+                                    @include('admin.haccp.forms.partials.row', ['form' => $form, 'returnToProgram' => true])
+                                @empty
+                                    <tr><td class="px-4 py-6 text-center text-ink/55">{{ __('haccp.programs.no_forms') }}</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            @endif
 
             @if ($editing && $program->is_custom)
                 <form method="POST" action="{{ route('admin.haccp.programs.destroy', $program) }}" class="flex justify-end"

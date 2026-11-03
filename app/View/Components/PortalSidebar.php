@@ -81,6 +81,9 @@ class PortalSidebar extends Component
             ...($gate->any([ClientPermission::UsersManage->value, ClientPermission::RolesManage->value])
                 ? [$item('team', 'fa-users-gear', route: 'portal.team.index')]
                 : []),
+            ...($gate->allows(ClientPermission::SubscriptionView->value)
+                ? [$item('subscription', 'fa-receipt', route: 'portal.subscription')]
+                : []),
             $item('account', 'fa-user-gear', route: 'portal.account.edit'),
         ];
     }

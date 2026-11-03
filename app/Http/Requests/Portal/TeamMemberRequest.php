@@ -48,6 +48,23 @@ class TeamMemberRequest extends ClientUserRequest
             if ($member?->is($actor) && (! $this->boolean('active') || ($wasOwner && $this->isMember()))) {
                 $validator->errors()->add('active', __('portal.team.errors.self_lockout'));
             }
+
+            if (! $this->isMember() || $validator->errors()->has('client_role_id')) {
+                return;
+            }
+
+            $role = $actor->client->roles()->find($this->integer('client_role_id'));
+
+            if ($role && Gate::forUser($actor)->denies('assign', $role)) {
+                $validator->errors()->add('client_role_id', __('portal.team.errors.role_beyond_own'));
+            }
+
+            $changesOwnAccess = $member?->is($actor) && ! $actor->isOwner()
+                && ($this->integer('client_role_id') !== $member->client_role_id || $this->integer('branch_id') !== $member->branch_id);
+
+            if ($changesOwnAccess) {
+                $validator->errors()->add('client_role_id', __('portal.team.errors.self_access'));
+            }
         }];
     }
 }

@@ -42,8 +42,11 @@
                             <a href="{{ route('admin.haccp.programs.index') }}" @class(['flex items-center gap-2 px-3 py-1.5 rounded-lg transition', 'bg-white/[0.08] text-white' => request()->routeIs('admin.haccp.programs.*'), 'text-white/65 hover:bg-white/[0.06] hover:text-white' => ! request()->routeIs('admin.haccp.programs.*')])>
                                 <i class="fa-solid fa-layer-group w-4 text-xs"></i> {{ __('admin.nav.prp') }} <span class="text-white/30 text-[10px] font-mono">PRPs</span>
                             </a>
+                            <a href="{{ route('admin.haccp.forms.index') }}" @class(['flex items-center gap-2 px-3 py-1.5 rounded-lg transition', 'bg-white/[0.08] text-white' => request()->routeIs('admin.haccp.forms.*'), 'text-white/65 hover:bg-white/[0.06] hover:text-white' => ! request()->routeIs('admin.haccp.forms.*')])>
+                                <i class="fa-solid fa-table-list w-4 text-xs"></i> {{ __('admin.nav.haccp_forms') }}
+                            </a>
                         @endcan
-                        @foreach (['haccp_forms' => 'fa-table-list', 'haccp_plans' => 'fa-file-lines', 'traceability' => 'fa-route', 'critical_limits' => 'fa-temperature-half', 'control_points' => 'fa-crosshairs'] as $key => $icon)
+                        @foreach (['haccp_plans' => 'fa-file-lines', 'traceability' => 'fa-route', 'critical_limits' => 'fa-temperature-half', 'control_points' => 'fa-crosshairs'] as $key => $icon)
                             <span class="flex items-center gap-2 px-3 py-1.5 text-white/35 cursor-not-allowed"><i class="fa-solid {{ $icon }} w-4 text-xs"></i> {{ __('admin.nav.'.$key) }} <span class="ms-auto text-[9.5px]">{{ __('common.soon') }}</span></span>
                         @endforeach
                     </div>
@@ -61,7 +64,11 @@
                             <i class="fa-solid fa-building-user w-5 text-brand"></i> {{ __('admin.nav.clients') }}
                         </a>
                     @endcan
-                    <span class="nav-link" aria-disabled="true"><i class="fa-solid fa-tags w-5"></i> {{ __('admin.nav.plans') }} {!! $soon !!}</span>
+                    @can('plans.manage')
+                        <a href="{{ route('admin.plans.index') }}" class="nav-link" @if (request()->routeIs('admin.plans.*')) aria-current="page" @endif>
+                            <i class="fa-solid fa-tags w-5 text-brand"></i> {{ __('admin.nav.plans') }}
+                        </a>
+                    @endcan
                     <span class="nav-link" aria-disabled="true"><i class="fa-solid fa-sitemap w-5"></i> {{ __('admin.nav.categories') }} {!! $soon !!}</span>
                 </div>
 

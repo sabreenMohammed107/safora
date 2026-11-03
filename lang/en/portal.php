@@ -41,6 +41,8 @@ return [
         'errors' => [
             'owner_only' => 'Only a company manager can appoint another company manager.',
             'self_lockout' => 'You cannot deactivate your own account or change its type.',
+            'role_beyond_own' => 'You can only assign a role whose permissions you hold yourself.',
+            'self_access' => 'You cannot change your own role or branch. Ask your company manager.',
             'last_owner' => 'At least one active company manager must remain.',
         ],
         'flash' => [
@@ -71,6 +73,7 @@ return [
         'team' => 'Team & roles',
         'branches' => 'Branches',
         'account' => 'My account',
+        'subscription' => 'Subscription & limits',
     ],
 
     'branches' => [
@@ -142,5 +145,22 @@ return [
         'compare_hint' => '“All branches” is for viewing and comparing only — open a branch to enter records.',
         'open_branch' => 'Open branch',
         'modules_heading' => 'Included in your plan',
+    ],
+
+    'subscription' => [
+        'heading' => 'Subscription & limits',
+        'intro' => 'Your company’s plan, what it costs for your active branches, and what each plan unlocks.',
+        'current_plan' => 'Current plan',
+        'period' => 'Subscription period',
+        'price_heading' => 'Price breakdown',
+        'usage_heading' => 'Usage',
+        'branches' => 'Active branches',
+        'users' => 'Active users',
+        'unlimited' => 'Unlimited',
+        'at_limit' => 'Limit reached',
+        'compare_heading' => 'Plans and modules',
+        'compare_hint' => 'Prices for your :count active branches, :cycle, VAT included, before any discount.',
+        'your_plan' => 'Your plan',
+        'upgrade_note' => 'To change your plan, contact the SAFORA team — your data and records are kept.',
     ],
 ];

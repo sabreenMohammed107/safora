@@ -95,6 +95,24 @@ class ClientRole extends Model
     }
 
     /**
+     * Whether the user already holds every permission this role grants on their plan, so handing
+     * the role out (or editing its holders) cannot give anyone more than the user has.
+     */
+    public function isWithinPermissionsOf(ClientUser $user): bool
+    {
+        if ($user->isOwner()) {
+            return $this->client_id === $user->client_id;
+        }
+
+        $plan = $user->client->subscription?->plan;
+
+        return $this->client_id === $user->client_id
+            && $this->permissions
+                ->filter(fn (ClientPermission $permission): bool => $permission->isAvailableOn($plan))
+                ->every(fn (ClientPermission $permission): bool => $user->hasPermission($permission));
+    }
+
+    /**
      * Creates the default roles for a new client.
      *
      * @return array<string, self> keyed by role key

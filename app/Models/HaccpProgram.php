@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Translatable\HasTranslations;
 
 /**
@@ -60,6 +61,14 @@ class HaccpProgram extends Model
     public function group(): BelongsTo
     {
         return $this->belongsTo(HaccpProgramGroup::class, 'group_id');
+    }
+
+    /**
+     * @return HasMany<HaccpForm, $this>
+     */
+    public function forms(): HasMany
+    {
+        return $this->hasMany(HaccpForm::class, 'program_id')->orderBy('sort_order');
     }
 
     /**

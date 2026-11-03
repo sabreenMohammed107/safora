@@ -49,7 +49,14 @@
                             <td class="px-4 py-2.5">{{ $branch->manager ?? '—' }}</td>
                             <td class="px-4 py-2.5 font-mono">{{ $branch->users_count }}</td>
                             <td class="px-4 py-2.5"><span @class(['pill', 'bg-emerald-soft text-emerald-deep' => $branch->active, 'bg-canvas text-ink/55' => ! $branch->active])>{{ $branch->active ? __('common.active') : __('common.inactive') }}</span></td>
-                            <td class="px-4 py-2.5 text-end"><a href="{{ route('portal.branches.edit', $branch) }}" class="btn-ghost">{{ __('common.edit') }}</a></td>
+                            <td class="px-4 py-2.5 text-end whitespace-nowrap">
+                                <a href="{{ route('portal.branches.edit', $branch) }}" class="btn-ghost px-2.5!" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}"><i class="fa-solid fa-pen"></i></a>
+                                @include('partials.status-toggle', [
+                                    'action' => route('portal.branches.status', $branch),
+                                    'active' => $branch->active,
+                                    'confirm' => __('accounts.status.confirm_deactivate_branch', ['name' => $branch->name]),
+                                ])
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>

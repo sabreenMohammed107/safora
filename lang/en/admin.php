@@ -195,4 +195,36 @@ return [
             'no_owner' => 'This client has no company manager account.',
         ],
     ],
+
+    'plans' => [
+        'title' => 'Plans & pricing',
+        'intro' => 'Two plans only — they can be edited but not added or deleted. Prices apply right away to every subscribed client’s quote.',
+        'subscribers' => ':count subscribed client|:count subscribed clients',
+        'sections' => [
+            'name' => 'Plan name',
+            'pricing' => 'Prices (SAR, before VAT)',
+            'branches' => 'Branches & limits',
+            'modules' => 'Modules',
+            'preview' => 'Price preview (VAT included, no discount)',
+        ],
+        'fields' => [
+            'name_ar' => 'Arabic name',
+            'name_en' => 'English name',
+            'price_monthly' => 'Monthly price',
+            'price_annual' => 'Annual price',
+            'included_branches' => 'Included branches',
+            'extra_branch_monthly' => 'Extra branch / month',
+            'extra_branch_annual' => 'Extra branch / year',
+            'max_sites' => 'Branch limit',
+            'max_users' => 'User limit',
+        ],
+        'unlimited' => 'Empty = unlimited',
+        'inherited' => 'Included through :plan',
+        'inherited_hint' => 'Every module of :plan is part of this plan automatically.',
+        'branches_column' => 'Branches',
+        'save' => 'Save plan',
+        'flash' => [
+            'saved' => 'Plan “:name” saved.',
+        ],
+    ],
 ];

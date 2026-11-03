@@ -168,9 +168,14 @@
                                     <td class="px-4 py-2.5">
                                         <span @class(['pill', 'bg-emerald-soft text-emerald-deep' => $branch->active, 'bg-canvas text-ink/55' => ! $branch->active])>{{ $branch->active ? __('common.active') : __('common.inactive') }}</span>
                                     </td>
-                                    <td class="px-4 py-2.5 text-end">
+                                    <td class="px-4 py-2.5 text-end whitespace-nowrap">
                                         @can('clients.accounts')
-                                            <a href="{{ route('admin.clients.branches.edit', [$client, $branch]) }}" class="btn-ghost">{{ __('common.edit') }}</a>
+                                            <a href="{{ route('admin.clients.branches.edit', [$client, $branch]) }}" class="btn-ghost px-2.5!" title="{{ __('common.edit') }}" aria-label="{{ __('common.edit') }}"><i class="fa-solid fa-pen"></i></a>
+                                            @include('partials.status-toggle', [
+                                                'action' => route('admin.clients.branches.status', [$client, $branch]),
+                                                'active' => $branch->active,
+                                                'confirm' => __('accounts.status.confirm_deactivate_branch', ['name' => $branch->name]),
+                                            ])
                                         @endcan
                                     </td>
                                 </tr>
@@ -221,6 +226,11 @@
                                                 @csrf
                                                 <button type="submit" class="btn-ghost px-2.5!" title="{{ __('accounts.password.reset') }}" aria-label="{{ __('accounts.password.reset') }}"><i class="fa-solid fa-key"></i></button>
                                             </form>
+                                            @include('partials.status-toggle', [
+                                                'action' => route('admin.clients.users.status', [$client, $user]),
+                                                'active' => $user->active,
+                                                'confirm' => __('accounts.status.confirm_deactivate_user', ['name' => $user->name]),
+                                            ])
                                         @endcan
                                     </td>
                                 </tr>

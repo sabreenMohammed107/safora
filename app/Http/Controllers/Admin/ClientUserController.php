@@ -13,6 +13,7 @@ use App\Models\ClientUser;
 use App\Services\ClientAccountService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -63,6 +64,19 @@ class ClientUserController extends Controller
         return redirect()->route('admin.clients.show', $client)
             ->with('status', __('accounts.flash.password_reset', ['name' => $user->name]))
             ->with('credentials', $this->credentials($client, $user, $password));
+    }
+
+    public function updateStatus(Request $request, Client $client, ClientUser $user): RedirectResponse
+    {
+        $active = $request->validate(['active' => ['required', 'boolean']])['active'];
+
+        try {
+            $this->accounts->setUserActive($user, (bool) $active, $request->user('admin'));
+        } catch (ValidationException $exception) {
+            return back()->with('error', $exception->validator->errors()->first());
+        }
+
+        return back()->with('status', __($user->active ? 'accounts.flash.user_activated' : 'accounts.flash.user_deactivated', ['name' => $user->name]));
     }
 
     /**
