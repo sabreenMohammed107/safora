@@ -39,16 +39,22 @@
                     @endcan
                     <div class="ps-8 me-3 mt-1 space-y-0.5 border-s border-white/10 text-[13px]">
                         @can('haccp.manage')
-                            <a href="{{ route('admin.haccp.programs.index') }}" @class(['flex items-center gap-2 px-3 py-1.5 rounded-lg transition', 'bg-white/[0.08] text-white' => request()->routeIs('admin.haccp.programs.*'), 'text-white/65 hover:bg-white/[0.06] hover:text-white' => ! request()->routeIs('admin.haccp.programs.*')])>
-                                <i class="fa-solid fa-layer-group w-4 text-xs"></i> {{ __('admin.nav.prp') }} <span class="text-white/30 text-[10px] font-mono">PRPs</span>
-                            </a>
-                            <a href="{{ route('admin.haccp.forms.index') }}" @class(['flex items-center gap-2 px-3 py-1.5 rounded-lg transition', 'bg-white/[0.08] text-white' => request()->routeIs('admin.haccp.forms.*'), 'text-white/65 hover:bg-white/[0.06] hover:text-white' => ! request()->routeIs('admin.haccp.forms.*')])>
-                                <i class="fa-solid fa-table-list w-4 text-xs"></i> {{ __('admin.nav.haccp_forms') }}
-                            </a>
+                            @foreach ([
+                                'prp' => ['programs', 'fa-layer-group'],
+                                'haccp_forms' => ['forms', 'fa-table-list'],
+                                'haccp_plans' => ['plans', 'fa-file-lines'],
+                                'traceability' => ['trace', 'fa-route'],
+                                'critical_limits' => ['limits', 'fa-temperature-half'],
+                                'control_points' => ['points', 'fa-crosshairs'],
+                            ] as $key => [$section, $icon])
+                                @php($current = request()->routeIs('admin.haccp.'.$section.'.*'))
+                                <a href="{{ route('admin.haccp.'.$section.'.index') }}" @if ($current) aria-current="page" @endif
+                                   @class(['flex items-center gap-2 px-3 py-1.5 rounded-lg transition', 'bg-white/[0.08] text-white' => $current, 'text-white/65 hover:bg-white/[0.06] hover:text-white' => ! $current])>
+                                    <i class="fa-solid {{ $icon }} w-4 text-xs"></i> {{ __('admin.nav.'.$key) }}
+                                    @if ($key === 'prp')<span class="text-white/30 text-[10px] font-mono">PRPs</span>@endif
+                                </a>
+                            @endforeach
                         @endcan
-                        @foreach (['haccp_plans' => 'fa-file-lines', 'traceability' => 'fa-route', 'critical_limits' => 'fa-temperature-half', 'control_points' => 'fa-crosshairs'] as $key => $icon)
-                            <span class="flex items-center gap-2 px-3 py-1.5 text-white/35 cursor-not-allowed"><i class="fa-solid {{ $icon }} w-4 text-xs"></i> {{ __('admin.nav.'.$key) }} <span class="ms-auto text-[9.5px]">{{ __('common.soon') }}</span></span>
-                        @endforeach
                     </div>
                 </div>
 

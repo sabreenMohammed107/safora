@@ -55,7 +55,7 @@ class PortalSidebar extends Component
             [
                 'key' => 'haccp', 'icon' => 'fa-shield-heart', 'label' => __('portal.nav.haccp_pack'), 'sub' => 'HACCP',
                 'items' => [
-                    $item('prp', 'fa-layer-group', PlanModule::Prp),
+                    $item('prp', 'fa-layer-group', PlanModule::Prp, Gate::forUser($portal->user())->allows(ClientPermission::PrpAccess->value) ? 'portal.prp.index' : null),
                     $item('haccp_plans', 'fa-diagram-project', PlanModule::Haccp),
                     $item('control_points', 'fa-crosshairs', PlanModule::Ccp),
                     $item('critical_limits', 'fa-temperature-half', PlanModule::Limits),

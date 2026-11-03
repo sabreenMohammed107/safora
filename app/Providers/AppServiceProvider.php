@@ -8,6 +8,9 @@ use App\Models\Admin;
 use App\Models\ClientBranch;
 use App\Models\ClientRole;
 use App\Models\ClientUser;
+use App\Models\HaccpForm;
+use App\Models\HaccpProgram;
+use App\Models\HaccpRecord;
 use App\Services\PortalSession;
 use App\Services\PricingService;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -78,6 +81,23 @@ class AppServiceProvider extends ServiceProvider
             ->findOrFail($value));
 
         Route::bind('companyBranch', fn (string $value): ClientBranch => ClientBranch::query()
+            ->where('client_id', $tenantClientId())
+            ->findOrFail($value));
+
+        // Clients only ever see active PRP programs and active forms of active programs; drafts are 404.
+        Route::bind('prpProgram', fn (string $value): HaccpProgram => HaccpProgram::query()
+            ->active()
+            ->where('code', $value)
+            ->firstOrFail());
+
+        Route::bind('prpForm', fn (string $value): HaccpForm => HaccpForm::query()
+            ->active()
+            ->whereHas('program', fn ($program) => $program->active())
+            ->where('code', $value)
+            ->firstOrFail());
+
+        // Company-scoped here; the controller also requires the record to belong to the open branch and form.
+        Route::bind('prpRecord', fn (string $value): HaccpRecord => HaccpRecord::query()
             ->where('client_id', $tenantClientId())
             ->findOrFail($value));
     }

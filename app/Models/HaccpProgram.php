@@ -64,6 +64,14 @@ class HaccpProgram extends Model
     }
 
     /**
+     * Programs are addressed by their code in URLs (`PRP-05`).
+     */
+    public function getRouteKeyName(): string
+    {
+        return 'code';
+    }
+
+    /**
      * @return HasMany<HaccpForm, $this>
      */
     public function forms(): HasMany

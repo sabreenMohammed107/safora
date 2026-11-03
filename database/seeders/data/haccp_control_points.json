@@ -1,0 +1,341 @@
+{
+ "points": [
+  {
+   "limitId": "CL-0001",
+   "cls": "CCP"
+  },
+  {
+   "limitId": "CL-0002",
+   "cls": "CCP"
+  },
+  {
+   "limitId": "CL-0003",
+   "cls": "CCP"
+  },
+  {
+   "limitId": "CL-0005",
+   "cls": "CCP"
+  },
+  {
+   "limitId": "CL-0006",
+   "cls": "pending"
+  },
+  {
+   "limitId": "CL-0008",
+   "cls": "pending"
+  },
+  {
+   "limitId": "CL-0009",
+   "cls": "pending"
+  },
+  {
+   "limitId": "CL-0010",
+   "cls": "OPRP"
+  },
+  {
+   "limitId": "CL-0011",
+   "cls": "OPRP"
+  },
+  {
+   "limitId": "CL-0012",
+   "cls": "CCP"
+  },
+  {
+   "limitId": "CL-0013",
+   "cls": "OPRP"
+  },
+  {
+   "limitId": "CL-0014",
+   "cls": "OPRP"
+  },
+  {
+   "limitId": "CL-0015",
+   "cls": "OPRP"
+  },
+  {
+   "limitId": "CL-0016",
+   "cls": "CCP"
+  },
+  {
+   "limitId": "CL-0017",
+   "cls": "CCP"
+  },
+  {
+   "limitId": "CL-0018",
+   "cls": "CCP"
+  }
+ ],
+ "hazards": {
+  "HZ-B-001": {
+   "group": "Biological",
+   "en": "Salmonella spp.",
+   "ar": "السالمونيلا",
+   "subtype": "Pathogen"
+  },
+  "HZ-B-002": {
+   "group": "Biological",
+   "en": "Listeria monocytogenes",
+   "ar": "ليستيريا مونوسيتوجينس",
+   "subtype": "Pathogen"
+  },
+  "HZ-B-003": {
+   "group": "Biological",
+   "en": "E. coli O157 / STEC",
+   "ar": "إي كولاي O157 / STEC",
+   "subtype": "Pathogen"
+  },
+  "HZ-B-004": {
+   "group": "Biological",
+   "en": "Campylobacter jejuni",
+   "ar": "كامبيلوباكتر",
+   "subtype": "Pathogen"
+  },
+  "HZ-B-005": {
+   "group": "Biological",
+   "en": "Staphylococcus aureus",
+   "ar": "ستافيلوكوكس أوريوس",
+   "subtype": "Pathogen/toxin"
+  },
+  "HZ-B-006": {
+   "group": "Biological",
+   "en": "Bacillus cereus",
+   "ar": "باسيلس سيريس",
+   "subtype": "Spore/toxin"
+  },
+  "HZ-B-007": {
+   "group": "Biological",
+   "en": "Clostridium perfringens",
+   "ar": "كلوستريديوم بيرفرنجنز",
+   "subtype": "Spore/toxin"
+  },
+  "HZ-B-008": {
+   "group": "Biological",
+   "en": "Clostridium botulinum",
+   "ar": "كلوستريديوم بوتولينوم",
+   "subtype": "Spore/toxin"
+  },
+  "HZ-B-009": {
+   "group": "Biological",
+   "en": "Cronobacter sakazakii",
+   "ar": "كرونوباكتر ساكازاكي",
+   "subtype": "Pathogen"
+  },
+  "HZ-B-010": {
+   "group": "Biological",
+   "en": "Vibrio parahaemolyticus",
+   "ar": "فيبريو باراهيموليتيكس",
+   "subtype": "Pathogen"
+  },
+  "HZ-B-011": {
+   "group": "Biological",
+   "en": "Pseudomonas aeruginosa",
+   "ar": "بسودوموناس أيروجينوزا",
+   "subtype": "Water microorganism"
+  },
+  "HZ-B-012": {
+   "group": "Biological",
+   "en": "Enterobacteriaceae",
+   "ar": "إنتروبكترياسي",
+   "subtype": "Hygiene indicator"
+  },
+  "HZ-B-013": {
+   "group": "Biological",
+   "en": "Yeasts and moulds",
+   "ar": "الخمائر والأعفان",
+   "subtype": "Spoilage / indicator"
+  },
+  "HZ-C-001": {
+   "group": "Chemical",
+   "en": "Total aflatoxins",
+   "ar": "إجمالي الأفلاتوكسينات",
+   "subtype": "Mycotoxin"
+  },
+  "HZ-C-002": {
+   "group": "Chemical",
+   "en": "Aflatoxin M1",
+   "ar": "أفلاتوكسين M1",
+   "subtype": "Mycotoxin"
+  },
+  "HZ-C-003": {
+   "group": "Chemical",
+   "en": "Deoxynivalenol (DON)",
+   "ar": "ديوكسينيفالينول",
+   "subtype": "Mycotoxin"
+  },
+  "HZ-C-004": {
+   "group": "Chemical",
+   "en": "Fumonisins FB1+FB2",
+   "ar": "فومونيزينات FB1+FB2",
+   "subtype": "Mycotoxin"
+  },
+  "HZ-C-005": {
+   "group": "Chemical",
+   "en": "Ochratoxin A",
+   "ar": "أوكراتوكسين A",
+   "subtype": "Mycotoxin"
+  },
+  "HZ-C-006": {
+   "group": "Chemical",
+   "en": "Patulin",
+   "ar": "باتولين",
+   "subtype": "Mycotoxin"
+  },
+  "HZ-C-007": {
+   "group": "Chemical",
+   "en": "Lead",
+   "ar": "الرصاص",
+   "subtype": "Heavy metal"
+  },
+  "HZ-C-008": {
+   "group": "Chemical",
+   "en": "Cadmium",
+   "ar": "الكادميوم",
+   "subtype": "Heavy metal"
+  },
+  "HZ-C-009": {
+   "group": "Chemical",
+   "en": "Arsenic / inorganic arsenic",
+   "ar": "الزرنيخ / الزرنيخ غير العضوي",
+   "subtype": "Heavy metal/metalloid"
+  },
+  "HZ-C-010": {
+   "group": "Chemical",
+   "en": "Mercury / methylmercury",
+   "ar": "الزئبق / ميثيل الزئبق",
+   "subtype": "Heavy metal"
+  },
+  "HZ-C-011": {
+   "group": "Chemical",
+   "en": "Histamine",
+   "ar": "الهيستامين",
+   "subtype": "Biogenic amine"
+  },
+  "HZ-C-012": {
+   "group": "Chemical",
+   "en": "Melamine",
+   "ar": "الميلامين",
+   "subtype": "Contaminant"
+  },
+  "HZ-C-013": {
+   "group": "Chemical",
+   "en": "Hydrocyanic acid",
+   "ar": "حمض الهيدروسيانيك",
+   "subtype": "Natural toxin"
+  },
+  "HZ-C-014": {
+   "group": "Chemical",
+   "en": "Pesticide residues",
+   "ar": "متبقيات المبيدات",
+   "subtype": "Residues"
+  },
+  "HZ-C-015": {
+   "group": "Chemical",
+   "en": "Veterinary drug residues",
+   "ar": "متبقيات الأدوية البيطرية",
+   "subtype": "Residues"
+  },
+  "HZ-C-016": {
+   "group": "Chemical",
+   "en": "Cleaning/sanitizer residues",
+   "ar": "بقايا المنظفات والمطهرات",
+   "subtype": "Process chemical"
+  },
+  "HZ-A-001": {
+   "group": "Allergen",
+   "en": "Declared food allergens",
+   "ar": "مسببات الحساسية الغذائية",
+   "subtype": "Allergen"
+  },
+  "HZ-P-001": {
+   "group": "Physical",
+   "en": "Metal fragments",
+   "ar": "شظايا المعادن",
+   "subtype": "Foreign body"
+  },
+  "HZ-P-002": {
+   "group": "Physical",
+   "en": "Glass",
+   "ar": "الزجاج",
+   "subtype": "Foreign body"
+  },
+  "HZ-P-003": {
+   "group": "Physical",
+   "en": "Hard plastic",
+   "ar": "البلاستيك الصلب",
+   "subtype": "Foreign body"
+  },
+  "HZ-H-001": {
+   "group": "Halal",
+   "en": "Porcine material",
+   "ar": "مواد خنزيرية",
+   "subtype": "Halal integrity"
+  },
+  "HZ-H-002": {
+   "group": "Halal",
+   "en": "Non-halal slaughter source",
+   "ar": "مصدر ذبح غير حلال",
+   "subtype": "Halal integrity"
+  },
+  "HZ-H-003": {
+   "group": "Halal",
+   "en": "Alcohol/ethanol applicability",
+   "ar": "الكحول/الإيثانول حسب المواصفة المطبقة",
+   "subtype": "Halal integrity"
+  },
+  "HZ-H-004": {
+   "group": "Halal",
+   "en": "Cross-contamination with non-halal",
+   "ar": "تلوث تبادلي بمواد غير حلال",
+   "subtype": "Halal integrity"
+  }
+ },
+ "templates": {
+  "CCP": {
+   "monitorHow": "قياس/ملاحظة",
+   "frequency": "لكل دفعة أو تسجيل مستمر",
+   "responsible": "مشغل مدرب + مراجعة الجودة",
+   "correction": "إيقاف وعزل منذ آخر فحص مقبول",
+   "corrective": "تصحيح السبب",
+   "disposition": "تقييم المنتج والتصرف المعتمد",
+   "verification": "مراجعة السجل يومياً؛ معايرة؛ اختبار/تحليل وفق الخطة",
+   "revalidation": "يعاد التثبت عند تغيير المنتج/المعدة/الحد"
+  },
+  "OPRP": {
+   "monitorHow": "فحص/قياس",
+   "frequency": "بالتكرار المحدد في إجراء التشغيل",
+   "responsible": "مسؤول الخطوة + الجودة",
+   "correction": "إيقاف/تصحيح",
+   "corrective": "CAPA عند التكرار",
+   "disposition": "حجز منذ آخر قبول؛ تقييم الأثر",
+   "verification": "مراجعة سجلات واتجاهات؛ معايرة/مسحات/تدقيق حسب الإجراء",
+   "revalidation": "يعاد التثبت عند تغيير المنتج/المعدة/الحد"
+  }
+ },
+ "tree": [
+  {
+   "k": "significant",
+   "short": "خطر مهم؟",
+   "q": "هل الخطر مهم؟",
+   "help": "درجة S×L ≥ 8 مبدئياً، أو حكم موثق للفريق."
+  },
+  {
+   "k": "available",
+   "short": "إجراء ضبط متاح؟",
+   "q": "هل يوجد إجراء ضبط فعّال في هذه الخطوة؟",
+   "help": "إن لم يوجد: تُعدَّل العملية ولا تُعتمد."
+  },
+  {
+   "k": "designed",
+   "short": "الخطوة مصممة للضبط؟",
+   "q": "هل الخطوة أساسية ومصممة لإزالة الخطر أو خفضه لمستوى مقبول بحد قابل للقياس؟",
+   "help": "نعم ← CCP.  لا ← ضبط تشغيلي OPRP."
+  },
+  {
+   "k": "later",
+   "short": "خطوة لاحقة تضبطه؟",
+   "q": "هل توجد خطوة لاحقة تزيل الخطر أو تخفضه؟",
+   "help": "يُوثَّق كمبرر للتصنيف OPRP.",
+   "onlyIfNo": true
+  }
+ ]
+}

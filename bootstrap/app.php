@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureAdminIsActive;
 use App\Http\Middleware\EnsurePortalAccess;
 use App\Http\Middleware\RequirePasswordChange;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,7 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [SetLocale::class]);
+        $middleware->web(append: [SetLocale::class, SecurityHeaders::class]);
 
         $middleware->alias([
             'portal.access' => EnsurePortalAccess::class,

@@ -1,0 +1,118 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\Route as RouteFacade;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+/**
+ * Guards the authorization structure of every route, so a new route cannot silently ship unprotected:
+ * admin screens need an active signed-in admin, portal screens a signed-in client with portal access,
+ * library and PRP screens their permission; plus throttled public endpoints and security headers.
+ */
+class SecurityAuditTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /**
+     * Routes reachable without signing in.
+     *
+     * @var list<string>
+     */
+    private const array PUBLIC_ROUTES = [
+        'admin.login', 'admin.login.store', 'portal.login', 'portal.login.store',
+        'portal.register', 'portal.register.store', 'locale.update',
+    ];
+
+    /**
+     * Admin routes allowed without a `can:` middleware: the signed-in admin's own screens, and staff /
+     * roles whose controllers authorize through policies (Gate::authorize).
+     *
+     * @var list<string>
+     */
+    private const array ADMIN_POLICY_ROUTES = ['admin.dashboard', 'admin.logout', 'admin.profile.', 'admin.staff.', 'admin.roles.'];
+
+    /**
+     * @return list<Route>
+     */
+    private function appRoutes(): array
+    {
+        return array_values(array_filter(
+            RouteFacade::getRoutes()->getRoutes(),
+            fn (Route $route): bool => Str::startsWith($route->uri(), ['admin', 'portal']) && $route->getName() !== null,
+        ));
+    }
+
+    public function test_every_admin_route_requires_an_active_admin_and_a_permission(): void
+    {
+        foreach ($this->appRoutes() as $route) {
+            $name = $route->getName();
+
+            if (! Str::startsWith($name, 'admin.') || in_array($name, self::PUBLIC_ROUTES, true)) {
+                continue;
+            }
+
+            $middleware = $route->gatherMiddleware();
+            $this->assertContains('auth:admin', $middleware, "{$name} must require an admin.");
+            $this->assertContains('admin.active', $middleware, "{$name} must require an active admin.");
+
+            $hasPermission = collect($middleware)->contains(fn (string $item): bool => str_starts_with($item, 'can:'));
+            $usesPolicy = Str::startsWith($name, self::ADMIN_POLICY_ROUTES);
+            $this->assertTrue($hasPermission || $usesPolicy, "{$name} needs a can: permission middleware.");
+
+            if (str_starts_with($name, 'admin.haccp.')) {
+                $this->assertContains('can:haccp.manage', $middleware, "{$name} must require haccp.manage.");
+            }
+        }
+    }
+
+    public function test_every_portal_route_requires_a_client_with_portal_access(): void
+    {
+        foreach ($this->appRoutes() as $route) {
+            $name = $route->getName();
+
+            if (! Str::startsWith($name, 'portal.') || in_array($name, self::PUBLIC_ROUTES, true)) {
+                continue;
+            }
+
+            $middleware = $route->gatherMiddleware();
+            $this->assertContains('auth:client', $middleware, "{$name} must require a client.");
+
+            // Only sign-out and the "blocked" screen work while the company cannot use the portal.
+            if (! in_array($name, ['portal.logout', 'portal.blocked'], true)) {
+                $this->assertContains('portal.access', $middleware, "{$name} must require portal access.");
+            }
+
+            if (str_starts_with($name, 'portal.prp.')) {
+                $this->assertContains('can:prp.access', $middleware, "{$name} must require prp.access.");
+            }
+        }
+    }
+
+    public function test_sign_in_and_registration_are_rate_limited(): void
+    {
+        $this->assertContains('throttle:5,10', RouteFacade::getRoutes()->getByName('portal.register.store')->gatherMiddleware());
+        $this->freezeTime();
+
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->post(route('portal.login.store'), ['email' => 'nobody@example.com', 'password' => 'wrong-password']);
+        }
+
+        $this->post(route('portal.login.store'), ['email' => 'nobody@example.com', 'password' => 'wrong-password'])
+            ->assertSessionHasErrors(['email' => __('auth.throttle', ['seconds' => 60])]);
+    }
+
+    public function test_responses_carry_security_headers(): void
+    {
+        $this->get(route('portal.login'))
+            ->assertOk()
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    }
+}

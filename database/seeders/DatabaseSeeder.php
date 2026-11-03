@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             ProductSeeder::class,
             HaccpProgramSeeder::class,
             HaccpFormSeeder::class,
+            HaccpLibrarySeeder::class,
             AdminSeeder::class,
         ]);
 

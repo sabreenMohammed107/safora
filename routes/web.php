@@ -99,6 +99,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::delete('forms/{form}', [Admin\HaccpFormController::class, 'destroy'])->name('forms.destroy');
             Route::get('forms/{form}/print', [Admin\HaccpFormController::class, 'print'])->name('forms.print');
             Route::get('forms/{form}/map', [Admin\HaccpFormController::class, 'map'])->name('forms.map');
+
+            Route::resource('limits', Admin\HaccpCriticalLimitController::class)->except('show');
+            Route::resource('points', Admin\HaccpControlPointController::class)->except('show');
+
+            Route::get('plans/shared', [Admin\HaccpPlanTemplateController::class, 'editShared'])->name('plans.shared');
+            Route::put('plans/shared', [Admin\HaccpPlanTemplateController::class, 'updateShared'])->name('plans.shared.update');
+            Route::resource('plans', Admin\HaccpPlanTemplateController::class)->parameters(['plans' => 'template']);
+
+            Route::resource('trace', Admin\HaccpTraceTemplateController::class)->except('show');
         });
     });
 });
@@ -115,7 +124,8 @@ Route::prefix('portal')->name('portal.')->group(function () {
         Route::post('login', [Portal\Auth\SessionController::class, 'store'])->name('login.store');
 
         Route::get('register', [Portal\RegistrationController::class, 'create'])->name('register');
-        Route::post('register', [Portal\RegistrationController::class, 'store'])->name('register.store');
+        // Public and creates an account with uploads: limited per IP against spam and storage abuse.
+        Route::post('register', [Portal\RegistrationController::class, 'store'])->middleware('throttle:5,10')->name('register.store');
     });
 
     Route::middleware(['auth:client', 'auth.session', 'password.change:client'])->group(function () {
@@ -137,6 +147,36 @@ Route::prefix('portal')->name('portal.')->group(function () {
                 Route::get('branches/{companyBranch}/edit', [Portal\CompanyBranchController::class, 'edit'])->name('branches.edit');
                 Route::put('branches/{companyBranch}', [Portal\CompanyBranchController::class, 'update'])->name('branches.update');
                 Route::patch('branches/{companyBranch}/status', [Portal\CompanyBranchController::class, 'updateStatus'])->name('branches.status');
+            });
+
+            Route::middleware('can:prp.access')->prefix('prp')->name('prp.')->group(function () {
+                Route::get('/', [Portal\PrpController::class, 'index'])->name('index');
+                Route::get('programs/{prpProgram}', [Portal\PrpController::class, 'show'])->name('show');
+
+                Route::middleware('can:prp.customize')->group(function () {
+                    Route::get('programs/{prpProgram}/customize', [Portal\PrpCustomizationController::class, 'edit'])->name('customize.edit');
+                    Route::put('programs/{prpProgram}/customize', [Portal\PrpCustomizationController::class, 'update'])->name('customize.update');
+                    Route::delete('programs/{prpProgram}/customize', [Portal\PrpCustomizationController::class, 'destroy'])->name('customize.destroy');
+                });
+
+                Route::middleware('can:records.view')->group(function () {
+                    Route::get('forms/{prpForm}', [Portal\FormWorkspaceController::class, 'show'])->name('forms.show');
+                    Route::get('forms/{prpForm}/print', [Portal\FormWorkspaceController::class, 'print'])->name('forms.print');
+                });
+
+                Route::put('forms/{prpForm}/header', [Portal\FormWorkspaceController::class, 'updateHeader'])->middleware('can:records.edit')->name('forms.header');
+
+                Route::middleware('can:records.create')->group(function () {
+                    Route::get('forms/{prpForm}/records/create', [Portal\FormRecordController::class, 'create'])->name('records.create');
+                    Route::post('forms/{prpForm}/records', [Portal\FormRecordController::class, 'store'])->name('records.store');
+                });
+
+                Route::middleware('can:records.edit')->group(function () {
+                    Route::get('forms/{prpForm}/records/{prpRecord}/edit', [Portal\FormRecordController::class, 'edit'])->name('records.edit');
+                    Route::put('forms/{prpForm}/records/{prpRecord}', [Portal\FormRecordController::class, 'update'])->name('records.update');
+                });
+
+                Route::delete('forms/{prpForm}/records/{prpRecord}', [Portal\FormRecordController::class, 'destroy'])->middleware('can:records.delete')->name('records.destroy');
             });
 
             Route::get('subscription', Portal\SubscriptionController::class)

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Forms;
 
 use App\Models\HaccpForm;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Fills missing English in forms from an Arabic → English glossary (data/eib_translations.csv,
@@ -46,17 +47,7 @@ class FormTranslator
      */
     public function translate(HaccpForm $form, array $glossary): int
     {
-        $filled = 0;
-
-        foreach (['title', 'frequency'] as $attribute) {
-            $arabic = trim((string) $form->getTranslation($attribute, 'ar', false));
-
-            if ($arabic !== '' && blank($form->getTranslation($attribute, 'en', false)) && isset($glossary[$arabic])) {
-                $form->setTranslation($attribute, 'en', $glossary[$arabic]);
-                $filled++;
-            }
-        }
-
+        $filled = $this->translateAttributes($form, ['title', 'frequency'], $glossary);
         $config = $this->walk($form->config, $glossary, $filled);
 
         if ($filled > 0) {
@@ -68,11 +59,35 @@ class FormTranslator
     }
 
     /**
+     * Fills missing English of translatable (spatie) attributes on the model; does not save.
+     *
+     * @param  list<string>  $attributes
+     * @param  array<string, string>  $glossary
+     */
+    public function translateAttributes(Model $model, array $attributes, array $glossary): int
+    {
+        $filled = 0;
+
+        foreach ($attributes as $attribute) {
+            $arabic = trim((string) $model->getTranslation($attribute, 'ar', false));
+
+            if ($arabic !== '' && blank($model->getTranslation($attribute, 'en', false)) && isset($glossary[$arabic])) {
+                $model->setTranslation($attribute, 'en', $glossary[$arabic]);
+                $filled++;
+            }
+        }
+
+        return $filled;
+    }
+
+    /**
+     * Fills missing English of every `{ar, en}` text inside a JSON structure (config, table rows …).
+     *
      * @param  array<mixed>  $node
      * @param  array<string, string>  $glossary
      * @return array<mixed>
      */
-    private function walk(array $node, array $glossary, int &$filled): array
+    public function walk(array $node, array $glossary, int &$filled): array
     {
         if (array_key_exists('ar', $node) && array_key_exists('en', $node) && is_string($node['ar'])) {
             $arabic = trim($node['ar']);
