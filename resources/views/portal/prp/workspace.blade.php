@@ -65,6 +65,14 @@
         </form>
     </details>
 
+    @if ($form->layout_type === FormLayout::TrendReport)
+        @if ($trend)
+            @include('portal.prp.partials.trend-chart', ['trend' => $trend])
+        @else
+            <p class="card p-5 text-[12.5px] text-ink/60 text-center"><i class="fa-solid fa-chart-line text-ink/30"></i> {{ __('prp.trend.empty') }}</p>
+        @endif
+    @endif
+
     @if ($form->layout_type === FormLayout::ReferenceTable && $seedRows !== [])
         <p class="text-[12px] text-ink/60">{{ __('prp.workspace.not_supported') }}</p>
     @endif

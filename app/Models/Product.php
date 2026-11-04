@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\Translatable\HasTranslations;
 
-#[Fillable(['code', 'sector_id', 'name', 'active'])]
+#[Fillable(['code', 'sector_id', 'client_id', 'name', 'active'])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
@@ -40,6 +40,25 @@ class Product extends Model
     public function sector(): BelongsTo
     {
         return $this->belongsTo(Sector::class);
+    }
+
+    /**
+     * The client a private product was approved for (null: in the shared catalog).
+     *
+     * @return BelongsTo<Client, $this>
+     */
+    public function client(): BelongsTo
+    {
+        return $this->belongsTo(Client::class);
+    }
+
+    /**
+     * Catalog products plus the client's own private products.
+     */
+    #[Scope]
+    protected function visibleTo(Builder $query, Client $client): Builder
+    {
+        return $query->where(fn (Builder $query) => $query->whereNull('client_id')->orWhere('client_id', $client->id));
     }
 
     #[Scope]

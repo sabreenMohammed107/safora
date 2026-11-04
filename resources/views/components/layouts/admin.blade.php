@@ -70,6 +70,13 @@
                             <i class="fa-solid fa-building-user w-5 text-brand"></i> {{ __('admin.nav.clients') }}
                         </a>
                     @endcan
+                    @can('clients.approve')
+                        @php($pendingRequests = \App\Models\ClientRequest::query()->products()->pending()->count())
+                        <a href="{{ route('admin.requests.index') }}" class="nav-link" @if (request()->routeIs('admin.requests.*')) aria-current="page" @endif>
+                            <i class="fa-solid fa-inbox w-5 text-brand"></i> {{ __('admin.nav.requests') }}
+                            @if ($pendingRequests > 0)<span class="ms-auto rounded-full bg-brand px-1.5 text-[10.5px] font-bold text-ink">{{ $pendingRequests }}</span>@endif
+                        </a>
+                    @endcan
                     @can('plans.manage')
                         <a href="{{ route('admin.plans.index') }}" class="nav-link" @if (request()->routeIs('admin.plans.*')) aria-current="page" @endif>
                             <i class="fa-solid fa-tags w-5 text-brand"></i> {{ __('admin.nav.plans') }}

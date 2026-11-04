@@ -153,6 +153,7 @@ return [
         'shared_intro' => 'These sections are identical in every HACCP plan template.',
         'counts' => ':flow steps · :hazards hazards · :ccps CCP · :oprps OPRP',
         'key_hint' => 'Lowercase letters, numbers and dashes; cannot change later.',
+        'sectors_hint' => 'Clients see this item only when their company is allowed one of these sectors.',
         'sections' => [
             'doc' => 'Document data', 'team' => 'HACCP team', 'product' => 'Product description', 'flow' => 'Flow diagram',
             'method' => 'Analysis methodology', 'hazards' => 'Hazard analysis', 'decision' => 'Control decision', 'ccp' => 'CCP plan',
@@ -171,6 +172,7 @@ return [
             'review_cycle' => 'Review cycle',
             'scope' => 'Scope',
             'doc_status' => 'Document status',
+            'sectors' => 'Sectors',
         ],
         'flash' => [
             'created' => 'Template “:name” created.',

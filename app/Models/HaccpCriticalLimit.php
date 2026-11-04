@@ -89,6 +89,34 @@ class HaccpCriticalLimit extends Model
         return trim($value.' '.$this->unit).$time;
     }
 
+    /**
+     * Whether a reading meets the limit, for the one-sided operators the portal checks automatically
+     * (≥ > ≤ < and range); null when the limit has no single comparable value.
+     */
+    public function conforms(float $reading): ?bool
+    {
+        $min = $this->value_min === null ? null : (float) $this->value_min;
+        $max = $this->value_max === null ? null : (float) $this->value_max;
+
+        return match (true) {
+            $min === null => null,
+            $this->operator === '>=' => $reading >= $min,
+            $this->operator === '>' => $reading > $min,
+            $this->operator === '<=' => $reading <= $min,
+            $this->operator === '<' => $reading < $min,
+            $this->operator === 'range' && $max !== null => $reading >= $min && $reading <= $max,
+            default => null,
+        };
+    }
+
+    /**
+     * Whether portal readings against this limit get their "within limit" result computed.
+     */
+    public function isAutoChecked(): bool
+    {
+        return $this->conforms(0.0) !== null;
+    }
+
     public static function nextCode(): string
     {
         $highest = static::withTrashed()->pluck('code')->map(fn (string $code): int => (int) substr($code, 3))->max() ?? 0;

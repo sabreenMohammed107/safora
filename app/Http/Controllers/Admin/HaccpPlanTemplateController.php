@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PlanTemplateRequest;
 use App\Models\HaccpPlanRef;
 use App\Models\HaccpPlanTemplate;
+use App\Models\Sector;
 use App\Services\Haccp\LibrarySchema;
 use App\Services\Haccp\TableNormalizer;
 use Illuminate\Http\RedirectResponse;
@@ -114,7 +115,11 @@ class HaccpPlanTemplateController extends Controller
 
     private function form(HaccpPlanTemplate $template): View
     {
-        return view('admin.haccp.plans.form', ['template' => $template, 'tables' => LibrarySchema::planTables()]);
+        return view('admin.haccp.plans.form', [
+            'template' => $template,
+            'tables' => LibrarySchema::planTables(),
+            'sectors' => Sector::query()->where('active', true)->get()->sortBy(fn (Sector $sector): string => $sector->name)->values(),
+        ]);
     }
 
     /**

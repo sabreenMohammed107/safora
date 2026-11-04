@@ -4,19 +4,21 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\HaccpModule;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * One entry a branch made in a HACCP form (Sprint 7). `data` is keyed by the form's record field keys
+ * One entry a branch made in a HACCP form (Sprint 7) or in a section of a linked HACCP module (Sprint 8:
+ * `module` + `ref_id` + `section` instead of a form). `data` is keyed by the form's record field keys
  * and stores option values, not their text. Always scoped to one branch; deleting is soft (audit trail).
  *
  * @property array<string, string|int|float|null> $data
  */
 #[Fillable([
-    'client_id', 'branch_id', 'form_id', 'form_code', 'record_date', 'data', 'status',
+    'client_id', 'branch_id', 'module', 'ref_id', 'section', 'form_id', 'form_code', 'record_date', 'data', 'status',
     'nonconforming', 'open_nc', 'created_by', 'updated_by',
 ])]
 class HaccpRecord extends Model
@@ -31,6 +33,8 @@ class HaccpRecord extends Model
     protected function casts(): array
     {
         return [
+            'module' => HaccpModule::class,
+            'ref_id' => 'integer',
             'record_date' => 'date',
             'data' => 'array',
             'nonconforming' => 'boolean',

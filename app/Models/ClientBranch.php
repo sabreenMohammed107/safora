@@ -59,6 +59,14 @@ class ClientBranch extends Model
         return $this->belongsToMany(Product::class, 'branch_products', 'branch_id')->withTimestamps();
     }
 
+    /**
+     * @return HasMany<HaccpBranchLink, $this>
+     */
+    public function haccpLinks(): HasMany
+    {
+        return $this->hasMany(HaccpBranchLink::class, 'branch_id');
+    }
+
     #[Scope]
     protected function active(Builder $query): Builder
     {

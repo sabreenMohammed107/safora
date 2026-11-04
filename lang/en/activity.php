@@ -23,4 +23,7 @@ return [
     'sector_granted' => 'Granted extra sector: :name',
     'sector_revoked' => 'Revoked extra sector: :name',
     'sector_revoked_with_products' => 'Revoked extra sector: :name (:count products removed from the list)',
+    'product_requested' => 'Requested product “:name” for :branch',
+    'product_request_approved' => 'Approved product “:name” for :branch (:scope)',
+    'product_request_rejected' => 'Rejected product request “:name”: :note',
 ];

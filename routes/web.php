@@ -40,6 +40,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('clients/{client}/reject', [Admin\ClientStatusController::class, 'reject'])->name('clients.reject');
         });
 
+        Route::middleware('can:clients.approve')->group(function () {
+            Route::get('requests', [Admin\ClientRequestController::class, 'index'])->name('requests.index');
+            Route::post('requests/{clientRequest}/approve', [Admin\ClientRequestController::class, 'approve'])->name('requests.approve');
+            Route::post('requests/{clientRequest}/reject', [Admin\ClientRequestController::class, 'reject'])->name('requests.reject');
+        });
+
         Route::middleware('can:clients.suspend')->group(function () {
             Route::post('clients/{client}/suspend', [Admin\ClientStatusController::class, 'suspend'])->name('clients.suspend');
             Route::post('clients/{client}/reactivate', [Admin\ClientStatusController::class, 'reactivate'])->name('clients.reactivate');
@@ -177,6 +183,36 @@ Route::prefix('portal')->name('portal.')->group(function () {
                 });
 
                 Route::delete('forms/{prpForm}/records/{prpRecord}', [Portal\FormRecordController::class, 'destroy'])->middleware('can:records.delete')->name('records.destroy');
+            });
+
+            Route::get('products', [Portal\ProductController::class, 'index'])->name('products.index');
+            Route::put('products', [Portal\ProductController::class, 'update'])->middleware('can:products.manage')->name('products.update');
+
+            Route::get('product-requests', [Portal\ProductRequestController::class, 'index'])->name('product-requests.index');
+            Route::post('product-requests', [Portal\ProductRequestController::class, 'store'])->middleware('can:product_requests.create')->name('product-requests.store');
+
+            // HACCP plans, control points, critical limits, traceability (Sprint 8): {module} is a HaccpModule value.
+            Route::middleware('can:haccp.module,module')->prefix('haccp/{module}')->name('haccp.')->group(function () {
+                Route::get('/', [Portal\HaccpModuleController::class, 'index'])->name('index');
+
+                Route::middleware('can:products.manage')->group(function () {
+                    Route::post('{moduleItem}/link', [Portal\HaccpModuleController::class, 'link'])->name('link');
+                    Route::delete('{moduleItem}/link', [Portal\HaccpModuleController::class, 'unlink'])->name('unlink');
+                });
+
+                Route::get('{moduleItem}/{section?}', [Portal\HaccpModuleController::class, 'show'])->middleware('can:records.view')->name('show');
+
+                Route::middleware('can:records.create')->group(function () {
+                    Route::get('{moduleItem}/{section}/records/create', [Portal\ModuleRecordController::class, 'create'])->name('records.create');
+                    Route::post('{moduleItem}/{section}/records', [Portal\ModuleRecordController::class, 'store'])->name('records.store');
+                });
+
+                Route::middleware('can:records.edit')->group(function () {
+                    Route::get('{moduleItem}/{section}/records/{moduleRecord}/edit', [Portal\ModuleRecordController::class, 'edit'])->name('records.edit');
+                    Route::put('{moduleItem}/{section}/records/{moduleRecord}', [Portal\ModuleRecordController::class, 'update'])->name('records.update');
+                });
+
+                Route::delete('{moduleItem}/{section}/records/{moduleRecord}', [Portal\ModuleRecordController::class, 'destroy'])->middleware('can:records.delete')->name('records.destroy');
             });
 
             Route::get('subscription', Portal\SubscriptionController::class)

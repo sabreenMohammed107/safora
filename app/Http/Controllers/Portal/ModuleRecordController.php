@@ -1,0 +1,144 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Portal;
+
+use App\Enums\HaccpModule;
+use App\Http\Controllers\Controller;
+use App\Http\Controllers\Portal\Concerns\RequiresBranch;
+use App\Models\ClientBranch;
+use App\Models\HaccpRecord;
+use App\Services\Forms\RecordValidator;
+use App\Services\Haccp\BranchLinks;
+use App\Services\Haccp\ModuleForms;
+use App\Services\PortalSession;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/**
+ * Records of one section of a linked HACCP module in the open branch (Sprint 8): plan sections,
+ * control point monitoring and deviations, critical limit readings and traceability tabs. Same rules as
+ * form records (RecordValidator); for one-sided limits "within limit" is computed from the reading.
+ * Route permissions: records.create / records.edit / records.delete.
+ */
+class ModuleRecordController extends Controller
+{
+    use RequiresBranch;
+
+    public function __construct(
+        private readonly PortalSession $portal,
+        private readonly RecordValidator $validator,
+        private readonly ModuleForms $forms,
+        private readonly BranchLinks $links,
+    ) {}
+
+    public function create(HaccpModule $module, Model $moduleItem, string $section): View
+    {
+        $this->open($module, $moduleItem, $section);
+
+        return $this->form($module, $moduleItem, $section, new HaccpRecord(['data' => ['date' => today()->toDateString()]]));
+    }
+
+    public function store(Request $request, HaccpModule $module, Model $moduleItem, string $section): RedirectResponse
+    {
+        $branch = $this->open($module, $moduleItem, $section);
+
+        HaccpRecord::create([
+            ...$this->validated($request, $module, $moduleItem, $section),
+            'client_id' => $branch->client_id,
+            'branch_id' => $branch->id,
+            'module' => $module,
+            'ref_id' => $moduleItem->getKey(),
+            'section' => $section,
+            'created_by' => $this->portal->user()->id,
+            'updated_by' => $this->portal->user()->id,
+        ]);
+
+        return $this->back($module, $moduleItem, $section, 'prp.record.flash.created');
+    }
+
+    public function edit(HaccpModule $module, Model $moduleItem, string $section, HaccpRecord $moduleRecord): View
+    {
+        $this->open($module, $moduleItem, $section, $moduleRecord);
+
+        return $this->form($module, $moduleItem, $section, $moduleRecord);
+    }
+
+    public function update(Request $request, HaccpModule $module, Model $moduleItem, string $section, HaccpRecord $moduleRecord): RedirectResponse
+    {
+        $this->open($module, $moduleItem, $section, $moduleRecord);
+
+        $moduleRecord->update([
+            ...$this->validated($request, $module, $moduleItem, $section),
+            'updated_by' => $this->portal->user()->id,
+        ]);
+
+        return $this->back($module, $moduleItem, $section, 'prp.record.flash.updated');
+    }
+
+    public function destroy(HaccpModule $module, Model $moduleItem, string $section, HaccpRecord $moduleRecord): RedirectResponse
+    {
+        $this->open($module, $moduleItem, $section, $moduleRecord);
+
+        $moduleRecord->delete();
+
+        return $this->back($module, $moduleItem, $section, 'prp.record.flash.deleted');
+    }
+
+    /**
+     * The section must exist, the item be linked to the open branch, and a given record belong to that
+     * branch, item and section.
+     */
+    private function open(HaccpModule $module, Model $item, string $section, ?HaccpRecord $record = null): ClientBranch
+    {
+        $branch = $this->requireBranch($this->portal);
+
+        abort_unless(in_array($section, $module->sections(), true), 404);
+        abort_unless($this->links->isLinked($branch, $module, $item), 404);
+        abort_if($record !== null && ! ($record->branch_id === $branch->id && $record->module === $module
+            && $record->ref_id === $item->getKey() && $record->section === $section), 404);
+
+        return $branch;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validated(Request $request, HaccpModule $module, Model $item, string $section): array
+    {
+        $fields = $this->forms->fields($module, $item, $section);
+        $input = $request->input('data');
+        $input = is_array($input) ? $input : [];
+        $limit = $this->forms->limitOf($module, $item);
+        $hasCheck = collect($fields)->contains('key', 'ok') && collect($fields)->contains('key', 'value');
+
+        if ($limit !== null && $hasCheck && is_numeric($input['value'] ?? null)) {
+            $conforms = $limit->conforms((float) $input['value']);
+            $input['ok'] = $conforms === null ? ($input['ok'] ?? null) : ($conforms ? 'pass' : 'fail');
+        }
+
+        return $this->validator->validate($fields, $input);
+    }
+
+    private function form(HaccpModule $module, Model $item, string $section, HaccpRecord $record): View
+    {
+        return view('portal.haccp.record-form', [
+            'module' => $module,
+            'item' => $item,
+            'section' => $section,
+            'sectionLabel' => $this->forms->sectionLabel($module, $section),
+            'fields' => $this->forms->fields($module, $item, $section),
+            'record' => $record,
+            'limit' => $this->forms->limitOf($module, $item),
+            'forms' => $this->forms,
+        ]);
+    }
+
+    private function back(HaccpModule $module, Model $item, string $section, string $message): RedirectResponse
+    {
+        return redirect()->route('portal.haccp.show', [$module, $item, $section])->with('status', __($message));
+    }
+}

@@ -49,6 +49,8 @@ class PlanTemplateRequest extends FormRequest
             'doc_no' => ['required', 'string', 'max:32'],
             'version' => ['required', 'string', 'max:8'],
             'issue_date' => ['nullable', 'date'],
+            'sectors' => ['required', 'array', 'min:1', 'max:10'],
+            'sectors.*' => ['string', 'distinct', Rule::exists('sectors', 'key')],
             ...self::translatedRules('review_cycle', false, 500),
             ...self::translatedRules('scope', false, 500),
             ...self::translatedRules('doc_status', false, 500),
@@ -89,6 +91,7 @@ class PlanTemplateRequest extends FormRequest
     {
         return [
             ...$this->safe()->only(['icon', 'doc_no', 'version', 'issue_date']),
+            'sectors' => array_values($this->validated('sectors')),
             'name' => $this->localized('name'),
             'review_cycle' => $this->localized('review_cycle'),
             'scope' => $this->localized('scope'),

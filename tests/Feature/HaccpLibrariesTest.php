@@ -14,6 +14,7 @@ use App\Models\HaccpCriticalLimit;
 use App\Models\HaccpPlanRef;
 use App\Models\HaccpPlanTemplate;
 use App\Models\HaccpTraceTemplate;
+use App\Models\Sector;
 use App\Services\Haccp\LibrarySchema;
 use Database\Seeders\HaccpLibrarySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -201,9 +202,10 @@ class HaccpLibrariesTest extends TestCase
     public function test_plan_template_tables_are_whitelisted_and_validated(): void
     {
         $template = HaccpPlanTemplate::where('key', 'cake')->first();
+        Sector::factory()->create(['key' => 'Bakery/Pasta']);
         $payload = fn (array $hazards): array => [
             'name' => ['ar' => 'كيك', 'en' => 'Cake'], 'icon' => 'fa-cake-candles', 'doc_no' => 'HACCP-PLS-002', 'version' => '02',
-            'status' => 'active', 'key' => 'hijack',
+            'status' => 'active', 'key' => 'hijack', 'sectors' => ['Bakery/Pasta'],
             'product' => json_encode($template->product), 'flow' => json_encode($template->flow),
             'hazards' => json_encode($hazards), 'ccps' => json_encode($template->ccps), 'oprps' => json_encode($template->oprps),
         ];
@@ -217,6 +219,7 @@ class HaccpLibrariesTest extends TestCase
 
         $template->refresh();
         $this->assertSame('cake', $template->key);
+        $this->assertSame(['Bakery/Pasta'], $template->sectors);
         $this->assertCount(1, $template->hazards);
         $this->assertArrayNotHasKey('evil', $template->hazards[0]);
         $this->assertSame(['ar' => 'زجاج', 'en' => 'Glass'], $template->hazards[0]['hazard']);
@@ -262,9 +265,12 @@ class HaccpLibrariesTest extends TestCase
         $records = collect(array_keys(LibrarySchema::traceTabs()))->mapWithKeys(fn (string $tab): array => [$tab => '[]'])->all();
         $records['tr04'] = json_encode([['location' => 'المخزن', 'qtyOnHand' => '12', 'holdStatus' => 'held', 'hack' => 'x']]);
 
+        Sector::factory()->create(['key' => 'Dairy']);
+
         $this->actingAs($this->admin, 'admin')
-            ->post(route('admin.haccp.trace.store'), ['code' => 'TR-CHS-001', 'name' => ['ar' => 'جبن'], 'status' => 'active', 'records' => $records])
+            ->post(route('admin.haccp.trace.store'), ['code' => 'TR-CHS-001', 'name' => ['ar' => 'جبن'], 'sector' => 'Dairy', 'status' => 'active', 'records' => $records])
             ->assertRedirect(route('admin.haccp.trace.edit', 'TR-CHS-001'));
+        $this->assertSame('Dairy', HaccpTraceTemplate::where('code', 'TR-CHS-001')->value('sector'));
 
         $row = HaccpTraceTemplate::where('code', 'TR-CHS-001')->first()->sample_records['tr04'][0];
         $this->assertSame(12, $row['qtyOnHand']);

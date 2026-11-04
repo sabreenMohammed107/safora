@@ -23,4 +23,7 @@ return [
     'sector_granted' => 'منح قطاع إضافي: :name',
     'sector_revoked' => 'سحب القطاع الإضافي: :name',
     'sector_revoked_with_products' => 'سحب القطاع الإضافي: :name (وإزالة :count منتج من قائمته)',
+    'product_requested' => 'طلب منتج «:name» لفرع :branch',
+    'product_request_approved' => 'اعتماد المنتج «:name» لفرع :branch (:scope)',
+    'product_request_rejected' => 'رفض طلب المنتج «:name»: :note',
 ];

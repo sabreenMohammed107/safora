@@ -52,6 +52,9 @@
         @case('time')
             <input id="{{ $id }}" type="time" name="{{ $name }}" value="{{ $value }}" class="fld font-mono" dir="ltr">
             @break
+        @case('datetime')
+            <input id="{{ $id }}" type="datetime-local" name="{{ $name }}" value="{{ $value }}" class="fld font-mono" dir="ltr">
+            @break
         @case('sign')
             <input id="{{ $id }}" name="{{ $name }}" value="{{ $value }}" maxlength="1000" class="fld italic" placeholder="✍">
             @break

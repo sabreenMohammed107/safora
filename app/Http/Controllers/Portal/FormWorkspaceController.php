@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Portal;
 
+use App\Enums\FormLayout;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Portal\Concerns\RequiresBranch;
 use App\Models\ClientBranch;
@@ -12,6 +13,7 @@ use App\Models\HaccpFormHeader;
 use App\Models\HaccpRecord;
 use App\Services\Forms\LayoutConverter;
 use App\Services\Forms\RecordValidator;
+use App\Services\Forms\TrendChart;
 use App\Services\PortalSession;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -30,9 +32,15 @@ class FormWorkspaceController extends Controller
 
     public const array FILTERS = ['all', 'today', 'incomplete', 'nonconforming'];
 
+    /**
+     * Periods shown in a trend report's chart.
+     */
+    public const int TREND_PERIODS = 24;
+
     public function __construct(
         private readonly PortalSession $portal,
         private readonly LayoutConverter $converter,
+        private readonly TrendChart $trendChart,
     ) {}
 
     public function show(Request $request, HaccpForm $prpForm): View
@@ -63,6 +71,7 @@ class FormWorkspaceController extends Controller
             'filters' => $filters,
             'header' => $this->header($branch, $prpForm),
             'branch' => $branch,
+            'trend' => $prpForm->layout_type === FormLayout::TrendReport ? $this->trend($branch, $prpForm) : null,
         ]);
     }
 
@@ -108,6 +117,23 @@ class FormWorkspaceController extends Controller
             'locale' => $locale,
             'rows' => (int) ($prpForm->config['rows'] ?? $prpForm->config['blankRows'] ?? 30),
         ]);
+    }
+
+    /**
+     * The trend chart over the branch's latest periods (unfiltered, oldest first).
+     *
+     * @return array<string, mixed>|null
+     */
+    private function trend(ClientBranch $branch, HaccpForm $form): ?array
+    {
+        $records = $this->records($branch, $form)
+            ->orderByDesc('record_date')
+            ->orderByDesc('id')
+            ->limit(self::TREND_PERIODS)
+            ->get()
+            ->reverse();
+
+        return $records->isEmpty() ? null : $this->trendChart->build($form, $records);
     }
 
     /**

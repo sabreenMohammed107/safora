@@ -8,6 +8,7 @@ use App\Enums\ProgramStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\TraceTemplateRequest;
 use App\Models\HaccpTraceTemplate;
+use App\Models\Sector;
 use App\Services\Haccp\LibrarySchema;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -58,6 +59,10 @@ class HaccpTraceTemplateController extends Controller
 
     private function form(HaccpTraceTemplate $template): View
     {
-        return view('admin.haccp.trace.form', ['template' => $template, 'tabs' => LibrarySchema::traceTabs()]);
+        return view('admin.haccp.trace.form', [
+            'template' => $template,
+            'tabs' => LibrarySchema::traceTabs(),
+            'sectors' => Sector::query()->where('active', true)->get()->sortBy(fn (Sector $sector): string => $sector->name)->values(),
+        ]);
     }
 }

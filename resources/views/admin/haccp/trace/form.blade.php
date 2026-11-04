@@ -44,6 +44,17 @@
                 </label>
             </div>
             @include('admin.haccp.library.translated-field', ['name' => 'name', 'label' => __('library.trace.fields.name'), 'model' => $template, 'required' => true, 'max' => 160])
+            <label class="block max-w-sm">
+                <span class="lbl">{{ __('library.trace.fields.sector') }} *</span>
+                <select name="sector" required class="fld">
+                    <option value="">—</option>
+                    @foreach ($sectors as $sector)
+                        <option value="{{ $sector->key }}" @selected(old('sector', $template->sector) === $sector->key)>{{ $sector->name }}</option>
+                    @endforeach
+                </select>
+                <span class="mt-1 block text-[11px] text-ink/50">{{ __('library.plans.sectors_hint') }}</span>
+                @error('sector')<p class="fld-error">{{ $message }}</p>@enderror
+            </label>
             @include('admin.haccp.library.translated-field', ['name' => 'category', 'label' => __('library.trace.fields.category'), 'model' => $template, 'max' => 120])
             @include('admin.haccp.library.translated-field', ['name' => 'notes', 'label' => __('library.trace.fields.notes'), 'model' => $template, 'long' => true, 'max' => 1000])
         </section>

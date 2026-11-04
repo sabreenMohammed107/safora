@@ -16,7 +16,7 @@ use Spatie\Translatable\HasTranslations;
  *
  * @property array<string, list<array<string, mixed>>> $sample_records
  */
-#[Fillable(['code', 'name', 'category', 'notes', 'sample_records', 'status'])]
+#[Fillable(['code', 'sector', 'name', 'category', 'notes', 'sample_records', 'status'])]
 class HaccpTraceTemplate extends Model
 {
     use HasTranslations, SoftDeletes;

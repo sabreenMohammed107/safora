@@ -4,8 +4,10 @@ namespace App\Providers;
 
 use App\Enums\AdminPermission;
 use App\Enums\ClientPermission;
+use App\Enums\HaccpModule;
 use App\Models\Admin;
 use App\Models\ClientBranch;
+use App\Models\ClientRequest;
 use App\Models\ClientRole;
 use App\Models\ClientUser;
 use App\Models\HaccpForm;
@@ -14,6 +16,8 @@ use App\Models\HaccpRecord;
 use App\Services\PortalSession;
 use App\Services\PricingService;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Routing\Route as IlluminateRoute;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -62,6 +66,11 @@ class AppServiceProvider extends ServiceProvider
 
             return $granted ?: null;
         });
+
+        // A HACCP module screen needs that module's permission (which also requires it in the plan).
+        Gate::define('haccp.module', fn (Authenticatable $user, HaccpModule|string $module): bool => $user instanceof ClientUser
+            && ($module = $module instanceof HaccpModule ? $module : HaccpModule::tryFrom($module)) !== null
+            && $user->hasPermission($module->permission()));
     }
 
     /**
@@ -100,5 +109,21 @@ class AppServiceProvider extends ServiceProvider
         Route::bind('prpRecord', fn (string $value): HaccpRecord => HaccpRecord::query()
             ->where('client_id', $tenantClientId())
             ->findOrFail($value));
+
+        // Active library rows of the route's module, by their public key (plan key or code).
+        Route::bind('moduleItem', function (string $value, IlluminateRoute $route): Model {
+            $module = $route->parameter('module');
+            $module = $module instanceof HaccpModule ? $module : HaccpModule::tryFrom((string) $module) ?? abort(404);
+
+            return $module->query()->where((new ($module->model()))->getRouteKeyName(), $value)->firstOrFail();
+        });
+
+        // Company-scoped here; the controller also requires the open branch, item and section.
+        Route::bind('moduleRecord', fn (string $value): HaccpRecord => HaccpRecord::query()
+            ->where('client_id', $tenantClientId())
+            ->whereNotNull('module')
+            ->findOrFail($value));
+
+        Route::bind('clientRequest', fn (string $value): ClientRequest => ClientRequest::query()->products()->findOrFail($value));
     }
 }

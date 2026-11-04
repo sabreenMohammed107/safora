@@ -45,6 +45,7 @@ class TraceTemplateRequest extends FormRequest
             ...self::translatedRules('name', max: 160),
             ...self::translatedRules('category', false, 120),
             ...self::translatedRules('notes', false, 1000),
+            'sector' => ['required', 'string', Rule::exists('sectors', 'key')],
             'status' => ['required', Rule::enum(ProgramStatus::class)],
             'records' => ['required', 'array'],
         ];
@@ -87,6 +88,7 @@ class TraceTemplateRequest extends FormRequest
     {
         return [
             'name' => $this->localized('name'),
+            'sector' => $this->string('sector')->value(),
             'category' => $this->localized('category'),
             'notes' => $this->localized('notes'),
             'status' => $this->enum('status', ProgramStatus::class),

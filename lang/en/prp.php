@@ -103,4 +103,16 @@ return [
             'header_saved' => 'Form header saved.',
         ],
     ],
+
+    'trend' => [
+        'title' => 'Trend chart',
+        'hint' => 'Counts per type over all areas, for the last :count periods recorded in this branch.',
+        'legend' => 'Types',
+        'up' => 'up from the previous period',
+        'down' => 'down from the previous period',
+        'table' => 'Show the figures as a table',
+        'period' => 'Period',
+        'by_area' => 'Total by area',
+        'empty' => 'Add at least one record to see the trend chart.',
+    ],
 ];

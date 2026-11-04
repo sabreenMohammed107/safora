@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\View\Components;
 
 use App\Enums\ClientPermission;
+use App\Enums\HaccpModule;
 use App\Enums\PlanModule;
 use App\Models\Plan;
 use App\Services\PortalSession;
@@ -46,20 +47,27 @@ class PortalSidebar extends Component
             'locked' => $module !== null && ! $this->planHas($plan, $module),
         ];
 
+        $gate = Gate::forUser($portal->user());
+
         $this->top = [
             $item('home', 'fa-house', route: 'portal.home'),
-            $item('products', 'fa-boxes-stacked'),
+            $item('products', 'fa-boxes-stacked', route: 'portal.products.index'),
+        ];
+
+        $module = fn (string $key, HaccpModule $haccpModule): array => [
+            ...$item($key, $haccpModule->icon(), $haccpModule->planModule(), $gate->allows('haccp.module', $haccpModule) ? 'portal.haccp.index' : null),
+            'params' => ['module' => $haccpModule->value],
         ];
 
         $this->groups = [
             [
                 'key' => 'haccp', 'icon' => 'fa-shield-heart', 'label' => __('portal.nav.haccp_pack'), 'sub' => 'HACCP',
                 'items' => [
-                    $item('prp', 'fa-layer-group', PlanModule::Prp, Gate::forUser($portal->user())->allows(ClientPermission::PrpAccess->value) ? 'portal.prp.index' : null),
-                    $item('haccp_plans', 'fa-diagram-project', PlanModule::Haccp),
-                    $item('control_points', 'fa-crosshairs', PlanModule::Ccp),
-                    $item('critical_limits', 'fa-temperature-half', PlanModule::Limits),
-                    $item('traceability', 'fa-route', PlanModule::Trace),
+                    $item('prp', 'fa-layer-group', PlanModule::Prp, $gate->allows(ClientPermission::PrpAccess->value) ? 'portal.prp.index' : null),
+                    $module('haccp_plans', HaccpModule::Plan),
+                    $module('control_points', HaccpModule::ControlPoint),
+                    $module('critical_limits', HaccpModule::CriticalLimit),
+                    $module('traceability', HaccpModule::Trace),
                 ],
             ],
             [
@@ -71,10 +79,8 @@ class PortalSidebar extends Component
             ],
         ];
 
-        $gate = Gate::forUser($portal->user());
-
         $this->bottom = [
-            $item('product_requests', 'fa-inbox'),
+            $item('product_requests', 'fa-inbox', route: 'portal.product-requests.index'),
             ...($gate->allows(ClientPermission::BranchesManage->value)
                 ? [$item('branches', 'fa-store', route: 'portal.branches.index')]
                 : []),

@@ -72,6 +72,18 @@
                 </label>
             </div>
             @include('admin.haccp.library.translated-field', ['name' => 'name', 'label' => __('library.plans.fields.name'), 'model' => $template, 'required' => true, 'max' => 120])
+            <fieldset>
+                <legend class="lbl">{{ __('library.plans.fields.sectors') }} *</legend>
+                <p class="text-[11px] text-ink/50">{{ __('library.plans.sectors_hint') }}</p>
+                <div class="mt-2 flex flex-wrap gap-1.5">
+                    @foreach ($sectors as $sector)
+                        <label class="inline-flex items-center gap-1.5 rounded-lg border border-black/10 px-2.5 py-1 text-[12px] cursor-pointer has-checked:bg-teal-soft has-checked:border-teal/40">
+                            <input type="checkbox" name="sectors[]" value="{{ $sector->key }}" @checked(in_array($sector->key, old('sectors', $template->sectors ?? []), true)) class="accent-teal-deep"> {{ $sector->name }}
+                        </label>
+                    @endforeach
+                </div>
+                @error('sectors')<p class="fld-error">{{ $message }}</p>@enderror
+            </fieldset>
             @foreach (['scope', 'review_cycle', 'doc_status'] as $field)
                 @include('admin.haccp.library.translated-field', ['name' => $field, 'label' => __('library.plans.fields.'.$field), 'model' => $template, 'max' => 500])
             @endforeach

@@ -91,6 +91,14 @@ class SecurityAuditTest extends TestCase
             if (str_starts_with($name, 'portal.prp.')) {
                 $this->assertContains('can:prp.access', $middleware, "{$name} must require prp.access.");
             }
+
+            if (str_starts_with($name, 'portal.haccp.')) {
+                $this->assertContains('can:haccp.module,module', $middleware, "{$name} must require the module's permission.");
+            }
+
+            if (str_starts_with($name, 'portal.haccp.records.') || str_ends_with($name, 'link')) {
+                $this->assertTrue(collect($middleware)->contains(fn (string $item): bool => in_array($item, ['can:records.create', 'can:records.edit', 'can:records.delete', 'can:products.manage'], true)), "{$name} needs a write permission.");
+            }
         }
     }
 

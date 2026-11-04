@@ -6,6 +6,7 @@ return [
     'nav' => [
         'label' => 'Admin menu',
         'dashboard' => 'Dashboard',
+        'requests' => 'Client requests',
         'haccp_center' => 'HACCP command center',
         'prp' => 'Prerequisite programs',
         'haccp_forms' => 'HACCP form builder',

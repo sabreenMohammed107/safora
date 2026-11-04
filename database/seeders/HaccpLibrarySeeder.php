@@ -47,6 +47,26 @@ class HaccpLibrarySeeder extends Seeder
         'ناجح مع فرص تحسين' => 'passed_with_improvements',
     ];
 
+    /**
+     * Sectors of each plan template and traceability product (prototype LINK.plans / LINK.kits), which
+     * decide the clients that see them (Sprint 8).
+     *
+     * @var array<string, list<string>>
+     */
+    private const array PLAN_SECTORS = [
+        'legumes' => ['Legumes'],
+        'cake' => ['Bakery/Pasta'],
+        'poultry' => ['Meat/Poultry', 'Frozen/RTE'],
+        'potato' => ['Frozen/RTE', 'Vegetables'],
+    ];
+
+    /** @var array<string, string> */
+    private const array TRACE_SECTORS = [
+        'TR-WTR-001' => 'Water/Ice', 'TR-ICE-001' => 'Water/Ice', 'TR-JCE-001' => 'Beverages', 'TR-NCT-001' => 'Beverages',
+        'TR-SFT-001' => 'Beverages', 'TR-ENG-001' => 'Beverages', 'TR-SRP-001' => 'Beverages', 'TR-MLT-001' => 'Beverages',
+        'TR-RDC-001' => 'Beverages', 'TR-ICT-001' => 'Beverages', 'TR-PMK-001' => 'Dairy',
+    ];
+
     public function __construct(private readonly TableNormalizer $tables) {}
 
     public function run(): void
@@ -55,6 +75,7 @@ class HaccpLibrarySeeder extends Seeder
         $this->seedControlPoints();
         $this->seedPlans();
         $this->seedTrace();
+        $this->seedSectors();
 
         // English from the glossary — fills only what is still untranslated.
         app(LibraryTranslator::class)->translateAll(FormTranslator::load(base_path(LibraryTranslator::DEFAULT_GLOSSARY)));
@@ -212,6 +233,22 @@ class HaccpLibrarySeeder extends Seeder
                 'sample_records' => $records,
                 'status' => ProgramStatus::Active,
             ]);
+        }
+    }
+
+    /**
+     * Fills the sectors of plan templates and traceability products that have none yet (also on
+     * databases seeded before Sprint 8); sectors an admin set are kept.
+     */
+    private function seedSectors(): void
+    {
+        foreach (self::PLAN_SECTORS as $key => $sectors) {
+            HaccpPlanTemplate::withTrashed()->where('key', $key)->whereNull('sectors')->get()
+                ->each(fn (HaccpPlanTemplate $plan) => $plan->update(['sectors' => $sectors]));
+        }
+
+        foreach (self::TRACE_SECTORS as $code => $sector) {
+            HaccpTraceTemplate::withTrashed()->where('code', $code)->whereNull('sector')->update(['sector' => $sector]);
         }
     }
 
