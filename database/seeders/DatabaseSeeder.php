@@ -22,11 +22,12 @@ class DatabaseSeeder extends Seeder
             HaccpProgramSeeder::class,
             HaccpFormSeeder::class,
             HaccpLibrarySeeder::class,
+            HazardLibrarySeeder::class,
             AdminSeeder::class,
         ]);
 
         if (app()->environment('local')) {
-            $this->call([DemoClientSeeder::class, DemoStaffSeeder::class]);
+            $this->call([DemoClientSeeder::class, DemoStaffSeeder::class, DemoHaccpPlanSeeder::class]);
         }
     }
 }

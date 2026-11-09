@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Translatable\HasTranslations;
 
 #[Fillable(['code', 'sector_id', 'client_id', 'name', 'active'])]
@@ -50,6 +51,16 @@ class Product extends Model
     public function client(): BelongsTo
     {
         return $this->belongsTo(Client::class);
+    }
+
+    /**
+     * Hazard associations written for this product only (its sector's general ones live on the sector).
+     *
+     * @return HasMany<HazardAssociation, $this>
+     */
+    public function hazardAssociations(): HasMany
+    {
+        return $this->hasMany(HazardAssociation::class);
     }
 
     /**

@@ -170,6 +170,22 @@ class Client extends Model
     }
 
     /**
+     * @return HasMany<RawMaterial, $this>
+     */
+    public function rawMaterials(): HasMany
+    {
+        return $this->hasMany(RawMaterial::class);
+    }
+
+    /**
+     * @return HasMany<PackagingMaterial, $this>
+     */
+    public function packagingMaterials(): HasMany
+    {
+        return $this->hasMany(PackagingMaterial::class);
+    }
+
+    /**
      * @return HasMany<ClientDocument, $this>
      */
     public function documents(): HasMany

@@ -11,8 +11,14 @@ use App\Models\ClientRequest;
 use App\Models\ClientRole;
 use App\Models\ClientUser;
 use App\Models\HaccpForm;
+use App\Models\HaccpPlan;
 use App\Models\HaccpProgram;
 use App\Models\HaccpRecord;
+use App\Models\HaccpTeamMember;
+use App\Models\HazardAnalysis;
+use App\Models\PackagingMaterial;
+use App\Models\ProcessFlow;
+use App\Models\RawMaterial;
 use App\Services\PortalSession;
 use App\Services\PricingService;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -122,6 +128,33 @@ class AppServiceProvider extends ServiceProvider
         Route::bind('moduleRecord', fn (string $value): HaccpRecord => HaccpRecord::query()
             ->where('client_id', $tenantClientId())
             ->whereNotNull('module')
+            ->findOrFail($value));
+
+        Route::bind('rawMaterial', fn (string $value): RawMaterial => RawMaterial::query()
+            ->where('client_id', $tenantClientId())
+            ->findOrFail($value));
+
+        Route::bind('packagingMaterial', fn (string $value): PackagingMaterial => PackagingMaterial::query()
+            ->where('client_id', $tenantClientId())
+            ->findOrFail($value));
+
+        // Company-scoped here; the plan controllers also require the open branch.
+        Route::bind('haccpPlan', fn (string $value): HaccpPlan => HaccpPlan::query()
+            ->where('client_id', $tenantClientId())
+            ->findOrFail($value));
+
+        // Company-scoped here; HaccpTeamMemberController also requires the open branch.
+        Route::bind('haccpTeamMember', fn (string $value): HaccpTeamMember => HaccpTeamMember::query()
+            ->where('client_id', $tenantClientId())
+            ->findOrFail($value));
+
+        // Company-scoped here; HazardAnalysisController also requires the open branch.
+        Route::bind('processFlow', fn (string $value): ProcessFlow => ProcessFlow::query()
+            ->where('client_id', $tenantClientId())
+            ->findOrFail($value));
+
+        Route::bind('hazardAnalysis', fn (string $value): HazardAnalysis => HazardAnalysis::query()
+            ->where('client_id', $tenantClientId())
             ->findOrFail($value));
 
         Route::bind('clientRequest', fn (string $value): ClientRequest => ClientRequest::query()->products()->findOrFail($value));

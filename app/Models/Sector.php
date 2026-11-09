@@ -64,6 +64,16 @@ class Sector extends Model
         return $this->hasMany(Product::class);
     }
 
+    /**
+     * Hazards expected in this sector (for every product or for one of its products).
+     *
+     * @return HasMany<HazardAssociation, $this>
+     */
+    public function hazardAssociations(): HasMany
+    {
+        return $this->hasMany(HazardAssociation::class);
+    }
+
     #[Scope]
     protected function active(Builder $query): Builder
     {

@@ -14,6 +14,7 @@ return [
         'traceability' => 'Traceability & recall',
         'critical_limits' => 'Critical limits & temperature',
         'control_points' => 'Control points CCP / OPRP',
+        'hazards' => 'Hazard library',
         'iso_center' => 'ISO 22000 command center',
         'full_files' => 'Full files',
         'client_center' => 'Client center',

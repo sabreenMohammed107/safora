@@ -1,0 +1,90 @@
+<?php
+
+return [
+    'title' => 'Hazard library',
+    'intro' => 'Biological, chemical, physical, allergen, radiological and halal hazards, and the sectors, products and process steps where each is expected. Branch hazard analyses are pre-filled from here.',
+    'new' => 'New hazard',
+    'all_groups' => 'All groups',
+    'code_auto' => 'Assigned on save',
+    'associations_count' => '{0} Not associated|{1} :count association|[2,*] :count associations',
+
+    'groups' => [
+        'biological' => 'Biological',
+        'chemical' => 'Chemical',
+        'physical' => 'Physical',
+        'allergen' => 'Allergen',
+        'radiological' => 'Radiological',
+        'halal' => 'Halal',
+    ],
+
+    'fields' => [
+        'code' => 'Code',
+        'group' => 'Group',
+        'name' => 'Hazard',
+        'sub_type' => 'Sub-type',
+        'source' => 'Source / reference',
+        'typical_severity' => 'Typical severity (1–5)',
+        'sector' => 'Sector',
+        'product' => 'Product',
+        'step_type' => 'Process step',
+        'steps' => 'Process steps',
+        'severity' => 'Severity S',
+        'likelihood' => 'Likelihood L',
+        'score' => 'S×L',
+        'typical_controls' => 'Typical controls',
+        'reference' => 'Reference',
+        'hazard' => 'Hazard',
+        'step' => 'Step',
+        'control_measures' => 'Control measures',
+        'decision' => 'Decision',
+        'justification' => 'Justification',
+    ],
+
+    'associations' => [
+        'title' => 'Where this hazard is expected',
+        'intro' => 'A sector, optionally narrowed to one catalog product and one process step. A product-specific row takes precedence over the sector-wide row when a branch analysis is pre-filled.',
+        'empty' => 'This hazard is not associated with any sector yet.',
+        'add' => 'Add association',
+        'all_products' => 'All products of the sector',
+        'whole_process' => 'Whole process',
+        'product_specific' => 'Product-specific',
+    ],
+
+    'validation' => [
+        'duplicate_association' => 'This hazard is already associated with that sector, product and step.',
+        'duplicate_row' => 'This hazard is already listed at that step.',
+    ],
+
+    'flash' => [
+        'created' => 'Hazard :code created.',
+        'saved' => 'Hazard :code saved.',
+        'deleted' => 'Hazard :code deleted.',
+        'association_created' => 'Association added.',
+        'association_saved' => 'Association saved.',
+        'association_deleted' => 'Association removed.',
+    ],
+
+    'portal' => [
+        'title' => 'Hazard analysis',
+        'intro' => 'For each product of this branch, build its process steps and get the hazards the library expects for its sector — then rate each one (severity × likelihood) and decide CCP, OPRP or PRP.',
+        'prefill_title' => 'Start or update an analysis',
+        'prefill_intro' => 'Pick a product and its process steps. Hazards already in the list keep your ratings; only missing ones are added.',
+        'prefill_button' => 'Pre-fill hazards',
+        'no_products' => 'This branch has no products yet. Add products first.',
+        'empty' => 'No hazard analysis yet. Pre-fill one above.',
+        'whole_process' => 'Whole process',
+        'add_hazard' => 'Add a hazard from the library',
+        'add_button' => 'Add',
+        'not_rated' => 'Not rated',
+        'significant' => 'Significant',
+        'flow_steps' => 'Steps',
+        'no_steps' => 'No steps yet',
+        'delete_confirm' => 'Remove :code from this analysis?',
+        'flash' => [
+            'prefilled' => '{0} No new hazards for :product — the list is up to date.|{1} :count hazard added for :product.|[2,*] :count hazards added for :product.',
+            'added' => 'Hazard :code added.',
+            'saved' => 'Assessment of :code saved.',
+            'deleted' => 'Hazard :code removed from the analysis.',
+        ],
+    ],
+];

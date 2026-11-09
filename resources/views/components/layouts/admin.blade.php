@@ -46,6 +46,7 @@
                                 'traceability' => ['trace', 'fa-route'],
                                 'critical_limits' => ['limits', 'fa-temperature-half'],
                                 'control_points' => ['points', 'fa-crosshairs'],
+                                'hazards' => ['hazards', 'fa-biohazard'],
                             ] as $key => [$section, $icon])
                                 @php($current = request()->routeIs('admin.haccp.'.$section.'.*'))
                                 <a href="{{ route('admin.haccp.'.$section.'.index') }}" @if ($current) aria-current="page" @endif

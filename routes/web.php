@@ -114,6 +114,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::resource('plans', Admin\HaccpPlanTemplateController::class)->parameters(['plans' => 'template']);
 
             Route::resource('trace', Admin\HaccpTraceTemplateController::class)->except('show');
+
+            Route::resource('hazards', Admin\HazardController::class)->except('show');
+            Route::resource('hazards.associations', Admin\HazardAssociationController::class)->only(['store', 'update', 'destroy'])->scoped();
         });
     });
 });
@@ -213,6 +216,99 @@ Route::prefix('portal')->name('portal.')->group(function () {
                 });
 
                 Route::delete('{moduleItem}/{section}/records/{moduleRecord}', [Portal\ModuleRecordController::class, 'destroy'])->middleware('can:records.delete')->name('records.destroy');
+            });
+
+            // Company raw materials and packaging, and the open branch's product descriptions (HACCP step 2).
+            Route::middleware('can:haccp_plans.manage')->group(function () {
+                Route::middleware('can:records.view')->group(function () {
+                    Route::get('raw-materials', [Portal\RawMaterialController::class, 'index'])->name('raw-materials.index');
+                    Route::get('packaging-materials', [Portal\PackagingMaterialController::class, 'index'])->name('packaging-materials.index');
+                    Route::get('product-descriptions', [Portal\ProductDescriptionController::class, 'index'])->name('product-descriptions.index');
+                    Route::get('product-descriptions/{product}', [Portal\ProductDescriptionController::class, 'edit'])->name('product-descriptions.edit');
+                });
+
+                Route::middleware('can:records.create')->group(function () {
+                    Route::get('raw-materials/create', [Portal\RawMaterialController::class, 'create'])->name('raw-materials.create');
+                    Route::post('raw-materials', [Portal\RawMaterialController::class, 'store'])->name('raw-materials.store');
+                    Route::get('packaging-materials/create', [Portal\PackagingMaterialController::class, 'create'])->name('packaging-materials.create');
+                    Route::post('packaging-materials', [Portal\PackagingMaterialController::class, 'store'])->name('packaging-materials.store');
+                });
+
+                Route::middleware('can:records.edit')->group(function () {
+                    Route::get('raw-materials/{rawMaterial}/edit', [Portal\RawMaterialController::class, 'edit'])->name('raw-materials.edit');
+                    Route::put('raw-materials/{rawMaterial}', [Portal\RawMaterialController::class, 'update'])->name('raw-materials.update');
+                    Route::get('packaging-materials/{packagingMaterial}/edit', [Portal\PackagingMaterialController::class, 'edit'])->name('packaging-materials.edit');
+                    Route::put('packaging-materials/{packagingMaterial}', [Portal\PackagingMaterialController::class, 'update'])->name('packaging-materials.update');
+                    Route::put('product-descriptions/{product}', [Portal\ProductDescriptionController::class, 'update'])->name('product-descriptions.update');
+                });
+
+                Route::middleware('can:records.delete')->group(function () {
+                    Route::delete('raw-materials/{rawMaterial}', [Portal\RawMaterialController::class, 'destroy'])->name('raw-materials.destroy');
+                    Route::delete('packaging-materials/{packagingMaterial}', [Portal\PackagingMaterialController::class, 'destroy'])->name('packaging-materials.destroy');
+                });
+            });
+
+            // The open branch's HACCP team and process flow diagrams (Codex steps 1, 4 and 5).
+            Route::middleware('can:haccp_plans.manage')->group(function () {
+                Route::middleware('can:records.view')->group(function () {
+                    Route::get('haccp-team', [Portal\HaccpTeamMemberController::class, 'index'])->name('haccp-team.index');
+                    Route::get('process-flows', [Portal\ProcessFlowController::class, 'index'])->name('process-flows.index');
+                    Route::get('process-flows/{processFlow}', [Portal\ProcessFlowController::class, 'show'])->name('process-flows.show');
+                });
+
+                Route::middleware('can:records.create')->group(function () {
+                    Route::get('haccp-team/create', [Portal\HaccpTeamMemberController::class, 'create'])->name('haccp-team.create');
+                    Route::post('haccp-team', [Portal\HaccpTeamMemberController::class, 'store'])->name('haccp-team.store');
+                    Route::post('process-flows', [Portal\ProcessFlowController::class, 'store'])->name('process-flows.store');
+                    Route::post('process-flows/{processFlow}/steps', [Portal\ProcessStepController::class, 'store'])->name('process-flows.steps.store');
+                });
+
+                Route::middleware('can:records.edit')->group(function () {
+                    Route::get('haccp-team/{haccpTeamMember}/edit', [Portal\HaccpTeamMemberController::class, 'edit'])->name('haccp-team.edit');
+                    Route::put('haccp-team/{haccpTeamMember}', [Portal\HaccpTeamMemberController::class, 'update'])->name('haccp-team.update');
+                    Route::post('process-flows/{processFlow}/verify', [Portal\ProcessFlowController::class, 'verify'])->name('process-flows.verify');
+                    Route::put('process-flows/{processFlow}/steps/{processStep}', [Portal\ProcessStepController::class, 'update'])->name('process-flows.steps.update');
+                    Route::patch('process-flows/{processFlow}/steps/{processStep}/move', [Portal\ProcessStepController::class, 'move'])->name('process-flows.steps.move');
+                });
+
+                Route::middleware('can:records.delete')->group(function () {
+                    Route::delete('haccp-team/{haccpTeamMember}', [Portal\HaccpTeamMemberController::class, 'destroy'])->name('haccp-team.destroy');
+                    Route::delete('process-flows/{processFlow}/steps/{processStep}', [Portal\ProcessStepController::class, 'destroy'])->name('process-flows.steps.destroy');
+                });
+            });
+
+            // HACCP plan builder (12 Codex steps), decision tree, CCP control plans, readings, approval, print and infographic.
+            Route::middleware('can:haccp_plans.manage')->prefix('haccp-plans')->name('haccp-plans.')->group(function () {
+                Route::middleware('can:records.view')->group(function () {
+                    Route::get('/', [Portal\HaccpPlanController::class, 'index'])->name('index');
+                    Route::get('{haccpPlan}', [Portal\HaccpPlanController::class, 'show'])->name('show');
+                    Route::get('{haccpPlan}/print', [Portal\HaccpPlanController::class, 'print'])->name('print');
+                    Route::get('{haccpPlan}/infographic', [Portal\HaccpPlanController::class, 'infographic'])->name('infographic');
+                });
+
+                Route::middleware('can:records.create')->group(function () {
+                    Route::post('/', [Portal\HaccpPlanController::class, 'store'])->name('store');
+                    Route::post('{haccpPlan}/controls/{haccpPlanControl}/readings', [Portal\CcpReadingController::class, 'store'])->name('readings.store');
+                });
+
+                Route::middleware('can:records.edit')->group(function () {
+                    Route::put('{haccpPlan}/decisions/{hazardAnalysis}', [Portal\HaccpPlanDecisionController::class, 'update'])->name('decisions.update');
+                    Route::put('{haccpPlan}/controls/{hazardAnalysis}', [Portal\HaccpPlanControlController::class, 'update'])->name('controls.update');
+                    Route::post('{haccpPlan}/approve', [Portal\HaccpPlanController::class, 'approve'])->name('approve');
+                });
+            });
+
+            // Hazard analysis of the open branch's products, pre-filled from the hazard library.
+            Route::middleware('can:haccp_plans.manage')->prefix('hazard-analysis')->name('hazard-analysis.')->group(function () {
+                Route::get('/', [Portal\HazardAnalysisController::class, 'index'])->middleware('can:records.view')->name('index');
+
+                Route::middleware('can:records.create')->group(function () {
+                    Route::post('prefill', [Portal\HazardAnalysisController::class, 'prefill'])->name('prefill');
+                    Route::post('flows/{processFlow}/rows', [Portal\HazardAnalysisController::class, 'store'])->name('store');
+                });
+
+                Route::put('{hazardAnalysis}', [Portal\HazardAnalysisController::class, 'update'])->middleware('can:records.edit')->name('update');
+                Route::delete('{hazardAnalysis}', [Portal\HazardAnalysisController::class, 'destroy'])->middleware('can:records.delete')->name('destroy');
             });
 
             Route::get('subscription', Portal\SubscriptionController::class)

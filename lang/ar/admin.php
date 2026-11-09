@@ -14,6 +14,7 @@ return [
         'traceability' => 'التتبع والاستدعاء',
         'critical_limits' => 'الحدود الحرجة والحرارة',
         'control_points' => 'نقاط التحكم CCP / OPRP',
+        'hazards' => 'مكتبة المخاطر',
         'iso_center' => 'مركز قيادة ISO 22000',
         'full_files' => 'الملفات الكاملة',
         'client_center' => 'مركز العملاء',
