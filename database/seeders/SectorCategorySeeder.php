@@ -43,7 +43,9 @@ class SectorCategorySeeder extends Seeder
                 'active' => $data['active'],
             ]);
 
-            $category->sectors()->sync($sectorIds->only($data['sectors'])->values());
+            $keys = array_values(array_unique(array_map(SectorSeeder::key(...), $data['sectors'])));
+
+            $category->sectors()->sync($sectorIds->only($keys)->values());
         }
     }
 }

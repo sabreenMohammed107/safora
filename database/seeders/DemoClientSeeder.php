@@ -153,7 +153,7 @@ class DemoClientSeeder extends Seeder
     private function grantSector(string $clientCode, string $sectorKey, SectorSource $source): void
     {
         $client = Client::where('code', $clientCode)->first();
-        $sector = Sector::where('key', $sectorKey)->first();
+        $sector = Sector::where('key', SectorSeeder::key($sectorKey))->first();
 
         if ($client && $sector) {
             $client->extraSectors()->syncWithoutDetaching([$sector->id => ['source' => $source]]);

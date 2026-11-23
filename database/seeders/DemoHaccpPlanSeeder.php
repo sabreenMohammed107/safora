@@ -20,8 +20,8 @@ use App\Models\HazardAnalysis;
 use App\Models\ProcessFlow;
 use App\Models\ProcessStep;
 use App\Models\ProcessStepType;
-use App\Models\ProductDescription;
 use App\Models\Product;
+use App\Models\ProductDescription;
 use App\Services\Haccp\HazardAnalysisService;
 use Illuminate\Database\Seeder;
 
@@ -40,10 +40,10 @@ class DemoHaccpPlanSeeder extends Seeder
 
         $client = Client::query()->where('code', 'CL-1001')->first();
         $branch = $client?->branches()->where('code', 'BR-01')->first();
-        $product = Product::query()->where('code', 'PRD-0428')->first();
+        $product = Product::query()->where('code', 'PRD-0088')->first();
 
         if (! $client || ! $branch || ! $product || ! Hazard::query()->exists()) {
-            $this->command?->warn('DemoHaccpPlanSeeder skipped: demo client, product PRD-0428 or hazard library missing.');
+            $this->command?->warn('DemoHaccpPlanSeeder skipped: demo client, product PRD-0088 or hazard library missing.');
 
             return;
         }

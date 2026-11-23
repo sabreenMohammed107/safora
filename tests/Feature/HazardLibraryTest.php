@@ -86,7 +86,7 @@ class HazardLibraryTest extends TestCase
 
         $pasteurization = HazardAssociation::query()
             ->whereBelongsTo($this->hazard('HZ-B-001'))
-            ->whereBelongsTo($this->sector('Dairy'))
+            ->whereBelongsTo($this->sector('SEC-02'))
             ->whereBelongsTo($this->stepType('pasteurization'), 'stepType')
             ->whereNull('product_id')
             ->sole();
@@ -106,8 +106,8 @@ class HazardLibraryTest extends TestCase
             ->whereIn('hazard_id', Hazard::query()->whereIn('code', array_keys(HazardAssociationImporter::BASELINE))->pluck('id'))
             ->count();
 
-        $this->assertSame(count(HazardAssociationImporter::BASELINE), $baseline($this->sector('Dairy')));
-        $this->assertSame(0, $baseline($this->sector('General Food')), 'General Food is only granted by the inactive retail category.');
+        $this->assertSame(count(HazardAssociationImporter::BASELINE), $baseline($this->sector('SEC-02')));
+        $this->assertSame(0, $baseline($this->sector('SEC-14')), 'SEC-14 (formerly General Food) is only granted by the inactive retail category.');
     }
 
     public function test_running_the_seeder_again_keeps_admin_edits_and_deleted_hazards(): void

@@ -29,6 +29,14 @@
                     <i class="fa-solid fa-gauge-high w-5 text-brand"></i> {{ __('admin.nav.dashboard') }}
                 </a>
 
+                {{-- Each product is a HACCP plan: its own main menu entry. --}}
+                @can('haccp.manage')
+                    <a href="{{ route('admin.reference.products.index') }}" class="nav-link" @if (request()->routeIs('admin.reference.products.*')) aria-current="page" @endif>
+                        <i class="fa-solid fa-boxes-stacked w-5 text-brand"></i> {{ __('reference.nav.products') }}
+                        <span class="ms-auto text-white/30 text-[10px] font-mono">HACCP</span>
+                    </a>
+                @endcan
+
                 <div class="pt-3 mt-2 border-t border-ink-border">
                     @can('haccp.manage')
                         <a href="{{ route('admin.haccp.programs.index') }}" class="nav-link" @if (request()->routeIs('admin.haccp.*')) aria-current="page" @endif>
@@ -58,6 +66,25 @@
                         @endcan
                     </div>
                 </div>
+
+                @can('haccp.manage')
+                    <div class="pt-3 mt-2 border-t border-ink-border">
+                        <p class="px-3 pb-1 text-[10.5px] font-bold text-white/40">{{ __('reference.nav.group') }}</p>
+                        <div class="space-y-0.5 text-[13px]">
+                            @foreach ([
+                                'sectors' => ['sectors', 'fa-sitemap'],
+                                'storage_types' => ['storage-types', 'fa-warehouse'],
+                                'hazards' => ['general-hazards', 'fa-triangle-exclamation'],
+                            ] as $key => [$section, $icon])
+                                @php($current = request()->routeIs('admin.reference.'.$section.'.*'))
+                                <a href="{{ route('admin.reference.'.$section.'.index') }}" @if ($current) aria-current="page" @endif
+                                   @class(['flex items-center gap-2 px-3 py-1.5 rounded-lg transition', 'bg-white/[0.08] text-white' => $current, 'text-white/65 hover:bg-white/[0.06] hover:text-white' => ! $current])>
+                                    <i class="fa-solid {{ $icon }} w-5 text-brand"></i> {{ __('reference.nav.'.$key) }}
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                @endcan
 
                 <div class="pt-3 mt-2 border-t border-ink-border">
                     <span class="nav-link" aria-disabled="true"><i class="fa-solid fa-award w-5"></i> {{ __('admin.nav.iso_center') }} {!! $soon !!}</span>

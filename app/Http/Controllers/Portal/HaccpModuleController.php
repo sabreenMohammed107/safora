@@ -149,7 +149,29 @@ class HaccpModuleController extends Controller
             'branch' => $branch,
             'limit' => $this->forms->limitOf($module, $moduleItem),
             'forms' => $this->forms,
+            'flowSteps' => $this->isFlowDiagram($module, $section) && $request->query('view') !== 'table'
+                ? $this->flowSteps($branch->id, $module, $moduleItem)
+                : null,
         ]);
+    }
+
+    private function isFlowDiagram(HaccpModule $module, string $section): bool
+    {
+        return $module === HaccpModule::Plan && $section === ModuleRecordController::FLOW_SECTION;
+    }
+
+    /**
+     * Every flow step of the plan in this branch, in step order, for the infographic editor.
+     *
+     * @return Collection<int, HaccpRecord>
+     */
+    private function flowSteps(int $branchId, HaccpModule $module, Model $item): Collection
+    {
+        return HaccpRecord::query()
+            ->where('branch_id', $branchId)->where('module', $module)->where('ref_id', $item->getKey())->where('section', ModuleRecordController::FLOW_SECTION)
+            ->get()
+            ->sortBy([fn (HaccpRecord $a, HaccpRecord $b): int => ($a->data['no'] ?? PHP_INT_MAX) <=> ($b->data['no'] ?? PHP_INT_MAX), ['id', 'asc']])
+            ->values();
     }
 
     /**

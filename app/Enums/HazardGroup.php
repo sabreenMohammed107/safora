@@ -36,4 +36,33 @@ enum HazardGroup: string
     {
         return __('hazards.groups.'.$this->value);
     }
+
+    /**
+     * Font Awesome icon of the group, e.g. "fa-bacteria".
+     */
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Biological => 'fa-bacteria',
+            self::Chemical => 'fa-flask',
+            self::Physical => 'fa-shapes',
+            self::Allergen => 'fa-wheat-awn',
+            self::Radiological => 'fa-radiation',
+            self::Halal => 'fa-star-and-crescent',
+        };
+    }
+
+    /**
+     * Tailwind classes for the icon tile / badge of the group.
+     */
+    public function badgeClasses(): string
+    {
+        return match ($this) {
+            self::Biological => 'bg-emerald-soft text-emerald-deep',
+            self::Chemical => 'bg-amber-soft text-amber-deep',
+            self::Physical => 'bg-teal-soft text-teal-deep',
+            self::Allergen => 'bg-rose-soft text-rose-deep',
+            self::Radiological, self::Halal => 'bg-brand-soft text-brand-deep',
+        };
+    }
 }

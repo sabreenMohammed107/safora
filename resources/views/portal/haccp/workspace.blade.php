@@ -1,4 +1,5 @@
 @php
+    use App\Enums\HaccpModule;
     use App\Services\Forms\FormText;
 
     $activeFilter = $filters['filter'] ?? 'all';
@@ -22,7 +23,9 @@
             @endif
         </div>
         @can('records.create')
+            @if ($flowSteps === null)
             <a href="{{ route('portal.haccp.records.create', [$module, $item, $section]) }}" class="btn-primary"><i class="fa-solid fa-plus"></i> {{ __('prp.workspace.add') }}</a>
+            @endif
         @endcan
     </div>
 
@@ -37,9 +40,15 @@
         @endforeach
     </nav>
 
+    @if ($flowSteps !== null)
+        @include('portal.haccp.partials.flow-diagram', ['steps' => $flowSteps])
+    @else
     <section class="card">
         <form method="GET" class="p-3 border-b border-black/5 flex flex-wrap items-center gap-2">
             <h2 class="font-extrabold px-2">{{ $sectionLabel }}</h2>
+            @if ($module === HaccpModule::Plan && $section === 'flow')
+                <a href="{{ route('portal.haccp.show', [$module, $item, $section]) }}" class="btn-ghost text-[12px]"><i class="fa-solid fa-diagram-project"></i> {{ __('modules.flow_diagram.diagram_view') }}</a>
+            @endif
             <div class="inline-flex p-1 rounded-xl bg-canvas" role="tablist" aria-label="{{ __('prp.workspace.records') }}">
                 @foreach (['all', 'incomplete', 'open'] as $filter)
                     <a href="{{ route('portal.haccp.show', [$module, $item, $section, 'filter' => $filter, 'q' => $filters['q'] ?? null]) }}" role="tab" aria-selected="{{ $activeFilter === $filter ? 'true' : 'false' }}"
@@ -92,4 +101,5 @@
         </div>
         @if ($records->hasPages())<div class="px-4 py-3 border-t border-black/5">{{ $records->links() }}</div>@endif
     </section>
+    @endif
 </x-layouts.portal>

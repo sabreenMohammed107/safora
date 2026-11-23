@@ -26,6 +26,7 @@ use App\Services\Haccp\LibrarySchema;
 use App\Services\PortalSession;
 use Database\Seeders\HaccpLibrarySeeder;
 use Database\Seeders\PlanSeeder;
+use Database\Seeders\SectorSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -62,8 +63,9 @@ class BranchModulesTest extends TestCase
         Subscription::factory()->for($this->client)->create(['plan_id' => Plan::where('code', Plan::HACCP)->value('id')]);
         $this->branchUser = ClientUser::factory()->forBranch($this->branchA, ClientRole::createDefaultsFor($this->client)['branch_user'])->create();
 
-        foreach (['Meat/Poultry', 'Dairy'] as $key) {
-            $this->client->extraSectors()->attach(Sector::factory()->create(['key' => $key]), ['source' => SectorSource::Granted]);
+        // The seeded library names prototype sectors; they map to the workbook sectors (SEC-07, SEC-02).
+        foreach (['Meat/Poultry', 'Dairy'] as $legacyKey) {
+            $this->client->extraSectors()->attach(Sector::factory()->create(['key' => SectorSeeder::key($legacyKey)]), ['source' => SectorSource::Granted]);
         }
 
         $this->poultry = HaccpPlanTemplate::where('key', 'poultry')->firstOrFail();
@@ -81,7 +83,7 @@ class BranchModulesTest extends TestCase
      */
     private function chilledPoint(): array
     {
-        $limit = HaccpCriticalLimit::factory()->create(['code' => 'CL-9001']);
+        $limit = HaccpCriticalLimit::factory()->create(['code' => 'CL-9001', 'sector' => SectorSeeder::key('Dairy')]);
         $point = HaccpControlPoint::create([
             'code' => 'CP-9001', 'control_class' => ControlClass::Ccp, 'critical_limit_id' => $limit->id,
             'step' => ['ar' => 'التخزين'], 'monitoring' => [], 'status' => ProgramStatus::Active,
@@ -208,6 +210,39 @@ class BranchModulesTest extends TestCase
         $record = HaccpRecord::latest('id')->first();
         $this->assertSame('draft', $record->status);
         $this->delete(route('portal.haccp.records.destroy', [HaccpModule::ControlPoint, $point, 'monitoring', $record]))->assertForbidden();
+    }
+
+    public function test_the_flow_diagram_is_saved_in_one_go_and_renumbered(): void
+    {
+        $this->asOwnerIn($this->branchA)->post(route('portal.haccp.link', [HaccpModule::Plan, $this->poultry]));
+        $flow = fn () => HaccpRecord::query()->where('branch_id', $this->branchA->id)->where('section', 'flow')->get()->sortBy('data.no')->values();
+        [$first, $second] = [$flow()[0], $flow()[1]];
+
+        $this->get(route('portal.haccp.show', [HaccpModule::Plan, $this->poultry, 'flow']))->assertOk()->assertSee(__('modules.flow_diagram.save'));
+        $this->get(route('portal.haccp.show', [HaccpModule::Plan, $this->poultry, 'flow', 'view' => 'table']))->assertOk()->assertDontSee(__('modules.flow_diagram.save'));
+
+        // Second step renamed and moved first, a new step inserted, every other step removed.
+        $steps = [
+            ['id' => $second->id, 'data' => [...$second->data, 'step' => 'Washing', 'control' => 'CCP']],
+            ['id' => null, 'data' => ['step' => 'Sorting', 'control' => 'PRP']],
+            ['id' => $first->id, 'data' => $first->data],
+        ];
+        $this->put(route('portal.haccp.records.sync', [HaccpModule::Plan, $this->poultry, 'flow']), ['steps' => json_encode($steps)])
+            ->assertRedirect(route('portal.haccp.show', [HaccpModule::Plan, $this->poultry, 'flow']))
+            ->assertSessionHas('status', __('modules.flow_diagram.saved'));
+
+        $saved = $flow();
+        $this->assertSame(['Washing', 'Sorting', $first->data['step']], $saved->pluck('data.step')->all());
+        $this->assertSame([1, 2, 3], $saved->pluck('data.no')->all());
+        $this->assertSame('CCP', $saved[0]->data['control']);
+        $this->assertSame($second->id, $saved[0]->id);
+
+        // Another section's record cannot be pulled into the flow; other modules have no diagram.
+        $product = HaccpRecord::where('branch_id', $this->branchA->id)->where('section', 'product')->first();
+        $this->put(route('portal.haccp.records.sync', [HaccpModule::Plan, $this->poultry, 'flow']), ['steps' => json_encode([['id' => $product->id, 'data' => ['step' => 'x']]])])->assertNotFound();
+        $this->put(route('portal.haccp.records.sync', [HaccpModule::Plan, $this->poultry, 'product']), ['steps' => '[]'])->assertNotFound();
+        $this->put(route('portal.haccp.records.sync', [HaccpModule::Plan, $this->poultry, 'flow']), ['steps' => '{"a":1}'])->assertSessionHasErrors('steps');
+        $this->assertCount(3, $flow());
     }
 
     public function test_inactive_library_rows_are_not_found(): void

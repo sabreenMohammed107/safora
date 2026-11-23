@@ -1,0 +1,3242 @@
+[
+    {
+        "code": "PRD-0001",
+        "batch_code": "WTR",
+        "name_ar": "مياه شرب معبأة",
+        "sector": "SEC-01",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف في نتيجة ميكروبيولوجية أو فشل خطوة معالجة/تعقيم"
+    },
+    {
+        "code": "PRD-0002",
+        "batch_code": "ICE",
+        "name_ar": "ثلج غذائي",
+        "sector": "SEC-01",
+        "activity": "تصنيع وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "نتيجة ميكروبيولوجية غير مطابقة في تشغيلة الثلج"
+    },
+    {
+        "code": "PRD-0003",
+        "batch_code": "JCE",
+        "name_ar": "عصير فواكه",
+        "sector": "SEC-01",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف في البسترة أو سلامة الإغلاق"
+    },
+    {
+        "code": "PRD-0004",
+        "batch_code": "NCT",
+        "name_ar": "نكتار فواكه",
+        "sector": "SEC-01",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف في البسترة أو عدم مطابقة العبوة"
+    },
+    {
+        "code": "PRD-0005",
+        "batch_code": "SFT",
+        "name_ar": "مشروبات غازية",
+        "sector": "SEC-01",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "تلوث تعبئة أو عدم إحكام الغلق"
+    },
+    {
+        "code": "PRD-0006",
+        "batch_code": "ENG",
+        "name_ar": "مشروبات طاقة",
+        "sector": "SEC-01",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خطأ جرعات أو بيان ملصق لمكون حساس"
+    },
+    {
+        "code": "PRD-0007",
+        "batch_code": "SRP",
+        "name_ar": "شراب مركز وسيرب",
+        "sector": "SEC-01",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "تلوث أو جسم غريب/عدم إحكام الإغلاق"
+    },
+    {
+        "code": "PRD-0008",
+        "batch_code": "MLT",
+        "name_ar": "مشروب شعير غير كحولي",
+        "sector": "SEC-01",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف في المعالجة الحرارية أو سلامة العبوة"
+    },
+    {
+        "code": "PRD-0009",
+        "batch_code": "RDC",
+        "name_ar": "قهوة جاهزة للشرب",
+        "sector": "SEC-01",
+        "activity": "تصنيع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف حراري أو بيان حساسية غير مكتمل عند وجود الحليب"
+    },
+    {
+        "code": "PRD-0010",
+        "batch_code": "ICT",
+        "name_ar": "شاي مثلج جاهز للشرب",
+        "sector": "SEC-01",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف في المعالجة الحرارية أو سلامة الإغلاق"
+    },
+    {
+        "code": "PRD-0011",
+        "batch_code": "PMK",
+        "name_ar": "حليب مبستر",
+        "sector": "SEC-02",
+        "activity": "تصنيع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف في البسترة أو سلسلة التبريد"
+    },
+    {
+        "code": "PRD-0012",
+        "batch_code": "UHT",
+        "name_ar": "حليب UHT",
+        "sector": "SEC-02",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف في التعقيم التجاري أو سلامة العبوة"
+    },
+    {
+        "code": "PRD-0013",
+        "batch_code": "YGT",
+        "name_ar": "لبن وزبادي",
+        "sector": "SEC-02",
+        "activity": "تصنيع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف سلسلة التبريد أو نتيجة ميكروبيولوجية غير مطابقة"
+    },
+    {
+        "code": "PRD-0014",
+        "batch_code": "WCH",
+        "name_ar": "جبن أبيض",
+        "sector": "SEC-02",
+        "activity": "تصنيع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "نتيجة ميكروبيولوجية غير مطابقة أو تلوث بعد المعالجة"
+    },
+    {
+        "code": "PRD-0015",
+        "batch_code": "PCH",
+        "name_ar": "جبن مطبوخ",
+        "sector": "SEC-02",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "بيان حساسية غير مكتمل أو عدم إحكام العبوة"
+    },
+    {
+        "code": "PRD-0016",
+        "batch_code": "CRM",
+        "name_ar": "قشطة وكريمة",
+        "sector": "SEC-02",
+        "activity": "تصنيع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف حراري أو سلسلة التبريد"
+    },
+    {
+        "code": "PRD-0017",
+        "batch_code": "BTR",
+        "name_ar": "زبدة",
+        "sector": "SEC-02",
+        "activity": "تصنيع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "تلوث أو جسم غريب أثناء التعبئة"
+    },
+    {
+        "code": "PRD-0018",
+        "batch_code": "GHE",
+        "name_ar": "سمن",
+        "sector": "SEC-02",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "تلوث تعبئة أو عدم إحكام الغلق"
+    },
+    {
+        "code": "PRD-0019",
+        "batch_code": "ICR",
+        "name_ar": "آيس كريم",
+        "sector": "SEC-02",
+        "activity": "تصنيع وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "بيان حساسية غير واضح أو انقطاع سلسلة التجميد"
+    },
+    {
+        "code": "PRD-0020",
+        "batch_code": "DSS",
+        "name_ar": "مهلبية وحلوى لبنية",
+        "sector": "SEC-02",
+        "activity": "تصنيع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف حراري أو سلسلة التبريد"
+    },
+    {
+        "code": "PRD-0021",
+        "batch_code": "TAH",
+        "name_ar": "طحينة",
+        "sector": "SEC-04",
+        "activity": "تعبئة فقط",
+        "storage": "UNSPECIFIED",
+        "recall_example": "عدم وضوح بيان مسبب الحساسية – السمسم – أو عدم مطابقة تشغيلة المورد"
+    },
+    {
+        "code": "PRD-0022",
+        "batch_code": "HLW",
+        "name_ar": "حلاوة طحينية",
+        "sector": "SEC-04",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "بيان حساسية غير مكتمل أو تلوث مكون إضافي"
+    },
+    {
+        "code": "PRD-0023",
+        "batch_code": "ZAT",
+        "name_ar": "زعتر",
+        "sector": "SEC-04",
+        "activity": "تعبئة فقط",
+        "storage": "UNSPECIFIED",
+        "recall_example": "عدم تطابق بيان المكونات/الحساسية مع مواصفة المورد"
+    },
+    {
+        "code": "PRD-0024",
+        "batch_code": "SPC",
+        "name_ar": "بهارات وتوابل",
+        "sector": "SEC-04",
+        "activity": "تنظيف/خلط وتعبئة",
+        "storage": "DRY",
+        "recall_example": "نتيجة ميكروبيولوجية غير مطابقة في مادة خام/تشغيلة"
+    },
+    {
+        "code": "PRD-0025",
+        "batch_code": "FLR",
+        "name_ar": "دقيق",
+        "sector": "SEC-04",
+        "activity": "طحن وتعبئة",
+        "storage": "DRY",
+        "recall_example": "جسم غريب أو عدم مطابقة مادة خام"
+    },
+    {
+        "code": "PRD-0026",
+        "batch_code": "SMD",
+        "name_ar": "سميد",
+        "sector": "SEC-04",
+        "activity": "طحن وتعبئة",
+        "storage": "DRY",
+        "recall_example": "تلوث آفات/جسم غريب"
+    },
+    {
+        "code": "PRD-0027",
+        "batch_code": "RIC",
+        "name_ar": "أرز",
+        "sector": "SEC-04",
+        "activity": "تنظيف/فرز وتعبئة",
+        "storage": "DRY",
+        "recall_example": "جسم غريب أو إصابة آفات في تشغيلة"
+    },
+    {
+        "code": "PRD-0028",
+        "batch_code": "PST",
+        "name_ar": "مكرونة",
+        "sector": "SEC-04",
+        "activity": "تصنيع وتجفيف وتعبئة",
+        "storage": "DRY",
+        "recall_example": "عدم مطابقة التجفيف أو بيان مكونات/حساسية"
+    },
+    {
+        "code": "PRD-0029",
+        "batch_code": "PLS",
+        "name_ar": "بقوليات جافة",
+        "sector": "SEC-04",
+        "activity": "تنظيف/فرز وتعبئة",
+        "storage": "DRY",
+        "recall_example": "جسم غريب أو إصابة آفات"
+    },
+    {
+        "code": "PRD-0030",
+        "batch_code": "CER",
+        "name_ar": "حبوب إفطار",
+        "sector": "SEC-04",
+        "activity": "تصنيع وتعبئة",
+        "storage": "DRY",
+        "recall_example": "بيان حساسية غير مكتمل أو عدم مطابقة مكون"
+    },
+    {
+        "code": "PRD-0031",
+        "batch_code": "BRD",
+        "name_ar": "خبز",
+        "sector": "SEC-05",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "بيان حساسية غير مكتمل أو تلوث بعد الخَبز"
+    },
+    {
+        "code": "PRD-0032",
+        "batch_code": "CAK",
+        "name_ar": "كيك",
+        "sector": "SEC-05",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "بيان حساسية غير مكتمل أو تلوث بعد الخَبز"
+    },
+    {
+        "code": "PRD-0033",
+        "batch_code": "BSC",
+        "name_ar": "بسكويت",
+        "sector": "SEC-05",
+        "activity": "تصنيع وتعبئة",
+        "storage": "DRY",
+        "recall_example": "بيان حساسية غير مكتمل أو جسم غريب"
+    },
+    {
+        "code": "PRD-0034",
+        "batch_code": "PAS",
+        "name_ar": "كرواسون ومعجنات",
+        "sector": "SEC-05",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "بيان حساسية أو انحراف تخزين للحشوات الحساسة"
+    },
+    {
+        "code": "PRD-0035",
+        "batch_code": "CHP",
+        "name_ar": "رقائق بطاطس",
+        "sector": "SEC-05",
+        "activity": "تصنيع وتعبئة",
+        "storage": "DRY",
+        "recall_example": "بيان حساسية غير معلن في التتبيلة أو جسم غريب"
+    },
+    {
+        "code": "PRD-0036",
+        "batch_code": "CRN",
+        "name_ar": "مقرمشات ذرة",
+        "sector": "SEC-05",
+        "activity": "تصنيع وتعبئة",
+        "storage": "DRY",
+        "recall_example": "بيان حساسية غير مكتمل في النكهة أو جسم غريب"
+    },
+    {
+        "code": "PRD-0037",
+        "batch_code": "NUT",
+        "name_ar": "مكسرات",
+        "sector": "SEC-05",
+        "activity": "تحميص/تعبئة",
+        "storage": "DRY",
+        "recall_example": "عدم مطابقة نتيجة فحص مادة خام أو خطأ حساسية"
+    },
+    {
+        "code": "PRD-0038",
+        "batch_code": "SED",
+        "name_ar": "بذور محمصة",
+        "sector": "SEC-05",
+        "activity": "تحميص/تعبئة",
+        "storage": "DRY",
+        "recall_example": "نتيجة ميكروبيولوجية غير مطابقة أو جسم غريب"
+    },
+    {
+        "code": "PRD-0039",
+        "batch_code": "CHO",
+        "name_ar": "شوكولاتة",
+        "sector": "SEC-05",
+        "activity": "تصنيع وتعبئة",
+        "storage": "AMBIENT_CONTROLLED",
+        "recall_example": "بيان حساسية غير معلن لمكسرات/حليب أو اختلاط تشغيلة"
+    },
+    {
+        "code": "PRD-0040",
+        "batch_code": "CND",
+        "name_ar": "حلوى سكرية",
+        "sector": "SEC-05",
+        "activity": "تصنيع وتعبئة",
+        "storage": "DRY",
+        "recall_example": "جسم غريب أو عدم مطابقة مادة ملونة/منكهة"
+    },
+    {
+        "code": "PRD-0041",
+        "batch_code": "TPA",
+        "name_ar": "معجون طماطم",
+        "sector": "SEC-10",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انتفاخ/خلل إحكام العبوة أو انحراف المعالجة الحرارية"
+    },
+    {
+        "code": "PRD-0042",
+        "batch_code": "KTP",
+        "name_ar": "كاتشب",
+        "sector": "SEC-10",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "تلوث أو جسم غريب/عدم إحكام الغلق"
+    },
+    {
+        "code": "PRD-0043",
+        "batch_code": "MYN",
+        "name_ar": "مايونيز",
+        "sector": "SEC-10",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "عدم مطابقة مادة البيض أو انحراف العملية/الحفظ"
+    },
+    {
+        "code": "PRD-0044",
+        "batch_code": "SCE",
+        "name_ar": "صلصات وتتبيلات",
+        "sector": "SEC-10",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "بيان حساسية غير مكتمل أو تلوث تعبئة"
+    },
+    {
+        "code": "PRD-0045",
+        "batch_code": "VNG",
+        "name_ar": "خل",
+        "sector": "SEC-10",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "تلوث تعبئة أو عدم إحكام الغلق"
+    },
+    {
+        "code": "PRD-0046",
+        "batch_code": "PCK",
+        "name_ar": "مخللات",
+        "sector": "SEC-10",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انتفاخ أو تسريب العبوة/انحراف العملية"
+    },
+    {
+        "code": "PRD-0047",
+        "batch_code": "JAM",
+        "name_ar": "مربى",
+        "sector": "SEC-10",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "كسر زجاج/جسم غريب أو خلل الغلق"
+    },
+    {
+        "code": "PRD-0048",
+        "batch_code": "HNY",
+        "name_ar": "عسل",
+        "sector": "SEC-10",
+        "activity": "تعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "كسر عبوة/جسم غريب أو عدم مطابقة تشغيلة المورد"
+    },
+    {
+        "code": "PRD-0049",
+        "batch_code": "CVG",
+        "name_ar": "خضروات معلبة",
+        "sector": "SEC-10",
+        "activity": "تصنيع وتعليب",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خلل إحكام العلبة أو انحراف المعالجة الحرارية"
+    },
+    {
+        "code": "PRD-0050",
+        "batch_code": "CBN",
+        "name_ar": "بقوليات معلبة",
+        "sector": "SEC-10",
+        "activity": "تصنيع وتعليب",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خلل إحكام العلبة أو انحراف المعالجة الحرارية"
+    },
+    {
+        "code": "PRD-0051",
+        "batch_code": "TUN",
+        "name_ar": "تونة معلبة",
+        "sector": "SEC-07",
+        "activity": "تصنيع وتعليب",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خلل إحكام العلبة أو عدم مطابقة تشغيلة المادة الخام"
+    },
+    {
+        "code": "PRD-0052",
+        "batch_code": "PMT",
+        "name_ar": "لحوم مصنعة",
+        "sector": "SEC-07",
+        "activity": "تصنيع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "نتيجة ميكروبيولوجية غير مطابقة أو انقطاع تبريد"
+    },
+    {
+        "code": "PRD-0053",
+        "batch_code": "FCH",
+        "name_ar": "دواجن مجمدة",
+        "sector": "SEC-07",
+        "activity": "تجهيز وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "انقطاع سلسلة التجميد أو عدم مطابقة تشغيلة"
+    },
+    {
+        "code": "PRD-0054",
+        "batch_code": "FMT",
+        "name_ar": "لحوم مجمدة",
+        "sector": "SEC-07",
+        "activity": "تجهيز وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "انقطاع سلسلة التجميد أو اختلاط التشغيلة"
+    },
+    {
+        "code": "PRD-0055",
+        "batch_code": "FFS",
+        "name_ar": "أسماك مجمدة",
+        "sector": "SEC-07",
+        "activity": "تجهيز وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "انقطاع سلسلة التجميد أو عدم مطابقة المادة الخام"
+    },
+    {
+        "code": "PRD-0056",
+        "batch_code": "SFD",
+        "name_ar": "مأكولات بحرية مجمدة",
+        "sector": "SEC-07",
+        "activity": "تجهيز وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "انقطاع سلسلة التجميد أو خطأ بيان الحساسية"
+    },
+    {
+        "code": "PRD-0057",
+        "batch_code": "FVG",
+        "name_ar": "خضروات مجمدة",
+        "sector": "SEC-07",
+        "activity": "تجهيز وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "نتيجة ميكروبيولوجية غير مطابقة أو انقطاع تجميد"
+    },
+    {
+        "code": "PRD-0058",
+        "batch_code": "FFR",
+        "name_ar": "بطاطس نصف مقلية مجمدة",
+        "sector": "SEC-07",
+        "activity": "تصنيع وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "جسم غريب أو انقطاع سلسلة التجميد"
+    },
+    {
+        "code": "PRD-0059",
+        "batch_code": "FRM",
+        "name_ar": "وجبات جاهزة مجمدة",
+        "sector": "SEC-07",
+        "activity": "تصنيع وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "خطأ بيان الحساسية أو انقطاع سلسلة التجميد"
+    },
+    {
+        "code": "PRD-0060",
+        "batch_code": "OIL",
+        "name_ar": "زيوت نباتية",
+        "sector": "SEC-12",
+        "activity": "تكرير/خلط وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "تلوث تعبئة أو جسم غريب/عدم مطابقة تشغيلة"
+    },
+    {
+        "code": "PRD-0061",
+        "batch_code": "DTE",
+        "name_ar": "تمور",
+        "sector": "SEC-15",
+        "activity": "فرز وتعبئة",
+        "storage": "AMBIENT_CONTROLLED",
+        "recall_example": "إصابة آفات أو جسم غريب/عدم مطابقة التشغيلة"
+    },
+    {
+        "code": "PRD-0062",
+        "batch_code": "DTP",
+        "name_ar": "معجون تمر",
+        "sector": "SEC-15",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "جسم غريب أو تلوث أثناء الطحن/التعبئة"
+    },
+    {
+        "code": "PRD-0063",
+        "batch_code": "COF",
+        "name_ar": "قهوة محمصة ومطحونة",
+        "sector": "SEC-15",
+        "activity": "تحميص وطحن وتعبئة",
+        "storage": "DRY",
+        "recall_example": "جسم غريب أو اختلاط تشغيلة/عبوة غير محكمة"
+    },
+    {
+        "code": "PRD-0064",
+        "batch_code": "TEA",
+        "name_ar": "شاي وأعشاب",
+        "sector": "SEC-15",
+        "activity": "فرز/خلط وتعبئة",
+        "storage": "DRY",
+        "recall_example": "جسم غريب أو عدم مطابقة تشغيلة مادة خام"
+    },
+    {
+        "code": "PRD-0065",
+        "batch_code": "PWD",
+        "name_ar": "بودرة مشروبات",
+        "sector": "SEC-15",
+        "activity": "خلط وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ جرعات أو بيان مكونات/حساسية"
+    },
+    {
+        "code": "PRD-0066",
+        "batch_code": "NDL",
+        "name_ar": "نودلز سريعة التحضير",
+        "sector": "SEC-15",
+        "activity": "تصنيع وتجفيف وتعبئة",
+        "storage": "DRY",
+        "recall_example": "بيان حساسية غير مكتمل في التتبيلة أو جسم غريب"
+    },
+    {
+        "code": "PRD-0067",
+        "batch_code": "HMS",
+        "name_ar": "حمص جاهز",
+        "sector": "SEC-11",
+        "activity": "تصنيع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف سلسلة التبريد أو نتيجة ميكروبيولوجية غير مطابقة"
+    },
+    {
+        "code": "PRD-0068",
+        "batch_code": "SAL",
+        "name_ar": "سلطات جاهزة",
+        "sector": "SEC-11",
+        "activity": "تجهيز وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "نتيجة ميكروبيولوجية غير مطابقة أو انقطاع تبريد"
+    },
+    {
+        "code": "PRD-0069",
+        "batch_code": "CRM",
+        "name_ar": "وجبات جاهزة مبردة",
+        "sector": "SEC-11",
+        "activity": "طبخ/تبريد وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف التبريد أو خطأ بيان الحساسية"
+    },
+    {
+        "code": "PRD-0070",
+        "batch_code": "LEG",
+        "name_ar": "بيض سائل مبستر",
+        "sector": "SEC-11",
+        "activity": "بسترة وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف البسترة أو سلسلة التبريد"
+    },
+    {
+        "code": "PRD-0071",
+        "batch_code": "MRG",
+        "name_ar": "مارجرين",
+        "sector": "SEC-12",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "بيان حساسية غير مكتمل أو تلوث تعبئة"
+    },
+    {
+        "code": "PRD-0072",
+        "batch_code": "FBK",
+        "name_ar": "منتجات مخبوزة مجمدة",
+        "sector": "SEC-05",
+        "activity": "تصنيع وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "انقطاع سلسلة التجميد أو خطأ بيان الحساسية"
+    },
+    {
+        "code": "PRD-0073",
+        "batch_code": "LBN",
+        "name_ar": "لبنة",
+        "sector": "SEC-02",
+        "activity": "تصنيع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف سلسلة التبريد أو نتيجة ميكروبيولوجية غير مطابقة"
+    },
+    {
+        "code": "PRD-0074",
+        "batch_code": "MPW",
+        "name_ar": "مسحوق حليب",
+        "sector": "SEC-02",
+        "activity": "تجفيف وتعبئة",
+        "storage": "DRY",
+        "recall_example": "رطوبة مرتفعة أو تلوث/عدم مطابقة تشغيلة"
+    },
+    {
+        "code": "PRD-0075",
+        "batch_code": "EVM",
+        "name_ar": "حليب مبخر",
+        "sector": "SEC-02",
+        "activity": "تصنيع وتعقيم وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف المعالجة الحرارية أو خلل إحكام العبوة"
+    },
+    {
+        "code": "PRD-0076",
+        "batch_code": "SCM",
+        "name_ar": "حليب مكثف محلى",
+        "sector": "SEC-02",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خلل إحكام العبوة أو تلوث بعد المعالجة"
+    },
+    {
+        "code": "PRD-0077",
+        "batch_code": "FLM",
+        "name_ar": "حليب منكه",
+        "sector": "SEC-02",
+        "activity": "تصنيع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف البسترة أو بيان حساسية غير مكتمل"
+    },
+    {
+        "code": "PRD-0078",
+        "batch_code": "DRY",
+        "name_ar": "لبن شرب منكه",
+        "sector": "SEC-02",
+        "activity": "تصنيع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف سلسلة التبريد أو عدم مطابقة ميكروبيولوجية"
+    },
+    {
+        "code": "PRD-0079",
+        "batch_code": "WHY",
+        "name_ar": "مسحوق شرش الحليب",
+        "sector": "SEC-14",
+        "activity": "تجفيف وتعبئة",
+        "storage": "DRY",
+        "recall_example": "رطوبة/تلوث أو بيان حساسية غير صحيح"
+    },
+    {
+        "code": "PRD-0080",
+        "batch_code": "MOZ",
+        "name_ar": "جبن موزاريلا",
+        "sector": "SEC-02",
+        "activity": "تصنيع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "نتيجة ميكروبيولوجية غير مطابقة أو انحراف تبريد"
+    },
+    {
+        "code": "PRD-0081",
+        "batch_code": "CRH",
+        "name_ar": "جبن كريمي",
+        "sector": "SEC-02",
+        "activity": "تصنيع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف سلسلة التبريد أو تلوث بعد المعالجة"
+    },
+    {
+        "code": "PRD-0082",
+        "batch_code": "SOY",
+        "name_ar": "مشروب صويا",
+        "sector": "SEC-17",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "بيان حساسية غير مكتمل أو انحراف المعالجة الحرارية"
+    },
+    {
+        "code": "PRD-0083",
+        "batch_code": "OAT",
+        "name_ar": "مشروب شوفان",
+        "sector": "SEC-17",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "تلوث أو عدم تطابق بيان المكونات/الحساسية"
+    },
+    {
+        "code": "PRD-0084",
+        "batch_code": "ALM",
+        "name_ar": "مشروب لوز",
+        "sector": "SEC-17",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خطأ بيان الحساسية أو انحراف المعالجة الحرارية"
+    },
+    {
+        "code": "PRD-0085",
+        "batch_code": "COC",
+        "name_ar": "مشروب جوز الهند",
+        "sector": "SEC-17",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "تلوث أو خلل إحكام العبوة"
+    },
+    {
+        "code": "PRD-0086",
+        "batch_code": "IBC",
+        "name_ar": "حبوب أطفال",
+        "sector": "SEC-16",
+        "activity": "تصنيع وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ جرعات أو عدم مطابقة ميكروبيولوجية/ملصق"
+    },
+    {
+        "code": "PRD-0087",
+        "batch_code": "BFP",
+        "name_ar": "بيوريه فواكه للأطفال",
+        "sector": "SEC-16",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف المعالجة الحرارية أو عدم إحكام العبوة"
+    },
+    {
+        "code": "PRD-0088",
+        "batch_code": "IFM",
+        "name_ar": "تركيبة غذاء رضع",
+        "sector": "SEC-16",
+        "activity": "تصنيع وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ جرعات أو عدم مطابقة ميكروبيولوجية أو ملصق"
+    },
+    {
+        "code": "PRD-0089",
+        "batch_code": "FPR",
+        "name_ar": "بيوريه فواكه صناعي",
+        "sector": "SEC-09",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف المعالجة الحرارية أو تلوث تعبئة"
+    },
+    {
+        "code": "PRD-0090",
+        "batch_code": "FFT",
+        "name_ar": "فواكه مجمدة",
+        "sector": "SEC-09",
+        "activity": "تجهيز وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "انقطاع سلسلة التجميد أو نتيجة ميكروبيولوجية غير مطابقة"
+    },
+    {
+        "code": "PRD-0091",
+        "batch_code": "DFR",
+        "name_ar": "فواكه مجففة",
+        "sector": "SEC-09",
+        "activity": "تجفيف وتعبئة",
+        "storage": "DRY",
+        "recall_example": "رطوبة مرتفعة أو إصابة آفات/تلوث"
+    },
+    {
+        "code": "PRD-0092",
+        "batch_code": "RSN",
+        "name_ar": "زبيب",
+        "sector": "SEC-09",
+        "activity": "تنظيف وتعبئة",
+        "storage": "DRY",
+        "recall_example": "جسم غريب أو إصابة آفات/عدم مطابقة تشغيلة"
+    },
+    {
+        "code": "PRD-0093",
+        "batch_code": "DVG",
+        "name_ar": "خضروات مجففة",
+        "sector": "SEC-09",
+        "activity": "تجفيف وتعبئة",
+        "storage": "DRY",
+        "recall_example": "رطوبة أو تلوث/جسم غريب"
+    },
+    {
+        "code": "PRD-0094",
+        "batch_code": "CFR",
+        "name_ar": "فواكه معلبة",
+        "sector": "SEC-09",
+        "activity": "تصنيع وتعليب",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خلل إحكام العبوة أو انحراف المعالجة الحرارية"
+    },
+    {
+        "code": "PRD-0095",
+        "batch_code": "CFH",
+        "name_ar": "أسماك معلبة متنوعة",
+        "sector": "SEC-08",
+        "activity": "تصنيع وتعليب",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خلل إحكام العلبة أو عدم مطابقة تشغيلة الخام"
+    },
+    {
+        "code": "PRD-0096",
+        "batch_code": "SMF",
+        "name_ar": "أسماك مدخنة",
+        "sector": "SEC-08",
+        "activity": "تمليح/تدخين وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف في التدخين/التبريد أو نتيجة ميكروبيولوجية"
+    },
+    {
+        "code": "PRD-0097",
+        "batch_code": "FSF",
+        "name_ar": "أصابع سمك مجمدة",
+        "sector": "SEC-08",
+        "activity": "تصنيع وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "خطأ بيان الحساسية أو انقطاع سلسلة التجميد"
+    },
+    {
+        "code": "PRD-0098",
+        "batch_code": "BFB",
+        "name_ar": "برجر لحم مجمد",
+        "sector": "SEC-07",
+        "activity": "تشكيل وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "انقطاع سلسلة التجميد أو عدم مطابقة ميكروبيولوجية"
+    },
+    {
+        "code": "PRD-0099",
+        "batch_code": "NGT",
+        "name_ar": "ناجتس دجاج",
+        "sector": "SEC-07",
+        "activity": "تصنيع وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "خطأ بيان الحساسية أو انقطاع التجميد"
+    },
+    {
+        "code": "PRD-0100",
+        "batch_code": "SAU",
+        "name_ar": "نقانق",
+        "sector": "SEC-07",
+        "activity": "تصنيع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "نتيجة ميكروبيولوجية غير مطابقة أو انقطاع تبريد"
+    },
+    {
+        "code": "PRD-0101",
+        "batch_code": "DMT",
+        "name_ar": "مرتديلا ولحوم باردة",
+        "sector": "SEC-07",
+        "activity": "تصنيع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "تلوث بعد المعالجة أو انقطاع سلسلة التبريد"
+    },
+    {
+        "code": "PRD-0102",
+        "batch_code": "MTB",
+        "name_ar": "كرات لحم مجمدة",
+        "sector": "SEC-07",
+        "activity": "تشكيل وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "انقطاع سلسلة التجميد أو خطأ ملصق"
+    },
+    {
+        "code": "PRD-0103",
+        "batch_code": "FPZ",
+        "name_ar": "بيتزا مجمدة",
+        "sector": "SEC-05",
+        "activity": "تصنيع وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "خطأ بيان الحساسية أو انقطاع سلسلة التجميد"
+    },
+    {
+        "code": "PRD-0104",
+        "batch_code": "PZB",
+        "name_ar": "قاعدة بيتزا",
+        "sector": "SEC-05",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "بيان حساسية غير مكتمل أو تلوث بعد الخَبز"
+    },
+    {
+        "code": "PRD-0105",
+        "batch_code": "TRT",
+        "name_ar": "تورتيلا وخبز مسطح",
+        "sector": "SEC-05",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "بيان حساسية غير مكتمل أو نمو عفن قبل نهاية الصلاحية"
+    },
+    {
+        "code": "PRD-0106",
+        "batch_code": "BCR",
+        "name_ar": "بقسماط",
+        "sector": "SEC-05",
+        "activity": "تصنيع وتجفيف وتعبئة",
+        "storage": "DRY",
+        "recall_example": "رطوبة مرتفعة أو جسم غريب"
+    },
+    {
+        "code": "PRD-0107",
+        "batch_code": "ISP",
+        "name_ar": "شوربة فورية مسحوق",
+        "sector": "SEC-11",
+        "activity": "خلط وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ جرعات أو بيان حساسية غير مكتمل"
+    },
+    {
+        "code": "PRD-0108",
+        "batch_code": "BLC",
+        "name_ar": "مكعبات مرق",
+        "sector": "SEC-11",
+        "activity": "خلط وتشكيل وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ جرعات أو مكون/حساسية غير معلنة"
+    },
+    {
+        "code": "PRD-0109",
+        "batch_code": "PBT",
+        "name_ar": "زبدة فول سوداني",
+        "sector": "SEC-06",
+        "activity": "تحميص/طحن وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خطأ بيان الحساسية أو عدم مطابقة مادة خام"
+    },
+    {
+        "code": "PRD-0110",
+        "batch_code": "NBT",
+        "name_ar": "زبدة مكسرات مشكلة",
+        "sector": "SEC-06",
+        "activity": "تحميص/طحن وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خطأ بيان مسببات الحساسية أو اختلاط تشغيلات"
+    },
+    {
+        "code": "PRD-0111",
+        "batch_code": "CCP",
+        "name_ar": "مسحوق كاكاو",
+        "sector": "SEC-14",
+        "activity": "طحن/غربلة وتعبئة",
+        "storage": "DRY",
+        "recall_example": "جسم غريب أو تلوث/رطوبة"
+    },
+    {
+        "code": "PRD-0112",
+        "batch_code": "CST",
+        "name_ar": "نشا ذرة",
+        "sector": "SEC-14",
+        "activity": "طحن/فصل وتعبئة",
+        "storage": "DRY",
+        "recall_example": "جسم غريب أو رطوبة/تلوث"
+    },
+    {
+        "code": "PRD-0113",
+        "batch_code": "BKP",
+        "name_ar": "بيكنج باودر",
+        "sector": "SEC-14",
+        "activity": "خلط وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ جرعات أو اختلاط مواد خام"
+    },
+    {
+        "code": "PRD-0114",
+        "batch_code": "YET",
+        "name_ar": "خميرة جافة",
+        "sector": "SEC-14",
+        "activity": "تجفيف وتعبئة",
+        "storage": "DRY",
+        "recall_example": "فقد نشاط/رطوبة أو تلوث تشغيلة"
+    },
+    {
+        "code": "PRD-0115",
+        "batch_code": "SGR",
+        "name_ar": "سكر أبيض",
+        "sector": "SEC-06",
+        "activity": "تكرير/تعبئة",
+        "storage": "DRY",
+        "recall_example": "جسم غريب أو تلوث أثناء التعبئة"
+    },
+    {
+        "code": "PRD-0116",
+        "batch_code": "SLT",
+        "name_ar": "ملح غذائي",
+        "sector": "SEC-06",
+        "activity": "تنقية/تعبئة",
+        "storage": "DRY",
+        "recall_example": "جسم غريب أو عدم مطابقة مادة خام/إضافة"
+    },
+    {
+        "code": "PRD-0117",
+        "batch_code": "BAR",
+        "name_ar": "ألواح غذائية وبروتين بار",
+        "sector": "SEC-14",
+        "activity": "خلط/تشكيل وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ بيان الحساسية أو عدم تطابق المكونات"
+    },
+    {
+        "code": "PRD-0118",
+        "batch_code": "PRP",
+        "name_ar": "مسحوق بروتين غذائي",
+        "sector": "SEC-14",
+        "activity": "خلط وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ جرعات أو تلوث تبادلي للحساسية"
+    },
+    {
+        "code": "PRD-0119",
+        "batch_code": "MRP",
+        "name_ar": "بديل وجبة مسحوق",
+        "sector": "SEC-14",
+        "activity": "خلط وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ جرعات أو عدم مطابقة الملصق الغذائي"
+    },
+    {
+        "code": "PRD-0120",
+        "batch_code": "MSH",
+        "name_ar": "مارشميلو",
+        "sector": "SEC-06",
+        "activity": "تصنيع وتعبئة",
+        "storage": "DRY",
+        "recall_example": "عدم تطابق مكونات/مصدر الجيلاتين أو تلوث"
+    },
+    {
+        "code": "PRD-0121",
+        "batch_code": "FET",
+        "name_ar": "جبن فيتا",
+        "sector": "SEC-02",
+        "activity": "تصنيع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "نتيجة ميكروبيولوجية غير مطابقة أو انحراف سلسلة التبريد"
+    },
+    {
+        "code": "PRD-0122",
+        "batch_code": "HAL",
+        "name_ar": "جبن حلوم",
+        "sector": "SEC-02",
+        "activity": "تصنيع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "تلوث بعد المعالجة أو انحراف سلسلة التبريد"
+    },
+    {
+        "code": "PRD-0123",
+        "batch_code": "CHD",
+        "name_ar": "جبن شيدر",
+        "sector": "SEC-02",
+        "activity": "تصنيع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "نتيجة ميكروبيولوجية غير مطابقة أو تلوث بعد التعبئة"
+    },
+    {
+        "code": "PRD-0124",
+        "batch_code": "KSH",
+        "name_ar": "جبن قشقوان",
+        "sector": "SEC-02",
+        "activity": "تصنيع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف نضج/تبريد أو تلوث بعد المعالجة"
+    },
+    {
+        "code": "PRD-0125",
+        "batch_code": "GRS",
+        "name_ar": "جبن مبشور",
+        "sector": "SEC-02",
+        "activity": "تقطيع/بشر وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "تلوث بعد الفتح/البشر أو انقطاع سلسلة التبريد"
+    },
+    {
+        "code": "PRD-0126",
+        "batch_code": "SLC",
+        "name_ar": "شرائح جبن",
+        "sector": "SEC-02",
+        "activity": "تقطيع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "تلوث بعد التقطيع أو خلل العبوة"
+    },
+    {
+        "code": "PRD-0127",
+        "batch_code": "SPD",
+        "name_ar": "جبن قابل للدهن",
+        "sector": "SEC-02",
+        "activity": "تصنيع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "بيان حساسية غير مكتمل أو انحراف تبريد"
+    },
+    {
+        "code": "PRD-0128",
+        "batch_code": "KEF",
+        "name_ar": "كفير",
+        "sector": "SEC-02",
+        "activity": "تخمير وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف التخمير أو سلسلة التبريد"
+    },
+    {
+        "code": "PRD-0129",
+        "batch_code": "MUS",
+        "name_ar": "خردل",
+        "sector": "SEC-10",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خطأ بيان الحساسية أو تلوث تعبئة"
+    },
+    {
+        "code": "PRD-0130",
+        "batch_code": "HOT",
+        "name_ar": "صلصة حارة",
+        "sector": "SEC-10",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف pH أو خلل إحكام العبوة"
+    },
+    {
+        "code": "PRD-0131",
+        "batch_code": "BBQ",
+        "name_ar": "صلصة باربكيو",
+        "sector": "SEC-10",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "تلوث تعبئة أو عدم إحكام الغلق"
+    },
+    {
+        "code": "PRD-0132",
+        "batch_code": "SYS",
+        "name_ar": "صلصة صويا",
+        "sector": "SEC-10",
+        "activity": "تخمير/خلط وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خطأ بيان الحساسية أو تلوث/انحراف العملية"
+    },
+    {
+        "code": "PRD-0133",
+        "batch_code": "PSA",
+        "name_ar": "صلصة باستا",
+        "sector": "SEC-10",
+        "activity": "طبخ وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف المعالجة الحرارية أو خلل الإغلاق"
+    },
+    {
+        "code": "PRD-0134",
+        "batch_code": "PZS",
+        "name_ar": "صلصة بيتزا",
+        "sector": "SEC-10",
+        "activity": "طبخ وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف المعالجة الحرارية أو تلوث بعد الطبخ"
+    },
+    {
+        "code": "PRD-0135",
+        "batch_code": "SLS",
+        "name_ar": "سالسا",
+        "sector": "SEC-10",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف pH أو خلل إحكام العبوة"
+    },
+    {
+        "code": "PRD-0136",
+        "batch_code": "POM",
+        "name_ar": "دبس رمان",
+        "sector": "SEC-10",
+        "activity": "تركيز وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "تلوث تعبئة أو خطأ تركيز/ملصق"
+    },
+    {
+        "code": "PRD-0137",
+        "batch_code": "DTS",
+        "name_ar": "دبس تمر",
+        "sector": "SEC-06",
+        "activity": "استخلاص/تركيز وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "تلوث بعد التركيز أو عدم إحكام العبوة"
+    },
+    {
+        "code": "PRD-0138",
+        "batch_code": "GRM",
+        "name_ar": "دبس عنب",
+        "sector": "SEC-06",
+        "activity": "استخلاص/تركيز وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "تلوث تعبئة أو خلل الغلق"
+    },
+    {
+        "code": "PRD-0139",
+        "batch_code": "GLS",
+        "name_ar": "شراب جلوكوز",
+        "sector": "SEC-06",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "تلوث أو عدم مطابقة خواص التشغيلة"
+    },
+    {
+        "code": "PRD-0140",
+        "batch_code": "LQS",
+        "name_ar": "سكر سائل",
+        "sector": "SEC-06",
+        "activity": "إذابة/ترشيح وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "تلوث أو عدم مطابقة التركيز"
+    },
+    {
+        "code": "PRD-0141",
+        "batch_code": "CRS",
+        "name_ar": "كراميل سبريد",
+        "sector": "SEC-06",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خطأ بيان الحساسية أو تلوث بعد الطبخ"
+    },
+    {
+        "code": "PRD-0142",
+        "batch_code": "CHS",
+        "name_ar": "كريمة شوكولاتة قابلة للدهن",
+        "sector": "SEC-06",
+        "activity": "خلط وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خطأ بيان الحساسية أو اختلاط تشغيلة"
+    },
+    {
+        "code": "PRD-0143",
+        "batch_code": "GUM",
+        "name_ar": "علكة",
+        "sector": "SEC-06",
+        "activity": "تصنيع وتعبئة",
+        "storage": "DRY",
+        "recall_example": "عدم مطابقة مكون/ملون أو جسم غريب"
+    },
+    {
+        "code": "PRD-0144",
+        "batch_code": "TOF",
+        "name_ar": "توفي",
+        "sector": "SEC-06",
+        "activity": "طبخ وتشكيل وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ بيان الحساسية أو انحراف الطبخ"
+    },
+    {
+        "code": "PRD-0145",
+        "batch_code": "NOG",
+        "name_ar": "نوغا",
+        "sector": "SEC-06",
+        "activity": "تصنيع وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ بيان الحساسية أو عدم مطابقة مكون"
+    },
+    {
+        "code": "PRD-0146",
+        "batch_code": "JLY",
+        "name_ar": "جيلي كاندي",
+        "sector": "SEC-06",
+        "activity": "تصنيع وتعبئة",
+        "storage": "DRY",
+        "recall_example": "عدم تطابق مصدر الجيلاتين/المكونات أو تلوث"
+    },
+    {
+        "code": "PRD-0147",
+        "batch_code": "WAF",
+        "name_ar": "ويفر",
+        "sector": "SEC-06",
+        "activity": "خبز/حشو وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ بيان الحساسية أو تلوث بعد الحشو"
+    },
+    {
+        "code": "PRD-0148",
+        "batch_code": "FBC",
+        "name_ar": "بسكويت محشو",
+        "sector": "SEC-06",
+        "activity": "خبز/حشو وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ بيان الحساسية أو عدم مطابقة الحشوة"
+    },
+    {
+        "code": "PRD-0149",
+        "batch_code": "WIC",
+        "name_ar": "مثلجات مائية",
+        "sector": "SEC-03",
+        "activity": "تصنيع وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "تلوث مزيج أو انقطاع سلسلة التجميد"
+    },
+    {
+        "code": "PRD-0150",
+        "batch_code": "SRB",
+        "name_ar": "سوربيه",
+        "sector": "SEC-03",
+        "activity": "تصنيع وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "نتيجة ميكروبيولوجية غير مطابقة أو انقطاع التجميد"
+    },
+    {
+        "code": "PRD-0151",
+        "batch_code": "GEL",
+        "name_ar": "جيلاتو",
+        "sector": "SEC-03",
+        "activity": "تصنيع وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "خطأ بيان الحساسية أو انقطاع سلسلة التجميد"
+    },
+    {
+        "code": "PRD-0152",
+        "batch_code": "ICS",
+        "name_ar": "آيس كريم ساندويتش",
+        "sector": "SEC-03",
+        "activity": "تصنيع وتجميع وتجميد",
+        "storage": "FROZEN",
+        "recall_example": "خطأ بيان الحساسية أو انقطاع سلسلة التجميد"
+    },
+    {
+        "code": "PRD-0153",
+        "batch_code": "CCO",
+        "name_ar": "ذرة معلبة",
+        "sector": "SEC-09",
+        "activity": "تصنيع وتعليب",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خلل إحكام العلبة أو انحراف المعالجة الحرارية"
+    },
+    {
+        "code": "PRD-0154",
+        "batch_code": "FPE",
+        "name_ar": "بازلاء مجمدة",
+        "sector": "SEC-09",
+        "activity": "سلق/تجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "انقطاع سلسلة التجميد أو نتيجة ميكروبيولوجية غير مطابقة"
+    },
+    {
+        "code": "PRD-0155",
+        "batch_code": "OLV",
+        "name_ar": "زيتون مائدة",
+        "sector": "SEC-09",
+        "activity": "معالجة/تخمير وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انتفاخ/تلوث أو انحراف محلول الحفظ"
+    },
+    {
+        "code": "PRD-0156",
+        "batch_code": "VLF",
+        "name_ar": "ورق عنب معلب",
+        "sector": "SEC-09",
+        "activity": "طبخ/تعليب",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف المعالجة الحرارية أو خلل إحكام العبوة"
+    },
+    {
+        "code": "PRD-0157",
+        "batch_code": "CSH",
+        "name_ar": "شاورما دجاج متبلة",
+        "sector": "SEC-07",
+        "activity": "تتبيل وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "نتيجة ميكروبيولوجية غير مطابقة أو انقطاع تبريد"
+    },
+    {
+        "code": "PRD-0158",
+        "batch_code": "BSH",
+        "name_ar": "شاورما لحم متبلة",
+        "sector": "SEC-07",
+        "activity": "تتبيل وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "نتيجة ميكروبيولوجية غير مطابقة أو انقطاع تبريد"
+    },
+    {
+        "code": "PRD-0159",
+        "batch_code": "KEB",
+        "name_ar": "كباب مجمد",
+        "sector": "SEC-07",
+        "activity": "تشكيل وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "انقطاع سلسلة التجميد أو خطأ بيان المكونات"
+    },
+    {
+        "code": "PRD-0160",
+        "batch_code": "KFT",
+        "name_ar": "كفتة مجمدة",
+        "sector": "SEC-07",
+        "activity": "تشكيل وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "انقطاع سلسلة التجميد أو عدم مطابقة ميكروبيولوجية"
+    },
+    {
+        "code": "PRD-0161",
+        "batch_code": "SAM",
+        "name_ar": "سمبوسة مجمدة",
+        "sector": "SEC-11",
+        "activity": "تصنيع وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "خطأ بيان الحساسية أو انقطاع سلسلة التجميد"
+    },
+    {
+        "code": "PRD-0162",
+        "batch_code": "SPR",
+        "name_ar": "سبرنج رول مجمد",
+        "sector": "SEC-11",
+        "activity": "تصنيع وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "خطأ بيان الحساسية أو انقطاع سلسلة التجميد"
+    },
+    {
+        "code": "PRD-0163",
+        "batch_code": "DUM",
+        "name_ar": "دامبلنج مجمد",
+        "sector": "SEC-11",
+        "activity": "تصنيع وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "خطأ بيان الحساسية أو انقطاع سلسلة التجميد"
+    },
+    {
+        "code": "PRD-0164",
+        "batch_code": "CMX",
+        "name_ar": "خليط كيك جاهز",
+        "sector": "SEC-05",
+        "activity": "خلط وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ جرعات أو بيان الحساسية غير مكتمل"
+    },
+    {
+        "code": "PRD-0165",
+        "batch_code": "PMX",
+        "name_ar": "خليط بانكيك",
+        "sector": "SEC-05",
+        "activity": "خلط وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ جرعات أو بيان الحساسية غير مكتمل"
+    },
+    {
+        "code": "PRD-0166",
+        "batch_code": "BIM",
+        "name_ar": "محسن خبز",
+        "sector": "SEC-05",
+        "activity": "خلط وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ جرعات أو عدم مطابقة مكون وظيفي"
+    },
+    {
+        "code": "PRD-0167",
+        "batch_code": "GLT",
+        "name_ar": "جيلاتين غذائي",
+        "sector": "SEC-14",
+        "activity": "تجهيز وتعبئة",
+        "storage": "DRY",
+        "recall_example": "عدم تطابق المصدر/الملصق أو عدم مطابقة تشغيلة المورد"
+    },
+    {
+        "code": "PRD-0168",
+        "batch_code": "PEC",
+        "name_ar": "بكتين غذائي",
+        "sector": "SEC-14",
+        "activity": "تعبئة",
+        "storage": "DRY",
+        "recall_example": "عدم مطابقة تشغيلة المورد أو خطأ تعريف المادة"
+    },
+    {
+        "code": "PRD-0169",
+        "batch_code": "INS",
+        "name_ar": "قهوة سريعة الذوبان",
+        "sector": "SEC-01",
+        "activity": "استخلاص/تجفيف وتعبئة",
+        "storage": "DRY",
+        "recall_example": "رطوبة أو تلوث/عدم مطابقة تشغيلة"
+    },
+    {
+        "code": "PRD-0170",
+        "batch_code": "CAP",
+        "name_ar": "كابتشينو بودرة",
+        "sector": "SEC-01",
+        "activity": "خلط وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ بيان الحساسية أو جرعات المكونات"
+    },
+    {
+        "code": "PRD-0171",
+        "batch_code": "ICH",
+        "name_ar": "كاكاو سريع التحضير",
+        "sector": "SEC-01",
+        "activity": "خلط وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ بيان الحساسية أو عدم تطابق المكونات"
+    },
+    {
+        "code": "PRD-0172",
+        "batch_code": "JPD",
+        "name_ar": "مسحوق عصير فوري",
+        "sector": "SEC-01",
+        "activity": "خلط وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ جرعات أو عدم مطابقة ملون/منكه"
+    },
+    {
+        "code": "PRD-0173",
+        "batch_code": "CDP",
+        "name_ar": "مسحوق مشروب شوكولاتة",
+        "sector": "SEC-01",
+        "activity": "خلط وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ بيان الحساسية أو تلوث تبادلي"
+    },
+    {
+        "code": "PRD-0174",
+        "batch_code": "CRM",
+        "name_ar": "مبيض قهوة",
+        "sector": "SEC-01",
+        "activity": "خلط/تجفيف وتعبئة",
+        "storage": "DRY",
+        "recall_example": "بيان حساسية غير مكتمل أو عدم مطابقة مكون"
+    },
+    {
+        "code": "PRD-0175",
+        "batch_code": "OOL",
+        "name_ar": "زيت زيتون",
+        "sector": "SEC-12",
+        "activity": "ترشيح وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "عدم مطابقة تشغيلة/غش أو تلوث أثناء التعبئة"
+    },
+    {
+        "code": "PRD-0176",
+        "batch_code": "COI",
+        "name_ar": "زيت ذرة",
+        "sector": "SEC-12",
+        "activity": "تكرير وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "تلوث تعبئة أو عدم مطابقة تشغيلة"
+    },
+    {
+        "code": "PRD-0177",
+        "batch_code": "SFO",
+        "name_ar": "زيت دوار الشمس",
+        "sector": "SEC-12",
+        "activity": "تكرير وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "تلوث تعبئة أو عدم مطابقة تشغيلة"
+    },
+    {
+        "code": "PRD-0178",
+        "batch_code": "CNO",
+        "name_ar": "زيت كانولا",
+        "sector": "SEC-12",
+        "activity": "تكرير وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "تلوث تعبئة أو عدم مطابقة تشغيلة"
+    },
+    {
+        "code": "PRD-0179",
+        "batch_code": "FRY",
+        "name_ar": "زيت قلي صناعي",
+        "sector": "SEC-12",
+        "activity": "خلط/تعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "عدم مطابقة خواص الزيت أو تلوث التعبئة"
+    },
+    {
+        "code": "PRD-0180",
+        "batch_code": "SHT",
+        "name_ar": "شورتنينج",
+        "sector": "SEC-12",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "عدم مطابقة خواص التشغيلة أو تلوث تعبئة"
+    },
+    {
+        "code": "PRD-0181",
+        "batch_code": "WFL",
+        "name_ar": "دقيق كامل",
+        "sector": "SEC-04",
+        "activity": "طحن وتعبئة",
+        "storage": "DRY",
+        "recall_example": "جسم غريب أو إصابة آفات/عدم مطابقة خام"
+    },
+    {
+        "code": "PRD-0182",
+        "batch_code": "CFL",
+        "name_ar": "دقيق ذرة",
+        "sector": "SEC-04",
+        "activity": "طحن وتعبئة",
+        "storage": "DRY",
+        "recall_example": "جسم غريب أو تلوث/رطوبة"
+    },
+    {
+        "code": "PRD-0183",
+        "batch_code": "RFL",
+        "name_ar": "دقيق أرز",
+        "sector": "SEC-04",
+        "activity": "طحن وتعبئة",
+        "storage": "DRY",
+        "recall_example": "جسم غريب أو تلوث أثناء الطحن"
+    },
+    {
+        "code": "PRD-0184",
+        "batch_code": "OFL",
+        "name_ar": "دقيق شوفان",
+        "sector": "SEC-04",
+        "activity": "طحن وتعبئة",
+        "storage": "DRY",
+        "recall_example": "تلوث تبادلي أو جسم غريب"
+    },
+    {
+        "code": "PRD-0185",
+        "batch_code": "BLG",
+        "name_ar": "برغل",
+        "sector": "SEC-04",
+        "activity": "سلق/تجفيف/تكسير وتعبئة",
+        "storage": "DRY",
+        "recall_example": "عدم اكتمال التجفيف أو جسم غريب"
+    },
+    {
+        "code": "PRD-0186",
+        "batch_code": "ROL",
+        "name_ar": "شوفان رقائق",
+        "sector": "SEC-04",
+        "activity": "معالجة وتعبئة",
+        "storage": "DRY",
+        "recall_example": "رطوبة أو تلوث تبادلي/آفات"
+    },
+    {
+        "code": "PRD-0187",
+        "batch_code": "SKR",
+        "name_ar": "مخلل ملفوف/ساوركراوت",
+        "sector": "SEC-10",
+        "activity": "تخمير وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف التخمير أو انتفاخ العبوة"
+    },
+    {
+        "code": "PRD-0188",
+        "batch_code": "KIM",
+        "name_ar": "كيمتشي",
+        "sector": "SEC-10",
+        "activity": "تخمير وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف التخمير أو سلسلة التبريد"
+    },
+    {
+        "code": "PRD-0189",
+        "batch_code": "ACV",
+        "name_ar": "خل تفاح",
+        "sector": "SEC-10",
+        "activity": "تخمير/ترشيح وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "تلوث أو انحراف الحموضة/العملية"
+    },
+    {
+        "code": "PRD-0190",
+        "batch_code": "KMB",
+        "name_ar": "كومبوتشا",
+        "sector": "SEC-10",
+        "activity": "تخمير وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف التخمير أو ضغط/غاز زائد في العبوة"
+    },
+    {
+        "code": "PRD-0191",
+        "batch_code": "DFL",
+        "name_ar": "حشوة تمر للمخابز",
+        "sector": "SEC-05",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "جسم غريب أو تلوث بعد التصنيع"
+    },
+    {
+        "code": "PRD-0192",
+        "batch_code": "CFLG",
+        "name_ar": "حشوة شوكولاتة للمخابز",
+        "sector": "SEC-05",
+        "activity": "خلط وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خطأ بيان الحساسية أو اختلاط تشغيلة"
+    },
+    {
+        "code": "PRD-0193",
+        "batch_code": "CUS",
+        "name_ar": "كاسترد بودرة",
+        "sector": "SEC-05",
+        "activity": "خلط وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ جرعات أو تلوث تبادلي"
+    },
+    {
+        "code": "PRD-0194",
+        "batch_code": "WCP",
+        "name_ar": "بودرة كريمة خفق",
+        "sector": "SEC-05",
+        "activity": "خلط وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ بيان الحساسية أو عدم مطابقة مكون"
+    },
+    {
+        "code": "PRD-0195",
+        "batch_code": "FFL",
+        "name_ar": "حشوة فواكه للمخابز",
+        "sector": "SEC-05",
+        "activity": "طبخ وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "تلوث بعد الطبخ أو عدم إحكام العبوة"
+    },
+    {
+        "code": "PRD-0196",
+        "batch_code": "CHT",
+        "name_ar": "صوص شوكولاتة للمخابز",
+        "sector": "SEC-05",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خطأ بيان الحساسية أو تلوث تعبئة"
+    },
+    {
+        "code": "PRD-0197",
+        "batch_code": "SMS",
+        "name_ar": "سلمون مدخن",
+        "sector": "SEC-07",
+        "activity": "تمليح/تدخين وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف التدخين/التبريد أو تلوث بعد المعالجة"
+    },
+    {
+        "code": "PRD-0198",
+        "batch_code": "SAR",
+        "name_ar": "سردين معلب",
+        "sector": "SEC-07",
+        "activity": "تصنيع وتعليب",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خلل إحكام العلبة أو انحراف المعالجة الحرارية"
+    },
+    {
+        "code": "PRD-0199",
+        "batch_code": "SHR",
+        "name_ar": "روبيان مجمد",
+        "sector": "SEC-07",
+        "activity": "تجهيز وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "انقطاع سلسلة التجميد أو خطأ بيان الحساسية"
+    },
+    {
+        "code": "PRD-0200",
+        "batch_code": "CAL",
+        "name_ar": "كاليماري مجمد",
+        "sector": "SEC-07",
+        "activity": "تجهيز وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "انقطاع سلسلة التجميد أو تلوث تشغيلة"
+    },
+    {
+        "code": "PRD-0201",
+        "batch_code": "LUN",
+        "name_ar": "لانشون",
+        "sector": "SEC-07",
+        "activity": "تصنيع وطهي وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "تلوث بعد الطبخ أو انقطاع سلسلة التبريد"
+    },
+    {
+        "code": "PRD-0202",
+        "batch_code": "PASR",
+        "name_ar": "بسطرمة",
+        "sector": "SEC-07",
+        "activity": "تمليح/تجفيف وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "عدم كفاية التجفيف أو تلوث بعد المعالجة"
+    },
+    {
+        "code": "PRD-0203",
+        "batch_code": "LAS",
+        "name_ar": "لازانيا مجمدة",
+        "sector": "SEC-11",
+        "activity": "طبخ/تجميع/تجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "خطأ بيان الحساسية أو انقطاع سلسلة التجميد"
+    },
+    {
+        "code": "PRD-0204",
+        "batch_code": "RPA",
+        "name_ar": "مكرونة جاهزة مبردة",
+        "sector": "SEC-11",
+        "activity": "طبخ/تبريد وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف التبريد أو نمو ميكروبي"
+    },
+    {
+        "code": "PRD-0205",
+        "batch_code": "RRC",
+        "name_ar": "أرز مطبوخ مبرد",
+        "sector": "SEC-11",
+        "activity": "طبخ/تبريد وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف التبريد أو نمو ميكروبي"
+    },
+    {
+        "code": "PRD-0206",
+        "batch_code": "RSP",
+        "name_ar": "شوربة جاهزة مبردة",
+        "sector": "SEC-11",
+        "activity": "طبخ/تبريد وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف التبريد أو تلوث بعد الطبخ"
+    },
+    {
+        "code": "PRD-0207",
+        "batch_code": "SND",
+        "name_ar": "ساندويتشات جاهزة",
+        "sector": "SEC-11",
+        "activity": "تجميع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "خطأ بيان الحساسية أو انقطاع سلسلة التبريد"
+    },
+    {
+        "code": "PRD-0208",
+        "batch_code": "WRP",
+        "name_ar": "لفائف جاهزة",
+        "sector": "SEC-11",
+        "activity": "تجميع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "خطأ بيان الحساسية أو انقطاع سلسلة التبريد"
+    },
+    {
+        "code": "PRD-0209",
+        "batch_code": "LEC",
+        "name_ar": "ليسثين غذائي",
+        "sector": "SEC-14",
+        "activity": "تعبئة",
+        "storage": "DRY",
+        "recall_example": "عدم تطابق المصدر/بيان الحساسية أو تشغيلة المورد"
+    },
+    {
+        "code": "PRD-0210",
+        "batch_code": "EMS",
+        "name_ar": "مستحلب غذائي مركب",
+        "sector": "SEC-14",
+        "activity": "خلط وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ تعريف/جرعات أو عدم مطابقة تشغيلة"
+    },
+    {
+        "code": "PRD-0211",
+        "batch_code": "STB",
+        "name_ar": "خليط مثبتات غذائية",
+        "sector": "SEC-14",
+        "activity": "خلط وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ جرعات أو اختلاط مواد خام"
+    },
+    {
+        "code": "PRD-0212",
+        "batch_code": "FLP",
+        "name_ar": "نكهات غذائية بودرة",
+        "sector": "SEC-14",
+        "activity": "خلط/تعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ تعريف النكهة أو عدم تطابق الملصق"
+    },
+    {
+        "code": "PRD-0213",
+        "batch_code": "COL",
+        "name_ar": "ألوان غذائية بودرة",
+        "sector": "SEC-14",
+        "activity": "خلط/تعبئة",
+        "storage": "DRY",
+        "recall_example": "استخدام/تعريف لون غير صحيح أو عدم مطابقة تشغيلة"
+    },
+    {
+        "code": "PRD-0214",
+        "batch_code": "LFL",
+        "name_ar": "منكهات سائلة",
+        "sector": "SEC-14",
+        "activity": "خلط/تعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "اختلاط تشغيلة أو خطأ تعريف المنتج"
+    },
+    {
+        "code": "PRD-0215",
+        "batch_code": "FCO",
+        "name_ar": "مركز فاكهة",
+        "sector": "SEC-14",
+        "activity": "تركيز وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "تلوث أو عدم مطابقة تركيز/تشغيلة"
+    },
+    {
+        "code": "PRD-0216",
+        "batch_code": "VPS",
+        "name_ar": "معجون خضروات صناعي",
+        "sector": "SEC-14",
+        "activity": "طبخ/تركيز وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف المعالجة الحرارية أو تلوث بعد الطبخ"
+    },
+    {
+        "code": "PRD-0217",
+        "batch_code": "POP",
+        "name_ar": "فشار",
+        "sector": "SEC-06",
+        "activity": "تحميص/تعبئة",
+        "storage": "DRY",
+        "recall_example": "جسم غريب أو خطأ بيان مكونات/حساسية في التتبيلة"
+    },
+    {
+        "code": "PRD-0218",
+        "batch_code": "TCH",
+        "name_ar": "رقائق تورتيلا",
+        "sector": "SEC-06",
+        "activity": "تصنيع وقلي/خبز وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ بيان الحساسية أو جسم غريب"
+    },
+    {
+        "code": "PRD-0219",
+        "batch_code": "CRK",
+        "name_ar": "كراكرز",
+        "sector": "SEC-06",
+        "activity": "خبز وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ بيان الحساسية أو تلوث بعد الخَبز"
+    },
+    {
+        "code": "PRD-0220",
+        "batch_code": "PRZ",
+        "name_ar": "بريتزل",
+        "sector": "SEC-06",
+        "activity": "تشكيل وخبز وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ بيان الحساسية أو جسم غريب"
+    },
+    {
+        "code": "PRD-0221",
+        "batch_code": "GRN",
+        "name_ar": "جرانولا",
+        "sector": "SEC-06",
+        "activity": "خلط/خبز وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ بيان الحساسية أو عدم مطابقة مكون"
+    },
+    {
+        "code": "PRD-0222",
+        "batch_code": "MUSL",
+        "name_ar": "ميوسلي",
+        "sector": "SEC-06",
+        "activity": "خلط وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ بيان الحساسية أو إصابة آفات"
+    },
+    {
+        "code": "PRD-0223",
+        "batch_code": "RCK",
+        "name_ar": "كعك الأرز",
+        "sector": "SEC-06",
+        "activity": "بثق/تشكيل وتعبئة",
+        "storage": "DRY",
+        "recall_example": "جسم غريب أو رطوبة/تلوث تعبئة"
+    },
+    {
+        "code": "PRD-0224",
+        "batch_code": "GFM",
+        "name_ar": "خليط دقيق خالٍ من الجلوتين",
+        "sector": "SEC-06",
+        "activity": "خلط وتعبئة",
+        "storage": "DRY",
+        "recall_example": "تلوث تبادلي بالجلوتين أو خطأ ملصق"
+    },
+    {
+        "code": "PRD-0225",
+        "batch_code": "MAM",
+        "name_ar": "معمول",
+        "sector": "SEC-05",
+        "activity": "تصنيع وخبز وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خطأ بيان الحساسية أو تلوث بعد الخَبز"
+    },
+    {
+        "code": "PRD-0226",
+        "batch_code": "BAK",
+        "name_ar": "بقلاوة",
+        "sector": "SEC-05",
+        "activity": "تصنيع وخبز وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خطأ بيان المكسرات والحساسية أو تلوث بعد الخَبز"
+    },
+    {
+        "code": "PRD-0227",
+        "batch_code": "BSB",
+        "name_ar": "بسبوسة",
+        "sector": "SEC-05",
+        "activity": "تصنيع وخبز وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خطأ بيان الحساسية أو تلوث بعد الخَبز"
+    },
+    {
+        "code": "PRD-0228",
+        "batch_code": "KNF",
+        "name_ar": "كنافة مجمدة",
+        "sector": "SEC-05",
+        "activity": "تجهيز وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "خطأ بيان الحساسية أو انقطاع سلسلة التجميد"
+    },
+    {
+        "code": "PRD-0229",
+        "batch_code": "PFP",
+        "name_ar": "عجينة بف باستري مجمدة",
+        "sector": "SEC-05",
+        "activity": "تصنيع وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "خطأ بيان الحساسية أو انقطاع سلسلة التجميد"
+    },
+    {
+        "code": "PRD-0230",
+        "batch_code": "FCR",
+        "name_ar": "عجينة كرواسون مجمدة",
+        "sector": "SEC-05",
+        "activity": "تصنيع وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "خطأ بيان الحساسية أو انقطاع سلسلة التجميد"
+    },
+    {
+        "code": "PRD-0231",
+        "batch_code": "FPD",
+        "name_ar": "عجينة بيتزا مجمدة",
+        "sector": "SEC-05",
+        "activity": "تصنيع وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "انقطاع سلسلة التجميد أو تلوث بعد التشكيل"
+    },
+    {
+        "code": "PRD-0232",
+        "batch_code": "FON",
+        "name_ar": "فوندان لتغطية الكيك",
+        "sector": "SEC-05",
+        "activity": "خلط وتعبئة",
+        "storage": "DRY",
+        "recall_example": "عدم مطابقة مكون/لون أو تلوث تعبئة"
+    },
+    {
+        "code": "PRD-0233",
+        "batch_code": "GAR",
+        "name_ar": "صلصة ثوم",
+        "sector": "SEC-10",
+        "activity": "خلط/استحلاب وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف pH أو تلوث بعد الخلط"
+    },
+    {
+        "code": "PRD-0234",
+        "batch_code": "RAN",
+        "name_ar": "تتبيلة رانش",
+        "sector": "SEC-10",
+        "activity": "خلط وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "خطأ بيان الحساسية أو انحراف التبريد"
+    },
+    {
+        "code": "PRD-0235",
+        "batch_code": "VGT",
+        "name_ar": "فينجريت",
+        "sector": "SEC-10",
+        "activity": "خلط وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "اختلاط تشغيلة أو عدم إحكام العبوة"
+    },
+    {
+        "code": "PRD-0236",
+        "batch_code": "CHS2",
+        "name_ar": "صلصة جبن",
+        "sector": "SEC-10",
+        "activity": "طبخ/خلط وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خطأ بيان الحساسية أو انحراف المعالجة الحرارية"
+    },
+    {
+        "code": "PRD-0237",
+        "batch_code": "PES",
+        "name_ar": "بيستو",
+        "sector": "SEC-10",
+        "activity": "طحن/خلط وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "خطأ بيان الحساسية أو انحراف التبريد"
+    },
+    {
+        "code": "PRD-0238",
+        "batch_code": "BBG",
+        "name_ar": "بابا غنوج",
+        "sector": "SEC-11",
+        "activity": "شوي/خلط وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف سلسلة التبريد أو خطأ بيان السمسم"
+    },
+    {
+        "code": "PRD-0239",
+        "batch_code": "MTB2",
+        "name_ar": "متبل",
+        "sector": "SEC-11",
+        "activity": "شوي/خلط وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف التبريد أو خطأ بيان الحساسية"
+    },
+    {
+        "code": "PRD-0240",
+        "batch_code": "GUA",
+        "name_ar": "جواكامولي",
+        "sector": "SEC-11",
+        "activity": "هرس/خلط وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف سلسلة التبريد أو تلوث بعد التحضير"
+    },
+    {
+        "code": "PRD-0241",
+        "batch_code": "TOF2",
+        "name_ar": "توفو",
+        "sector": "SEC-17",
+        "activity": "تخثير/تشكيل وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "خطأ بيان الحساسية أو تلوث بعد المعالجة"
+    },
+    {
+        "code": "PRD-0242",
+        "batch_code": "TMP",
+        "name_ar": "تمبيه",
+        "sector": "SEC-17",
+        "activity": "تخمير وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف التخمير أو سلسلة التبريد"
+    },
+    {
+        "code": "PRD-0243",
+        "batch_code": "PBG",
+        "name_ar": "برجر نباتي",
+        "sector": "SEC-17",
+        "activity": "خلط/تشكيل وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "خطأ بيان الحساسية أو انقطاع سلسلة التجميد"
+    },
+    {
+        "code": "PRD-0244",
+        "batch_code": "PNG",
+        "name_ar": "ناجتس نباتية",
+        "sector": "SEC-17",
+        "activity": "خلط/تشكيل وتجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "خطأ بيان الحساسية أو انقطاع التجميد"
+    },
+    {
+        "code": "PRD-0245",
+        "batch_code": "HMF",
+        "name_ar": "حمص منكّه",
+        "sector": "SEC-11",
+        "activity": "طبخ/خلط وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "خطأ بيان السمسم أو انحراف سلسلة التبريد"
+    },
+    {
+        "code": "PRD-0246",
+        "batch_code": "EGP",
+        "name_ar": "مسحوق بيض كامل",
+        "sector": "SEC-13",
+        "activity": "بسترة/تجفيف وتعبئة",
+        "storage": "DRY",
+        "recall_example": "عدم مطابقة ميكروبيولوجية أو خطأ بيان الحساسية"
+    },
+    {
+        "code": "PRD-0247",
+        "batch_code": "FLE",
+        "name_ar": "بيض سائل مجمد",
+        "sector": "SEC-13",
+        "activity": "بسترة/تجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "انحراف البسترة أو انقطاع سلسلة التجميد"
+    },
+    {
+        "code": "PRD-0248",
+        "batch_code": "PBE",
+        "name_ar": "بيض مسلوق مقشر مبرد",
+        "sector": "SEC-13",
+        "activity": "طبخ/تقشير وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "تلوث بعد التقشير أو انحراف سلسلة التبريد"
+    },
+    {
+        "code": "PRD-0249",
+        "batch_code": "CCH",
+        "name_ar": "دجاج معلب",
+        "sector": "SEC-07",
+        "activity": "طبخ/تعليب",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف المعالجة الحرارية أو خلل إحكام العلبة"
+    },
+    {
+        "code": "PRD-0250",
+        "batch_code": "CBF",
+        "name_ar": "لحم بقري معلب",
+        "sector": "SEC-07",
+        "activity": "طبخ/تعليب",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف المعالجة الحرارية أو خلل إحكام العلبة"
+    },
+    {
+        "code": "PRD-0251",
+        "batch_code": "BTS",
+        "name_ar": "فاصوليا بصلصة الطماطم",
+        "sector": "SEC-10",
+        "activity": "طبخ/تعليب",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف المعالجة الحرارية أو انتفاخ العلبة"
+    },
+    {
+        "code": "PRD-0252",
+        "batch_code": "CCHP",
+        "name_ar": "حمص معلب",
+        "sector": "SEC-10",
+        "activity": "طبخ/تعليب",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف المعالجة الحرارية أو خلل إحكام العبوة"
+    },
+    {
+        "code": "PRD-0253",
+        "batch_code": "CLN",
+        "name_ar": "عدس معلب",
+        "sector": "SEC-10",
+        "activity": "طبخ/تعليب",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف المعالجة الحرارية أو انتفاخ العبوة"
+    },
+    {
+        "code": "PRD-0254",
+        "batch_code": "CCM",
+        "name_ar": "حليب جوز الهند معلب",
+        "sector": "SEC-17",
+        "activity": "استخلاص/معالجة حرارية وتعليب",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف المعالجة الحرارية أو خلل إحكام العبوة"
+    },
+    {
+        "code": "PRD-0255",
+        "batch_code": "CCC",
+        "name_ar": "كريمة جوز الهند معلبة",
+        "sector": "SEC-17",
+        "activity": "استخلاص/معالجة حرارية وتعليب",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف المعالجة الحرارية أو خلل إحكام العبوة"
+    },
+    {
+        "code": "PRD-0256",
+        "batch_code": "RTM",
+        "name_ar": "وجبة جاهزة ريتورت",
+        "sector": "SEC-11",
+        "activity": "طبخ/تعبئة ريتورت/تعقيم",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف التعقيم التجاري أو سلامة العبوة"
+    },
+    {
+        "code": "PRD-0257",
+        "batch_code": "MEX",
+        "name_ar": "مستخلص شعير",
+        "sector": "SEC-14",
+        "activity": "استخلاص/تركيز وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "عدم تطابق الحساسية/الجلوتين أو عدم مطابقة التركيز"
+    },
+    {
+        "code": "PRD-0258",
+        "batch_code": "INV",
+        "name_ar": "سكر مقلوب",
+        "sector": "SEC-14",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "عدم مطابقة التركيز أو تلوث تشغيلة"
+    },
+    {
+        "code": "PRD-0259",
+        "batch_code": "DEX",
+        "name_ar": "ديكستروز بودرة",
+        "sector": "SEC-14",
+        "activity": "تعبئة",
+        "storage": "DRY",
+        "recall_example": "عدم مطابقة تشغيلة المورد أو تلوث أثناء التعبئة"
+    },
+    {
+        "code": "PRD-0260",
+        "batch_code": "FRS",
+        "name_ar": "شراب فركتوز",
+        "sector": "SEC-14",
+        "activity": "تصنيع وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "عدم مطابقة التركيز أو تلوث تشغيلة"
+    },
+    {
+        "code": "PRD-0261",
+        "batch_code": "MDX",
+        "name_ar": "مالتوديكسترين",
+        "sector": "SEC-14",
+        "activity": "تجفيف وتعبئة",
+        "storage": "DRY",
+        "recall_example": "رطوبة أو عدم مطابقة تشغيلة المورد"
+    },
+    {
+        "code": "PRD-0262",
+        "batch_code": "MST",
+        "name_ar": "نشا معدل",
+        "sector": "SEC-14",
+        "activity": "معالجة وتعبئة",
+        "storage": "DRY",
+        "recall_example": "عدم مطابقة الوظيفة/التشغيلة أو خطأ تعريف المادة"
+    },
+    {
+        "code": "PRD-0263",
+        "batch_code": "EAW",
+        "name_ar": "مسحوق بياض البيض",
+        "sector": "SEC-13",
+        "activity": "بسترة/تجفيف وتعبئة",
+        "storage": "DRY",
+        "recall_example": "عدم مطابقة ميكروبيولوجية أو خطأ بيان الحساسية"
+    },
+    {
+        "code": "PRD-0264",
+        "batch_code": "WPC",
+        "name_ar": "مركز بروتين شرش الحليب",
+        "sector": "SEC-02",
+        "activity": "تركيز/تجفيف وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ بيان حساسية الحليب أو عدم مطابقة ميكروبيولوجية"
+    },
+    {
+        "code": "PRD-0265",
+        "batch_code": "RCT",
+        "name_ar": "جبن ريكوتا",
+        "sector": "SEC-02",
+        "activity": "تصنيع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "تلوث بعد المعالجة أو انحراف سلسلة التبريد"
+    },
+    {
+        "code": "PRD-0266",
+        "batch_code": "PRM",
+        "name_ar": "جبن بارميزان مبشور",
+        "sector": "SEC-02",
+        "activity": "تصنيع/بشر وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "تلوث بعد البشر أو خطأ بيان الحساسية"
+    },
+    {
+        "code": "PRD-0267",
+        "batch_code": "BLC",
+        "name_ar": "جبن أزرق",
+        "sector": "SEC-02",
+        "activity": "تصنيع/نضج وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف النضج أو تلوث غير مرغوب"
+    },
+    {
+        "code": "PRD-0268",
+        "batch_code": "GYG",
+        "name_ar": "زبادي يوناني",
+        "sector": "SEC-02",
+        "activity": "تصنيع/تركيز وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف سلسلة التبريد أو عدم مطابقة ميكروبيولوجية"
+    },
+    {
+        "code": "PRD-0269",
+        "batch_code": "DYT",
+        "name_ar": "زبادي شرب",
+        "sector": "SEC-02",
+        "activity": "تخمير/خلط وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف التخمير أو سلسلة التبريد"
+    },
+    {
+        "code": "PRD-0270",
+        "batch_code": "MLP",
+        "name_ar": "بودينغ لبني",
+        "sector": "SEC-02",
+        "activity": "طبخ/تعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف المعالجة الحرارية أو سلسلة التبريد"
+    },
+    {
+        "code": "PRD-0271",
+        "batch_code": "LEM",
+        "name_ar": "عصير ليمون",
+        "sector": "SEC-01",
+        "activity": "استخلاص/بسترة وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف البسترة أو تلوث بعد المعالجة"
+    },
+    {
+        "code": "PRD-0272",
+        "batch_code": "ORG",
+        "name_ar": "عصير برتقال",
+        "sector": "SEC-01",
+        "activity": "استخلاص/بسترة وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف البسترة أو خلل سلامة العبوة"
+    },
+    {
+        "code": "PRD-0273",
+        "batch_code": "APL",
+        "name_ar": "عصير تفاح",
+        "sector": "SEC-01",
+        "activity": "استخلاص/بسترة وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف البسترة أو تلوث تعبئة"
+    },
+    {
+        "code": "PRD-0274",
+        "batch_code": "MNG",
+        "name_ar": "عصير مانجو",
+        "sector": "SEC-01",
+        "activity": "استخلاص/خلط/بسترة وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف البسترة أو خطأ تركيبة/ملصق"
+    },
+    {
+        "code": "PRD-0275",
+        "batch_code": "PMG",
+        "name_ar": "عصير رمان",
+        "sector": "SEC-01",
+        "activity": "استخلاص/بسترة وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف البسترة أو تلوث بعد المعالجة"
+    },
+    {
+        "code": "PRD-0276",
+        "batch_code": "FWT",
+        "name_ar": "ماء منكه",
+        "sector": "SEC-01",
+        "activity": "معالجة/خلط وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "تلوث تعبئة أو خطأ جرعات/ملصق"
+    },
+    {
+        "code": "PRD-0277",
+        "batch_code": "SPW",
+        "name_ar": "مياه غازية",
+        "sector": "SEC-01",
+        "activity": "معالجة/كربنة وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "تلوث تعبئة أو خلل ضغط/إغلاق"
+    },
+    {
+        "code": "PRD-0278",
+        "batch_code": "LMD",
+        "name_ar": "ليمونادة",
+        "sector": "SEC-01",
+        "activity": "خلط/بسترة وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف البسترة أو خلل الإغلاق"
+    },
+    {
+        "code": "PRD-0279",
+        "batch_code": "TSC",
+        "name_ar": "صلصة طحينة",
+        "sector": "SEC-10",
+        "activity": "خلط وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "خطأ بيان السمسم أو انحراف pH/تلوث"
+    },
+    {
+        "code": "PRD-0280",
+        "batch_code": "CHT2",
+        "name_ar": "حمص بالطحينة معلب",
+        "sector": "SEC-10",
+        "activity": "طبخ/تعليب",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف المعالجة الحرارية أو خطأ بيان السمسم"
+    },
+    {
+        "code": "PRD-0281",
+        "batch_code": "SES",
+        "name_ar": "صلصة سمسم",
+        "sector": "SEC-10",
+        "activity": "خلط وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خطأ بيان الحساسية أو تلوث تعبئة"
+    },
+    {
+        "code": "PRD-0282",
+        "batch_code": "TRK",
+        "name_ar": "صلصة ترياكي",
+        "sector": "SEC-10",
+        "activity": "خلط/طبخ وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خطأ بيان الصويا/القمح أو انحراف المعالجة"
+    },
+    {
+        "code": "PRD-0283",
+        "batch_code": "SAS",
+        "name_ar": "صلصة حلوة وحامضة",
+        "sector": "SEC-10",
+        "activity": "طبخ وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف المعالجة أو خلل الإغلاق"
+    },
+    {
+        "code": "PRD-0284",
+        "batch_code": "MSS",
+        "name_ar": "صلصة فطر",
+        "sector": "SEC-10",
+        "activity": "طبخ وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "تلوث بعد الطبخ أو انحراف المعالجة الحرارية"
+    },
+    {
+        "code": "PRD-0285",
+        "batch_code": "BUN",
+        "name_ar": "خبز برجر",
+        "sector": "SEC-05",
+        "activity": "تصنيع وخبز وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خطأ بيان الحساسية أو نمو عفن قبل نهاية الصلاحية"
+    },
+    {
+        "code": "PRD-0286",
+        "batch_code": "TST",
+        "name_ar": "خبز توست",
+        "sector": "SEC-05",
+        "activity": "تصنيع وخبز وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خطأ بيان الحساسية أو تلوث بعد الخَبز"
+    },
+    {
+        "code": "PRD-0287",
+        "batch_code": "ARB",
+        "name_ar": "خبز عربي",
+        "sector": "SEC-05",
+        "activity": "تصنيع وخبز وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "تلوث بعد الخَبز أو نمو عفن مبكر"
+    },
+    {
+        "code": "PRD-0288",
+        "batch_code": "SMB",
+        "name_ar": "خبز صامولي",
+        "sector": "SEC-05",
+        "activity": "تصنيع وخبز وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خطأ بيان الحساسية أو تلوث بعد الخَبز"
+    },
+    {
+        "code": "PRD-0289",
+        "batch_code": "CKY",
+        "name_ar": "كوكيز",
+        "sector": "SEC-05",
+        "activity": "تصنيع وخبز وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ بيان الحساسية أو جسم غريب"
+    },
+    {
+        "code": "PRD-0290",
+        "batch_code": "BRW",
+        "name_ar": "براونيز",
+        "sector": "SEC-05",
+        "activity": "تصنيع وخبز وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خطأ بيان الحساسية أو تلوث بعد الخَبز"
+    },
+    {
+        "code": "PRD-0291",
+        "batch_code": "DNT",
+        "name_ar": "دونات",
+        "sector": "SEC-05",
+        "activity": "قلي/حشو/تعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خطأ بيان الحساسية أو تلوث بعد القلي/الحشو"
+    },
+    {
+        "code": "PRD-0292",
+        "batch_code": "MUF",
+        "name_ar": "مفن",
+        "sector": "SEC-05",
+        "activity": "تصنيع وخبز وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خطأ بيان الحساسية أو تلوث بعد الخَبز"
+    },
+    {
+        "code": "PRD-0293",
+        "batch_code": "FLF",
+        "name_ar": "فلافل مجمدة",
+        "sector": "SEC-11",
+        "activity": "طحن/تشكيل/تجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "انقطاع سلسلة التجميد أو تلوث ميكروبي"
+    },
+    {
+        "code": "PRD-0294",
+        "batch_code": "CFLF",
+        "name_ar": "فلافل مبردة جاهزة للقلي",
+        "sector": "SEC-11",
+        "activity": "طحن/تشكيل وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف سلسلة التبريد أو تلوث ميكروبي"
+    },
+    {
+        "code": "PRD-0295",
+        "batch_code": "KBB",
+        "name_ar": "كبة مجمدة",
+        "sector": "SEC-11",
+        "activity": "تصنيع/حشو/تجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "خطأ بيان الحساسية أو انقطاع التجميد"
+    },
+    {
+        "code": "PRD-0296",
+        "batch_code": "STV",
+        "name_ar": "محشي خضار مجمد",
+        "sector": "SEC-11",
+        "activity": "تحضير/حشو/تجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "انقطاع سلسلة التجميد أو تلوث بعد التحضير"
+    },
+    {
+        "code": "PRD-0297",
+        "batch_code": "CVL",
+        "name_ar": "ورق عنب جاهز مبرد",
+        "sector": "SEC-11",
+        "activity": "طبخ/تبريد وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف التبريد أو تلوث بعد الطبخ"
+    },
+    {
+        "code": "PRD-0298",
+        "batch_code": "KBS",
+        "name_ar": "كبسة جاهزة مبردة",
+        "sector": "SEC-11",
+        "activity": "طبخ/تبريد وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف التبريد أو خطأ بيان الحساسية"
+    },
+    {
+        "code": "PRD-0299",
+        "batch_code": "BRY",
+        "name_ar": "برياني جاهز مبرد",
+        "sector": "SEC-11",
+        "activity": "طبخ/تبريد وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف التبريد أو تلوث بعد الطبخ"
+    },
+    {
+        "code": "PRD-0300",
+        "batch_code": "MND",
+        "name_ar": "مندي جاهز مبرد",
+        "sector": "SEC-11",
+        "activity": "طبخ/تبريد وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف التبريد أو تلوث بعد الطبخ"
+    },
+    {
+        "code": "PRD-0301",
+        "batch_code": "AVS",
+        "name_ar": "صلصة أفوكادو مبردة",
+        "sector": "SEC-09",
+        "activity": "هرس/خلط وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف سلسلة التبريد أو تلوث بعد التحضير"
+    },
+    {
+        "code": "PRD-0302",
+        "batch_code": "FTS",
+        "name_ar": "صلصة طماطم طازجة مبردة",
+        "sector": "SEC-09",
+        "activity": "طحن/طبخ خفيف وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف التبريد أو تلوث بعد التحضير"
+    },
+    {
+        "code": "PRD-0303",
+        "batch_code": "MPD",
+        "name_ar": "بطاطس مهروسة مبردة",
+        "sector": "SEC-09",
+        "activity": "طبخ/هرس/تبريد وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف التبريد أو خطأ بيان الحساسية"
+    },
+    {
+        "code": "PRD-0304",
+        "batch_code": "FSC",
+        "name_ar": "ذرة حلوة مجمدة",
+        "sector": "SEC-09",
+        "activity": "سلق/تجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "انقطاع سلسلة التجميد أو تلوث ميكروبي"
+    },
+    {
+        "code": "PRD-0305",
+        "batch_code": "GAP",
+        "name_ar": "مسحوق ثوم",
+        "sector": "SEC-14",
+        "activity": "تجفيف/طحن وتعبئة",
+        "storage": "DRY",
+        "recall_example": "رطوبة أو تلوث/جسم غريب"
+    },
+    {
+        "code": "PRD-0306",
+        "batch_code": "ONP",
+        "name_ar": "مسحوق بصل",
+        "sector": "SEC-14",
+        "activity": "تجفيف/طحن وتعبئة",
+        "storage": "DRY",
+        "recall_example": "رطوبة أو تلوث/جسم غريب"
+    },
+    {
+        "code": "PRD-0307",
+        "batch_code": "PAP",
+        "name_ar": "بابريكا بودرة",
+        "sector": "SEC-14",
+        "activity": "طحن وتعبئة",
+        "storage": "DRY",
+        "recall_example": "عدم مطابقة تشغيلة الخام أو تلوث ميكروبي"
+    },
+    {
+        "code": "PRD-0308",
+        "batch_code": "CIN",
+        "name_ar": "قرفة مطحونة",
+        "sector": "SEC-14",
+        "activity": "طحن وتعبئة",
+        "storage": "DRY",
+        "recall_example": "تلوث/جسم غريب أو عدم مطابقة تشغيلة"
+    },
+    {
+        "code": "PRD-0309",
+        "batch_code": "CUM",
+        "name_ar": "كمون مطحون",
+        "sector": "SEC-14",
+        "activity": "طحن وتعبئة",
+        "storage": "DRY",
+        "recall_example": "تلوث ميكروبي أو جسم غريب"
+    },
+    {
+        "code": "PRD-0310",
+        "batch_code": "TUR",
+        "name_ar": "كركم مطحون",
+        "sector": "SEC-14",
+        "activity": "طحن وتعبئة",
+        "storage": "DRY",
+        "recall_example": "عدم مطابقة تشغيلة أو تلوث/غش"
+    },
+    {
+        "code": "PRD-0311",
+        "batch_code": "GIN",
+        "name_ar": "زنجبيل مطحون",
+        "sector": "SEC-14",
+        "activity": "طحن وتعبئة",
+        "storage": "DRY",
+        "recall_example": "تلوث أو جسم غريب/رطوبة"
+    },
+    {
+        "code": "PRD-0312",
+        "batch_code": "BPE",
+        "name_ar": "فلفل أسود مطحون",
+        "sector": "SEC-14",
+        "activity": "طحن وتعبئة",
+        "storage": "DRY",
+        "recall_example": "تلوث ميكروبي أو جسم غريب"
+    },
+    {
+        "code": "PRD-0313",
+        "batch_code": "AYR",
+        "name_ar": "لبن عيران",
+        "sector": "SEC-02",
+        "activity": "تخمير/خلط وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف التخمير أو سلسلة التبريد"
+    },
+    {
+        "code": "PRD-0314",
+        "batch_code": "LFM",
+        "name_ar": "حليب خالي اللاكتوز",
+        "sector": "SEC-02",
+        "activity": "معالجة إنزيمية/بسترة أو UHT وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "عدم تحقق خفض اللاكتوز أو انحراف المعالجة الحرارية"
+    },
+    {
+        "code": "PRD-0315",
+        "batch_code": "LFY",
+        "name_ar": "زبادي خالي اللاكتوز",
+        "sector": "SEC-02",
+        "activity": "معالجة إنزيمية/تخمير وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "عدم تحقق خفض اللاكتوز أو انحراف التبريد"
+    },
+    {
+        "code": "PRD-0316",
+        "batch_code": "CTG",
+        "name_ar": "جبن قريش",
+        "sector": "SEC-02",
+        "activity": "تخثير/تصفية وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "تلوث بعد المعالجة أو انحراف سلسلة التبريد"
+    },
+    {
+        "code": "PRD-0317",
+        "batch_code": "MSC",
+        "name_ar": "ماسكربوني",
+        "sector": "SEC-02",
+        "activity": "تصنيع وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "تلوث بعد المعالجة أو انحراف سلسلة التبريد"
+    },
+    {
+        "code": "PRD-0318",
+        "batch_code": "SCR",
+        "name_ar": "قشدة حامضة",
+        "sector": "SEC-02",
+        "activity": "تخمير وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "انحراف التخمير أو سلسلة التبريد"
+    },
+    {
+        "code": "PRD-0319",
+        "batch_code": "CWT",
+        "name_ar": "ماء جوز الهند",
+        "sector": "SEC-01",
+        "activity": "استخلاص/بسترة وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف البسترة أو تلوث بعد المعالجة"
+    },
+    {
+        "code": "PRD-0320",
+        "batch_code": "ALV",
+        "name_ar": "مشروب ألوفيرا",
+        "sector": "SEC-01",
+        "activity": "خلط/بسترة وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف المعالجة الحرارية أو خطأ جرعات/ملصق"
+    },
+    {
+        "code": "PRD-0321",
+        "batch_code": "ISO",
+        "name_ar": "مشروب رياضي متساوي التوتر",
+        "sector": "SEC-01",
+        "activity": "خلط/بسترة وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خطأ جرعات الأملاح أو عدم مطابقة الملصق"
+    },
+    {
+        "code": "PRD-0322",
+        "batch_code": "PRD",
+        "name_ar": "مشروب بروتين جاهز",
+        "sector": "SEC-01",
+        "activity": "خلط/معالجة حرارية وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "خطأ بيان الحساسية أو عدم مطابقة التركيبة"
+    },
+    {
+        "code": "PRD-0323",
+        "batch_code": "ILT",
+        "name_ar": "لاتيه مثلج جاهز",
+        "sector": "SEC-01",
+        "activity": "خلط/معالجة حرارية وتعبئة",
+        "storage": "CHILLED",
+        "recall_example": "خطأ بيان حساسية الحليب أو انحراف المعالجة"
+    },
+    {
+        "code": "PRD-0324",
+        "batch_code": "HRD",
+        "name_ar": "مشروب أعشاب جاهز",
+        "sector": "SEC-01",
+        "activity": "استخلاص/خلط/بسترة وتعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "عدم مطابقة تشغيلة الأعشاب أو انحراف البسترة"
+    },
+    {
+        "code": "PRD-0325",
+        "batch_code": "CMS",
+        "name_ar": "فطر معلب",
+        "sector": "SEC-10",
+        "activity": "سلق/تعليب/تعقيم",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف التعقيم التجاري أو خلل إحكام العلبة"
+    },
+    {
+        "code": "PRD-0326",
+        "batch_code": "CPS",
+        "name_ar": "بازلاء معلبة",
+        "sector": "SEC-10",
+        "activity": "سلق/تعليب/تعقيم",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف التعقيم التجاري أو انتفاخ العبوة"
+    },
+    {
+        "code": "PRD-0327",
+        "batch_code": "CMV",
+        "name_ar": "خضروات مشكلة معلبة",
+        "sector": "SEC-10",
+        "activity": "تجهيز/تعليب/تعقيم",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف المعالجة الحرارية أو خلل إحكام العبوة"
+    },
+    {
+        "code": "PRD-0328",
+        "batch_code": "CTM",
+        "name_ar": "طماطم مقطعة معلبة",
+        "sector": "SEC-10",
+        "activity": "تجهيز/تعليب/تعقيم",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف المعالجة الحرارية أو انتفاخ العلبة"
+    },
+    {
+        "code": "PRD-0329",
+        "batch_code": "PKC",
+        "name_ar": "خيار مخلل",
+        "sector": "SEC-10",
+        "activity": "تخمير/تعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف المحلول أو انتفاخ/تسريب العبوة"
+    },
+    {
+        "code": "PRD-0330",
+        "batch_code": "JAL",
+        "name_ar": "هالبينو مخلل",
+        "sector": "SEC-10",
+        "activity": "معالجة/تعبئة",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف الحموضة أو خلل إحكام العبوة"
+    },
+    {
+        "code": "PRD-0331",
+        "batch_code": "FCO2",
+        "name_ar": "ذرة مجمدة",
+        "sector": "SEC-09",
+        "activity": "سلق/تجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "انقطاع سلسلة التجميد أو نتيجة ميكروبيولوجية غير مطابقة"
+    },
+    {
+        "code": "PRD-0332",
+        "batch_code": "FMV",
+        "name_ar": "خضروات مشكلة مجمدة",
+        "sector": "SEC-09",
+        "activity": "سلق/تجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "انقطاع سلسلة التجميد أو تلوث تشغيلة"
+    },
+    {
+        "code": "PRD-0333",
+        "batch_code": "FOK",
+        "name_ar": "بامية مجمدة",
+        "sector": "SEC-09",
+        "activity": "تجهيز/تجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "انقطاع سلسلة التجميد أو عدم مطابقة ميكروبيولوجية"
+    },
+    {
+        "code": "PRD-0334",
+        "batch_code": "FSP",
+        "name_ar": "سبانخ مجمدة",
+        "sector": "SEC-09",
+        "activity": "سلق/تجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "نتيجة ميكروبيولوجية غير مطابقة أو انقطاع التجميد"
+    },
+    {
+        "code": "PRD-0335",
+        "batch_code": "FST",
+        "name_ar": "فراولة مجمدة",
+        "sector": "SEC-09",
+        "activity": "فرز/تجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "عدم مطابقة ميكروبيولوجية أو انقطاع سلسلة التجميد"
+    },
+    {
+        "code": "PRD-0336",
+        "batch_code": "FFP",
+        "name_ar": "بيوريه فواكه مجمد",
+        "sector": "SEC-09",
+        "activity": "هرس/تعبئة/تجميد",
+        "storage": "FROZEN",
+        "recall_example": "تلوث قبل التجميد أو انقطاع سلسلة التجميد"
+    },
+    {
+        "code": "PRD-0337",
+        "batch_code": "MAC",
+        "name_ar": "ماكريل معلب",
+        "sector": "SEC-07",
+        "activity": "تصنيع/تعليب/تعقيم",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف التعقيم التجاري أو خلل إحكام العلبة"
+    },
+    {
+        "code": "PRD-0338",
+        "batch_code": "CSL",
+        "name_ar": "سلمون معلب",
+        "sector": "SEC-07",
+        "activity": "تصنيع/تعليب/تعقيم",
+        "storage": "UNSPECIFIED",
+        "recall_example": "انحراف التعقيم التجاري أو عدم مطابقة الخام"
+    },
+    {
+        "code": "PRD-0339",
+        "batch_code": "FBR",
+        "name_ar": "برجر سمك مجمد",
+        "sector": "SEC-07",
+        "activity": "خلط/تشكيل/تجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "خطأ بيان الحساسية أو انقطاع سلسلة التجميد"
+    },
+    {
+        "code": "PRD-0340",
+        "batch_code": "SUR",
+        "name_ar": "أصابع سلطعون سورييمي",
+        "sector": "SEC-07",
+        "activity": "تصنيع/طبخ/تعبئة",
+        "storage": "CHILLED",
+        "recall_example": "خطأ بيان السمك/البيض أو انحراف التبريد"
+    },
+    {
+        "code": "PRD-0341",
+        "batch_code": "BSH2",
+        "name_ar": "روبيان بانيه مجمد",
+        "sector": "SEC-07",
+        "activity": "تغطية/تجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "خطأ بيان القشريات/الجلوتين أو انقطاع التجميد"
+    },
+    {
+        "code": "PRD-0342",
+        "batch_code": "BCS",
+        "name_ar": "شرائح دجاج بانيه مجمدة",
+        "sector": "SEC-07",
+        "activity": "تجهيز/تغطية/تجميد وتعبئة",
+        "storage": "FROZEN",
+        "recall_example": "خطأ بيان الحساسية أو انقطاع سلسلة التجميد"
+    },
+    {
+        "code": "PRD-0343",
+        "batch_code": "QUN",
+        "name_ar": "كينوا",
+        "sector": "SEC-04",
+        "activity": "تنظيف/فرز وتعبئة",
+        "storage": "DRY",
+        "recall_example": "جسم غريب أو عدم مطابقة تشغيلة/آفات"
+    },
+    {
+        "code": "PRD-0344",
+        "batch_code": "CUS2",
+        "name_ar": "كسكس",
+        "sector": "SEC-04",
+        "activity": "تصنيع/تجفيف وتعبئة",
+        "storage": "DRY",
+        "recall_example": "رطوبة أو خطأ بيان الجلوتين"
+    },
+    {
+        "code": "PRD-0345",
+        "batch_code": "CME",
+        "name_ar": "دقيق ذرة خشن",
+        "sector": "SEC-04",
+        "activity": "طحن وتعبئة",
+        "storage": "DRY",
+        "recall_example": "جسم غريب أو رطوبة/تلوث"
+    },
+    {
+        "code": "PRD-0346",
+        "batch_code": "CHI",
+        "name_ar": "بذور شيا",
+        "sector": "SEC-04",
+        "activity": "تنظيف/فرز وتعبئة",
+        "storage": "DRY",
+        "recall_example": "جسم غريب أو إصابة آفات/عدم مطابقة تشغيلة"
+    },
+    {
+        "code": "PRD-0347",
+        "batch_code": "FLX",
+        "name_ar": "بذور كتان",
+        "sector": "SEC-04",
+        "activity": "تنظيف/فرز وتعبئة",
+        "storage": "DRY",
+        "recall_example": "تزنخ أو جسم غريب/آفات"
+    },
+    {
+        "code": "PRD-0348",
+        "batch_code": "SES2",
+        "name_ar": "سمسم حب",
+        "sector": "SEC-04",
+        "activity": "تنظيف/تعبئة",
+        "storage": "DRY",
+        "recall_example": "تلوث ميكروبي أو خطأ بيان الحساسية/تشغيلة المورد"
+    },
+    {
+        "code": "PRD-0349",
+        "batch_code": "SSB",
+        "name_ar": "بار سمسم",
+        "sector": "SEC-06",
+        "activity": "خلط/تشكيل وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ بيان السمسم أو عدم مطابقة المادة الخام"
+    },
+    {
+        "code": "PRD-0350",
+        "batch_code": "DTB",
+        "name_ar": "بار تمر",
+        "sector": "SEC-06",
+        "activity": "خلط/تشكيل وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ بيان الحساسية أو جسم غريب"
+    },
+    {
+        "code": "PRD-0351",
+        "batch_code": "NBR",
+        "name_ar": "بار مكسرات",
+        "sector": "SEC-06",
+        "activity": "خلط/تشكيل وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ بيان المكسرات والحساسية أو اختلاط تشغيلة"
+    },
+    {
+        "code": "PRD-0352",
+        "batch_code": "TDL",
+        "name_ar": "راحة الحلقوم",
+        "sector": "SEC-06",
+        "activity": "طبخ/تشكيل وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ بيان المكونات/الحساسية أو عدم مطابقة ملون"
+    },
+    {
+        "code": "PRD-0353",
+        "batch_code": "CPO",
+        "name_ar": "فشار كراميل",
+        "sector": "SEC-06",
+        "activity": "تحميص/تغليف كراميل وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ بيان الحساسية أو جسم غريب"
+    },
+    {
+        "code": "PRD-0354",
+        "batch_code": "RCH",
+        "name_ar": "حمص محمص كسناك",
+        "sector": "SEC-06",
+        "activity": "تحميص/تتبيل وتعبئة",
+        "storage": "DRY",
+        "recall_example": "تلوث بعد التحميص أو خطأ بيان التتبيلة"
+    },
+    {
+        "code": "PRD-0355",
+        "batch_code": "INY",
+        "name_ar": "خميرة فورية",
+        "sector": "SEC-05",
+        "activity": "تعبئة",
+        "storage": "DRY",
+        "recall_example": "فقد النشاط أو رطوبة/خلل العبوة"
+    },
+    {
+        "code": "PRD-0356",
+        "batch_code": "CIM",
+        "name_ar": "محسن كيك",
+        "sector": "SEC-05",
+        "activity": "خلط وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ جرعات أو تعريف مادة غير صحيح"
+    },
+    {
+        "code": "PRD-0357",
+        "batch_code": "WFM",
+        "name_ar": "خليط وافل",
+        "sector": "SEC-05",
+        "activity": "خلط وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ بيان الحساسية أو جرعات الرافعات"
+    },
+    {
+        "code": "PRD-0358",
+        "batch_code": "BRM",
+        "name_ar": "خليط براونيز",
+        "sector": "SEC-05",
+        "activity": "خلط وتعبئة",
+        "storage": "DRY",
+        "recall_example": "خطأ بيان الحساسية أو اختلاط تشغيلة"
+    },
+    {
+        "code": "PRD-0359",
+        "batch_code": "CCP2",
+        "name_ar": "شوكولاتة شيبس للمخابز",
+        "sector": "SEC-05",
+        "activity": "تصنيع/تشكيل وتعبئة",
+        "storage": "AMBIENT_CONTROLLED",
+        "recall_example": "خطأ بيان الحساسية أو عدم مطابقة تشغيلة"
+    },
+    {
+        "code": "PRD-0360",
+        "batch_code": "CNM",
+        "name_ar": "مكسرات مجروشة للمخابز",
+        "sector": "SEC-05",
+        "activity": "تقطيع/فرز وتعبئة",
+        "storage": "AMBIENT_CONTROLLED",
+        "recall_example": "خطأ بيان الحساسية أو جسم غريب/تزنخ"
+    }
+]

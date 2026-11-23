@@ -4,6 +4,16 @@
 
     $editing = $template->exists;
     $value = fn (string $table): array => old($table) ? (json_decode(old($table), true) ?: []) : $template->table($table);
+    // CCP/OPRP rows name the flow step they control; the flow editor marks matching steps with these badges.
+    $flowBadges = collect(['CCP' => 'ccps', 'OPRP' => 'oprps'])
+        ->flatMap(fn (string $table, string $class) => collect($value($table))->map(fn (array $row, int $index) => [
+            'ar' => is_array($row['step'] ?? null) ? ($row['step']['ar'] ?? '') : (string) ($row['step'] ?? ''),
+            'en' => is_array($row['step'] ?? null) ? ($row['step']['en'] ?? '') : '',
+            'label' => filled($row['id'] ?? null) ? (string) $row['id'] : $class.'-'.($index + 1),
+            'class' => $class,
+        ]))
+        ->values()
+        ->all();
 @endphp
 
 <x-layouts.admin :title="$editing ? $template->name : __('library.plans.new')" eyebrow="HACCP PLAN TEMPLATE" :heading="$editing ? $template->name : __('library.plans.new')">
@@ -99,7 +109,11 @@
         @foreach (['product' => 'product', 'flow' => 'flow', 'hazards' => 'hazards', 'ccp' => 'ccps', 'oprp' => 'oprps'] as $section => $table)
             <section class="card p-5" x-show="tab === '{{ $section }}'" x-cloak>
                 <h2 class="font-extrabold mb-3">{{ __('library.plans.sections.'.$section) }}</h2>
-                @include('admin.haccp.library.table-editor', ['name' => $table, 'columns' => $tables[$table], 'rows' => $value($table), 'compact' => $table === 'product'])
+                @if ($table === 'flow')
+                    @include('admin.haccp.library.flow-editor', ['name' => $table, 'columns' => $tables[$table], 'rows' => $value($table), 'badges' => $flowBadges])
+                @else
+                    @include('admin.haccp.library.table-editor', ['name' => $table, 'columns' => $tables[$table], 'rows' => $value($table), 'compact' => $table === 'product'])
+                @endif
             </section>
         @endforeach
 

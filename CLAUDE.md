@@ -1,3 +1,146 @@
+# Safora Project Guide
+
+Read this before changing business logic or pages. Everything outside the `<laravel-boost-guidelines>` block below is hand-written project knowledge; the block itself is managed by Laravel Boost — do not edit it.
+
+## 1. Product overview
+
+SAFORA is a bilingual (Arabic RTL default, English LTR), multi-tenant SaaS for food-safety compliance for Saudi food businesses. HACCP is live; ISO 22000 is planned (Sprints 10–12, separate `iso_*` tables).
+
+- **Admin side** (`/admin`): SAFORA staff. Guard `admin`, model `App\Models\Admin` (+ `AdminRole`, `is_super_admin`). Manages clients, requests, plans, staff/roles, and the HACCP master libraries.
+- **Client portal** (`/portal`): company users. Guard `client`, model `App\Models\ClientUser` (role `owner` | `member`, optional `ClientRole`). Sees the libraries filtered by the company's allowed sectors and fills records per branch.
+- The skeleton `web` guard and `App\Models\User` are unused.
+- **Tenancy:** `Client` (company) → many `ClientBranch` (sites).
+  - Company level: subscription, plan, users, roles, PRP customisations, raw & packaging materials.
+  - Branch level: products, HACCP links, records, form headers, HACCP team, process flows, hazard analysis, HACCP plans.
+- **Plans:** exactly two, seeded by `database/seeders/PlanSeeder.php` (`Plan::HACCP`, `Plan::ISO`). ISO includes HACCP via `Plan::includedPlan`. Each plan has `PlanModule` rows (enum `App\Enums\PlanModule`). Admin can edit plans but not add/delete them.
+- **Pricing:** `App\Services\PricingService` → `PriceQuote`. Plan price + extra branches − discount %, + VAT (`config/safora.php` `vat_rate`, 15%), SAR, computed in integer halalas.
+- **Sectors:** a `SectorCategory` grants a set of `Sector`s (resolved live); a client may get extra sectors (`client_sectors`, `SectorSource` granted/added). Products belong to sectors; a product with `client_id` is private to that client.
+- **Client lifecycle:** public registration → pending → approve/reject → suspend/reactivate (`ClientApprovalService`, `ClientStatus`, throws `InvalidClientStatusTransition`). Admin can impersonate the owner.
+
+## 2. Stack & commands
+
+- Laravel 13, PHP 8.4, `spatie/laravel-translatable`, PHPUnit 12 (not Pest). MySQL locally (`DB_DATABASE=safora`), SQLite `:memory:` in tests.
+- Frontend: Blade + Alpine 3 + Tailwind v4 (CSS-first, no `tailwind.config.js`) + Font Awesome 6, Vite 8. No Livewire/Inertia/Vue/React.
+- `composer dev` (serve + vite), `composer test`, `php artisan test --compact tests/Feature/XTest.php`, `vendor/bin/pint --dirty --format agent`, `npm run build`.
+- Seeding: `DatabaseSeeder` runs Plan → Sector → SectorCategory → Product → HaccpProgram → HaccpForm (176 EIB forms) → HaccpLibrary → HazardLibrary → Admin; in `local` also DemoClient, DemoStaff, DemoHaccpPlan. Source data in `database/seeders/data/`.
+- Artisan: `haccp:hazards:associate`, `haccp:forms:translate`, `haccp:library:translate`.
+
+## 3. Domain model map (`app/Models`)
+
+**Core, tenancy, billing**
+- `Plan`, `PlanModule`, `Subscription` (cycle, discount, start/end, `isExpired()`).
+- `SectorCategory`, `Sector`, `ClientSector` (pivot), `Product`.
+- `Client` (code `CL-1001`, status, category, extraSectors, `subscription`, branches, users, roles, `owner`, materials, documents, activityLogs).
+- `ClientBranch` (users, `products` via `branch_products`, haccpLinks) — deactivated, never deleted.
+- `ClientUser` (`hasPermission()`, `accessibleBranches()`, `portalBlock()`, concern `ManagesPasswords`), `ClientRole` (`DEFAULTS` branch_manager/branch_user, `isWithinPermissionsOf()`).
+- `ClientDocument` (private disk), `ClientRequest` (product requests, code CPR-0001), `ActivityLog` (rendered via `lang/*/activity.php`), `Admin`, `AdminRole`.
+
+**HACCP admin libraries**
+- `HaccpProgramGroup` (7) → `HaccpProgram` (PRP-01…PRP-22, route key `code`, `ProgramStatus`) → `HaccpForm` (e.g. `PRP-05-F09`, `layout_type` = `FormLayout` (10 layouts), `config` JSON, soft deletes).
+- `HaccpCriticalLimit` (CL-0001…, operator + min/max, soft deletes) ← `HaccpControlPoint` (CP-0001…, `ControlClass` CCP/OPRP/pending, S×L, decision & monitoring JSON).
+- `HaccpPlanTemplate` (per product, JSON tables, `sectors`), `HaccpPlanRef` (shared plan sections), `HaccpTraceTemplate` (TR-…, 11 tabs).
+- `Hazard` (HZ-B-001…, `HazardGroup`, soft deletes) → `HazardAssociation` (sector / product / step type + default S×L), `ProcessStepType`.
+
+**Reference data (from the seed workbook, admin `admin/reference/*`, `can:haccp.manage`)**
+- `Sector` keys are now `SEC-01…SEC-17`. Older library data still names the 28 prototype sectors; `SectorSeeder::LEGACY_KEYS` / `SectorSeeder::key()` map them (used by SectorCategory, HaccpLibrary and DemoClient seeders).
+- **A product is a HACCP plan. There are no process templates** (removed with workbook v7): each product has its own stages.
+- `StorageType` (DRY, CHILLED…). `Product` → exactly one sector + one storage type (required) (+ batch_code, activity, recall_example) → `stages()`.
+- `ProductStage` (`product_stages`, P001-S01…, sequence, `next_stage_id`, `is_conditional`) → `StageHazard` (`stage_hazards`: general hazard, S, L, `score()` = S×L, `StageHazardClass` CCP/OPRP/PRP, control measure) → `StageCriticalLimit` (`stage_critical_limits`, 011-LC-0045-1 = product 011, card LC-0045, option 1; options on one card are alternatives, one `is_default`; operator `>=`/`<=`/`range`/`Validated`, value(s), unit, time, monitoring/responsible/correction/verification; `summary()` → "≥ 72 °C · ≥ 15 s").
+- `Product::resequenceStages()` renumbers and relinks after every stage change; `Product::nextStageCode()`; `StageCriticalLimit::nextCard($product)`.
+- `GeneralHazard` (LH-01…, group nullable = mixed) ↔ `Hazard` (HZ-…) via `general_hazard_hazard`.
+- The product page (`admin/reference/products/show`) is the whole plan: plan table (`products/partials/plan-table`, one row per stage hazard, ✏️ dialog → `PlanRowController` saves S, L, class, control measure and the default limit together), flow diagram (`products/partials/flow-diagram`), and the stage editor (stages, hazards per stage, limit alternatives). Routes: `admin.reference.products.{stages,stages.hazards,stages.hazards.limits,plan-rows}.*`, scoped to the product.
+- Data pipeline: `php artisan safora:seed:export [xlsx]` (default `docs/seed/SAFORA_Seed_v7.xlsx`) → `database/seeders/data/reference/*.json` → `SectorSeeder`, `StorageTypeSeeder`, `ProductSeeder`, `ProductStageSeeder`, `GeneralHazardSeeder` (+ stage hazards), `StageCriticalLimitSeeder` (bulk upserts). English names come from the hand-kept `database/seeders/data/reference/translations_en.csv` (Arabic → English; missing = Arabic fallback).
+- Delete guards: sectors / storage types with products, products used by a branch, and general hazards used at a stage cannot be deleted (flash `error`).
+
+**Portal HACCP data**
+- `HaccpRecord`: one record of a PRP form (`form_id`/`form_code`) **or** of a linked module section (`module`/`ref_id`/`section`); `data` JSON, draft/submitted, `nonconforming`, soft deletes.
+- `HaccpFormHeader` (one per branch+form), `HaccpProgramCustom` + `HaccpProgramRevision` (company's own PRP version), `HaccpBranchLink` (branch ↔ library row, type plan/ctrl/limit/trace), `HaccpSeedMark` (section filled from template once).
+- Codex plan builder: `HaccpTeamMember`, `RawMaterial` / `PackagingMaterial` (company codes RM-001 / PK-001 via `HasClientCode`), `ProductDescription` (allergens derived from raw materials), `ProcessFlow` → `ProcessStep` (rework link), `HazardAnalysis`, `HaccpPlan` (`HaccpPlanStatus` draft/approved; reads team/description/flow/analysis live) → `HaccpPlanControl` → `CcpReading` (`within_limit` auto).
+
+## 4. Access control & tenancy (check this for every business change)
+
+- Permissions are enums: `App\Enums\AdminPermission` and `App\Enums\ClientPermission`. Every `ClientPermission` maps to a `PlanModule` via `module()` — a client user only has a permission if their plan includes the module.
+- `app/Providers/AppServiceProvider.php`: `registerPermissionGates()` turns every enum value into a Gate ability (`Gate::before`) and defines `haccp.module`; `registerTenantBindings()` scopes route-model binding to the signed-in user's `client_id` (another tenant's id → 404). Clients only resolve active programs/forms.
+- Controllers additionally check that records belong to the **open branch**. `Portal/Concerns/RequiresBranch.php`: "all branches" mode is read-only.
+- `App\Services\PortalSession` (scoped singleton): selected branch, all-branches mode, impersonator.
+- Policies: `AdminPolicy`, `AdminRolePolicy`, `ClientRolePolicy`, `ClientUserPolicy` — no privilege escalation (can't grant more than you have; only owners manage owners; only super admins touch super admins).
+- Middleware (`bootstrap/app.php`): `SetLocale` + `SecurityHeaders` on web; aliases `portal.access` (→ blocked page or start session), `admin.active`, `password.change:{guard}`.
+- `ClientAccountService`: branch/user rules under a row lock (last branch, last owner, `max_sites` / `max_users`).
+- `HaccpModule` enum (plan/ctrl/limit/trace) maps each portal module to its permission, plan module, and library model.
+
+## 5. Where business logic lives
+
+- `app/Services`: `ClientAccountService`, `ClientApprovalService`, `ClientRegistrationService`, `ClientSectorService`, `PricingService`, `ProductRequestService` (approval grants the sector and adds the product to the branch), `PortalSession`.
+- `app/Services/Forms`: `FormConfigNormalizer` (whitelist trust boundary for studio configs), `LayoutConverter` (layout → record fields), `RecordValidator` (status + nonconformity), `FormTranslator`, `FormText` (`FormText::in()` picks locale text), `StandardForms`, `TrendChart`.
+- `app/Services/Haccp`: `BranchLinks`, `ModuleForms`, `ModuleSeeder`, `LibrarySchema`, `TableNormalizer`, `LibraryTranslator`, `ProgramContent`, `DecisionTree` (CCP/OPRP/PRP), `HazardAnalysisService`, `HazardAssociationImporter`, `HaccpPlanBuilder` (12 Codex steps, change-since-approval).
+- Validation: `app/Http/Requests/{Admin,Portal,Auth}` + shared requests and `Concerns/ReadsTranslations`. There is no `app/Actions`.
+- Rule: `app/Rules/SaudiCrNumber.php`.
+
+## 6. Routes (`routes/web.php` only)
+
+- `/` → `/portal`; `POST /locale/{locale}` (`locale.update`).
+- **Admin** — prefix `admin`, names `admin.`, middleware `auth:admin, admin.active, auth.session, password.change:admin`. Each group guarded by `can:<AdminPermission>` (clients.view/approve/suspend/documents/impersonate/accounts/sectors, plans.manage …). HACCP libraries under `admin/haccp/*` (`admin.haccp.*`) with `can:haccp.manage`: programs, forms (+status/copy/print/map), limits, points, trace, hazards (+associations), plans (+shared).
+- **Portal** — prefix `portal`, names `portal.`, middleware `auth:client, auth.session, password.change:client`, then `portal.access`. Groups: home/account/branch switch, branches, `prp.*` (`prp.access` + `records.*`), products, product-requests, `haccp/{module}` (`can:haccp.module,module`, records CRUD + `records.sync`), plan builder (`raw-materials`, `packaging-materials`, `product-descriptions`, `haccp-team`, `process-flows`, `hazard-analysis`, `haccp-plans` — all `haccp_plans.manage`), subscription, team members/roles.
+- Use `php artisan route:list --name=portal.haccp` (etc.) rather than guessing.
+
+## 7. Frontend conventions
+
+- Layouts are anonymous components in `resources/views/components/layouts/`: `base` (sets `<html lang dir>`), `admin` (dark sidebar nav, `@can` gating, `eyebrow`/`heading`/`intro` props, `actions` slot), `portal` (impersonation banner + `<x-portal-sidebar>`), `auth`.
+- Portal nav is built in `app/View/Components/PortalSidebar.php` (top / groups / bottom, with locked and *soon* states). Admin nav lives in `components/layouts/admin.blade.php`.
+- Shared Blade: `resources/views/components/*` (`flash`, `credentials-card`, `locale-switcher`, `permission-matrix`, …) and `resources/views/partials/*` (branch fields, user fields, login fields, password form, status toggle).
+- Styling: Tailwind v4 `@theme` tokens in `resources/css/app.css` (`ink`, `canvas`, `brand` #fd8118, emerald/rose/amber/teal + deep/soft, `shadow-card`) and component classes `.card .lbl .fld .fld-error .btn-primary .btn-dark .btn-ghost .btn-danger .nav-link .pill`. Reuse them; don't invent new palettes.
+- RTL: use logical utilities (`ms-`, `me-`, `ps-`, `start-`, `border-s`) and `rtl:` / `ltr:` variants (e.g. `rtl:rotate-180` on arrows). Never hard-code left/right.
+- Alpine: inline `x-data` objects; shared helpers are put on `window` inside `@once` (e.g. `window.libraryTable` in `admin/haccp/library/table-editor.blade.php`). `resources/js/app.js` only boots Alpine.
+- Translatable content: JSON `{ar,en}` columns via spatie (falls back to ar); editors use an ar/en toggle.
+
+## 8. Localization
+
+- `config/safora.php` `locales`: ar (rtl, default), en (ltr). `SetLocale` stores locale in session and syncs to the account. Note `config/app.php` defaults to `en`; `.env.example` sets `ar`.
+- 19 matching files in `lang/ar` and `lang/en`: accounts, activity, admin, clients, common, flows, forms, haccp, haccp_plan, hazards, library, materials, modules, permissions, portal, products, prp, requests, team. `lang/ar` additionally has auth, pagination, validation.
+- **Always add a key to both languages.** New permission → also label it in `lang/*/permissions.php`.
+
+## 9. Page map: mockups → Blade
+
+The design source is `docs/html-assets/*.html` — self-contained Arabic prototypes (Tailwind CDN, Alpine, localStorage, no shared assets). Specs in `docs/sprints/` (`03_BUSINESS_RULES.md` = business rules, `04_DATA_MODEL.md`, `05_SPRINTS.md` = roadmap, `06_I18N.md`).
+
+| Mockup | Implemented by |
+|---|---|
+| `0_HACCPCenter.html` (PRP command center) | `admin/haccp/programs.blade.php`; admin shell `components/layouts/admin.blade.php` |
+| `1_Dashboard.html` (ISO 22000 center) | **not built** (Sprint 10) |
+| `2_FormBuilder.html` (form studio) | `admin/haccp/forms/*` (HACCP only; `std=iso` not built) |
+| `3_MonthlyGridLog.html` | **not built** (engine has `matrix_month` layout) |
+| `4_IncidentsCAPA.html` | **not built** |
+| `5_HACCPPlans.html` (plan templates, 13 sections) | `admin/haccp/plans/*`, `admin/haccp/library/*` |
+| `6_TraceabilityRecall.html` | `admin/haccp/trace/*` |
+| `7_SectorManagement.html` ("full files") | **not built** |
+| `8_CoreSOPs.html` | **not built** |
+| `9_CriticalLimits.html` | `admin/haccp/limits/*` |
+| `10_CCPLibrary.html` | `admin/haccp/points/*` |
+| `12_Products.html` (products = HACCP plans: list + plan view with plan table, flow diagram and stage editor) | `admin/reference/products/*` (main menu entry) |
+| `13_Sectors.html`, `14_StorageTypes.html`, `15_GeneralHazards.html` — all four pages are generated from one shared template; the workbook data is in the shared `reference-data.js` (≈7 MB); browser edits are saved as small tables + per-product plan slices under `safora.reference.v2` | `admin/reference/{sectors,storage-types,general-hazards}/*` |
+| `11_ClientCenter.html` (admin clients + portal; uses the 17 `SEC-xx` sectors and 360 workbook products, old keys mapped by `secKey()`) | admin: `admin/clients/*`, `admin/requests/index`, `admin/plans/index`; portal: `resources/views/portal/*` |
+
+Seed data workbook: `docs/seed/SAFORA_Seed_v7.xlsx` (Arabic; CSV copy `SAFORA_Seed_v7_CSV.zip`; v6 kept for history). Sheets: 01 360 products, 02 3513 product stages (P001-S01…), 03 hazard library (`LH-xx` → `HZ-*`), 04 9584 stage hazards (S, L, class), 05 control plan (1691 CCP/OPRP rows), 06 6619 critical-limit options, 07 17 sectors, 08 storage types, 09–10 Saudi regulatory scopes and product ↔ scope links, 11 data issues (open decisions). Imported: 01–04, 06, 07, 08. Not yet: 05 control plan, 09–10 regulatory scopes.
+
+Not built from mockup 11: admin sector categories, compliance dashboard, portal ISO items. Built with **no** mockup: portal Codex plan builder (`portal/haccp-plans`, `haccp-team`, `process-flows`, `hazard-analysis`, `product-descriptions`, `materials`) and admin `haccp/hazards`.
+
+## 10. Gotchas
+
+- Two different flow-diagram UIs in the portal: `portal/process-flows/show.blade.php` (the `ProcessFlow`/`ProcessStep` models, plan builder) vs `portal/haccp/partials/flow-diagram.blade.php` (`HaccpRecord` rows in section `flow` of a linked plan, saved in one request via `portal.haccp.records.sync` → `ModuleRecordController::sync()`). Know which one a change targets.
+- Some `x-for` loops use index keys; reordering can move focus/state between rows.
+- Branches are deactivated, never deleted. Forms, limits, hazards and records soft-delete.
+- `.ai/rules` does not exist in this repo. `MY_NOTES.md` is the developer's private, git-excluded notes — don't copy it into shared files.
+
+## 11. Change checklist
+
+1. Find the controller via `php artisan route:list`, then read its Form Request, service, and policy before editing.
+2. Gate new actions with the right permission enum (new permission → enum + `module()` mapping + `lang/*/permissions.php`).
+3. Keep tenant scoping: bind through `registerTenantBindings()` and check the open branch.
+4. Put business rules in `app/Services`, not controllers or Blade.
+5. Update both `lang/ar` and `lang/en`; use RTL-safe utilities and existing component classes.
+6. Add or extend the matching `tests/Feature/*Test.php` (all use `RefreshDatabase` + factories); `SecurityAuditTest` checks every route is protected.
+7. Run `vendor/bin/pint --dirty --format agent` and the narrow test file.
+
 <laravel-boost-guidelines>
 === foundation rules ===
 

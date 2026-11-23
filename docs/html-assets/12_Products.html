@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المنتجات | SAFORA</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 47'%3E%3Crect width='35' height='35' rx='8' fill='%23F02B18'/%3E%3Crect x='13' y='12' width='35' height='35' rx='8' fill='%23FD8118'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Montserrat:wght@700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.13.5/cdn.min.js"></script>
+<script>
+tailwind.config = {
+  theme: { extend: {
+    fontFamily: { cairo: ['Cairo','sans-serif'], mono: ['JetBrains Mono','monospace'] },
+    colors: {
+        ink: { DEFAULT:'#071A2A', elev:'#0E2A40', border:'#1A3A55', soft:'#11304A', mist:'#9FB2BF' },
+        canvas: '#F3F5F8',
+        brand: { DEFAULT:'#FD8118', deep:'#B8560A', soft:'#FFF1E3', red:'#F02B18', cream:'#F6F2E8' },
+        emerald: { DEFAULT:'#0FA968', deep:'#066B41', soft:'#E4F6ED' },
+        rose: { DEFAULT:'#E11D48', deep:'#9F1239', soft:'#FDECEF' },
+        amber: { DEFAULT:'#C58B00', deep:'#7A5700', soft:'#FBF3D6' },
+        teal: { DEFAULT:'#0E86B4', deep:'#0A5F80', soft:'#E2F2F9' },
+      },
+    boxShadow: { card: '0 1px 2px rgba(7,26,42,0.06), 0 8px 24px -12px rgba(7,26,42,0.12)' }
+  }}
+}
+</script>
+<style>
+  body{ font-family:'Cairo',sans-serif; }
+  .mono{ font-family:'JetBrains Mono',monospace; }
+  .wordmark{ font-family:'Montserrat','Cairo',sans-serif; font-weight:800; letter-spacing:.015em; }
+  ::selection{ background:#FFE2C4; color:#071A2A; }
+  ::-webkit-scrollbar{ width:8px; height:8px; } ::-webkit-scrollbar-thumb{ background:#D3DAE3; border-radius:99px; }
+  [x-cloak]{ display:none !important; }
+  .fld{ width:100%; margin-top:4px; padding:9px 12px; border-radius:8px; border:1px solid rgba(0,0,0,.1); font-size:13.5px; outline:none; background:#fff; }
+  .fld:focus{ border-color:#0E86B4; box-shadow:0 0 0 3px rgba(14,134,180,.15); }
+  .lbl{ font-size:11.5px; font-weight:800; color:rgba(7,26,42,.6); }
+  .dots{ background: radial-gradient(rgb(7 26 42 / 0.09) 1px, transparent 1px) 0 0 / 18px 18px, #f8f9fb; }
+  @keyframes toastIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:translateY(0); } }
+  .toast-item{ animation:toastIn .25s ease-out; }
+</style>
+</head>
+<!-- 12_Products.html — مولدة من قالب واحد مشترك مع صفحات البيانات المرجعية الأخرى (12–15)؛ البيانات في reference-data.js من docs/seed/SAFORA_Seed_v7.xlsx -->
+<body class="bg-canvas text-ink font-cairo antialiased" x-data="referenceData()" x-init="init()">
+
+<div class="min-h-screen flex">
+
+  <!-- Sidebar -->
+  <aside :class="sidebarOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'"
+         class="fixed lg:static inset-y-0 right-0 z-40 w-72 bg-ink text-white transition-transform duration-300 flex flex-col shrink-0">
+    <div class="flex items-center gap-3 px-6 py-6 border-b border-ink-border">
+      <a href="1_Dashboard.html" class="flex items-center gap-3 min-w-0" aria-label="SAFORA — by Elite Integrated Business">
+        <svg class="w-11 h-11 shrink-0" viewBox="0 0 48 47" aria-hidden="true"><rect width="35" height="35" rx="8" fill="#F02B18"/><rect x="13" y="12" width="35" height="35" rx="8" fill="#FD8118"/></svg>
+        <div dir="ltr" class="text-left leading-none">
+          <p class="wordmark text-[23px] text-brand-cream">SAFORA<sup class="text-[9px] font-bold ms-0.5 align-super">TM</sup></p>
+          <p class="text-[9.5px] font-semibold tracking-[.08em] text-ink-mist mt-1.5">by ELITE INTEGRATED BUSINESS</p>
+        </div>
+      </a>
+      <button @click="sidebarOpen=false" class="lg:hidden ms-auto text-white/60 hover:text-white" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <nav class="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
+      <!-- Products = HACCP plans: a main menu entry of its own -->
+      <a href="12_Products.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg font-bold text-sm transition"
+         :class="PAGE === 'products' ? 'bg-white/[0.07] text-white' : 'text-white/85 hover:bg-white/[0.06]'">
+        <i class="fa-solid fa-boxes-stacked w-5 text-brand"></i> المنتجات <span class="ms-auto text-white/30 text-[10px] mono">HACCP</span>
+      </a>
+
+      <div class="pt-3 mt-2 border-t border-ink-border">
+        <a href="0_HACCPCenter.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/85 hover:bg-white/[0.06] font-bold text-sm transition">
+          <i class="fa-solid fa-shield-heart w-5 text-brand"></i> مركز قيادة الهاسب
+        </a>
+        <div class="ps-8 me-3 mt-1 space-y-0.5 border-e border-white/10">
+          <a href="0_HACCPCenter.html#prp" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition"><i class="fa-solid fa-layer-group w-4 text-xs"></i> برامج المتطلبات الأولية <span class="text-white/30 text-[10px] mono">PRPs</span></a>
+          <a href="2_FormBuilder.html?std=haccp" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition"><i class="fa-solid fa-table-list w-4 text-xs"></i> منشئ نماذج الهاسب <span class="text-white/30 text-[10px] mono">Forms</span></a>
+          <a href="5_HACCPPlans.html" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition"><i class="fa-regular fa-file-lines w-4 text-xs"></i> قوالب خطط الهاسب <span class="text-white/30 text-[10px] mono">HACCP Plan</span></a>
+          <a href="6_TraceabilityRecall.html" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition"><i class="fa-solid fa-route w-4 text-xs"></i> التتبع والاستدعاء <span class="text-white/30 text-[10px] mono">Traceability</span></a>
+          <a href="9_CriticalLimits.html" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition"><i class="fa-solid fa-temperature-half w-4 text-xs"></i> الحدود الحرجة والحرارة <span class="text-white/30 text-[10px] mono">Critical Limits</span></a>
+          <a href="10_CCPLibrary.html" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition"><i class="fa-solid fa-crosshairs w-4 text-xs"></i> نقاط التحكم CCP / OPRP <span class="text-white/30 text-[10px] mono">Control Points</span></a>
+          <a href="15_GeneralHazards.html" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] transition" :class="PAGE === 'hazards' ? 'bg-white/[0.08] text-white' : 'text-white/60 hover:bg-white/[0.06] hover:text-white'"><i class="fa-solid fa-triangle-exclamation w-4 text-xs"></i> مكتبة المخاطر العامة <span class="text-white/30 text-[10px] mono">General Hazards</span></a>
+        </div>
+      </div>
+
+      <!-- Reference data (from SAFORA_Seed_v6.xlsx): one page each -->
+      <div class="pt-3 mt-2 border-t border-ink-border">
+        <p class="px-3 pb-1 text-[10.5px] font-bold text-white/40">البيانات المرجعية</p>
+        <div class="space-y-0.5">
+          <template x-for="key in ['sectors', 'storage']" :key="key">
+            <a :href="PAGES[key].file" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] transition"
+               :class="PAGE === key ? 'bg-white/[0.08] text-white' : 'text-white/60 hover:bg-white/[0.06] hover:text-white'">
+              <i class="fa-solid w-5 text-brand" :class="PAGES[key].icon"></i> <span x-text="PAGES[key].ar"></span>
+            </a>
+          </template>
+        </div>
+      </div>
+
+      <div class="pt-3 mt-2 border-t border-ink-border">
+        <a href="11_ClientCenter.html" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/85 hover:bg-white/[0.06] font-bold text-sm transition">
+          <i class="fa-solid fa-people-group w-5 text-teal"></i> مركز العملاء
+        </a>
+      </div>
+
+      <!-- Group A: ISO 22000:2018 Command Center — collapsible; the title opens the page, the arrow folds the submenu -->
+      <div class="pt-3 mt-2 border-t border-ink-border" x-data="{ open: false }">
+        <div class="flex items-center gap-1">
+          <a href="1_Dashboard.html" class="flex-1 flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/85 hover:bg-white/[0.06] font-bold text-sm transition">
+            <i class="fa-solid fa-gauge-high w-5 text-brand"></i> مركز قيادة ISO 22000:2018
+          </a>
+          <button type="button" @click="open = !open" :aria-expanded="open" aria-label="فتح وإغلاق قائمة مركز قيادة ISO" class="w-8 h-8 shrink-0 rounded-lg text-white/40 hover:text-white hover:bg-white/[0.06] transition">
+            <i class="fa-solid fa-chevron-down text-[10px] transition" :class="open && 'rotate-180'"></i>
+          </button>
+        </div>
+        <div x-show="open" x-cloak class="ps-8 me-3 mt-1 space-y-0.5 border-e border-white/10">
+          <a href="1_Dashboard.html#processes" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition">
+            <i class="fa-solid fa-file-signature w-4 text-xs"></i> إدارة الإجراءات <span class="text-white/30 text-[10px] mono">SOPs</span>
+          </a>
+          <a href="2_FormBuilder.html?std=iso" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition">
+            <i class="fa-solid fa-layer-group w-4 text-xs"></i> منشئ النماذج <span class="text-white/30 text-[10px] mono">Forms Builder</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Dropdown: الملفات الكاملة — Core-SOPs (shared, freely editable) + Sectors (own the sector-specific SOPs) -->
+      <div class="pt-3 mt-2 border-t border-ink-border" x-data="{ open: false }">
+        <button type="button" @click="open = !open" :aria-expanded="open" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/85 hover:bg-white/[0.06] font-bold text-sm transition">
+          <i class="fa-solid fa-folder-tree w-5 text-brand"></i> الملفات الكاملة
+          <i class="fa-solid fa-chevron-down ms-auto text-[10px] text-white/40 transition" :class="open && 'rotate-180'"></i>
+        </button>
+        <div x-show="open" x-cloak class="ps-8 me-3 mt-1 space-y-0.5 border-e border-white/10">
+          <a href="8_CoreSOPs.html" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition">
+            <i class="fa-solid fa-layer-group w-4 text-xs"></i> الإجراءات الأساسية <span class="text-white/30 text-[10px] mono">Core · 15</span>
+          </a>
+          <a href="7_SectorManagement.html" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition">
+            <i class="fa-solid fa-industry w-4 text-xs"></i> القطاعات <span class="text-white/30 text-[10px] mono">Sectors</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="px-4 py-4 border-t border-ink-border">
+      <div class="flex items-center gap-3 px-2 py-2">
+        <span class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-sm font-bold">م</span>
+        <div class="leading-tight">
+          <p class="text-sm font-semibold">مدير النظام</p>
+          <p class="text-[11px] text-white/45">مدير النظام — Admin</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div x-show="sidebarOpen" @click="sidebarOpen=false" x-cloak class="fixed inset-0 bg-black/40 z-30 lg:hidden"></div>
+
+  <!-- Main -->
+  <div class="flex-1 min-w-0 flex flex-col">
+    <header class="sticky top-0 z-20 bg-white/85 backdrop-blur border-b border-black/[0.06]">
+      <div class="flex items-center gap-3 px-5 py-3.5">
+        <button @click="sidebarOpen=true" class="lg:hidden text-ink/70" aria-label="القائمة"><i class="fa-solid fa-bars text-lg"></i></button>
+        <nav class="text-sm text-ink/50 flex items-center gap-2">
+          <span x-show="PAGE !== 'products'">البيانات المرجعية</span><span x-show="PAGE !== 'products'" class="text-ink/25">/</span>
+          <a :href="pageInfo().file" class="font-bold text-ink hover:underline" x-text="pageInfo().ar"></a>
+          <template x-if="detailCode()"><span class="flex items-center gap-2"><span class="text-ink/25">/</span><span class="mono font-bold text-ink" x-text="detailCode()"></span></span></template>
+        </nav>
+        <button type="button" @click="resetData()" class="ms-auto text-[12px] font-bold text-ink/50 hover:text-rose-deep" title="يمسح تعديلاتك ويعيد بيانات ملف الإكسيل">
+          <i class="fa-solid fa-rotate-left"></i> استعادة بيانات الإكسيل
+        </button>
+      </div>
+    </header>
+
+    <main class="p-5 lg:p-7 space-y-5">
+      <!-- Page head (list views) -->
+      <div x-show="!detailCode()" class="flex flex-wrap items-end gap-4">
+        <div class="min-w-0 flex-1">
+          <p class="mono text-[11px] font-bold tracking-[.12em] text-teal-deep" x-text="pageInfo().eyebrow"></p>
+          <h1 class="text-2xl lg:text-[26px] font-extrabold tracking-tight mt-1"><span x-text="pageInfo().ar"></span> <span class="mono text-[14px] text-ink/40 font-bold" x-text="countFor(PAGE)"></span></h1>
+          <p class="text-[13px] text-ink/60 mt-1 max-w-3xl" x-text="pageInfo().intro"></p>
+        </div>
+        <button type="button" @click="openNew()" class="px-4 py-2.5 rounded-xl bg-brand text-ink hover:bg-brand-deep hover:text-white font-bold text-sm">
+          <i class="fa-solid fa-plus"></i> <span x-text="pageInfo().newLabel"></span>
+        </button>
+      </div>
+
+      <!-- ═════════ SECTORS ═════════ -->
+      <section x-show="PAGE === 'sectors'" x-cloak class="bg-white rounded-2xl border border-black/[0.06] shadow-card">
+        <div class="p-4 border-b border-black/5"><input type="search" x-model="q" placeholder="بحث بالرمز أو الاسم…" class="fld mt-0"></div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-[13px] min-w-[640px]">
+            <thead><tr class="text-[11px] font-extrabold text-ink/60 bg-canvas/60">
+              <th class="px-4 py-2 text-start">الرمز</th><th class="px-4 py-2 text-start">الاسم</th><th class="px-4 py-2 text-start">المنتجات</th><th class="px-4 py-2 text-start">الحالة</th><th class="px-4 py-2"></th>
+            </tr></thead>
+            <tbody>
+              <template x-for="s in filtered(db.sectors)" :key="s.code">
+                <tr class="border-t border-black/5">
+                  <td class="px-4 py-2.5 mono text-[12px] font-bold" dir="ltr" x-text="s.code"></td>
+                  <td class="px-4 py-2.5"><span class="font-bold" x-text="s.ar"></span><span class="block text-[11.5px] text-ink/50" dir="ltr" x-text="s.en"></span></td>
+                  <td class="px-4 py-2.5"><a :href="productsLink({ sector:s.code })" class="mono text-brand-deep hover:underline" x-text="productsWhere('sector', s.code).length"></a></td>
+                  <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold" :class="s.active ? 'bg-emerald-soft text-emerald-deep' : 'bg-canvas text-ink/55'" x-text="s.active ? 'مفعّل' : 'موقوف'"></span></td>
+                  <td class="px-4 py-2.5 text-end whitespace-nowrap">
+                    <button type="button" @click="edit('sector', s)" class="w-8 h-8 rounded-lg hover:bg-canvas text-ink/60" aria-label="تعديل"><i class="fa-solid fa-pen"></i></button>
+                    <button type="button" @click="remove('sector', s)" class="w-8 h-8 rounded-lg hover:bg-rose-soft text-rose-deep" aria-label="حذف"><i class="fa-regular fa-trash-can"></i></button>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ═════════ STORAGE TYPES ═════════ -->
+      <section x-show="PAGE === 'storage'" x-cloak class="bg-white rounded-2xl border border-black/[0.06] shadow-card overflow-x-auto">
+        <table class="w-full text-[13px] min-w-[600px]">
+          <thead><tr class="text-[11px] font-extrabold text-ink/60 bg-canvas/60">
+            <th class="px-4 py-2 text-start">الترتيب</th><th class="px-4 py-2 text-start">الرمز</th><th class="px-4 py-2 text-start">الاسم</th><th class="px-4 py-2 text-start">المنتجات</th><th class="px-4 py-2 text-start">الحالة</th><th class="px-4 py-2"></th>
+          </tr></thead>
+          <tbody>
+            <template x-for="s in [...db.storage].sort((a, b) => a.order - b.order)" :key="s.code">
+              <tr class="border-t border-black/5">
+                <td class="px-4 py-2.5 mono text-ink/50" x-text="s.order"></td>
+                <td class="px-4 py-2.5 mono text-[12px] font-bold" dir="ltr" x-text="s.code"></td>
+                <td class="px-4 py-2.5"><span class="font-bold" x-text="s.ar"></span><span class="block text-[11.5px] text-ink/50" dir="ltr" x-text="s.en"></span></td>
+                <td class="px-4 py-2.5"><a :href="productsLink({ storage:s.code })" class="mono text-brand-deep hover:underline" x-text="productsWhere('storage', s.code).length"></a></td>
+                <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold" :class="s.active ? 'bg-emerald-soft text-emerald-deep' : 'bg-canvas text-ink/55'" x-text="s.active ? 'مفعّل' : 'موقوف'"></span></td>
+                <td class="px-4 py-2.5 text-end whitespace-nowrap">
+                  <button type="button" @click="edit('storage', s)" class="w-8 h-8 rounded-lg hover:bg-canvas text-ink/60" aria-label="تعديل"><i class="fa-solid fa-pen"></i></button>
+                  <button type="button" @click="remove('storage', s)" class="w-8 h-8 rounded-lg hover:bg-rose-soft text-rose-deep" aria-label="حذف"><i class="fa-regular fa-trash-can"></i></button>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ═════════ PRODUCTS (HACCP plans): list ═════════ -->
+      <section x-show="PAGE === 'products' && !prodCode" x-cloak class="bg-white rounded-2xl border border-black/[0.06] shadow-card">
+        <div class="p-4 border-b border-black/5 grid sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))] gap-3">
+          <input type="search" x-model="q" @input="page = 1" placeholder="بحث بالرمز أو الاسم…" class="fld mt-0">
+          <select x-model="f.sector" @change="page = 1" class="fld mt-0"><option value="">كل القطاعات</option><template x-for="s in db.sectors" :key="s.code"><option :value="s.code" x-text="s.code + ' · ' + s.ar"></option></template></select>
+          <select x-model="f.storage" @change="page = 1" class="fld mt-0"><option value="">كل أنواع التخزين</option><template x-for="s in db.storage" :key="s.code"><option :value="s.code" x-text="s.ar"></option></template></select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-[13px] min-w-[900px]">
+            <thead><tr class="text-[11px] font-extrabold text-ink/60 bg-canvas/60">
+              <th class="px-4 py-2 text-start">الرمز</th><th class="px-4 py-2 text-start">المنتج</th><th class="px-4 py-2 text-start">القطاع</th><th class="px-4 py-2 text-start">نوع التخزين</th><th class="px-4 py-2 text-start">المراحل</th><th class="px-4 py-2"></th>
+            </tr></thead>
+            <tbody>
+              <template x-for="p in productPage()" :key="p.code">
+                <tr class="border-t border-black/5 hover:bg-canvas/40">
+                  <td class="px-4 py-2.5" dir="ltr"><span class="mono text-[12px] font-bold" x-text="p.code"></span><span class="block mono text-[11px] text-ink/45" x-text="p.batch"></span></td>
+                  <td class="px-4 py-2.5"><a :href="'#' + p.code" class="font-bold hover:underline hover:text-brand-deep" x-text="p.ar"></a><span class="block text-[11.5px] text-ink/55" x-text="p.activity"></span></td>
+                  <td class="px-4 py-2.5 text-[12.5px]" x-text="nameOf('sectors', p.sector)"></td>
+                  <td class="px-4 py-2.5"><span x-show="p.storage" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-soft text-teal-deep" x-text="nameOf('storage', p.storage)"></span></td>
+                  <td class="px-4 py-2.5 text-[12.5px]"><a :href="'#' + p.code" class="mono text-brand-deep hover:underline" x-text="stagesOf(p.code).length + ' مراحل'"></a></td>
+                  <td class="px-4 py-2.5 text-end whitespace-nowrap">
+                    <a :href="'#' + p.code" class="inline-flex w-8 h-8 items-center justify-center rounded-lg hover:bg-canvas text-ink/60" title="عرض خطة الهاسب" aria-label="عرض خطة الهاسب"><i class="fa-solid fa-diagram-project"></i></a>
+                    <button type="button" @click="edit('product', p)" class="w-8 h-8 rounded-lg hover:bg-canvas text-ink/60" aria-label="تعديل"><i class="fa-solid fa-pen"></i></button>
+                    <button type="button" @click="remove('product', p)" class="w-8 h-8 rounded-lg hover:bg-rose-soft text-rose-deep" aria-label="حذف"><i class="fa-regular fa-trash-can"></i></button>
+                  </td>
+                </tr>
+              </template>
+              <tr x-show="!productList().length"><td colspan="6" class="px-4 py-10 text-center text-ink/50">لا توجد نتائج.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="px-4 py-3 border-t border-black/5 flex items-center gap-3 text-[12.5px] text-ink/60">
+          <span><span class="mono" x-text="productList().length"></span> منتج</span>
+          <div class="ms-auto flex items-center gap-2">
+            <button type="button" @click="page--" :disabled="page <= 1" class="w-8 h-8 rounded-lg border border-black/10 disabled:opacity-30" aria-label="السابق"><i class="fa-solid fa-chevron-right"></i></button>
+            <span class="mono" x-text="page + ' / ' + pageCount()"></span>
+            <button type="button" @click="page++" :disabled="page >= pageCount()" class="w-8 h-8 rounded-lg border border-black/10 disabled:opacity-30" aria-label="التالي"><i class="fa-solid fa-chevron-left"></i></button>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ═════════ DETAIL: a product's HACCP plan — its own stages, hazards and critical limits ═════════ -->
+      <template x-if="product()">
+        <div class="space-y-4">
+          <!-- Header -->
+          <div class="bg-white rounded-2xl border border-black/[0.06] shadow-card p-4 flex flex-wrap items-center gap-3">
+            <a :href="pageInfo().file" class="w-9 h-9 rounded-lg border border-black/10 text-ink/60 flex items-center justify-center" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></a>
+            <template x-if="product()">
+              <div class="min-w-0">
+                <p class="mono text-[11px] font-bold tracking-[.12em] text-teal-deep">HACCP PLAN · <span x-text="product().code"></span></p>
+                <h1 class="font-extrabold text-xl" x-text="product().ar"></h1>
+              </div>
+            </template>
+            <div class="ms-auto flex items-center gap-2">
+              <template x-if="product()">
+                <button type="button" @click="edit('product', product())" class="px-3 py-2 rounded-lg bg-ink text-white text-[12.5px] font-bold"><i class="fa-solid fa-pen"></i> تعديل المنتج</button>
+              </template>
+            </div>
+          </div>
+
+          <!-- Product details + plan summary -->
+          <template x-if="product()">
+            <div class="space-y-4">
+              <section class="bg-white rounded-2xl border border-black/[0.06] shadow-card p-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-[13px]">
+                <div><span class="lbl">القطاع</span><p class="font-bold mt-1"><span x-text="nameOf('sectors', product().sector)"></span> <span class="mono text-[11px] text-ink/45" dir="ltr" x-text="product().sector"></span></p></div>
+                <div><span class="lbl">نوع التخزين</span><p class="mt-1"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-soft text-teal-deep" x-text="nameOf('storage', product().storage)"></span></p></div>
+                <div><span class="lbl">رمز التشغيلة</span><p class="mono font-bold mt-1" dir="ltr" x-text="product().batch || '—'"></p></div>
+                <div class="sm:col-span-2"><span class="lbl">النشاط</span><p class="mt-1 text-ink/75" x-text="product().activity || '—'"></p></div>
+                <div class="sm:col-span-2"><span class="lbl">مثال سبب استدعاء</span><p class="mt-1 text-ink/75" x-text="product().recall || '—'"></p></div>
+              </section>
+              <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <template x-for="card in planSummary()" :key="card.label">
+                  <div class="bg-white rounded-2xl border border-black/[0.06] shadow-card p-4 flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-xl flex items-center justify-center" :class="card.tone"><i class="fa-solid" :class="card.icon"></i></span>
+                    <span><span class="block mono font-extrabold text-xl leading-none" x-text="card.count"></span><span class="text-[12px] text-ink/55" x-text="card.label"></span></span>
+                  </div>
+                </template>
+              </section>
+            </div>
+          </template>
+
+          <!-- The HACCP plan as one table: a row per hazard at a stage, editable with ✏️ -->
+          <section class="bg-white rounded-2xl border border-black/[0.06] shadow-card">
+            <div class="p-5 border-b border-black/5">
+              <h3 class="font-extrabold"><i class="fa-solid fa-table-list text-brand-deep"></i> جدول خطة الهاسب</h3>
+              <p class="text-[12.5px] text-ink/60 mt-1">كل سطر = خطر في مرحلة. اضغط ✏️ لتعديل الشدة والاحتمال والتصنيف والحد الحرج في مكان واحد.</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-[12.5px]">
+                <thead><tr class="text-[11px] font-extrabold text-ink/60 bg-canvas/60">
+                  <th class="px-3 py-2 text-start w-44">المرحلة</th><th class="px-3 py-2 text-start">الخطر</th><th class="px-2 py-2 text-center">S</th><th class="px-2 py-2 text-center">L</th><th class="px-2 py-2 text-center">S×L</th><th class="px-2 py-2 text-center">التصنيف</th><th class="px-3 py-2 text-start">إجراء التحكم</th><th class="px-3 py-2 text-start">الحد الحرج</th><th class="px-3 py-2 text-start">المراقبة</th><th class="px-2 py-2"></th>
+                </tr></thead>
+                <template x-for="st in stagesOf(flowCode())" :key="st.code">
+                  <tbody :id="'st-' + st.code" class="scroll-mt-24" :class="openStage === st.code && 'bg-brand-soft/40'">
+                    <template x-for="(h, hi) in (hazardsAt(st.code).length ? hazardsAt(st.code) : [null])" :key="h ? h.id : st.code + '-none'">
+                      <tr class="align-top" :class="hi === 0 ? 'border-t-2 border-black/10' : 'border-t border-black/5'">
+                        <td class="px-3 py-2.5 bg-canvas/40" x-show="hi === 0" :rowspan="Math.max(1, hazardsAt(st.code).length)">
+                          <span class="inline-flex w-7 h-7 rounded-lg bg-ink text-white items-center justify-center mono font-extrabold text-[12px]" x-text="st.seq"></span>
+                          <span class="block font-extrabold mt-1.5 leading-snug" x-text="st.ar"></span>
+                          <span x-show="st.cond" class="inline-block px-1.5 py-0.5 rounded-full bg-white text-ink/60 text-[10px] font-bold mt-1">عند الانطباق</span>
+                        </td>
+                        <template x-if="!h"><td colspan="9" class="px-3 py-2.5 text-ink/40">لا توجد مخاطر لهذه المرحلة</td></template>
+                        <template x-if="h">
+                          <td class="px-3 py-2.5"><span class="mono text-[10.5px] font-bold text-ink/50" dir="ltr" x-text="h.hazard"></span><span class="block font-bold leading-snug" x-text="nameOf('hazards', h.hazard)"></span></td>
+                        </template>
+                        <template x-if="h"><td class="px-2 py-2.5 text-center mono" x-text="h.s || '—'"></td></template>
+                        <template x-if="h"><td class="px-2 py-2.5 text-center mono" x-text="h.l || '—'"></td></template>
+                        <template x-if="h"><td class="px-2 py-2.5 text-center mono font-extrabold" x-text="h.s && h.l ? h.s * h.l : '—'"></td></template>
+                        <template x-if="h"><td class="px-2 py-2.5 text-center"><span x-show="h.cls" class="px-2 py-0.5 rounded-full text-[11px] font-bold" :class="TONE[h.cls || 'none'].pill" x-text="h.cls"></span></td></template>
+                        <template x-if="h"><td class="px-3 py-2.5 text-ink/75 leading-relaxed" x-text="h.measure"></td></template>
+                        <template x-if="h">
+                          <td class="px-3 py-2.5">
+                            <template x-if="defaultLimit(h)">
+                              <span><span :class="limitHasValue(defaultLimit(h)) ? 'mono font-bold' : 'text-ink/45'" dir="auto" x-text="limitHasValue(defaultLimit(h)) ? limitSummary(defaultLimit(h)) : 'بلا رقم — المصنع يحدده بدراسة'"></span>
+                              <span x-show="limitsAt(h.stage, h.hazard).length > 1" class="block text-[11px] text-ink/50 mt-0.5" x-text="'+ ' + (limitsAt(h.stage, h.hazard).length - 1) + ' بديل'"></span></span>
+                            </template>
+                            <span x-show="!defaultLimit(h)" class="text-ink/35">—</span>
+                          </td>
+                        </template>
+                        <template x-if="h"><td class="px-3 py-2.5 text-ink/70 leading-relaxed" x-text="defaultLimit(h)?.mon || '—'"></td></template>
+                        <template x-if="h"><td class="px-2 py-2.5 text-end"><button type="button" @click="editRow(h)" class="w-8 h-8 rounded-lg hover:bg-canvas text-ink/60" :aria-label="'تعديل: ' + st.ar + ' — ' + h.hazard"><i class="fa-solid fa-pen"></i></button></td></template>
+                      </tr>
+                    </template>
+                  </tbody>
+                </template>
+              </table>
+            </div>
+          </section>
+
+          <div class="grid gap-5 items-start xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+            <!-- Flow diagram drawn from the stages -->
+            <section class="bg-white rounded-2xl border border-black/[0.06] shadow-card p-5 xl:sticky xl:top-20">
+              <div class="flex items-center gap-2">
+                <h3 class="font-extrabold"><i class="fa-solid fa-diagram-project text-brand-deep"></i> مخطط التدفق</h3>
+                <a href="#stages" class="ms-auto text-[12px] font-bold text-ink/55 hover:text-brand-deep"><i class="fa-solid fa-pen"></i> تعديل المراحل</a>
+              </div>
+              <p class="text-[12.5px] text-ink/60 mt-1 mb-4">يرسم تلقائياً من مراحل المنتج بترتيبها. المرحلة المشروطة بخط متقطع، ولون المرحلة من أعلى تصنيف لمخاطرها.</p>
+              <div class="rounded-2xl border border-black/5 px-4 py-8 dots">
+                <ol class="mx-auto max-w-md flex flex-col items-center">
+                  <li><span class="inline-flex items-center gap-2 rounded-full bg-ink text-white px-5 py-2 text-[12.5px] font-extrabold shadow-md"><i class="fa-solid fa-play text-[10px] text-brand"></i> البداية</span></li>
+                  <template x-for="st in stagesOf(flowCode())" :key="st.code">
+                    <li class="w-full flex flex-col items-center">
+                      <div class="relative h-10 w-full flex justify-center">
+                        <span class="absolute inset-y-0 w-0.5" :class="st.cond ? 'border-s-2 border-dashed border-ink/30' : 'bg-gradient-to-b from-ink/25 to-brand/60'"></span>
+                        <i class="fa-solid fa-caret-down absolute -bottom-1.5 text-brand text-[14px]"></i>
+                      </div>
+                      <button type="button" @click="openStage = st.code; $nextTick(() => document.getElementById('st-' + st.code)?.scrollIntoView({ behavior:'smooth', block:'center' }))"
+                              class="w-full text-start rounded-2xl bg-white border-2 shadow-sm hover:shadow-md transition flex items-center gap-3 p-3"
+                              :class="[TONE[topClass(st.code)].border, st.cond ? 'border-dashed' : '']">
+                        <span class="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center mono font-extrabold text-[14px] text-white" :class="TONE[topClass(st.code)].num" x-text="st.seq"></span>
+                        <span class="flex-1 min-w-0">
+                          <span class="block text-[14px] font-extrabold leading-snug" x-text="st.ar"></span>
+                          <span class="flex flex-wrap gap-1 mt-1">
+                            <span x-show="st.cond" class="px-1.5 py-0.5 rounded-full bg-canvas text-ink/60 text-[10px] font-bold">عند الانطباق</span>
+                            <template x-for="c in ['CCP','OPRP','PRP']" :key="c">
+                              <span x-show="classCount(st.code, c)" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold" :class="TONE[c].pill" x-text="c + ' × ' + classCount(st.code, c)"></span>
+                            </template>
+                          </span>
+                        </span>
+                        <span class="shrink-0 mono text-[10.5px] text-ink/40" dir="ltr" x-text="st.code"></span>
+                      </button>
+                    </li>
+                  </template>
+                  <li x-show="!stagesOf(flowCode()).length" class="w-full mt-6"><p class="rounded-2xl border-2 border-dashed border-black/10 bg-white/70 px-4 py-6 text-center text-[12.5px] text-ink/50">لا توجد مراحل بعد.</p></li>
+                  <li class="flex flex-col items-center">
+                    <span class="h-10 w-0.5 bg-gradient-to-b from-brand/60 to-ink/25"></span>
+                    <span class="inline-flex items-center gap-2 rounded-full bg-emerald text-white px-5 py-2 text-[12.5px] font-extrabold shadow-md"><i class="fa-solid fa-flag-checkered text-[11px]"></i> النهاية</span>
+                  </li>
+                </ol>
+                <div class="mt-6 flex flex-wrap justify-center gap-2 text-[11px]">
+                  <span class="font-bold text-ink/50">دليل الألوان:</span>
+                  <template x-for="c in ['CCP','OPRP','PRP']" :key="c"><span class="px-2 py-0.5 rounded-full font-bold" :class="TONE[c].pill" x-text="c"></span></template>
+                  <span class="px-2 py-0.5 rounded-full font-bold bg-brand-soft text-brand-deep">بلا تصنيف</span>
+                  <span class="px-2 py-0.5 rounded-full font-bold bg-white border border-dashed border-ink/30 text-ink/60">عند الانطباق</span>
+                </div>
+              </div>
+            </section>
+
+
+            <!-- Stage editor: add, reorder, delete stages; hazards per stage; critical-limit alternatives -->
+            <section id="stages" class="space-y-3 scroll-mt-24">
+              <div class="px-1">
+                <h3 class="font-extrabold"><i class="fa-solid fa-list-ol text-brand-deep"></i> مراحل الخطة ومخاطرها <span class="text-ink/50 text-[12.5px]">· <span x-text="stagesOf(flowCode()).length"></span> مراحل</span></h3>
+                <p class="text-[12.5px] text-ink/60 mt-1">مراحل هذا المنتج بالترتيب (ترسم مخطط التدفق)، ومع كل مرحلة مخاطرها وحدودها الحرجة.</p>
+              </div>
+              <template x-for="(st, i) in stagesOf(flowCode())" :key="st.code">
+                <div :id="'card-' + st.code" class="bg-white rounded-2xl border border-black/[0.06] shadow-card scroll-mt-24" :class="openStage === st.code && 'ring-2 ring-brand/40'">
+                  <div class="flex items-center gap-3 p-4 cursor-pointer" @click="openStage = openStage === st.code ? null : st.code">
+                    <span class="shrink-0 w-9 h-9 rounded-xl bg-ink text-white flex items-center justify-center mono font-extrabold text-[13px]" x-text="st.seq"></span>
+                    <span class="flex-1 min-w-0">
+                      <span class="block font-extrabold leading-snug" x-text="st.ar"></span>
+                      <span class="flex flex-wrap items-center gap-1 mt-1 text-[11px]">
+                        <span class="mono text-ink/45" dir="ltr" x-text="st.code"></span>
+                        <span x-show="st.cond" class="px-1.5 py-0.5 rounded-full bg-canvas text-ink/60 font-bold">عند الانطباق</span>
+                        <template x-for="h in hazardsAt(st.code)" :key="h.id">
+                          <span class="px-1.5 py-0.5 rounded-full font-bold" :class="TONE[h.cls || 'none'].pill" :title="nameOf('hazards', h.hazard)" x-text="h.hazard + (h.cls ? ' · ' + h.cls : '')"></span>
+                        </template>
+                      </span>
+                    </span>
+                    <span class="shrink-0 flex items-center gap-0.5" @click.stop>
+                      <button type="button" @click="moveStage(st, -1)" :disabled="i === 0" class="w-8 h-8 rounded-lg text-ink/60 hover:bg-canvas disabled:opacity-25" aria-label="نقل لأعلى"><i class="fa-solid fa-arrow-up text-[12px]"></i></button>
+                      <button type="button" @click="moveStage(st, 1)" :disabled="i === stagesOf(flowCode()).length - 1" class="w-8 h-8 rounded-lg text-ink/60 hover:bg-canvas disabled:opacity-25" aria-label="نقل لأسفل"><i class="fa-solid fa-arrow-down text-[12px]"></i></button>
+                      <button type="button" @click="edit('stage', st)" class="w-8 h-8 rounded-lg text-ink/60 hover:bg-canvas" aria-label="تعديل المرحلة"><i class="fa-solid fa-pen text-[12px]"></i></button>
+                      <button type="button" @click="remove('stage', st)" class="w-8 h-8 rounded-lg text-rose-deep/70 hover:bg-rose-soft" aria-label="حذف المرحلة"><i class="fa-regular fa-trash-can text-[12px]"></i></button>
+                    </span>
+                  </div>
+                  <div x-show="openStage === st.code" x-cloak class="border-t border-black/5 p-4">
+                    <h4 class="font-extrabold text-[13.5px] mb-2"><i class="fa-solid fa-triangle-exclamation text-brand-deep"></i> المخاطر المتوقعة في المرحلة</h4>
+                    <div class="rounded-xl border border-black/10 divide-y divide-black/5">
+                      <template x-for="h in hazardsAt(st.code)" :key="h.id">
+                        <div class="px-3 py-2.5 text-[13px]">
+                          <div class="flex flex-wrap items-center gap-2">
+                            <span class="mono text-[12px] font-bold" dir="ltr" x-text="h.hazard"></span>
+                            <span class="font-bold flex-1 min-w-0" x-text="nameOf('hazards', h.hazard)"></span>
+                            <span x-show="h.s && h.l" class="mono text-[12px] text-ink/60" x-text="'S×L = ' + (h.s * h.l)"></span>
+                            <span x-show="h.cls" class="px-2 py-0.5 rounded-full text-[11px] font-bold" :class="TONE[h.cls || 'none'].pill" x-text="h.cls"></span>
+                            <span x-show="h.cand" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-soft text-rose-deep"><i class="fa-solid fa-star text-[9px]"></i> CCP?</span>
+                            <button type="button" @click="edit('stageHazard', h)" class="w-7 h-7 rounded-lg text-ink/60 hover:bg-canvas" aria-label="تعديل"><i class="fa-solid fa-pen text-[11px]"></i></button>
+                            <button type="button" @click="remove('stageHazard', h)" class="w-7 h-7 rounded-lg text-rose-deep/70 hover:bg-rose-soft" aria-label="حذف"><i class="fa-regular fa-trash-can text-[11px]"></i></button>
+                          </div>
+                          <p x-show="h.measure" class="text-[12px] text-ink/60 mt-1" x-text="h.measure"></p>
+                          <!-- Critical limits of this hazard at this stage -->
+                          <div class="mt-2 rounded-lg bg-canvas/70 p-2.5">
+                            <p class="text-[11.5px] font-extrabold text-ink/60"><i class="fa-solid fa-temperature-half text-brand-deep"></i> الحدود الحرجة</p>
+                            <template x-for="lim in limitsAt(h.stage, h.hazard)" :key="lim.code">
+                              <div class="mt-1.5 flex flex-wrap items-center gap-2 rounded-lg bg-white border border-black/10 px-2.5 py-1.5 text-[12px]">
+                                <span class="mono text-[10.5px] text-ink/50" dir="ltr" x-text="lim.code"></span>
+                                <span x-show="lim.label" class="font-bold" x-text="lim.label"></span>
+                                <span :class="limitHasValue(lim) ? 'mono font-bold' : 'text-ink/45'" dir="auto" x-text="limitHasValue(lim) ? limitSummary(lim) : 'بلا رقم — المصنع يحدده بدراسة'"></span>
+                                <span x-show="lim.def" class="px-1.5 py-0.5 rounded-full bg-emerald-soft text-emerald-deep text-[10px] font-bold">الافتراضي</span>
+                                <span class="ms-auto flex">
+                                  <button type="button" @click="edit('limit', lim)" class="w-7 h-7 rounded-lg text-ink/60 hover:bg-canvas" aria-label="تعديل الحد"><i class="fa-solid fa-pen text-[11px]"></i></button>
+                                  <button type="button" @click="remove('limit', lim)" class="w-7 h-7 rounded-lg text-rose-deep/70 hover:bg-rose-soft" aria-label="حذف الحد"><i class="fa-regular fa-trash-can text-[11px]"></i></button>
+                                </span>
+                              </div>
+                            </template>
+                            <p x-show="!limitsAt(h.stage, h.hazard).length" class="text-[11.5px] text-ink/45 mt-1">لا توجد حدود مسجلة لهذا الخطر.</p>
+                            <button type="button" @click="newLimit(h)" class="mt-1.5 text-[12px] font-extrabold text-brand-deep"><i class="fa-solid fa-plus"></i> إضافة حد / بديل</button>
+                          </div>
+                        </div>
+                      </template>
+                      <p x-show="!hazardsAt(st.code).length" class="px-3 py-4 text-center text-[12.5px] text-ink/50">لا توجد مخاطر مسجلة لهذه المرحلة.</p>
+                    </div>
+                    <button type="button" @click="newStageHazard(st)" class="mt-3 px-3 py-2 rounded-xl border-2 border-dashed border-brand/40 text-brand-deep text-[13px] font-extrabold hover:bg-brand-soft"><i class="fa-solid fa-plus"></i> إضافة خطر للمرحلة</button>
+                  </div>
+                </div>
+              </template>
+              <button type="button" @click="newStage()" class="w-full p-4 rounded-2xl border-2 border-dashed border-brand/40 text-brand-deep font-extrabold hover:bg-brand-soft"><i class="fa-solid fa-plus"></i> إضافة مرحلة</button>
+            </section>
+          </div>
+        </div>
+      </template>
+
+      <!-- ═════════ GENERAL HAZARDS — كارت لكل خطر: المخاطر المحددة، ارتباطه بالمراحل والمنتجات، الشدة S والاحتمال L ═════════ -->
+      <section x-show="PAGE === 'hazards'" x-cloak class="space-y-5">
+        <div class="bg-white rounded-2xl border border-black/[0.06] shadow-card">
+          <div class="p-4 grid sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-3">
+            <input type="search" x-model="q" placeholder="بحث بالرمز أو الاسم…" class="fld mt-0">
+            <select x-model="f.group" class="fld mt-0"><option value="">كل الأنواع</option><template x-for="(g, k) in GROUPS" :key="k"><option :value="k" x-text="g"></option></template></select>
+          </div>
+          <div class="px-4 pb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-ink/55">
+            <span class="font-bold">درجة الخطورة S×L:</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald"></span>منخفضة (أقل من 8)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber"></span>جوهرية (8–11)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose"></span>عالية (12 فأكثر)</span>
+            <span class="ms-auto mono" x-text="hazardList().length + ' / ' + db.hazards.length"></span>
+          </div>
+        </div>
+
+        <div class="grid xl:grid-cols-2 gap-5 items-start">
+          <template x-for="h in hazardList()" :key="h.code">
+            <article x-data="{ u: usage(h.code) }" class="bg-white rounded-2xl border border-black/[0.06] shadow-card overflow-hidden flex flex-col" :class="h.active === false && 'opacity-70'">
+              <!-- الرأس: النوع، الرمز، الاسم -->
+              <header class="p-4 flex items-start gap-3 border-b border-black/5">
+                <span class="w-11 h-11 shrink-0 rounded-xl grid place-items-center text-lg" :class="GROUP_STYLE[h.group || 'X'].tone"><i class="fa-solid" :class="GROUP_STYLE[h.group || 'X'].icon"></i></span>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="mono text-[12px] font-extrabold text-ink/70" dir="ltr" x-text="h.code"></span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold" :class="GROUP_STYLE[h.group || 'X'].tone" x-text="GROUPS[h.group || 'X']"></span>
+                    <span x-show="h.active === false" class="px-2 py-0.5 rounded-full bg-canvas text-ink/55 text-[11px] font-bold"><i class="fa-solid fa-pause"></i> موقوف</span>
+                  </div>
+                  <h2 class="font-extrabold text-[15px] leading-snug mt-1" x-text="h.ar"></h2>
+                  <p x-show="h.en" class="text-[11.5px] text-ink/50 leading-snug" dir="ltr" x-text="h.en"></p>
+                </div>
+                <div class="flex items-center shrink-0">
+                  <button type="button" @click="edit('hazard', h)" class="w-8 h-8 rounded-lg hover:bg-canvas text-ink/60" aria-label="تعديل"><i class="fa-solid fa-pen"></i></button>
+                  <button type="button" @click="remove('hazard', h)" class="w-8 h-8 rounded-lg hover:bg-rose-soft text-rose-deep" aria-label="حذف"><i class="fa-regular fa-trash-can"></i></button>
+                </div>
+              </header>
+
+              <!-- أرقام الاستخدام -->
+              <dl class="grid grid-cols-2 sm:grid-cols-4 border-b border-black/5 bg-canvas/40 text-center">
+                <div class="p-3"><dt class="text-[11px] font-bold text-ink/55"><i class="fa-solid fa-box-open"></i> المنتجات</dt><dd class="mono text-xl font-extrabold mt-0.5" x-text="u.productCount"></dd></div>
+                <div class="p-3 border-s border-black/5"><dt class="text-[11px] font-bold text-ink/55"><i class="fa-solid fa-diagram-project"></i> المراحل</dt><dd class="mono text-xl font-extrabold mt-0.5" x-text="u.stages"></dd></div>
+                <div class="p-3 border-t sm:border-t-0 sm:border-s border-black/5"><dt class="text-[11px] font-bold text-ink/55">الشدة S</dt><dd class="mono text-xl font-extrabold mt-0.5" dir="ltr" x-text="range(u.sMin, u.sMax)"></dd></div>
+                <div class="p-3 border-t border-s sm:border-t-0 border-black/5"><dt class="text-[11px] font-bold text-ink/55">الاحتمال L</dt><dd class="mono text-xl font-extrabold mt-0.5" dir="ltr" x-text="range(u.lMin, u.lMax)"></dd></div>
+              </dl>
+
+              <div class="p-4 space-y-4 flex-1">
+                <!-- أعلى درجة + توزيع التصنيف -->
+                <div x-show="u.stages" class="flex flex-wrap items-center gap-3">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold mono" :class="scoreTone(u.top)">أعلى S×L: <span dir="ltr" x-text="u.top ?? '—'"></span></span>
+                  <div class="flex-1 min-w-[10rem]">
+                    <div class="flex h-2 rounded-full overflow-hidden bg-canvas" role="img" aria-label="التصنيف">
+                      <template x-for="c in ['CCP', 'OPRP', 'PRP']" :key="c"><span x-show="u.cls[c]" :class="TONE[c].num" :style="'width:' + (u.stages ? u.cls[c] / u.stages * 100 : 0) + '%'"></span></template>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 mt-1.5">
+                      <template x-for="c in ['CCP', 'OPRP', 'PRP']" :key="c"><span class="px-1.5 py-0.5 rounded-full mono text-[10.5px] font-bold" :class="u.cls[c] ? TONE[c].pill : 'bg-canvas text-ink/35'" x-text="c + ' ' + u.cls[c]"></span></template>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- المخاطر المحددة في السجل السعودي -->
+                <div>
+                  <h3 class="text-[12px] font-extrabold text-ink/60 mb-2"><i class="fa-solid fa-microscope text-brand-deep"></i> المخاطر المحددة في السجل السعودي <span class="mono text-ink/40" x-text="'(' + h.hz.length + ')'"></span></h3>
+                  <p x-show="!h.hz.length" class="text-[12.5px] text-ink/45">لم يربط بأي خطر محدد بعد.</p>
+                  <ul x-show="h.hz.length" class="grid sm:grid-cols-2 gap-2">
+                    <template x-for="c in h.hz" :key="c">
+                      <li class="h-full flex items-start gap-2.5 rounded-xl border border-black/5 bg-white p-2.5">
+                        <span class="w-8 h-8 shrink-0 rounded-lg grid place-items-center text-[13px]" :class="GROUP_STYLE[saudiGroup(c)].tone"><i class="fa-solid" :class="GROUP_STYLE[saudiGroup(c)].icon"></i></span>
+                        <span class="min-w-0">
+                          <span class="block text-[13px] font-bold leading-snug" x-text="saudiName(c) || c"></span>
+                          <span class="flex flex-wrap items-center gap-x-2 text-[11px] text-ink/50"><span class="mono font-bold" dir="ltr" x-text="c"></span><span x-text="GROUPS[saudiGroup(c)]"></span></span>
+                        </span>
+                      </li>
+                    </template>
+                  </ul>
+                </div>
+
+                <!-- أعلى المراحل خطورة (المنتج ← المرحلة، S و L و S×L والتصنيف) -->
+                <div>
+                  <h3 class="text-[12px] font-extrabold text-ink/60 mb-2"><i class="fa-solid fa-route text-brand-deep"></i> أعلى المراحل خطورة</h3>
+                  <p x-show="!u.stages" class="text-[12.5px] text-ink/45">هذا الخطر غير مستخدم في أي مرحلة بعد.</p>
+                  <ul x-show="u.stages" class="rounded-xl border border-black/5 divide-y divide-black/5 overflow-hidden">
+                    <template x-for="r in u.top4" :key="r.id">
+                      <li><a :href="PAGES.products.file + '#' + r.product" class="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1.5 px-3 py-2 hover:bg-canvas/60">
+                        <span class="min-w-0 flex-1 basis-full sm:basis-0">
+                          <span class="block text-[12.5px] font-bold truncate" x-text="r.productAr"></span>
+                          <span class="flex items-center gap-1.5 text-[11px] text-ink/50 min-w-0"><span class="mono shrink-0" dir="ltr" x-text="r.stage"></span><span class="truncate" x-text="r.stageAr"></span></span>
+                        </span>
+                        <span class="flex items-center gap-1 shrink-0 mono text-[11px] font-bold" dir="ltr">
+                          <span class="px-1.5 py-0.5 rounded-full bg-canvas text-ink/70" title="الشدة" x-text="'S ' + (r.s ?? '—')"></span>
+                          <span class="px-1.5 py-0.5 rounded-full bg-canvas text-ink/70" title="الاحتمال" x-text="'L ' + (r.l ?? '—')"></span>
+                          <span class="px-1.5 py-0.5 rounded-full font-extrabold" :class="scoreTone(r.score)" title="S×L" x-text="r.score ?? '—'"></span>
+                        </span>
+                        <span x-show="r.cls" class="px-1.5 py-0.5 rounded-full text-[10.5px] font-bold shrink-0" :class="TONE[r.cls || 'none'].pill" x-text="r.cls"></span>
+                      </a></li>
+                    </template>
+                  </ul>
+                </div>
+
+                <!-- كل المنتجات المرتبطة (تفتح عند الطلب) -->
+                <template x-if="openHazard === h.code">
+                  <div>
+                    <h3 class="text-[12px] font-extrabold text-ink/60 mb-2"><i class="fa-solid fa-boxes-stacked text-brand-deep"></i> كل المنتجات المرتبطة <span class="mono text-ink/40" x-text="'(' + u.productCount + ')'"></span></h3>
+                    <div class="max-h-72 overflow-y-auto flex flex-wrap gap-1.5">
+                      <template x-for="p in u.productList" :key="p.code">
+                        <a :href="PAGES.products.file + '#' + p.code" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-canvas text-[11.5px] text-ink/75 hover:bg-brand-soft hover:text-brand-deep" :title="p.stages.join('، ')">
+                          <span class="mono text-[10.5px]" dir="ltr" x-text="p.code"></span><span x-text="p.ar"></span>
+                          <span class="mono text-ink/45" x-text="'×' + p.count"></span>
+                          <span class="px-1.5 rounded-full mono text-[10px] font-extrabold" :class="scoreTone(p.top)" x-text="p.top ?? '—'"></span>
+                        </a>
+                      </template>
+                    </div>
+                  </div>
+                </template>
+              </div>
+
+              <footer x-show="u.stages > u.top4.length" class="px-4 py-2.5 border-t border-black/5 bg-canvas/40 text-end">
+                <button type="button" @click="openHazard = openHazard === h.code ? null : h.code" class="text-[12px] font-bold text-brand-deep hover:underline">
+                  <span x-text="openHazard === h.code ? 'إخفاء المنتجات' : 'عرض كل الارتباطات (' + u.stages + ' مرحلة · ' + u.productCount + ' منتج)'"></span>
+                  <i class="fa-solid" :class="openHazard === h.code ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                </button>
+              </footer>
+            </article>
+          </template>
+          <div x-show="!hazardList().length" class="bg-white rounded-2xl border border-black/[0.06] shadow-card p-10 text-center text-ink/55 xl:col-span-2">لا توجد نتائج.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ═════════ Edit modal ═════════ -->
+<div x-show="modal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40" @keydown.escape.window="modal = null" role="dialog" aria-modal="true">
+  <div class="bg-white rounded-2xl shadow-card w-full max-w-2xl max-h-[90vh] overflow-y-auto" @click.outside="modal = null">
+    <template x-if="modal && draft">
+      <form @submit.prevent="saveDraft()" class="p-5 space-y-4">
+        <div class="flex items-center gap-2">
+          <h2 class="font-extrabold text-lg" x-text="modalTitle()"></h2>
+          <span class="mono text-[12px] text-ink/45" dir="ltr" x-text="draft.code || ''"></span>
+          <button type="button" @click="modal = null" class="ms-auto w-8 h-8 rounded-lg hover:bg-canvas text-ink/50" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <label x-show="modal === 'storage' && draft.isNew" class="block">
+          <span class="lbl">الرمز *</span>
+          <input x-model="draft.code" class="fld mono uppercase" dir="ltr" placeholder="CHILLED">
+          <span class="block text-[11.5px] text-ink/50 mt-1">حروف إنجليزية كبيرة وأرقام و _</span>
+        </label>
+
+        <label x-show="modal === 'stageHazard'" class="block">
+          <span class="lbl">الخطر *</span>
+          <select x-model="draft.hazard" class="fld"><option value=""></option><template x-for="h in db.hazards" :key="h.code"><option :value="h.code" x-text="h.code + ' · ' + h.ar"></option></template></select>
+        </label>
+
+        <div x-show="!['stageHazard', 'limit', 'planRow'].includes(modal)">
+          <span class="lbl" x-text="modal === 'stage' ? 'اسم المرحلة *' : 'الاسم *'"></span>
+          <div class="grid sm:grid-cols-2 gap-2 mt-1">
+            <input x-model="draft.ar" class="fld mt-0" placeholder="عربي" lang="ar">
+            <input x-model="draft.en" class="fld mt-0" dir="ltr" placeholder="English" lang="en">
+          </div>
+        </div>
+
+        <template x-if="modal === 'product'">
+          <div class="space-y-4">
+            <div class="grid sm:grid-cols-2 gap-3">
+              <label class="block"><span class="lbl">القطاع *</span><select x-model="draft.sector" class="fld"><option value=""></option><template x-for="s in db.sectors" :key="s.code"><option :value="s.code" x-text="s.code + ' · ' + s.ar"></option></template></select></label>
+              <label class="block"><span class="lbl">نوع التخزين *</span><select x-model="draft.storage" class="fld"><option value=""></option><template x-for="s in db.storage" :key="s.code"><option :value="s.code" x-text="s.ar"></option></template></select></label>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-3">
+              <label class="block"><span class="lbl">رمز التشغيلة</span><input x-model="draft.batch" maxlength="8" class="fld mono uppercase" dir="ltr"></label>
+              <label class="block sm:col-span-2"><span class="lbl">النشاط</span><input x-model="draft.activity" class="fld"></label>
+            </div>
+            <label class="block"><span class="lbl">مثال سبب استدعاء</span><textarea x-model="draft.recall" rows="2" class="fld"></textarea></label>
+          </div>
+        </template>
+
+        <label x-show="modal === 'storage'" class="block max-w-[160px]"><span class="lbl">الترتيب</span><input type="number" min="0" x-model.number="draft.order" class="fld mono" dir="ltr"></label>
+
+        <template x-if="modal === 'hazard'">
+          <div class="space-y-3">
+            <label class="block max-w-xs"><span class="lbl">النوع</span><select x-model="draft.group" class="fld"><template x-for="(g, k) in GROUPS" :key="k"><option :value="k" x-text="g"></option></template></select></label>
+            <div>
+              <span class="lbl">المخاطر المقابلة في السجل السعودي</span>
+              <input type="search" x-model="hzFilter" placeholder="بحث…" class="fld">
+              <div class="mt-2 max-h-60 overflow-y-auto rounded-xl border border-black/10 divide-y divide-black/5">
+                <template x-for="s in SAUDI.filter(s => !hzFilter || (s.code + ' ' + s.ar).toLowerCase().includes(hzFilter.toLowerCase()))" :key="s.code">
+                  <label class="flex items-center gap-3 px-3 py-2 text-[13px] cursor-pointer hover:bg-canvas/60">
+                    <input type="checkbox" :value="s.code" x-model="draft.hz" class="w-4 h-4 accent-[#FD8118]">
+                    <span class="mono text-[12px] font-bold w-24 shrink-0" dir="ltr" x-text="s.code"></span><span x-text="s.ar"></span>
+                  </label>
+                </template>
+              </div>
+            </div>
+          </div>
+        </template>
+
+        <template x-if="modal === 'stage'">
+          <div class="grid sm:grid-cols-2 gap-3 items-end">
+            <label x-show="draft.isNew" class="block"><span class="lbl">تضاف بعد</span>
+              <select x-model="draft.after" class="fld"><option value="">في البداية</option><template x-for="st in stagesOf(prodCode)" :key="st.code"><option :value="st.code" x-text="st.seq + '. ' + st.ar"></option></template></select>
+            </label>
+            <label class="inline-flex items-center gap-2 text-[13px] font-bold pb-2"><input type="checkbox" x-model="draft.cond" class="w-4 h-4 accent-[#FD8118]"> مرحلة مشروطة (عند الانطباق)</label>
+          </div>
+        </template>
+
+        <template x-if="modal === 'stageHazard'">
+          <div class="space-y-3">
+            <div class="grid grid-cols-4 gap-3">
+              <label class="block"><span class="lbl">الشدة S</span><input type="number" min="1" max="5" x-model.number="draft.s" class="fld mono" dir="ltr"></label>
+              <label class="block"><span class="lbl">الاحتمال L</span><input type="number" min="1" max="5" x-model.number="draft.l" class="fld mono" dir="ltr"></label>
+              <div class="block"><span class="lbl">S×L</span><p class="fld mono font-extrabold bg-canvas/60 text-center" dir="ltr" x-text="draft.s && draft.l ? draft.s * draft.l : '—'"></p></div>
+              <label class="block"><span class="lbl">التصنيف</span><select x-model="draft.cls" class="fld"><option value="">—</option><option>CCP</option><option>OPRP</option><option>PRP</option></select></label>
+            </div>
+            <label class="block"><span class="lbl">إجراء التحكم</span><textarea x-model="draft.measure" rows="2" class="fld"></textarea></label>
+            <label class="block"><span class="lbl">المبرر</span><textarea x-model="draft.just" rows="2" class="fld"></textarea></label>
+            <label class="inline-flex items-center gap-2 text-[13px] font-bold"><input type="checkbox" x-model="draft.cand" class="w-4 h-4 accent-[#FD8118]"> مرشح CCP</label>
+          </div>
+        </template>
+
+        <template x-if="modal === 'planRow'">
+          <div class="space-y-4">
+            <p class="text-[12.5px] text-ink/60"><span class="font-bold" x-text="draft.stageLabel"></span> · <span x-text="draft.hazardLabel"></span></p>
+            <p class="rounded-lg bg-canvas text-ink/60 text-[12.5px] font-bold px-3 py-2"><i class="fa-solid fa-circle-info"></i> التعديل يخص هذا المنتج فقط.</p>
+            <fieldset class="space-y-3">
+              <legend class="font-extrabold text-[13px] mb-1"><i class="fa-solid fa-triangle-exclamation text-brand-deep"></i> الخطر</legend>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <label class="block"><span class="lbl">الشدة S</span><input type="number" min="1" max="5" x-model.number="draft.s" class="fld mono" dir="ltr"></label>
+                <label class="block"><span class="lbl">الاحتمال L</span><input type="number" min="1" max="5" x-model.number="draft.l" class="fld mono" dir="ltr"></label>
+                <div class="block"><span class="lbl">S×L</span><p class="fld mono font-extrabold bg-canvas/60 text-center" dir="ltr" x-text="draft.s && draft.l ? draft.s * draft.l : '—'"></p></div>
+                <label class="block"><span class="lbl">التصنيف</span><select x-model="draft.cls" class="fld"><option value="">—</option><option>CCP</option><option>OPRP</option><option>PRP</option></select></label>
+              </div>
+              <label class="block"><span class="lbl">إجراء التحكم</span><textarea x-model="draft.measure" rows="2" class="fld"></textarea></label>
+            </fieldset>
+            <fieldset class="space-y-3 rounded-xl bg-canvas/60 p-3">
+              <legend class="font-extrabold text-[13px]"><i class="fa-solid fa-temperature-half text-brand-deep"></i> الحد الحرج (البديل الافتراضي) <span class="mono text-[11px] text-ink/45" dir="ltr" x-text="draft.limitCode || ''"></span></legend>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
+                <label class="block"><span class="lbl">المعامل</span>
+                  <select x-model="draft.op" class="fld"><option value="">— نص فقط —</option><option value=">=">≥ لا يقل عن</option><option value="<=">≤ لا يزيد عن</option><option value="range">مدى بين قيمتين</option><option value="Validated">طريقة معتمدة</option></select>
+                </label>
+                <label x-show="['>=','<=','range'].includes(draft.op)" class="block"><span class="lbl">القيمة</span><input type="number" step="any" x-model.number="draft.v1" class="fld mono" dir="ltr"></label>
+                <label x-show="draft.op === 'range'" class="block"><span class="lbl">القيمة الثانية</span><input type="number" step="any" x-model.number="draft.v2" class="fld mono" dir="ltr"></label>
+                <label x-show="['>=','<=','range'].includes(draft.op)" class="block"><span class="lbl">الوحدة</span><input x-model="draft.unit" class="fld mono" dir="ltr" placeholder="°C"></label>
+              </div>
+              <div class="grid grid-cols-3 gap-3 items-end">
+                <label class="block"><span class="lbl">معامل الزمن</span><select x-model="draft.top" class="fld"><option value="">—</option><option value=">=">≥</option><option value="<=">≤</option><option value="<">&lt;</option><option value=">">&gt;</option></select></label>
+                <label x-show="draft.top" class="block"><span class="lbl">الزمن</span><input type="number" step="any" min="0" x-model.number="draft.tv" class="fld mono" dir="ltr"></label>
+                <label x-show="draft.top" class="block"><span class="lbl">وحدة الزمن</span><input x-model="draft.tu" class="fld mono" dir="ltr" placeholder="s"></label>
+              </div>
+              <label class="block"><span class="lbl">نص الحد</span><input x-model="draft.text" class="fld"></label>
+              <label class="block"><span class="lbl">المراقبة</span><input x-model="draft.mon" class="fld"></label>
+              <p class="text-[11.5px] text-ink/55">للبدائل الأخرى (مثل البسترة بالدفعات) عدّلها من <a href="#stages" @click="modal = null" class="font-bold text-brand-deep hover:underline">قسم المراحل</a>.</p>
+            </fieldset>
+          </div>
+        </template>
+
+        <template x-if="modal === 'limit'">
+          <div class="space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
+              <label class="block"><span class="lbl">المعامل</span>
+                <select x-model="draft.op" class="fld"><option value="">— نص فقط —</option><option value=">=">≥ لا يقل عن</option><option value="<=">≤ لا يزيد عن</option><option value="range">مدى بين قيمتين</option><option value="Validated">طريقة معتمدة</option></select>
+              </label>
+              <label x-show="['>=','<=','range'].includes(draft.op)" class="block"><span class="lbl">القيمة</span><input type="number" step="any" x-model.number="draft.v1" class="fld mono" dir="ltr"></label>
+              <label x-show="draft.op === 'range'" class="block"><span class="lbl">القيمة الثانية</span><input type="number" step="any" x-model.number="draft.v2" class="fld mono" dir="ltr"></label>
+              <label x-show="['>=','<=','range'].includes(draft.op)" class="block"><span class="lbl">الوحدة</span><input x-model="draft.unit" class="fld mono" dir="ltr" placeholder="°C"></label>
+            </div>
+            <div class="grid grid-cols-3 gap-3 items-end">
+              <label class="block"><span class="lbl">معامل الزمن</span><select x-model="draft.top" class="fld"><option value="">—</option><option value=">=">≥</option><option value="<=">≤</option><option value="<">&lt;</option><option value=">">&gt;</option></select></label>
+              <label x-show="draft.top" class="block"><span class="lbl">الزمن</span><input type="number" step="any" min="0" x-model.number="draft.tv" class="fld mono" dir="ltr"></label>
+              <label x-show="draft.top" class="block"><span class="lbl">وحدة الزمن</span><input x-model="draft.tu" class="fld mono" dir="ltr" placeholder="s"></label>
+            </div>
+            <label class="block"><span class="lbl">اسم البديل</span><input x-model="draft.label" class="fld" placeholder="البسترة HTST"></label>
+            <label class="block"><span class="lbl">نص الحد</span><input x-model="draft.text" class="fld"></label>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <label class="block"><span class="lbl">المراقبة</span><textarea x-model="draft.mon" rows="2" class="fld"></textarea></label>
+              <label class="block"><span class="lbl">المسؤول</span><textarea x-model="draft.resp" rows="2" class="fld"></textarea></label>
+              <label class="block"><span class="lbl">التصحيح</span><textarea x-model="draft.corr" rows="2" class="fld"></textarea></label>
+              <label class="block"><span class="lbl">التحقق</span><textarea x-model="draft.ver" rows="2" class="fld"></textarea></label>
+            </div>
+            <label class="inline-flex items-center gap-2 text-[13px] font-bold"><input type="checkbox" x-model="draft.def" class="w-4 h-4 accent-[#FD8118]"> البديل الافتراضي</label>
+          </div>
+        </template>
+
+        <label x-show="['sector','storage','product','hazard'].includes(modal)" class="inline-flex items-center gap-2 text-[13px] font-bold"><input type="checkbox" x-model="draft.active" class="w-4 h-4 accent-[#FD8118]"> مفعّل</label>
+
+        <p x-show="error" class="rounded-lg bg-rose-soft text-rose-deep text-[13px] font-bold px-3 py-2" x-text="error"></p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" @click="modal = null" class="px-4 py-2 rounded-xl border border-black/10 font-bold text-sm">إلغاء</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-brand text-ink hover:bg-brand-deep hover:text-white font-bold text-sm"><i class="fa-solid fa-floppy-disk"></i> حفظ</button>
+        </div>
+      </form>
+    </template>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div class="fixed bottom-5 left-5 z-[60] space-y-2">
+  <template x-for="t in toasts" :key="t.id">
+    <div class="toast-item px-4 py-3 rounded-xl shadow-card text-sm font-bold flex items-center gap-2" :class="t.type === 'error' ? 'bg-rose text-white' : 'bg-ink text-white'">
+      <i class="fa-solid" :class="t.type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'"></i><span x-text="t.text"></span>
+    </div>
+  </template>
+</div>
+
+<script src="reference-data.js"></script>
+<script>
+/* ═══════════ البيانات المرجعية — من ملف docs/seed/SAFORA_Seed_v7.xlsx ═══════════
+   صفحات منفصلة تشترك في نفس الجدول: localStorage["safora.reference.v2"]
+   = { sectors, storage, products, stages, hazards, stageHazards, limits }
+   · المنتج = خطة هاسب (12_Products.html): المنتج ← مراحله (مخطط التدفق) ← مخاطر كل مرحلة (S×L) ← الحدود الحرجة
+   · لا توجد قوالب عمليات: كل منتج له مراحله الخاصة (P001-S01…)
+   · البيانات الأصلية في reference-data.js (تولد من database/seeders/data/reference/*.json) */
+const PAGE = "products";
+const REF_SEED = window.SAFORA_REF_SEED;
+const SAUDI = window.SAFORA_SAUDI;
+const REF_KEY = "safora.reference.v2";
+
+/* استخدام كل خطر عام في مراحل المنتجات: عدد المراحل والمنتجات، مدى S و L، أعلى S×L، توزيع التصنيف، وأعلى المراحل خطورة.
+   يحسب مرة واحدة عند أول طلب (مراحل المنتجات لا تتغير من صفحة المخاطر). */
+const EMPTY_USAGE = { stages:0, productCount:0, sMin:null, sMax:null, lMin:null, lMax:null, top:null, cls:{ CCP:0, OPRP:0, PRP:0 }, top4:[], productList:[] };
+let HAZARD_USAGE = null;
+function hazardUsage(db){
+  if (HAZARD_USAGE) return HAZARD_USAGE;
+  const stageOf = new Map(db.stages.map(s => [s.code, s]));
+  const productOf = new Map(db.products.map(p => [p.code, p]));
+  const minOf = (a, b) => a === null ? b : Math.min(a, b), maxOf = (a, b) => a === null ? b : Math.max(a, b);
+  const map = {};
+  db.stageHazards.forEach(h => {
+    const st = stageOf.get(h.stage); if (!st) return;
+    const u = map[h.hazard] || (map[h.hazard] = { stages:0, products:new Map(), sMin:null, sMax:null, lMin:null, lMax:null, top:null, cls:{ CCP:0, OPRP:0, PRP:0 }, rows:[] });
+    const score = h.s && h.l ? h.s * h.l : null;
+    const p = u.products.get(st.product) || { code:st.product, ar:(productOf.get(st.product) || {}).ar || st.product, count:0, top:null, stages:[] };
+    p.count++; p.stages.push(st.ar); if (score !== null) p.top = maxOf(p.top, score);
+    u.products.set(st.product, p);
+    u.stages++;
+    if (h.s) { u.sMin = minOf(u.sMin, h.s); u.sMax = maxOf(u.sMax, h.s); }
+    if (h.l) { u.lMin = minOf(u.lMin, h.l); u.lMax = maxOf(u.lMax, h.l); }
+    if (score !== null) u.top = maxOf(u.top, score);
+    if (h.cls in u.cls) u.cls[h.cls]++;
+    u.rows.push({ id:h.id, stage:st.code, stageAr:st.ar, product:st.product, productAr:p.ar, s:h.s, l:h.l, score, cls:h.cls });
+  });
+  Object.values(map).forEach(u => {
+    u.rows.sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || a.stage.localeCompare(b.stage));
+    u.top4 = u.rows.slice(0, 4);
+    u.productList = [...u.products.values()].sort((a, b) => (b.top ?? -1) - (a.top ?? -1) || a.code.localeCompare(b.code));
+    u.productCount = u.productList.length;
+    delete u.rows; delete u.products;
+  });
+  return HAZARD_USAGE = map;
+}
+
+function referenceData(){
+  return {
+    PAGE,
+    PAGES: {
+      products:  { file:"12_Products.html", ar:"المنتجات", eyebrow:"PRODUCTS · HACCP PLANS", icon:"fa-boxes-stacked", newLabel:"منتج جديد", intro:"كل منتج هو خطة هاسب: بياناته، ومخطط التدفق من مراحل قالب العملية، وتحليل المخاطر لكل مرحلة. افتح المنتج لعرض خطته." },
+      sectors:   { file:"13_Sectors.html", ar:"القطاعات", eyebrow:"REFERENCE DATA · SECTORS", icon:"fa-sitemap", newLabel:"قطاع جديد", intro:"القطاعات الغذائية التي تصنف بها المنتجات وتمنح للعملاء عبر تصنيفاتهم. لا يمكن حذف قطاع ما زالت له منتجات." },
+      storage:   { file:"14_StorageTypes.html", ar:"أنواع التخزين", eyebrow:"REFERENCE DATA · STORAGE TYPES", icon:"fa-warehouse", newLabel:"نوع تخزين جديد", intro:"طريقة حفظ المنتج النهائي (جاف، مبرد، مجمد…). الرمز ثابت بعد الإنشاء." },
+      hazards:   { file:"15_GeneralHazards.html", ar:"مكتبة المخاطر العامة", eyebrow:"REFERENCE DATA · GENERAL HAZARDS", icon:"fa-triangle-exclamation", newLabel:"خطر عام جديد", intro:"المخاطر العامة (LH) التي توصف بها مراحل المنتجات، وكل خطر مربوط بالمخاطر المحددة في السجل السعودي (HZ)." },
+    },
+    GROUPS: { B:"بيولوجي", C:"كيميائي", P:"فيزيائي", A:"مسبب حساسية", X:"مختلط" },
+    GROUP_STYLE: {
+      B: { icon:"fa-bacteria",   tone:"bg-emerald-soft text-emerald-deep" },
+      C: { icon:"fa-flask",      tone:"bg-amber-soft text-amber-deep" },
+      P: { icon:"fa-shapes",     tone:"bg-teal-soft text-teal-deep" },
+      A: { icon:"fa-wheat-awn",  tone:"bg-rose-soft text-rose-deep" },
+      X: { icon:"fa-layer-group", tone:"bg-canvas text-ink/70" },
+    },
+    TONE: {
+      CCP:  { border:"border-rose/60",  num:"bg-rose",  pill:"bg-rose-soft text-rose-deep" },
+      OPRP: { border:"border-amber/60", num:"bg-amber", pill:"bg-amber-soft text-amber-deep" },
+      PRP:  { border:"border-teal/50",  num:"bg-teal",  pill:"bg-teal-soft text-teal-deep" },
+      none: { border:"border-transparent", num:"bg-gradient-to-br from-brand to-brand-red", pill:"bg-canvas text-ink/60" },
+    },
+    SAUDI,
+    db: null, dirty: new Set(), flashReload:false, prodCode:null, openStage:null, sidebarOpen:false,
+    q:"", f:{ sector:"", storage:"", group:"" }, page:1,
+    modal:null, draft:null, error:"", hzFilter:"", toasts:[], openHazard:null,
+
+    init(){
+      // The workbook data (reference-data.js) is the base; saved edits are applied on top of it:
+      // the small tables in full, and the plans (stages, hazards, limits) of the products that were edited.
+      this.db = REF_SEED;
+      let saved = null; try { saved = JSON.parse(localStorage.getItem(REF_KEY) || "null"); } catch (e) {}
+      if (saved && saved.sectors) {
+        ["sectors", "storage", "products", "hazards"].forEach(k => { if (Array.isArray(saved[k])) this.db[k] = saved[k]; });
+        Object.entries(saved.slices || {}).forEach(([code, slice]) => {
+          const old = new Set(this.db.stages.filter(st => st.product === code).map(st => st.code));
+          this.db.stages = this.db.stages.filter(st => st.product !== code).concat(slice.stages || []);
+          this.db.stageHazards = this.db.stageHazards.filter(h => !old.has(h.stage)).concat(slice.stageHazards || []);
+          this.db.limits = this.db.limits.filter(l => !old.has(l.stage)).concat(slice.limits || []);
+          this.dirty.add(code);
+        });
+      }
+      const params = new URLSearchParams(location.search);
+      ["sector", "storage"].forEach(k => { if (params.get(k)) this.f[k] = params.get(k); });
+      this.readHash();
+      window.addEventListener("hashchange", () => { this.readHash(); window.scrollTo(0, 0); });
+      // تعديلات صفحة أخرى مفتوحة في نافذة ثانية
+      window.addEventListener("storage", e => { if (e.key === REF_KEY) this.flashReload = true; });
+    },
+    readHash(){
+      const code = decodeURIComponent(location.hash.replace("#", ""));
+      this.openStage = null;
+      if (PAGE === "products") this.prodCode = code && this.db.products.some(p => p.code === code) ? code : null;
+    },
+    persist(){
+      if (this.prodCode) this.dirty.add(this.prodCode);
+      const slices = {};
+      this.dirty.forEach(code => {
+        const stages = this.stagesOf(code), codes = new Set(stages.map(st => st.code));
+        slices[code] = { stages, stageHazards:this.db.stageHazards.filter(h => codes.has(h.stage)), limits:this.db.limits.filter(l => codes.has(l.stage)) };
+      });
+      const { sectors, storage, products, hazards } = this.db;
+      try { localStorage.setItem(REF_KEY, JSON.stringify({ sectors, storage, products, hazards, slices })); }
+      catch (e) { this.notify("تعذر الحفظ في المتصفح (المساحة ممتلئة).", "error"); }
+    },
+    resetData(){
+      if (!confirm("مسح كل التعديلات في صفحات البيانات المرجعية وإعادة بيانات ملف الإكسيل؟")) return;
+      localStorage.removeItem(REF_KEY); location.reload();
+    },
+    notify(text, type = "ok"){ const id = Date.now() + Math.random(); this.toasts.push({ id, text, type }); setTimeout(() => this.toasts = this.toasts.filter(t => t.id !== id), 3200); },
+
+    pageInfo(){ return this.PAGES[PAGE]; },
+    countFor(key){ return { sectors:this.db.sectors, storage:this.db.storage, products:this.db.products, hazards:this.db.hazards }[key].length; },
+    filtered(list){ const q = this.q.trim().toLowerCase(); return q ? list.filter(x => (x.code + " " + x.ar + " " + (x.en || "")).toLowerCase().includes(q)) : list; },
+    nameOf(table, code){ return (this.db[table].find(x => x.code === code) || {}).ar || code || "—"; },
+    saudiName(code){ return (SAUDI.find(s => s.code === code) || {}).ar || ""; },
+    productsWhere(field, code){ return this.db.products.filter(p => p[field] === code); },
+    productsLink(filters){ return this.PAGES.products.file + "?" + new URLSearchParams(filters).toString(); },
+
+    productList(){
+      return this.filtered(this.db.products).filter(p => (!this.f.sector || p.sector === this.f.sector) && (!this.f.storage || p.storage === this.f.storage));
+    },
+    pageCount(){ return Math.max(1, Math.ceil(this.productList().length / 25)); },
+    productPage(){ const p = Math.min(this.page, this.pageCount()); return this.productList().slice((p - 1) * 25, p * 25); },
+
+    /* Detail view: a product's HACCP plan with its own stages */
+    product(){ return PAGE === "products" ? this.db.products.find(p => p.code === this.prodCode) : null; },
+    detailCode(){ return PAGE === "products" ? this.prodCode : null; },
+    flowCode(){ return this.product() ? this.product().code : null; },
+    planSummary(){
+      const hs = this.stagesOf(this.flowCode()).flatMap(st => this.hazardsAt(st.code));
+      return [
+        { label:"مراحل", count:this.stagesOf(this.flowCode()).length, icon:"fa-list-ol", tone:"bg-brand-soft text-brand-deep" },
+        { label:"مخاطر", count:hs.length, icon:"fa-triangle-exclamation", tone:"bg-canvas text-ink/70" },
+        { label:"نقاط CCP", count:hs.filter(h => h.cls === "CCP").length, icon:"fa-crosshairs", tone:"bg-rose-soft text-rose-deep" },
+        { label:"OPRP", count:hs.filter(h => h.cls === "OPRP").length, icon:"fa-shield-halved", tone:"bg-amber-soft text-amber-deep" },
+      ];
+    },
+    stagesOf(product){ return this.db.stages.filter(s => s.product === product).sort((a, b) => a.seq - b.seq); },
+    resequence(product, ordered){ (ordered || this.stagesOf(product)).forEach((s, i, all) => { s.seq = i + 1; s.next = all[i + 1]?.code || null; }); },
+    moveStage(st, dir){
+      const list = this.stagesOf(st.product), i = list.indexOf(st), j = i + dir;
+      if (j < 0 || j >= list.length) return;
+      [list[i], list[j]] = [list[j], list[i]]; this.resequence(st.product, list); this.persist();
+    },
+    hazardsAt(stage){ return this.db.stageHazards.filter(h => h.stage === stage); },
+    classCount(stage, cls){ return this.hazardsAt(stage).filter(h => h.cls === cls).length; },
+    topClass(stage){ return ["CCP", "OPRP", "PRP"].find(c => this.classCount(stage, c)) || "none"; },
+    /* Critical limits: each belongs to a stage hazard (stage + hazard); options on one card are alternatives */
+    limitsAt(stage, hazard){ return this.db.limits.filter(l => l.stage === stage && l.hazard === hazard).sort((a, b) => a.card.localeCompare(b.card) || a.opt - b.opt); },
+    limitHasValue(l){ return (l.v1 !== null && l.v1 !== "" && l.v1 !== undefined) || l.op === "Validated"; },
+    limitSummary(l){
+      const sym = { ">=":"≥", "<=":"≤", "<":"<", ">":">" };
+      let main = l.op === "range" ? l.v1 + " – " + l.v2 + " " + (l.unit || "") : l.op === "Validated" ? "طريقة معتمدة بدراسة" : (l.v1 !== null && l.v1 !== "" ? (sym[l.op] || l.op) + " " + l.v1 + " " + (l.unit || "") : "");
+      if (l.tv !== null && l.tv !== "" && l.tv !== undefined && l.top) main += " · " + (sym[l.top] || l.top) + " " + l.tv + " " + (l.tu || "");
+      return main.trim() || l.text || "";
+    },
+    defaultLimit(h){ const all = this.limitsAt(h.stage, h.hazard); return all.find(l => l.def) || all[0] || null; },
+    editRow(h){
+      const st = this.db.stages.find(x => x.code === h.stage), lim = this.defaultLimit(h);
+      this.open("planRow", { ref:h, limitRef:lim, limitCode:lim?.code, stageLabel:st.seq + ". " + st.ar, hazardLabel:h.hazard + " · " + this.nameOf("hazards", h.hazard),
+        s:h.s, l:h.l, cls:h.cls || "", measure:h.measure || "",
+        op:lim?.op || "", v1:lim?.v1 ?? null, v2:lim?.v2 ?? null, unit:lim?.unit || "", top:lim?.top || "", tv:lim?.tv ?? null, tu:lim?.tu || "", text:lim?.text || "", mon:lim?.mon || "" });
+    },
+    newLimit(h){ const has = this.limitsAt(h.stage, h.hazard).length; this.open("limit", { stage:h.stage, hazard:h.hazard, cls:h.cls, op:"", v1:null, v2:null, unit:"", top:"", tv:null, tu:"", label:"", text:"", mon:"", resp:"", corr:"", ver:"", def:!has, isNew:true }); },
+    usesOf(hazard){ return this.db.stageHazards.filter(h => h.hazard === hazard).length; },
+    hazardList(){ return this.filtered(this.db.hazards).filter(x => !this.f.group || (x.group || "X") === this.f.group); },
+    usage(code){ return hazardUsage(this.db)[code] || EMPTY_USAGE; },
+    range(min, max){ return min === null ? "—" : min === max ? String(min) : min + "–" + max; },
+    scoreTone(score){ return score === null || score === undefined ? "bg-canvas text-ink/50" : score >= 12 ? "bg-rose-soft text-rose-deep" : score >= 8 ? "bg-amber-soft text-amber-deep" : "bg-emerald-soft text-emerald-deep"; },
+    saudiGroup(code){ const g = String(code).split("-")[1]; return g in this.GROUPS ? g : "X"; },
+    nextCode(list, prefix, pad){ const n = Math.max(0, ...list.map(x => x.code).filter(c => c.startsWith(prefix)).map(c => parseInt(c.slice(prefix.length), 10) || 0)); return prefix + String(n + 1).padStart(pad, "0"); },
+
+    /* Add / edit / delete */
+    modalTitle(){
+      const t = { sector:"القطاع", storage:"نوع التخزين", product:"المنتج", template:"القالب", hazard:"الخطر العام", stage:"المرحلة", stageHazard:"خطر المرحلة", limit:"الحد الحرج", planRow:"الخطر والحد الحرج" }[this.modal];
+      return (this.draft.isNew ? "إضافة " : "تعديل ") + t;
+    },
+    openNew(){
+      const type = { sectors:"sector", storage:"storage", products:"product", hazards:"hazard" }[PAGE];
+      const blank = { sector:{}, storage:{ code:"", order:this.db.storage.length + 1 }, product:{ sector:"", storage:"", batch:"", activity:"", recall:"" }, hazard:{ group:"B", hz:[] } }[type];
+      this.open(type, { ar:"", en:"", active:true, ...blank, isNew:true });
+    },
+    newStage(){ const list = this.stagesOf(this.prodCode); this.open("stage", { ar:"", en:"", cond:false, after:list.at(-1)?.code || "", isNew:true }); },
+    newStageHazard(st){ this.open("stageHazard", { stage:st.code, hazard:"", s:null, l:null, cls:"", measure:"", just:"", cand:false, isNew:true }); },
+    edit(type, item){ this.open(type, { ...JSON.parse(JSON.stringify(item)), hz:[...(item.hz || [])], group:item.group ?? "X", ref:item }); },
+    open(type, draft){ this.modal = type; this.draft = draft; this.error = ""; this.hzFilter = ""; },
+
+    saveDraft(){
+      const d = this.draft, type = this.modal;
+      if (!["stageHazard", "limit", "planRow"].includes(type) && !String(d.ar || "").trim()) { this.error = "الاسم بالعربي مطلوب."; return; }
+      const fields = { ar:String(d.ar || "").trim(), en:String(d.en || "").trim() };
+
+      if (type === "sector") {
+        if (d.isNew) this.db.sectors.push({ code:this.nextCode(this.db.sectors, "SEC-", 2), ...fields, active:d.active });
+        else Object.assign(d.ref, fields, { active:d.active });
+      }
+      if (type === "storage") {
+        const code = String(d.code || "").trim().toUpperCase();
+        if (d.isNew) {
+          if (!/^[A-Z][A-Z0-9_]{1,31}$/.test(code)) { this.error = "الرمز: حروف إنجليزية كبيرة وأرقام و _ فقط."; return; }
+          if (this.db.storage.some(s => s.code === code)) { this.error = "هذا الرمز مستخدم."; return; }
+          this.db.storage.push({ code, ...fields, order:Number(d.order) || 0, active:d.active });
+        } else Object.assign(d.ref, fields, { order:Number(d.order) || 0, active:d.active });
+      }
+      if (type === "product") {
+        if (!d.sector) { this.error = "اختر القطاع."; return; }
+        if (!d.storage) { this.error = "اختر نوع التخزين — لكل منتج قطاع واحد ونوع تخزين واحد."; return; }
+        const values = { ...fields, sector:d.sector, storage:d.storage, batch:String(d.batch || "").toUpperCase(), activity:d.activity, recall:d.recall, active:d.active };
+        if (d.isNew) { const code = this.nextCode(this.db.products, "PRD-", 4); this.db.products.push({ code, ...values }); this.persist(); this.modal = null; location.hash = code; this.notify("تمت إضافة " + code); return; }
+        Object.assign(d.ref, values);
+      }
+      if (type === "hazard") {
+        const values = { ...fields, group:d.group === "X" ? null : d.group, hz:[...d.hz], active:d.active };
+        if (d.isNew) this.db.hazards.push({ code:this.nextCode(this.db.hazards, "LH-", 2), ...values });
+        else Object.assign(d.ref, values);
+      }
+      if (type === "stage") {
+        if (d.isNew) {
+          const list = this.stagesOf(this.prodCode), prefix = "P" + String(parseInt(this.prodCode.slice(4), 10)).padStart(3, "0") + "-S";
+          const stage = { code:this.nextCode(this.db.stages.filter(s => s.product === this.prodCode), prefix, 2), product:this.prodCode, seq:0, next:null, ...fields, cond:d.cond };
+          this.db.stages.push(stage);
+          list.splice(d.after ? list.findIndex(s => s.code === d.after) + 1 : 0, 0, stage);
+          this.resequence(this.prodCode, list); this.openStage = stage.code;
+        } else Object.assign(d.ref, fields, { cond:d.cond });
+      }
+      if (type === "stageHazard") {
+        if (!d.hazard) { this.error = "اختر الخطر."; return; }
+        if (this.db.stageHazards.some(h => h.stage === d.stage && h.hazard === d.hazard && h !== d.ref)) { this.error = "هذا الخطر مسجل في المرحلة بالفعل."; return; }
+        for (const k of ["s", "l"]) if (d[k] !== null && d[k] !== "" && !(d[k] >= 1 && d[k] <= 5)) { this.error = "الشدة والاحتمال من 1 إلى 5."; return; }
+        const values = { hazard:d.hazard, s:d.s || null, l:d.l || null, cls:d.cls || null, measure:d.measure, just:d.just, cand:d.cand };
+        if (d.isNew) this.db.stageHazards.push({ id:"SH-" + Date.now(), stage:d.stage, ...values });
+        else Object.assign(d.ref, values);
+      }
+      if (type === "planRow") {
+        const num = v => v === "" || v === null || v === undefined || Number.isNaN(Number(v)) ? null : Number(v);
+        for (const k of ["s", "l"]) if (num(d[k]) !== null && !(d[k] >= 1 && d[k] <= 5)) { this.error = "الشدة والاحتمال من 1 إلى 5."; return; }
+        if (["range", ">=", "<="].includes(d.op) && num(d.v1) === null) { this.error = "اكتب قيمة الحد."; return; }
+        if (d.op === "range" && (num(d.v2) === null || num(d.v2) < num(d.v1))) { this.error = "القيمة الثانية مطلوبة ولا تقل عن الأولى."; return; }
+        if (d.top && num(d.tv) === null) { this.error = "اكتب الزمن."; return; }
+        Object.assign(d.ref, { s:num(d.s), l:num(d.l), cls:d.cls || null, measure:d.measure });
+        const limitValues = { op:d.op, v1:d.op && d.op !== "Validated" ? num(d.v1) : null, v2:d.op === "range" ? num(d.v2) : null, unit:d.unit, top:d.top, tv:d.top ? num(d.tv) : null, tu:d.tu, text:d.text, mon:d.mon };
+        const hasLimit = Object.values(limitValues).some(v => v !== null && v !== "");
+        if (d.limitRef) Object.assign(d.limitRef, limitValues);
+        else if (hasLimit) {
+          const card = String(parseInt(this.prodCode.slice(4), 10)).padStart(3, "0") + "-LC-" + String(Math.max(0, ...this.db.limits.map(l => parseInt(l.card.split("-LC-")[1], 10) || 0)) + 1).padStart(4, "0");
+          this.db.limits.push({ code:card + "-1", card, opt:1, stage:d.ref.stage, hazard:d.ref.hazard, cls:d.cls || null, label:"", resp:"", corr:"", ver:"", def:true, ...limitValues });
+        }
+        this.persist(); this.modal = null; this.notify("تم الحفظ في خطة " + this.prodCode + "."); return;
+      }
+      if (type === "limit") {
+        const num = v => v === "" || v === null || v === undefined || Number.isNaN(Number(v)) ? null : Number(v);
+        if (["range", ">=", "<="].includes(d.op) && num(d.v1) === null) { this.error = "اكتب القيمة."; return; }
+        if (d.op === "range" && (num(d.v2) === null || num(d.v2) < num(d.v1))) { this.error = "القيمة الثانية مطلوبة ولا تقل عن الأولى."; return; }
+        if (d.top && num(d.tv) === null) { this.error = "اكتب الزمن."; return; }
+        const values = { op:d.op, v1:num(d.v1), v2:d.op === "range" ? num(d.v2) : null, unit:d.unit, top:d.top, tv:d.top ? num(d.tv) : null, tu:d.tu, label:d.label, text:d.text, mon:d.mon, resp:d.resp, corr:d.corr, ver:d.ver, def:!!d.def };
+        let limit = d.ref;
+        if (d.isNew) {
+          const same = this.limitsAt(d.stage, d.hazard);
+          const card = same[0]?.card || String(parseInt(this.prodCode.slice(4), 10)).padStart(3, "0") + "-LC-" + String(Math.max(0, ...this.db.limits.map(l => parseInt(l.card.split("-LC-")[1], 10) || 0)) + 1).padStart(4, "0");
+          const opt = Math.max(0, ...this.db.limits.filter(l => l.card === card).map(l => l.opt)) + 1;
+          limit = { code:card + "-" + opt, card, opt, stage:d.stage, hazard:d.hazard, cls:d.cls, ...values };
+          this.db.limits.push(limit);
+          limit = this.db.limits[this.db.limits.length - 1];   // the reactive copy, so the comparison below matches
+        } else Object.assign(limit, values);
+        if (limit.def) this.db.limits.filter(l => l.card === limit.card && l !== limit).forEach(l => l.def = false);
+      }
+      this.persist(); this.modal = null; this.notify("تم الحفظ.");
+    },
+
+    remove(type, item){
+      const block = (text) => { this.notify(text, "error"); };
+      if (type === "sector" && this.productsWhere("sector", item.code).length) return block("لا يمكن حذف " + item.code + ": له " + this.productsWhere("sector", item.code).length + " منتج.");
+      if (type === "storage" && this.productsWhere("storage", item.code).length) return block("لا يمكن حذف " + item.code + ": مستخدم في " + this.productsWhere("storage", item.code).length + " منتج.");
+      if (type === "hazard" && this.usesOf(item.code)) return block("لا يمكن حذف " + item.code + ": مستخدم في " + this.usesOf(item.code) + " مرحلة.");
+      const label = item.code || item.hazard || "";
+      if (!confirm("حذف «" + (item.ar || label) + "» نهائياً؟")) return;
+
+      const drop = (table) => this.db[table] = this.db[table].filter(x => x !== item);
+      if (type === "sector") drop("sectors");
+      if (type === "storage") drop("storage");
+      if (type === "product") {
+        const codes = this.stagesOf(item.code).map(st => st.code);
+        this.dirty.add(item.code); drop("products"); this.db.stages = this.db.stages.filter(st => st.product !== item.code);
+        this.db.stageHazards = this.db.stageHazards.filter(h => !codes.includes(h.stage)); this.db.limits = this.db.limits.filter(l => !codes.includes(l.stage));
+        if (this.prodCode === item.code) location.hash = "";
+      }
+      if (type === "hazard") drop("hazards");
+      if (type === "stageHazard") { drop("stageHazards"); this.db.limits = this.db.limits.filter(l => !(l.stage === item.stage && l.hazard === item.hazard)); }
+      if (type === "limit") drop("limits");
+      if (type === "stage") {
+        drop("stages"); this.db.stageHazards = this.db.stageHazards.filter(h => h.stage !== item.code); this.db.limits = this.db.limits.filter(l => l.stage !== item.code); this.resequence(item.product);
+      }
+      this.persist(); this.notify("تم حذف " + label + ".");
+    },
+  };
+}
+</script>
+</body>
+</html>

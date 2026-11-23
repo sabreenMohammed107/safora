@@ -161,6 +161,16 @@ return [
             'deviation' => 'Deviation & CAPA',
         ],
         'shared_badge' => 'Shared',
+        'flow_editor' => [
+            'intro' => 'Click a step to rename it. Hover between steps to insert a new one.',
+            'start' => 'Start',
+            'end' => 'End',
+            'steps' => 'steps',
+            'add' => 'Add step',
+            'insert' => 'Insert step here',
+            'placeholder' => 'Step name…',
+            'empty' => 'No steps yet. Add the first step of the process.',
+        ],
         'edit_shared' => 'Edit shared sections',
         'fields' => [
             'key' => 'Key',

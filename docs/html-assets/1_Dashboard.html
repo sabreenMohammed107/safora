@@ -102,6 +102,11 @@ tailwind.config = {
 
     <nav class="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
 
+      <!-- Products = HACCP plans: a main menu entry of its own -->
+      <a href="12_Products.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/85 hover:bg-white/[0.06] font-bold text-sm transition">
+        <i class="fa-solid fa-boxes-stacked w-5 text-brand"></i> المنتجات <span class="ms-auto text-white/30 text-[10px] mono">HACCP</span>
+      </a>
+
       <!-- Group H: HACCP Command Center (جداول منفصلة: safora.haccp.v1) -->
       <a href="0_HACCPCenter.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/85 hover:bg-white/[0.06] font-bold text-sm transition">
         <i class="fa-solid fa-shield-heart w-5 text-brand"></i> مركز قيادة الهاسب
@@ -125,37 +130,16 @@ tailwind.config = {
         <a href="10_CCPLibrary.html" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition">
           <i class="fa-solid fa-crosshairs w-4 text-xs"></i> نقاط التحكم CCP / OPRP <span class="text-white/30 text-[10px] mono">Control Points</span>
         </a>
-      </div>
-
-      <!-- Group A: ISO 22000:2018 Command Center (جداول ISO: P-01…P-28 ونماذجها) -->
-      <div class="pt-3 mt-2 border-t border-ink-border">
-      <a href="1_Dashboard.html" class="nav-link active flex items-center gap-3 px-3 py-2.5 rounded-lg bg-white/[0.07] text-white font-bold text-sm">
-        <i class="fa-solid fa-gauge-high w-5 text-brand"></i> مركز قيادة ISO 22000:2018
-      </a>
-      <div class="ps-8 me-3 mt-1 space-y-0.5 border-e border-white/10">
-        <a href="#" @click.prevent="scrollToProcesses()" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition">
-          <i class="fa-solid fa-file-signature w-4 text-xs"></i> إدارة الإجراءات <span class="text-white/30 text-[10px] mono">SOPs</span>
-        </a>
-        <a href="2_FormBuilder.html?std=iso" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition">
-          <i class="fa-solid fa-layer-group w-4 text-xs"></i> منشئ النماذج <span class="text-white/30 text-[10px] mono">Forms Builder</span>
+        <a href="15_GeneralHazards.html" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition">
+          <i class="fa-solid fa-triangle-exclamation w-4 text-xs"></i> مكتبة المخاطر العامة <span class="text-white/30 text-[10px] mono">General Hazards</span>
         </a>
       </div>
-      </div>
 
-      <!-- Dropdown: الملفات الكاملة — Core-SOPs (shared, freely editable) + Sectors (own the sector-specific SOPs) -->
+      <!-- Reference data (SAFORA_Seed_v6.xlsx): one page each -->
       <div class="pt-3 mt-2 border-t border-ink-border">
-        <button type="button" @click="filesMenuOpen = !filesMenuOpen" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/85 hover:bg-white/[0.06] font-bold text-sm transition">
-          <i class="fa-solid fa-folder-tree w-5 text-brand"></i> الملفات الكاملة
-          <i class="fa-solid fa-chevron-down ms-auto text-[10px] text-white/40 transition" :class="filesMenuOpen && 'rotate-180'"></i>
-        </button>
-        <div x-show="filesMenuOpen" x-cloak class="ps-8 me-3 mt-1 space-y-0.5 border-e border-white/10">
-          <a href="8_CoreSOPs.html" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition">
-            <i class="fa-solid fa-layer-group w-4 text-xs"></i> الإجراءات الأساسية <span class="text-white/30 text-[10px] mono">Core · 15</span>
-          </a>
-          <a href="7_SectorManagement.html" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition">
-            <i class="fa-solid fa-industry w-4 text-xs"></i> القطاعات <span class="text-white/30 text-[10px] mono">Sectors</span>
-          </a>
-        </div>
+        <p class="px-3 pb-1 text-[10.5px] font-bold text-white/40">البيانات المرجعية</p>
+        <a href="13_Sectors.html" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition"><i class="fa-solid fa-sitemap w-5 text-brand"></i> القطاعات</a>
+        <a href="14_StorageTypes.html" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition"><i class="fa-solid fa-warehouse w-5 text-brand"></i> أنواع التخزين</a>
       </div>
 
       <!-- Group B: Customers Center (مخفي من القائمة: داشبورد الامتثال، صفحة تسجيل العميل، شاشة دخول العميل) -->
@@ -169,6 +153,42 @@ tailwind.config = {
           </a>
         </div>
       </div>
+      <!-- Group A: ISO 22000:2018 Command Center — collapsible; the title opens the page, the arrow folds the submenu -->
+      <div class="pt-3 mt-2 border-t border-ink-border" x-data="{ open: true }">
+        <div class="flex items-center gap-1">
+          <a href="1_Dashboard.html" class="nav-link active flex-1 flex items-center gap-3 px-3 py-2.5 rounded-lg bg-white/[0.07] text-white font-bold text-sm">
+        <i class="fa-solid fa-gauge-high w-5 text-brand"></i> مركز قيادة ISO 22000:2018
+      </a>
+          <button type="button" @click="open = !open" :aria-expanded="open" aria-label="فتح وإغلاق قائمة مركز قيادة ISO" class="w-8 h-8 shrink-0 rounded-lg text-white/40 hover:text-white hover:bg-white/[0.06] transition">
+            <i class="fa-solid fa-chevron-down text-[10px] transition" :class="open && 'rotate-180'"></i>
+          </button>
+        </div>
+        <div x-show="open" x-cloak class="ps-8 me-3 mt-1 space-y-0.5 border-e border-white/10">
+        <a href="#" @click.prevent="scrollToProcesses()" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition">
+          <i class="fa-solid fa-file-signature w-4 text-xs"></i> إدارة الإجراءات <span class="text-white/30 text-[10px] mono">SOPs</span>
+        </a>
+        <a href="2_FormBuilder.html?std=iso" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition">
+          <i class="fa-solid fa-layer-group w-4 text-xs"></i> منشئ النماذج <span class="text-white/30 text-[10px] mono">Forms Builder</span>
+        </a>
+        </div>
+      </div>
+
+      <!-- Dropdown: الملفات الكاملة — Core-SOPs (shared, freely editable) + Sectors (own the sector-specific SOPs) -->
+      <div class="pt-3 mt-2 border-t border-ink-border" x-data="{ open: false }">
+        <button type="button" @click="open = !open" :aria-expanded="open" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/85 hover:bg-white/[0.06] font-bold text-sm transition">
+          <i class="fa-solid fa-folder-tree w-5 text-brand"></i> الملفات الكاملة
+          <i class="fa-solid fa-chevron-down ms-auto text-[10px] text-white/40 transition" :class="open && 'rotate-180'"></i>
+        </button>
+        <div x-show="open" x-cloak class="ps-8 me-3 mt-1 space-y-0.5 border-e border-white/10">
+          <a href="8_CoreSOPs.html" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition">
+            <i class="fa-solid fa-layer-group w-4 text-xs"></i> الإجراءات الأساسية <span class="text-white/30 text-[10px] mono">Core · 15</span>
+          </a>
+          <a href="7_SectorManagement.html" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition">
+            <i class="fa-solid fa-industry w-4 text-xs"></i> القطاعات <span class="text-white/30 text-[10px] mono">Sectors</span>
+          </a>
+        </div>
+      </div>
+
     </nav>
 
     <div class="px-4 py-4 border-t border-ink-border">

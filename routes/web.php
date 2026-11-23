@@ -118,6 +118,25 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::resource('hazards', Admin\HazardController::class)->except('show');
             Route::resource('hazards.associations', Admin\HazardAssociationController::class)->only(['store', 'update', 'destroy'])->scoped();
         });
+
+        // Reference data from the seed workbook: sectors, storage types, products (HACCP plans), general hazards.
+        Route::middleware('can:haccp.manage')->prefix('reference')->name('reference.')->group(function () {
+            Route::resource('sectors', Admin\SectorController::class)->except('show');
+            Route::resource('storage-types', Admin\StorageTypeController::class)->except('show')->parameters(['storage-types' => 'storageType']);
+            Route::resource('products', Admin\ProductController::class);
+            Route::resource('general-hazards', Admin\GeneralHazardController::class)->except('show')->parameters(['general-hazards' => 'generalHazard']);
+
+            // A product is a HACCP plan: its own stages, the hazards at each stage, and their critical limits.
+            Route::resource('products.stages', Admin\ProductStageController::class)->only(['store', 'update', 'destroy'])
+                ->parameters(['stages' => 'stage'])->scoped();
+            Route::post('products/{product}/stages/{stage}/move', [Admin\ProductStageController::class, 'move'])
+                ->name('products.stages.move')->scopeBindings();
+            Route::resource('products.stages.hazards', Admin\StageHazardController::class)->only(['store', 'update', 'destroy'])
+                ->parameters(['stages' => 'stage', 'hazards' => 'hazard'])->scoped();
+            Route::resource('products.stages.hazards.limits', Admin\StageCriticalLimitController::class)->only(['store', 'update', 'destroy'])
+                ->parameters(['stages' => 'stage', 'hazards' => 'hazard', 'limits' => 'criticalLimit'])->scoped();
+            Route::put('products/{product}/plan-rows/{stageHazard}', [Admin\PlanRowController::class, 'update'])->name('products.plan-rows.update');
+        });
     });
 });
 
@@ -213,6 +232,7 @@ Route::prefix('portal')->name('portal.')->group(function () {
                 Route::middleware('can:records.edit')->group(function () {
                     Route::get('{moduleItem}/{section}/records/{moduleRecord}/edit', [Portal\ModuleRecordController::class, 'edit'])->name('records.edit');
                     Route::put('{moduleItem}/{section}/records/{moduleRecord}', [Portal\ModuleRecordController::class, 'update'])->name('records.update');
+                    Route::put('{moduleItem}/{section}/records', [Portal\ModuleRecordController::class, 'sync'])->name('records.sync');
                 });
 
                 Route::delete('{moduleItem}/{section}/records/{moduleRecord}', [Portal\ModuleRecordController::class, 'destroy'])->middleware('can:records.delete')->name('records.destroy');

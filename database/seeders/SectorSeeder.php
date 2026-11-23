@@ -5,51 +5,64 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Models\Sector;
+use Database\Seeders\Concerns\ReadsReferenceData;
 use Illuminate\Database\Seeder;
 
 /**
- * Seeds the 28 food sectors (SECTOR_AR in docs/html-assets/11_ClientCenter.html).
- * Keys match the prototype so imported localStorage data maps 1:1.
- * English names still need review by a food-safety specialist (docs/sprints/06_I18N.md §5).
+ * Seeds the 17 food sectors (SEC-01…SEC-17) of the seed workbook (sheet 09_sectors). The sector code is
+ * the sector key.
+ *
+ * Older library data (critical limits, plan and trace templates, sector categories) still names the 28
+ * prototype sectors; LEGACY_KEYS maps each of them to the workbook sector it was merged into.
  */
 class SectorSeeder extends Seeder
 {
-    /** @var array<string, array{ar: string, en: string}> */
-    public const array SECTORS = [
-        'Dairy' => ['ar' => 'الألبان ومنتجاتها', 'en' => 'Dairy & Dairy Products'],
-        'RTE/Catering' => ['ar' => 'الأغذية الجاهزة والتموين', 'en' => 'Ready-to-Eat & Catering'],
-        'Frozen/RTE' => ['ar' => 'الأغذية المجمدة', 'en' => 'Frozen Foods'],
-        'Canned/Acidified' => ['ar' => 'المعلبات الحمضية والمحمّضة', 'en' => 'Acid & Acidified Canned Foods'],
-        'Canned/Low-acid' => ['ar' => 'المعلبات منخفضة الحموضة', 'en' => 'Low-Acid Canned Foods'],
-        'Fish/Seafood' => ['ar' => 'الأسماك والمأكولات البحرية', 'en' => 'Fish & Seafood'],
-        'Nuts/Seeds' => ['ar' => 'المكسرات والبذور', 'en' => 'Nuts & Seeds'],
-        'Dried Fruit' => ['ar' => 'الفواكه المجففة', 'en' => 'Dried Fruits'],
-        'Spices/Herbs' => ['ar' => 'التوابل والأعشاب', 'en' => 'Spices & Herbs'],
-        'Cereals' => ['ar' => 'الحبوب ومنتجاتها', 'en' => 'Cereals & Cereal Products'],
-        'Infant/Dietetic' => ['ar' => 'أغذية الرضع والحمية', 'en' => 'Infant & Dietetic Foods'],
-        'Beverages' => ['ar' => 'المشروبات', 'en' => 'Beverages'],
-        'Fats/Oils' => ['ar' => 'الزيوت والدهون', 'en' => 'Oils & Fats'],
-        'Water/Ice' => ['ar' => 'المياه والثلج', 'en' => 'Water & Ice'],
-        'Ingredients' => ['ar' => 'المكونات', 'en' => 'Food Ingredients'],
-        'Vegetables' => ['ar' => 'الخضروات', 'en' => 'Vegetables'],
-        'Legumes' => ['ar' => 'البقوليات', 'en' => 'Legumes'],
-        'Chocolate/Sweets' => ['ar' => 'الشوكولاتة والحلويات', 'en' => 'Chocolate & Confectionery'],
-        'Sugars/Honey' => ['ar' => 'السكر والعسل', 'en' => 'Sugar & Honey'],
-        'General Food' => ['ar' => 'أغذية عامة', 'en' => 'General Food'],
-        'Meat/Poultry' => ['ar' => 'اللحوم والدواجن', 'en' => 'Meat & Poultry'],
-        'Eggs' => ['ar' => 'البيض', 'en' => 'Eggs'],
-        'Bakery/Pasta' => ['ar' => 'المخبوزات والمعكرونة', 'en' => 'Bakery & Pasta'],
-        'Fruits' => ['ar' => 'الفواكه', 'en' => 'Fruits'],
-        'Sauces/Condiments' => ['ar' => 'الصلصات والمخللات', 'en' => 'Sauces & Pickles'],
-        'Fermented' => ['ar' => 'الأغذية المتخمرة', 'en' => 'Fermented Foods'],
-        'Traditional' => ['ar' => 'الأغذية التقليدية', 'en' => 'Traditional Foods'],
-        'Plant Protein' => ['ar' => 'البروتين النباتي', 'en' => 'Plant Protein'],
+    use ReadsReferenceData;
+
+    /** @var array<string, string> prototype sector key => workbook sector code */
+    public const array LEGACY_KEYS = [
+        'Water/Ice' => 'SEC-01',
+        'Beverages' => 'SEC-01',
+        'Dairy' => 'SEC-02',
+        'Cereals' => 'SEC-04',
+        'Nuts/Seeds' => 'SEC-04',
+        'Spices/Herbs' => 'SEC-04',
+        'Bakery/Pasta' => 'SEC-05',
+        'Chocolate/Sweets' => 'SEC-06',
+        'Sugars/Honey' => 'SEC-06',
+        'Meat/Poultry' => 'SEC-07',
+        'Fish/Seafood' => 'SEC-08',
+        'Vegetables' => 'SEC-09',
+        'Fruits' => 'SEC-09',
+        'Legumes' => 'SEC-09',
+        'Canned/Acidified' => 'SEC-10',
+        'Canned/Low-acid' => 'SEC-10',
+        'Sauces/Condiments' => 'SEC-10',
+        'Fermented' => 'SEC-10',
+        'RTE/Catering' => 'SEC-11',
+        'Frozen/RTE' => 'SEC-11',
+        'Traditional' => 'SEC-11',
+        'Fats/Oils' => 'SEC-12',
+        'Eggs' => 'SEC-13',
+        'Ingredients' => 'SEC-14',
+        'General Food' => 'SEC-14',
+        'Dried Fruit' => 'SEC-15',
+        'Infant/Dietetic' => 'SEC-16',
+        'Plant Protein' => 'SEC-17',
     ];
+
+    /**
+     * The workbook sector key for a prototype sector key (or the key itself when it is already current).
+     */
+    public static function key(string $legacyKey): string
+    {
+        return self::LEGACY_KEYS[$legacyKey] ?? $legacyKey;
+    }
 
     public function run(): void
     {
-        foreach (self::SECTORS as $key => $name) {
-            Sector::updateOrCreate(['key' => $key], ['name' => $name, 'active' => true]);
+        foreach ($this->referenceRows('sectors.json') as $row) {
+            Sector::updateOrCreate(['key' => $row['code']], ['name' => $this->translated($row['name_ar']), 'active' => true]);
         }
     }
 }

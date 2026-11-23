@@ -18,11 +18,15 @@ class DatabaseSeeder extends Seeder
             PlanSeeder::class,
             SectorSeeder::class,
             SectorCategorySeeder::class,
+            StorageTypeSeeder::class,
             ProductSeeder::class,
+            ProductStageSeeder::class,
             HaccpProgramSeeder::class,
             HaccpFormSeeder::class,
             HaccpLibrarySeeder::class,
             HazardLibrarySeeder::class,
+            GeneralHazardSeeder::class,
+            StageCriticalLimitSeeder::class,
             AdminSeeder::class,
         ]);
 

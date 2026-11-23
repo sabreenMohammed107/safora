@@ -60,26 +60,25 @@ tailwind.config = {
   <a href="0_HACCPCenter.html" class="text-white/50 hover:text-white text-sm"><i class="fa-solid fa-arrow-right ms-1"></i> مركز قيادة الهاسب</a>
   <span class="text-white/20">/</span>
   <h1 class="font-bold text-sm">إدارة التتبع والاستدعاء</h1>
-  <span x-show="activeProduct" class="mono text-[11px] text-white/40 ms-1" x-text="activeProduct?.code"></span>
+  <span class="mono text-[11px] text-white/40 ms-1" x-text="activeProduct.docNo"></span>
 
   <div class="ms-auto flex items-center gap-2">
     <span class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 text-[11px] font-bold text-white/70">
-      <i class="fa-solid fa-boxes-stacked text-teal"></i> <span x-text="traceProducts.length + ' منتج مسجّل'"></span>
+      <i class="fa-solid fa-boxes-stacked text-teal"></i> <span x-text="products.length + ' ملف تتبع'"></span>
     </span>
-    <template x-if="activeProduct">
-      <div class="flex items-center gap-2">
-        <button x-show="!editMode" @click="startEdit()" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-white text-xs font-bold transition">
-          <i class="fa-solid fa-pen"></i> تعديل بيانات التتبع
-        </button>
-        <button x-show="editMode" x-cloak @click="cancelEdit()" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-white text-xs font-bold transition">
-          <i class="fa-solid fa-rotate-left"></i> إلغاء التعديل
-        </button>
-        <button x-show="editMode" x-cloak @click="saveEdit()" class="px-4 py-2 rounded-lg bg-amber hover:bg-amber-deep text-white text-xs font-bold transition">
-          <i class="fa-solid fa-check"></i> حفظ التغييرات
-        </button>
-      </div>
-    </template>
-    <button @click="addProductOpen=true" :disabled="editMode" class="px-4 py-2 rounded-lg bg-brand text-ink hover:bg-brand-deep hover:text-white text-xs font-bold transition disabled:opacity-30 disabled:cursor-not-allowed"><i class="fa-solid fa-plus"></i> إضافة منتج جديد</button>
+    <button x-show="!editMode && activeProduct.edited" x-cloak @click="resetToTemplate()" title="حذف التعديلات المحفوظة لهذا المنتج والعودة لما يولده القالب من بيانات المنتج" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-white text-xs font-bold transition">
+      <i class="fa-solid fa-arrows-rotate"></i> استعادة القالب
+    </button>
+    <button x-show="!editMode" @click="startEdit()" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-white text-xs font-bold transition">
+      <i class="fa-solid fa-pen"></i> تعديل بيانات التتبع
+    </button>
+    <button x-show="editMode" x-cloak @click="cancelEdit()" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-white text-xs font-bold transition">
+      <i class="fa-solid fa-rotate-left"></i> إلغاء التعديل
+    </button>
+    <button x-show="editMode" x-cloak @click="saveEdit()" class="px-4 py-2 rounded-lg bg-amber hover:bg-amber-deep text-white text-xs font-bold transition">
+      <i class="fa-solid fa-check"></i> حفظ التغييرات
+    </button>
+    <a href="12_Products.html" x-show="!editMode" title="المنتج الجديد يُضاف من صفحة المنتجات، فيظهر ملف تتبعه هنا تلقائياً" class="px-4 py-2 rounded-lg bg-brand text-ink hover:bg-brand-deep hover:text-white text-xs font-bold transition"><i class="fa-solid fa-plus"></i> إضافة منتج جديد</a>
   </div>
 </header>
 
@@ -90,51 +89,49 @@ tailwind.config = {
     <div>
       <p class="mono text-[11px] text-teal font-semibold tracking-widest">TRACEABILITY &amp; RECALL · ISO 22000:2018</p>
       <h1 class="text-2xl lg:text-[26px] font-extrabold tracking-tight mt-1">إدارة التتبع ونظام الاستدعاء</h1>
-      <p class="text-sm text-ink/45 mt-1">11 نموذجاً تشغيلياً (TR-F01 إلى TR-F11) لكل منتج — بدون أي بيانات مسبقة، كل الحقول تُدخل وتُخصص من الصفر لكل منتج على حدة</p>
+      <p class="text-sm text-ink/45 mt-1">لكل منتج من المنتجات المسجلة ملف تتبع واستدعاء بنفس القالب (11 نموذجاً TR-F01 إلى TR-F11) — يُبنى من رمز التشغيلة ومثال الاستدعاء ونوع التخزين وتركيبة المواد الخام في ملف المنتج</p>
     </div>
   </div>
 
-  <!-- Empty state -->
-  <template x-if="traceProducts.length === 0">
-    <div class="bg-white rounded-2xl border border-black/[0.06] shadow-card p-10 text-center">
-      <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-soft flex items-center justify-center mb-4">
-        <i class="fa-solid fa-route text-brand-deep text-2xl"></i>
-      </div>
-      <h2 class="text-xl font-extrabold">لا توجد منتجات بعد</h2>
-      <p class="text-ink/50 mt-2 max-w-md mx-auto leading-relaxed text-sm">
-        لا توجد أي قوالب أو بيانات مسبقة مرتبطة بأي منتج. أضف منتجاً جديداً، ثم أدخل بيانات سلسلة الإمداد والتشغيلات
-        والتوزيع وخطوات الاستدعاء الخاصة به بنفسك من وضع "تعديل بيانات التتبع".
-      </p>
-      <button @click="addProductOpen=true" class="mt-5 px-5 py-2.5 rounded-lg bg-ink text-white text-sm font-bold hover:bg-ink-elev transition">
-        <i class="fa-solid fa-plus"></i> إضافة أول منتج
-      </button>
-    </div>
-  </template>
-
-  <template x-if="activeProduct">
-  <div class="space-y-5">
-
-  <!-- Product switcher -->
+  <!-- Product switcher: every product in reference-data.js has a trace file -->
   <div class="bg-white rounded-2xl border border-black/[0.06] shadow-card p-4">
-    <div class="flex items-center gap-2 mb-3">
-      <p class="text-xs font-extrabold text-ink/60">منتجات التتبع والاستدعاء</p>
+    <div class="flex flex-wrap items-center gap-2 mb-3">
+      <p class="text-xs font-extrabold text-ink/60">ملفات تتبع المنتجات</p>
       <span x-show="editMode" x-cloak class="text-[10px] font-bold text-amber-deep bg-amber-soft px-2 py-0.5 rounded-full"><i class="fa-solid fa-lock text-[9px]"></i> مقفل أثناء التعديل</span>
-      <span class="ms-auto mono text-[11px] text-teal-deep font-bold" x-text="traceProducts.length + ' منتج مسجل'"></span>
+      <span x-show="editedCount" x-cloak class="text-[10px] font-bold text-teal-deep bg-teal-soft px-2 py-0.5 rounded-full"><i class="fa-solid fa-floppy-disk text-[9px]"></i> <span x-text="editedCount + ' ملف معدّل ومحفوظ'"></span></span>
+      <span class="ms-auto mono text-[11px] text-teal-deep font-bold" x-text="(pickerList.length === products.length ? '' : pickerList.length + ' من ') + products.length + ' منتج مسجل'"></span>
     </div>
-    <div class="flex gap-2 overflow-x-auto pb-1" :class="editMode && 'opacity-50 pointer-events-none select-none'">
-      <template x-for="p in traceProducts" :key="p.id">
-        <button @click="activeProductId = p.id; activeSection='tr01'"
-                :disabled="editMode"
-                :class="activeProductId===p.id && 'active'"
-                class="prod-chip shrink-0 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-black/10 bg-canvas text-right transition group">
-          <span class="w-8 h-8 rounded-lg bg-emerald-soft text-emerald flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-box"></i></span>
-          <span>
-            <span class="prod-code block mono text-[10px] font-bold text-teal-deep" x-text="p.code || 'بدون كود'"></span>
-            <span class="prod-name block text-xs font-semibold whitespace-nowrap max-w-[150px] truncate" x-text="p.name"></span>
-          </span>
-          <i @click.stop="!editMode && confirmDeleteProduct(p.id)" class="fa-solid fa-xmark text-[11px] text-ink/25 hover:text-rose ms-1"></i>
-        </button>
-      </template>
+    <div :class="editMode && 'opacity-50 pointer-events-none select-none'">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <label class="relative flex-1 min-w-[220px]">
+          <i class="fa-solid fa-magnifying-glass absolute top-1/2 -translate-y-1/2 start-3 text-ink/30 text-xs"></i>
+          <input x-model="pickQ" type="search" placeholder="ابحث باسم المنتج أو رمزه أو رمز التشغيلة…" class="w-full ps-8 pe-3 py-2 rounded-lg border border-black/10 bg-canvas text-xs outline-none focus:border-brand focus:bg-white">
+        </label>
+        <select x-model="pickSector" class="px-3 py-2 rounded-lg border border-black/10 bg-canvas text-xs font-semibold outline-none focus:border-brand">
+          <option value="">كل القطاعات</option>
+          <template x-for="s in sectors" :key="s.code"><option :value="s.code" x-text="s.ar"></option></template>
+        </select>
+        <select x-model="pickStorage" class="px-3 py-2 rounded-lg border border-black/10 bg-canvas text-xs font-semibold outline-none focus:border-brand">
+          <option value="">كل أنواع التخزين</option>
+          <template x-for="s in storageTypes" :key="s.code"><option :value="s.code" x-text="s.ar"></option></template>
+        </select>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-2 max-h-[212px] overflow-y-auto pe-1">
+        <template x-for="p in pickerList" :key="p.code">
+          <button @click="selectProduct(p.code)"
+                  :disabled="editMode"
+                  :class="activeProductId===p.code && 'active'"
+                  class="prod-chip flex items-center gap-2.5 px-3 py-2 rounded-xl border border-black/10 bg-canvas text-right transition hover:border-brand/40">
+            <span class="w-8 h-8 rounded-lg bg-emerald-soft text-emerald flex items-center justify-center text-sm shrink-0"><i :class="sectorIcon(p.sector)"></i></span>
+            <span class="min-w-0 flex-1">
+              <span class="prod-code block mono text-[10px] font-bold text-teal-deep" x-text="docNoOf(p)"></span>
+              <span class="prod-name block text-xs font-semibold truncate" x-text="p.ar"></span>
+            </span>
+            <i x-show="savedCodes.includes(p.code)" title="ملف معدّل ومحفوظ" class="fa-solid fa-circle text-[6px] text-amber shrink-0"></i>
+          </button>
+        </template>
+        <p x-show="!pickerList.length" class="col-span-full py-6 text-center text-xs text-ink/40">لا توجد منتجات مطابقة للبحث.</p>
+      </div>
     </div>
   </div>
 
@@ -144,19 +141,36 @@ tailwind.config = {
       <div class="xl:col-span-2 p-6 border-b xl:border-b-0 xl:border-l border-black/[0.06]">
         <div class="flex flex-wrap items-center gap-2 mb-3">
           <span class="w-11 h-11 rounded-xl bg-emerald-soft text-emerald flex items-center justify-center text-lg">
-            <i class="fa-solid fa-box"></i>
+            <i :class="activeProduct.icon"></i>
           </span>
           <div>
-            <p class="mono text-[11px] text-teal-deep font-bold tracking-widest" x-text="activeProduct.code || 'بدون كود'"></p>
-            <h2 class="text-xl font-extrabold" x-text="activeProduct.name"></h2>
+            <p class="mono text-[11px] text-teal-deep font-bold tracking-widest"><span x-text="activeProduct.docNo"></span> <span class="text-ink/30">· <span x-text="activeProduct.id"></span></span></p>
+            <h2 class="text-xl font-extrabold" x-text="activeProduct.name + (activeProduct.nameEn ? ' · ' + activeProduct.nameEn : '')"></h2>
           </div>
           <span class="ms-auto sm:ms-3 px-2.5 py-1 rounded-full text-[11px] font-bold bg-teal-soft text-teal-deep" x-text="activeProduct.category || 'منتج'"></span>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold" :class="activeProduct.edited ? 'bg-amber-soft text-amber-deep' : 'bg-canvas text-ink/55 border border-black/10'" x-text="activeProduct.edited ? 'معدّل ومحفوظ' : 'من القالب'"></span>
+          <a :href="'5_HACCPPlans.html#' + activeProduct.id" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-canvas text-ink/60 border border-black/10 hover:border-brand/50 hover:text-brand-deep"><i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i> خطة الهاسب</a>
+          <a :href="'12_Products.html#' + activeProduct.id" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-canvas text-ink/60 border border-black/10 hover:border-brand/50 hover:text-brand-deep"><i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i> صفحة المنتج</a>
         </div>
-        <p class="text-sm text-ink/60 leading-relaxed" x-text="activeProduct.notes || 'لا توجد ملاحظات عامة مضافة على هذا المنتج بعد.'"></p>
+        <template x-if="!editMode">
+          <p class="text-sm text-ink/60 leading-relaxed" x-text="activeProduct.notes || 'لا توجد ملاحظات عامة مضافة على هذا المنتج بعد.'"></p>
+        </template>
+        <template x-if="editMode">
+          <textarea x-model="activeProduct.notes" rows="2" placeholder="ملاحظات عامة عن ملف التتبع" class="w-full text-sm text-ink/70 leading-relaxed resize-none bg-white border border-black/10 rounded-md px-2.5 py-1.5 outline-none focus:border-amber"></textarea>
+        </template>
+        <div class="flex flex-wrap gap-2 mt-3">
+          <span class="badge bg-canvas text-ink/60 border border-black/10"><i class="fa-solid fa-sitemap text-[9px] me-1"></i> <span x-text="activeProduct.sectorName"></span></span>
+          <span class="badge bg-canvas text-ink/60 border border-black/10"><i class="fa-solid fa-warehouse text-[9px] me-1"></i> <span x-text="activeProduct.storageName"></span></span>
+          <span class="badge bg-canvas text-ink/60 border border-black/10 mono" x-text="'BATCH ' + activeProduct.batch"></span>
+        </div>
+        <div class="mt-3 flex items-start gap-2 px-3 py-2.5 rounded-lg bg-rose-soft/60 border border-rose/10 text-[12.5px] text-rose-deep leading-relaxed">
+          <i class="fa-solid fa-triangle-exclamation mt-1 text-[11px]"></i>
+          <span><b>مثال الاستدعاء في ملف المنتج:</b> <span x-text="activeProduct.recall || '—'"></span></span>
+        </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
           <div class="px-3 py-2.5 rounded-lg bg-canvas">
-            <p class="text-[10px] font-bold text-ink/40 mb-0.5">أُضيف بتاريخ</p>
-            <p class="text-sm font-bold mono" x-text="new Date(activeProduct.createdAt).toLocaleDateString('ar-EG')"></p>
+            <p class="text-[10px] font-bold text-ink/40 mb-0.5">آخر حفظ</p>
+            <p class="text-sm font-bold mono" x-text="activeProduct.savedAt ? new Date(activeProduct.savedAt).toLocaleDateString('ar-EG') : 'لم يُحفظ'"></p>
           </div>
           <div class="px-3 py-2.5 rounded-lg bg-canvas">
             <p class="text-[10px] font-bold text-ink/40 mb-0.5">نسبة الجاهزية</p>
@@ -173,6 +187,10 @@ tailwind.config = {
         </div>
       </div>
       <div class="p-6 flex flex-col justify-center gap-3">
+        <div class="flex items-center justify-between px-3 py-2.5 rounded-lg bg-canvas">
+          <span class="text-xs font-semibold text-ink/60"><i class="fa-solid fa-wheat-awn text-emerald w-4"></i> مواد خام في التركيبة</span>
+          <span class="mono font-extrabold text-sm" x-text="activeProduct.materials.length"></span>
+        </div>
         <div class="flex items-center justify-between px-3 py-2.5 rounded-lg bg-canvas">
           <span class="text-xs font-semibold text-ink/60"><i class="fa-solid fa-diagram-project text-teal w-4"></i> تشغيلات موردين (خلفي)</span>
           <span class="mono font-extrabold text-sm" x-text="activeProduct.records.tr01.length"></span>
@@ -200,7 +218,8 @@ tailwind.config = {
       <template x-for="key in tabOrder" :key="key">
         <button @click="activeSection=key" :class="activeSection===key && 'active'"
                 class="sec-tab w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-ink/70 hover:bg-canvas text-[13px] font-semibold transition text-right">
-          <i :class="tabDefs[key].icon" class="w-4 text-xs"></i> <span x-text="tabDefs[key].label"></span>
+          <i :class="tabDefs[key].icon" class="w-4 text-xs"></i> <span class="flex-1" x-text="tabDefs[key].label"></span>
+          <span class="mono text-[10px] opacity-50" x-text="activeProduct.records[key].length"></span>
         </button>
       </template>
     </div>
@@ -219,6 +238,24 @@ tailwind.config = {
               <span class="badge bg-teal-soft text-teal-deep" x-text="tabDefs[key].code + ' · خاص بالمنتج'"></span>
             </div>
             <p class="text-xs text-ink/50" x-text="tabDefs[key].desc"></p>
+
+            <!-- TR-F01 only: the product's recipe — every raw material here must be linked to a supplier batch -->
+            <template x-if="key==='tr01'">
+              <div class="rounded-xl border border-black/[0.06] overflow-hidden">
+                <div class="flex flex-wrap items-center gap-2 px-4 py-2.5 bg-canvas text-[11px] font-bold text-ink/55">
+                  <i class="fa-solid fa-wheat-awn text-emerald"></i> المواد الخام في تركيبة المنتج — يُربط كل منها بتشغيلة المورد في كل تشغيلة نهائية
+                  <a :href="'5_HACCPPlans.html#' + activeProduct.id" class="ms-auto text-teal-deep hover:text-teal" x-text="activeProduct.materialsEdited ? 'من خطة الهاسب (معدّلة)' : 'من التركيبة المقترحة'"></a>
+                </div>
+                <div class="flex flex-wrap gap-1.5 p-3">
+                  <template x-for="m in activeProduct.materials" :key="m.name">
+                    <span class="badge border" :class="m.main ? 'bg-emerald-soft text-emerald-deep border-emerald/20' : 'bg-white text-ink/60 border-black/10'">
+                      <span x-text="m.name"></span><span x-show="m.pct !== null" class="mono ms-1 opacity-60" x-text="m.pct + '%'"></span>
+                    </span>
+                  </template>
+                  <span x-show="!activeProduct.materials.length" class="text-xs text-ink/35">لا توجد تركيبة مسجلة لهذا المنتج.</span>
+                </div>
+              </div>
+            </template>
 
             <!-- TABLE MODE -->
             <template x-if="tabDefs[key].mode==='table'">
@@ -256,7 +293,7 @@ tailwind.config = {
                                     <textarea x-model="row[f.key]" rows="1" class="w-full resize-none bg-white border border-black/10 rounded-md px-1.5 py-1 outline-none"></textarea>
                                   </template>
                                   <template x-if="!['select','textarea'].includes(f.type)">
-                                    <input x-model="row[f.key]" :type="f.type" class="w-full bg-white border border-black/10 rounded-md px-1.5 py-1 outline-none">
+                                    <input x-model="row[f.key]" :type="f.type==='number' ? 'number' : 'text'" :placeholder="f.hint || ''" class="w-full bg-white border border-black/10 rounded-md px-1.5 py-1 outline-none">
                                   </template>
                                 </div>
                               </template>
@@ -296,7 +333,7 @@ tailwind.config = {
               </div>
             </template>
 
-            <!-- CARD MODE: TR-F09 mock recall tests / TR-F10 notification letters -->
+            <!-- CARD MODE: TR-F01 supplier links / TR-F03 incidents / TR-F09 mock recall tests / TR-F10 notification letters -->
             <template x-if="tabDefs[key].mode==='cards'">
               <div>
                 <template x-if="activeProduct.records[key].length===0">
@@ -337,7 +374,7 @@ tailwind.config = {
                                   <textarea x-model="row[f.key]" rows="2" class="w-full text-xs text-ink/70 leading-relaxed resize-none bg-white border border-black/10 rounded-md px-2 py-1.5 outline-none"></textarea>
                                 </template>
                                 <template x-if="!['select','textarea'].includes(f.type)">
-                                  <input x-model="row[f.key]" :type="f.type" class="w-full text-xs text-ink/70 bg-white border border-black/10 rounded-md px-2 py-1.5 outline-none">
+                                  <input x-model="row[f.key]" :type="f.type==='number' ? 'number' : 'text'" :placeholder="f.hint || ''" class="w-full text-xs text-ink/70 bg-white border border-black/10 rounded-md px-2 py-1.5 outline-none">
                                 </template>
                               </div>
                             </template>
@@ -358,49 +395,7 @@ tailwind.config = {
     </div>
   </div>
 
-  </div>
-  </template>
 </main>
-
-<!-- Add product modal -->
-<div x-show="addProductOpen" x-cloak x-transition class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40" @keydown.escape.window="addProductOpen=false">
-  <div @click.outside="addProductOpen=false" class="bg-white rounded-2xl shadow-card w-full max-w-lg max-h-[90vh] overflow-y-auto">
-    <div class="flex items-center gap-2 px-5 py-4 border-b border-black/[0.06]">
-      <span class="w-9 h-9 rounded-lg bg-emerald-soft text-emerald flex items-center justify-center"><i class="fa-solid fa-plus"></i></span>
-      <h3 class="font-extrabold">إضافة منتج جديد إلى التتبع والاستدعاء</h3>
-      <button @click="addProductOpen=false" class="ms-auto text-ink/40 hover:text-ink"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <div class="p-5 space-y-3.5">
-      <div>
-        <label class="text-xs font-bold text-ink/60">اسم المنتج</label>
-        <input x-model="draftProduct.name" type="text" placeholder="مثال: مياه شرب معبأة" class="w-full mt-1.5 px-3 py-2.5 rounded-lg border border-black/10 text-sm outline-none focus:border-emerald">
-      </div>
-      <div>
-        <label class="text-xs font-bold text-ink/60">الفئة / خط الإنتاج</label>
-        <input x-model="draftProduct.category" type="text" placeholder="مثال: تصنيع وتعبئة" class="w-full mt-1.5 px-3 py-2.5 rounded-lg border border-black/10 text-sm outline-none focus:border-emerald">
-      </div>
-      <div>
-        <label class="text-xs font-bold text-ink/60">كود المنتج (اختياري)</label>
-        <input x-model="draftProduct.code" type="text" placeholder="مثال: TR-WTR-001" class="w-full mt-1.5 px-3 py-2.5 rounded-lg border border-black/10 text-sm outline-none focus:border-emerald">
-      </div>
-      <div>
-        <label class="text-xs font-bold text-ink/60">ملاحظات عامة (اختياري)</label>
-        <textarea x-model="draftProduct.notes" rows="2" placeholder="أي سياق عام عن المنتج أو خط الإنتاج" class="w-full mt-1.5 px-3 py-2.5 rounded-lg border border-black/10 text-sm outline-none focus:border-emerald resize-none"></textarea>
-      </div>
-      <div class="rounded-lg bg-teal-soft/60 border border-teal/15 p-3.5 text-xs text-teal-deep leading-relaxed">
-        <i class="fa-solid fa-circle-info"></i>
-        لا يتم توليد أي بيانات تلقائية لهذا المنتج. بعد الإنشاء، فعّل وضع "تعديل بيانات التتبع" وأضف بنفسك بيانات الموردين
-        والتشغيلات والتوزيع وخطوات الاستدعاء الخاصة به عبر النماذج الـ11 (TR-F01 إلى TR-F11).
-      </div>
-    </div>
-    <div class="flex items-center gap-2 px-5 py-4 border-t border-black/[0.06]">
-      <button @click="addProductOpen=false" class="px-4 py-2.5 rounded-lg text-sm font-bold text-ink/60 hover:bg-canvas">إلغاء</button>
-      <button @click="createProduct()" :disabled="!draftProduct.name.trim()" class="ms-auto px-5 py-2.5 rounded-lg bg-brand text-ink text-sm font-bold hover:bg-brand-deep hover:text-white transition disabled:opacity-40 disabled:cursor-not-allowed">
-        <i class="fa-solid fa-check"></i> إنشاء المنتج
-      </button>
-    </div>
-  </div>
-</div>
 
 <!-- Notification letter preview -->
 <div x-show="previewOpen" x-cloak x-transition class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
@@ -413,12 +408,12 @@ tailwind.config = {
       <p class="text-left text-ink/35 text-xs mb-4" x-text="'التاريخ: ' + (previewRow?.date || '____/____/____')"></p>
       <p>السادة / <span x-text="previewRow?.customerName || '____________________'"></span> المحترمين،</p>
       <p class="mt-3">
-        نرجو التوقف فوراً عن بيع أو استخدام منتج <b x-text="activeProduct?.name"></b>
+        نرجو التوقف فوراً عن بيع أو استخدام منتج <b x-text="previewRow?.productName || activeProduct.name"></b>
         <span x-text="previewRow?.size ? ' — ' + previewRow.size : ''"></span> الموضح أدناه، وعزل الكمية المتاحة لديكم
-        مع المحافظة على شروط التخزين المعتمدة لحين استلام تعليماتنا النهائية:
+        مع المحافظة على شروط التخزين المعتمدة<span x-show="activeProduct.cold"> (سلسلة التبريد/التجميد)</span> لحين استلام تعليماتنا النهائية:
       </p>
       <table class="w-full mt-4 border border-black/10 text-xs">
-        <tr class="bg-canvas"><td class="border border-black/10 px-2 py-1.5 font-bold">المنتج</td><td class="border border-black/10 px-2 py-1.5" x-text="previewRow?.productName || activeProduct?.name"></td></tr>
+        <tr class="bg-canvas"><td class="border border-black/10 px-2 py-1.5 font-bold">المنتج</td><td class="border border-black/10 px-2 py-1.5" x-text="previewRow?.productName || activeProduct.name"></td></tr>
         <tr><td class="border border-black/10 px-2 py-1.5 font-bold">الحجم</td><td class="border border-black/10 px-2 py-1.5" x-text="previewRow?.size || '—'"></td></tr>
         <tr class="bg-canvas"><td class="border border-black/10 px-2 py-1.5 font-bold">رقم التشغيلة</td><td class="border border-black/10 px-2 py-1.5" x-text="previewRow?.batchNo || '—'"></td></tr>
         <tr><td class="border border-black/10 px-2 py-1.5 font-bold">الكمية المرسلة</td><td class="border border-black/10 px-2 py-1.5" x-text="previewRow?.qtySent || '—'"></td></tr>
@@ -438,3775 +433,195 @@ tailwind.config = {
 <!-- Toast -->
 <div x-show="toastMsg" x-cloak x-transition x-text="toastMsg" class="fixed bottom-5 inset-x-0 mx-auto w-fit px-4 py-2.5 rounded-lg bg-ink text-white text-xs font-bold shadow-card z-50"></div>
 
+<script src="reference-data.js"></script>
+<script src="raw-materials-data.js"></script>
 <script>
-const SEED_TRACE_PRODUCTS = [
-  {
-    "id": "p_seed_wtr",
-    "name": "مياه شرب معبأة",
-    "category": "تصنيع وتعبئة",
-    "code": "TR-WTR-001",
-    "notes": "بيانات تجريبية مبدئية — راجع وعدّل كل قيمة عبر وضع \"تعديل بيانات التتبع\" قبل الاعتماد.",
-    "createdAt": "2026-09-05T09:00:00.000Z",
-    "records": {
-      "tr01": [
-        {
-          "_id": "p_seed_wtr_tr01_1",
-          "batchCode": "WTR-260904-01",
-          "productSize": "مياه شرب معبأة – 330 مل",
-          "prodDate": "04/09/2026",
-          "mainSupplier": "مياه خام/مصدر معتمد",
-          "supplierBatch": "SUP-WTR-240903-B07",
-          "receivedDate": "03/09/2026",
-          "receivedQty": "كمية مرتبطة حسب سجل الاستلام",
-          "receiptStatus": "مقبول",
-          "packagingBatch": "PKG-WTR-0826-31",
-          "closureBatch": "CLS-WTR-0826-14",
-          "labelBatch": "LBL-WTR-0904-08",
-          "supervisor": "مسؤول الإنتاج/التعبئة – مثال",
-          "notes": "تم التحقق من مطابقة المواد وبيانات التشغيلة قبل بدء التشغيل"
-        }
-      ],
-      "tr02": [
-        {
-          "_id": "p_seed_wtr_tr02_1",
-          "batchCode": "WTR-260904-01",
-          "customer": "عميل/موزع A",
-          "city": "الرياض",
-          "invoiceNo": "INV-01512",
-          "date": "04/09/2026",
-          "qty": "300",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_wtr_tr02_2",
-          "batchCode": "WTR-260904-01",
-          "customer": "عميل/فرع B",
-          "city": "الخرج",
-          "invoiceNo": "INV-01518",
-          "date": "04/09/2026",
-          "qty": "250",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_wtr_tr02_3",
-          "batchCode": "WTR-260904-01",
-          "customer": "متجر C",
-          "city": "الرياض",
-          "invoiceNo": "INV-01521",
-          "date": "05/09/2026",
-          "qty": "220",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_wtr_tr02_4",
-          "batchCode": "WTR-260904-01",
-          "customer": "موزع D",
-          "city": "القصيم",
-          "invoiceNo": "INV-01527",
-          "date": "05/09/2026",
-          "qty": "210",
-          "contact": "05xxxxxxxx"
-        }
-      ],
-      "tr03": [
-        {
-          "_id": "p_seed_wtr_tr03_1",
-          "incidentNo": "RC-WTR-2026-001",
-          "reportedAt": "05/09/2026 – 10:00",
-          "source": "مراجعة داخلية/نتيجة فحص/بلاغ مورد",
-          "hazardDesc": "انحراف في نتيجة ميكروبيولوجية أو فشل خطوة معالجة/تعقيم",
-          "batchCode": "WTR-260904-01",
-          "isDistributed": "نعم",
-          "riskClass": "مرتفع",
-          "initialDecision": "إيقاف البيع + عزل التشغيلة + تفعيل الاستدعاء/الاختبار الوهمي",
-          "teamLeader": "________________",
-          "mgmtApproval": "________________"
-        }
-      ],
-      "tr04": [
-        {
-          "_id": "p_seed_wtr_tr04_1",
-          "location": "مخزن المنتج النهائي",
-          "qtyOnHand": "220",
-          "holdStatus": "معزولة",
-          "holdTag": "نعم",
-          "responsible": "أمين المخزن",
-          "dateTime": "05/09/2026 – 10:15"
-        },
-        {
-          "_id": "p_seed_wtr_tr04_2",
-          "location": "منطقة المرتجعات/الحجز",
-          "qtyOnHand": "0",
-          "holdStatus": "قيد المراجعة",
-          "holdTag": "نعم",
-          "responsible": "الجودة",
-          "dateTime": "05/09/2026 – 10:20"
-        }
-      ],
-      "tr05": [
-        {
-          "_id": "p_seed_wtr_tr05_1",
-          "time": "10:25",
-          "party": "عميل/موزع A",
-          "channel": "هاتف + بريد",
-          "message": "إيقاف البيع وعزل 300 وحدة",
-          "response": "تم التأكيد 10:32",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_wtr_tr05_2",
-          "time": "10:35",
-          "party": "عميل/فرع B",
-          "channel": "هاتف",
-          "message": "إيقاف وعزل 250 وحدة",
-          "response": "تم 10:45",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_wtr_tr05_3",
-          "time": "10:40",
-          "party": "متجر C",
-          "channel": "هاتف + واتساب أعمال",
-          "message": "عزل 220 وحدة",
-          "response": "218 متاحة؛ 2 بيعت",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_wtr_tr05_4",
-          "time": "10:50",
-          "party": "موزع D",
-          "channel": "هاتف",
-          "message": "إيقاف 210 وحدة قبل البيع",
-          "response": "تم 10:58",
-          "responsible": "المبيعات"
-        }
-      ],
-      "tr06": [
-        {
-          "_id": "p_seed_wtr_tr06_1",
-          "item": "إنتاج التشغيلة",
-          "category": "إنتاج التشغيلة",
-          "qty": "1200",
-          "source": "سجل الإنتاج/التعبئة"
-        },
-        {
-          "_id": "p_seed_wtr_tr06_2",
-          "item": "مخزون المنشأة",
-          "category": "مخزون المنشأة",
-          "qty": "220",
-          "source": "الجرد – مخزن المنتج النهائي"
-        },
-        {
-          "_id": "p_seed_wtr_tr06_3",
-          "item": "موزع",
-          "category": "موزع",
-          "qty": "980",
-          "source": "الفواتير/أذونات التسليم"
-        },
-        {
-          "_id": "p_seed_wtr_tr06_4",
-          "item": "مسترجع/موقوف",
-          "category": "مسترجع/موقوف",
-          "qty": "978",
-          "source": "تأكيدات العملاء"
-        },
-        {
-          "_id": "p_seed_wtr_tr06_5",
-          "item": "وصل للمستهلك/غير مسترجع",
-          "category": "وصل للمستهلك/غير مسترجع",
-          "qty": "2",
-          "source": "إفادة متجر C"
-        }
-      ],
-      "tr07": [
-        {
-          "_id": "p_seed_wtr_tr07_1",
-          "checkItem": "هل تم التواصل مع 100% من العملاء/الموزعين؟",
-          "result": "4/4",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_wtr_tr07_2",
-          "checkItem": "هل تم تحديد الكميات لدى كل عميل؟",
-          "result": "نعم",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_wtr_tr07_3",
-          "checkItem": "هل توجد كميات غير محددة الموقع؟",
-          "result": "لا",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_wtr_tr07_4",
-          "checkItem": "هل توجد كمية وصلت للمستهلك؟",
-          "result": "2 وحدة",
-          "verdict": "يحتاج متابعة"
-        },
-        {
-          "_id": "p_seed_wtr_tr07_5",
-          "checkItem": "هل تم إيقاف البيع والحفاظ على شروط التخزين المعتمدة؟",
-          "result": "نعم",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_wtr_tr07_6",
-          "checkItem": "هل يمكن إغلاق الاستدعاء؟",
-          "result": "بعد تقييم الوحدات المباعة واعتماد CAPA",
-          "verdict": ""
-        }
-      ],
-      "tr08": [
-        {
-          "_id": "p_seed_wtr_tr08_1",
-          "problem": "انحراف في نتيجة ميكروبيولوجية أو فشل خطوة معالجة/تعقيم",
-          "rootCause": "قصور في خطوة تحقق/فحص قبل الإفراج أو نقص في الضوابط الوقائية",
-          "action": "تحديث نقطة التحقق وقائمة الفحص قبل الإفراج عن التشغيلة",
-          "responsible": "الجودة",
-          "dueDate": "10/09/2026",
-          "verification": "مراجعة أول 3 تشغيلات",
-          "status": "مفتوح"
-        },
-        {
-          "_id": "p_seed_wtr_tr08_2",
-          "problem": "تأخر بسيط في تأكيد أحد العملاء",
-          "rootCause": "بيانات اتصال بديلة غير محدثة",
-          "action": "تحديث سجل العملاء وإضافة جهة اتصال بديلة",
-          "responsible": "المبيعات",
-          "dueDate": "07/09/2026",
-          "verification": "اختبار اتصال ربع سنوي",
-          "status": "قيد التنفيذ"
-        },
-        {
-          "_id": "p_seed_wtr_tr08_3",
-          "problem": "الحاجة لتعزيز ربط الفواتير بالتشغيلة",
-          "rootCause": "إدخال رقم التشغيلة غير إلزامي في نموذج التسليم",
-          "action": "إضافة حقل إلزامي لرقم التشغيلة في التسليم",
-          "responsible": "الإدارة/IT",
-          "dueDate": "30/09/2026",
-          "verification": "تدقيق 10 فواتير",
-          "status": "مفتوح"
-        }
-      ],
-      "tr09": [
-        {
-          "_id": "p_seed_wtr_tr09_1",
-          "testNo": "MR-WTR-2026-01",
-          "testDate": "05/09/2026",
-          "startTime": "10:00",
-          "traceCompleteTime": "11:20",
-          "commCompleteTime": "11:05",
-          "traceRate": "100",
-          "balanceRate": "100",
-          "controlRate": "100",
-          "overallResult": "ناجح مع فرص تحسين",
-          "keyImprovements": "",
-          "closureDecision": "تعزيز التحقق المرتبط بالخطر: انحراف في نتيجة ميكروبيولوجية أو فشل خطوة معالجة/تعقيم – تحديث بيانات العملاء – ربط رقم التشغيلة بالفواتير"
-        }
-      ],
-      "tr10": [
-        {
-          "_id": "p_seed_wtr_tr10_1",
-          "date": "",
-          "customerName": "",
-          "productName": "مياه شرب معبأة",
-          "size": "330 مل",
-          "batchNo": "WTR-________",
-          "qtySent": "________ وحدة",
-          "reason": "انحراف في نتيجة ميكروبيولوجية أو فشل خطوة معالجة/تعقيم",
-          "responsibleName": "",
-          "phone": ""
-        }
-      ],
-      "tr11": [
-        {
-          "_id": "p_seed_wtr_tr11_1",
-          "item": "كل تشغيلة نهائية لمنتج مياه شرب معبأة مرتبطة بالمادة/تشغيلة المورد الرئيسية",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_wtr_tr11_2",
-          "item": "مواد التعبئة والملصقات مرتبطة بالتشغيلة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_wtr_tr11_3",
-          "item": "كل فاتورة/إذن تسليم يحمل رقم التشغيلة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_wtr_tr11_4",
-          "item": "بيانات اتصال العملاء والموزعين محدثة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_wtr_tr11_5",
-          "item": "منطقة العزل والمرتجعات محددة ومناسبة لـ مخزن المنتج النهائي",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_wtr_tr11_6",
-          "item": "فريق الاستدعاء وأرقام الاتصال معروفة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_wtr_tr11_7",
-          "item": "النماذج TR-F01 إلى TR-F09 متاحة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_wtr_tr11_8",
-          "item": "اختبار استدعاء وهمي منفذ ومراجع",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_wtr_tr11_9",
-          "item": "CAPA للاختبار السابق مغلقة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_wtr_tr11_10",
-          "item": "سجلات المرتجعات/التصرف النهائي وشروط التخزين محفوظة",
-          "yesNo": "",
-          "evidence": ""
-        }
-      ]
-    }
-  },
-  {
-    "id": "p_seed_ice",
-    "name": "ثلج غذائي",
-    "category": "تصنيع وتعبئة",
-    "code": "TR-ICE-001",
-    "notes": "بيانات تجريبية مبدئية — راجع وعدّل كل قيمة عبر وضع \"تعديل بيانات التتبع\" قبل الاعتماد.",
-    "createdAt": "2026-09-05T09:00:00.000Z",
-    "records": {
-      "tr01": [
-        {
-          "_id": "p_seed_ice_tr01_1",
-          "batchCode": "ICE-260904-01",
-          "productSize": "ثلج غذائي – 2 كجم",
-          "prodDate": "04/09/2026",
-          "mainSupplier": "مياه معالجة",
-          "supplierBatch": "SUP-ICE-240903-B07",
-          "receivedDate": "03/09/2026",
-          "receivedQty": "كمية مرتبطة حسب سجل الاستلام",
-          "receiptStatus": "مقبول",
-          "packagingBatch": "PKG-ICE-0826-31",
-          "closureBatch": "CLS-ICE-0826-14",
-          "labelBatch": "LBL-ICE-0904-08",
-          "supervisor": "مسؤول الإنتاج/التعبئة – مثال",
-          "notes": "تم التحقق من مطابقة المواد وبيانات التشغيلة قبل بدء التشغيل"
-        }
-      ],
-      "tr02": [
-        {
-          "_id": "p_seed_ice_tr02_1",
-          "batchCode": "ICE-260904-01",
-          "customer": "عميل/موزع A",
-          "city": "الرياض",
-          "invoiceNo": "INV-02512",
-          "date": "04/09/2026",
-          "qty": "300",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_ice_tr02_2",
-          "batchCode": "ICE-260904-01",
-          "customer": "عميل/فرع B",
-          "city": "الخرج",
-          "invoiceNo": "INV-02518",
-          "date": "04/09/2026",
-          "qty": "250",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_ice_tr02_3",
-          "batchCode": "ICE-260904-01",
-          "customer": "متجر C",
-          "city": "الرياض",
-          "invoiceNo": "INV-02521",
-          "date": "05/09/2026",
-          "qty": "220",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_ice_tr02_4",
-          "batchCode": "ICE-260904-01",
-          "customer": "موزع D",
-          "city": "القصيم",
-          "invoiceNo": "INV-02527",
-          "date": "05/09/2026",
-          "qty": "210",
-          "contact": "05xxxxxxxx"
-        }
-      ],
-      "tr03": [
-        {
-          "_id": "p_seed_ice_tr03_1",
-          "incidentNo": "RC-ICE-2026-001",
-          "reportedAt": "05/09/2026 – 10:00",
-          "source": "مراجعة داخلية/نتيجة فحص/بلاغ مورد",
-          "hazardDesc": "نتيجة ميكروبيولوجية غير مطابقة في تشغيلة الثلج",
-          "batchCode": "ICE-260904-01",
-          "isDistributed": "نعم",
-          "riskClass": "مرتفع",
-          "initialDecision": "إيقاف البيع + عزل التشغيلة + تفعيل الاستدعاء/الاختبار الوهمي",
-          "teamLeader": "________________",
-          "mgmtApproval": "________________"
-        }
-      ],
-      "tr04": [
-        {
-          "_id": "p_seed_ice_tr04_1",
-          "location": "مخزن التجميد",
-          "qtyOnHand": "220",
-          "holdStatus": "معزولة",
-          "holdTag": "نعم",
-          "responsible": "أمين المخزن",
-          "dateTime": "05/09/2026 – 10:15"
-        },
-        {
-          "_id": "p_seed_ice_tr04_2",
-          "location": "منطقة المرتجعات/الحجز",
-          "qtyOnHand": "0",
-          "holdStatus": "قيد المراجعة",
-          "holdTag": "نعم",
-          "responsible": "الجودة",
-          "dateTime": "05/09/2026 – 10:20"
-        }
-      ],
-      "tr05": [
-        {
-          "_id": "p_seed_ice_tr05_1",
-          "time": "10:25",
-          "party": "عميل/موزع A",
-          "channel": "هاتف + بريد",
-          "message": "إيقاف البيع وعزل 300 وحدة",
-          "response": "تم التأكيد 10:32",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_ice_tr05_2",
-          "time": "10:35",
-          "party": "عميل/فرع B",
-          "channel": "هاتف",
-          "message": "إيقاف وعزل 250 وحدة",
-          "response": "تم 10:45",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_ice_tr05_3",
-          "time": "10:40",
-          "party": "متجر C",
-          "channel": "هاتف + واتساب أعمال",
-          "message": "عزل 220 وحدة",
-          "response": "218 متاحة؛ 2 بيعت",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_ice_tr05_4",
-          "time": "10:50",
-          "party": "موزع D",
-          "channel": "هاتف",
-          "message": "إيقاف 210 وحدة قبل البيع",
-          "response": "تم 10:58",
-          "responsible": "المبيعات"
-        }
-      ],
-      "tr06": [
-        {
-          "_id": "p_seed_ice_tr06_1",
-          "item": "إنتاج التشغيلة",
-          "category": "إنتاج التشغيلة",
-          "qty": "1200",
-          "source": "سجل الإنتاج/التعبئة"
-        },
-        {
-          "_id": "p_seed_ice_tr06_2",
-          "item": "مخزون المنشأة",
-          "category": "مخزون المنشأة",
-          "qty": "220",
-          "source": "الجرد – مخزن التجميد"
-        },
-        {
-          "_id": "p_seed_ice_tr06_3",
-          "item": "موزع",
-          "category": "موزع",
-          "qty": "980",
-          "source": "الفواتير/أذونات التسليم"
-        },
-        {
-          "_id": "p_seed_ice_tr06_4",
-          "item": "مسترجع/موقوف",
-          "category": "مسترجع/موقوف",
-          "qty": "978",
-          "source": "تأكيدات العملاء"
-        },
-        {
-          "_id": "p_seed_ice_tr06_5",
-          "item": "وصل للمستهلك/غير مسترجع",
-          "category": "وصل للمستهلك/غير مسترجع",
-          "qty": "2",
-          "source": "إفادة متجر C"
-        }
-      ],
-      "tr07": [
-        {
-          "_id": "p_seed_ice_tr07_1",
-          "checkItem": "هل تم التواصل مع 100% من العملاء/الموزعين؟",
-          "result": "4/4",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_ice_tr07_2",
-          "checkItem": "هل تم تحديد الكميات لدى كل عميل؟",
-          "result": "نعم",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_ice_tr07_3",
-          "checkItem": "هل توجد كميات غير محددة الموقع؟",
-          "result": "لا",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_ice_tr07_4",
-          "checkItem": "هل توجد كمية وصلت للمستهلك؟",
-          "result": "2 وحدة",
-          "verdict": "يحتاج متابعة"
-        },
-        {
-          "_id": "p_seed_ice_tr07_5",
-          "checkItem": "هل تم إيقاف البيع والمحافظة على سلسلة التبريد/التجميد؟",
-          "result": "نعم",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_ice_tr07_6",
-          "checkItem": "هل يمكن إغلاق الاستدعاء؟",
-          "result": "بعد تقييم الوحدات المباعة واعتماد CAPA",
-          "verdict": ""
-        }
-      ],
-      "tr08": [
-        {
-          "_id": "p_seed_ice_tr08_1",
-          "problem": "نتيجة ميكروبيولوجية غير مطابقة في تشغيلة الثلج",
-          "rootCause": "قصور في خطوة تحقق/فحص قبل الإفراج أو نقص في الضوابط الوقائية",
-          "action": "تحديث نقطة التحقق وقائمة الفحص قبل الإفراج عن التشغيلة",
-          "responsible": "الجودة",
-          "dueDate": "10/09/2026",
-          "verification": "مراجعة أول 3 تشغيلات",
-          "status": "مفتوح"
-        },
-        {
-          "_id": "p_seed_ice_tr08_2",
-          "problem": "تأخر بسيط في تأكيد أحد العملاء",
-          "rootCause": "بيانات اتصال بديلة غير محدثة",
-          "action": "تحديث سجل العملاء وإضافة جهة اتصال بديلة",
-          "responsible": "المبيعات",
-          "dueDate": "07/09/2026",
-          "verification": "اختبار اتصال ربع سنوي",
-          "status": "قيد التنفيذ"
-        },
-        {
-          "_id": "p_seed_ice_tr08_3",
-          "problem": "الحاجة لتعزيز ربط الفواتير بالتشغيلة",
-          "rootCause": "إدخال رقم التشغيلة غير إلزامي في نموذج التسليم",
-          "action": "إضافة حقل إلزامي لرقم التشغيلة في التسليم",
-          "responsible": "الإدارة/IT",
-          "dueDate": "30/09/2026",
-          "verification": "تدقيق 10 فواتير",
-          "status": "مفتوح"
-        }
-      ],
-      "tr09": [
-        {
-          "_id": "p_seed_ice_tr09_1",
-          "testNo": "MR-ICE-2026-01",
-          "testDate": "05/09/2026",
-          "startTime": "10:00",
-          "traceCompleteTime": "11:20",
-          "commCompleteTime": "11:05",
-          "traceRate": "100",
-          "balanceRate": "100",
-          "controlRate": "100",
-          "overallResult": "ناجح مع فرص تحسين",
-          "keyImprovements": "",
-          "closureDecision": "تعزيز التحقق المرتبط بالخطر: نتيجة ميكروبيولوجية غير مطابقة في تشغيلة الثلج – تحديث بيانات العملاء – ربط رقم التشغيلة بالفواتير"
-        }
-      ],
-      "tr10": [
-        {
-          "_id": "p_seed_ice_tr10_1",
-          "date": "",
-          "customerName": "",
-          "productName": "ثلج غذائي",
-          "size": "2 كجم",
-          "batchNo": "ICE-________",
-          "qtySent": "________ وحدة",
-          "reason": "نتيجة ميكروبيولوجية غير مطابقة في تشغيلة الثلج",
-          "responsibleName": "",
-          "phone": ""
-        }
-      ],
-      "tr11": [
-        {
-          "_id": "p_seed_ice_tr11_1",
-          "item": "كل تشغيلة نهائية لمنتج ثلج غذائي مرتبطة بالمادة/تشغيلة المورد الرئيسية",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_ice_tr11_2",
-          "item": "مواد التعبئة والملصقات مرتبطة بالتشغيلة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_ice_tr11_3",
-          "item": "كل فاتورة/إذن تسليم يحمل رقم التشغيلة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_ice_tr11_4",
-          "item": "بيانات اتصال العملاء والموزعين محدثة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_ice_tr11_5",
-          "item": "منطقة العزل والمرتجعات محددة ومناسبة لـ مخزن التجميد",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_ice_tr11_6",
-          "item": "فريق الاستدعاء وأرقام الاتصال معروفة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_ice_tr11_7",
-          "item": "النماذج TR-F01 إلى TR-F09 متاحة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_ice_tr11_8",
-          "item": "اختبار استدعاء وهمي منفذ ومراجع",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_ice_tr11_9",
-          "item": "CAPA للاختبار السابق مغلقة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_ice_tr11_10",
-          "item": "سجلات المرتجعات/التصرف النهائي وشروط التخزين محفوظة",
-          "yesNo": "",
-          "evidence": ""
-        }
-      ]
-    }
-  },
-  {
-    "id": "p_seed_jce",
-    "name": "عصير فواكه",
-    "category": "تصنيع وتعبئة",
-    "code": "TR-JCE-001",
-    "notes": "بيانات تجريبية مبدئية — راجع وعدّل كل قيمة عبر وضع \"تعديل بيانات التتبع\" قبل الاعتماد.",
-    "createdAt": "2026-09-05T09:00:00.000Z",
-    "records": {
-      "tr01": [
-        {
-          "_id": "p_seed_jce_tr01_1",
-          "batchCode": "JCE-260904-01",
-          "productSize": "عصير فواكه – 250 مل",
-          "prodDate": "04/09/2026",
-          "mainSupplier": "مركز/فاكهة ومياه معالجة",
-          "supplierBatch": "SUP-JCE-240903-B07",
-          "receivedDate": "03/09/2026",
-          "receivedQty": "كمية مرتبطة حسب سجل الاستلام",
-          "receiptStatus": "مقبول",
-          "packagingBatch": "PKG-JCE-0826-31",
-          "closureBatch": "CLS-JCE-0826-14",
-          "labelBatch": "LBL-JCE-0904-08",
-          "supervisor": "مسؤول الإنتاج/التعبئة – مثال",
-          "notes": "تم التحقق من مطابقة المواد وبيانات التشغيلة قبل بدء التشغيل"
-        }
-      ],
-      "tr02": [
-        {
-          "_id": "p_seed_jce_tr02_1",
-          "batchCode": "JCE-260904-01",
-          "customer": "عميل/موزع A",
-          "city": "الرياض",
-          "invoiceNo": "INV-03512",
-          "date": "04/09/2026",
-          "qty": "300",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_jce_tr02_2",
-          "batchCode": "JCE-260904-01",
-          "customer": "عميل/فرع B",
-          "city": "الخرج",
-          "invoiceNo": "INV-03518",
-          "date": "04/09/2026",
-          "qty": "250",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_jce_tr02_3",
-          "batchCode": "JCE-260904-01",
-          "customer": "متجر C",
-          "city": "الرياض",
-          "invoiceNo": "INV-03521",
-          "date": "05/09/2026",
-          "qty": "220",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_jce_tr02_4",
-          "batchCode": "JCE-260904-01",
-          "customer": "موزع D",
-          "city": "القصيم",
-          "invoiceNo": "INV-03527",
-          "date": "05/09/2026",
-          "qty": "210",
-          "contact": "05xxxxxxxx"
-        }
-      ],
-      "tr03": [
-        {
-          "_id": "p_seed_jce_tr03_1",
-          "incidentNo": "RC-JCE-2026-001",
-          "reportedAt": "05/09/2026 – 10:00",
-          "source": "مراجعة داخلية/نتيجة فحص/بلاغ مورد",
-          "hazardDesc": "انحراف في البسترة أو سلامة الإغلاق",
-          "batchCode": "JCE-260904-01",
-          "isDistributed": "نعم",
-          "riskClass": "مرتفع",
-          "initialDecision": "إيقاف البيع + عزل التشغيلة + تفعيل الاستدعاء/الاختبار الوهمي",
-          "teamLeader": "________________",
-          "mgmtApproval": "________________"
-        }
-      ],
-      "tr04": [
-        {
-          "_id": "p_seed_jce_tr04_1",
-          "location": "مخزن المنتج النهائي",
-          "qtyOnHand": "220",
-          "holdStatus": "معزولة",
-          "holdTag": "نعم",
-          "responsible": "أمين المخزن",
-          "dateTime": "05/09/2026 – 10:15"
-        },
-        {
-          "_id": "p_seed_jce_tr04_2",
-          "location": "منطقة المرتجعات/الحجز",
-          "qtyOnHand": "0",
-          "holdStatus": "قيد المراجعة",
-          "holdTag": "نعم",
-          "responsible": "الجودة",
-          "dateTime": "05/09/2026 – 10:20"
-        }
-      ],
-      "tr05": [
-        {
-          "_id": "p_seed_jce_tr05_1",
-          "time": "10:25",
-          "party": "عميل/موزع A",
-          "channel": "هاتف + بريد",
-          "message": "إيقاف البيع وعزل 300 وحدة",
-          "response": "تم التأكيد 10:32",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_jce_tr05_2",
-          "time": "10:35",
-          "party": "عميل/فرع B",
-          "channel": "هاتف",
-          "message": "إيقاف وعزل 250 وحدة",
-          "response": "تم 10:45",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_jce_tr05_3",
-          "time": "10:40",
-          "party": "متجر C",
-          "channel": "هاتف + واتساب أعمال",
-          "message": "عزل 220 وحدة",
-          "response": "218 متاحة؛ 2 بيعت",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_jce_tr05_4",
-          "time": "10:50",
-          "party": "موزع D",
-          "channel": "هاتف",
-          "message": "إيقاف 210 وحدة قبل البيع",
-          "response": "تم 10:58",
-          "responsible": "المبيعات"
-        }
-      ],
-      "tr06": [
-        {
-          "_id": "p_seed_jce_tr06_1",
-          "item": "إنتاج التشغيلة",
-          "category": "إنتاج التشغيلة",
-          "qty": "1200",
-          "source": "سجل الإنتاج/التعبئة"
-        },
-        {
-          "_id": "p_seed_jce_tr06_2",
-          "item": "مخزون المنشأة",
-          "category": "مخزون المنشأة",
-          "qty": "220",
-          "source": "الجرد – مخزن المنتج النهائي"
-        },
-        {
-          "_id": "p_seed_jce_tr06_3",
-          "item": "موزع",
-          "category": "موزع",
-          "qty": "980",
-          "source": "الفواتير/أذونات التسليم"
-        },
-        {
-          "_id": "p_seed_jce_tr06_4",
-          "item": "مسترجع/موقوف",
-          "category": "مسترجع/موقوف",
-          "qty": "978",
-          "source": "تأكيدات العملاء"
-        },
-        {
-          "_id": "p_seed_jce_tr06_5",
-          "item": "وصل للمستهلك/غير مسترجع",
-          "category": "وصل للمستهلك/غير مسترجع",
-          "qty": "2",
-          "source": "إفادة متجر C"
-        }
-      ],
-      "tr07": [
-        {
-          "_id": "p_seed_jce_tr07_1",
-          "checkItem": "هل تم التواصل مع 100% من العملاء/الموزعين؟",
-          "result": "4/4",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_jce_tr07_2",
-          "checkItem": "هل تم تحديد الكميات لدى كل عميل؟",
-          "result": "نعم",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_jce_tr07_3",
-          "checkItem": "هل توجد كميات غير محددة الموقع؟",
-          "result": "لا",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_jce_tr07_4",
-          "checkItem": "هل توجد كمية وصلت للمستهلك؟",
-          "result": "2 وحدة",
-          "verdict": "يحتاج متابعة"
-        },
-        {
-          "_id": "p_seed_jce_tr07_5",
-          "checkItem": "هل تم إيقاف البيع والمحافظة على سلسلة التبريد/التجميد؟",
-          "result": "نعم",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_jce_tr07_6",
-          "checkItem": "هل يمكن إغلاق الاستدعاء؟",
-          "result": "بعد تقييم الوحدات المباعة واعتماد CAPA",
-          "verdict": ""
-        }
-      ],
-      "tr08": [
-        {
-          "_id": "p_seed_jce_tr08_1",
-          "problem": "انحراف في البسترة أو سلامة الإغلاق",
-          "rootCause": "قصور في خطوة تحقق/فحص قبل الإفراج أو نقص في الضوابط الوقائية",
-          "action": "تحديث نقطة التحقق وقائمة الفحص قبل الإفراج عن التشغيلة",
-          "responsible": "الجودة",
-          "dueDate": "10/09/2026",
-          "verification": "مراجعة أول 3 تشغيلات",
-          "status": "مفتوح"
-        },
-        {
-          "_id": "p_seed_jce_tr08_2",
-          "problem": "تأخر بسيط في تأكيد أحد العملاء",
-          "rootCause": "بيانات اتصال بديلة غير محدثة",
-          "action": "تحديث سجل العملاء وإضافة جهة اتصال بديلة",
-          "responsible": "المبيعات",
-          "dueDate": "07/09/2026",
-          "verification": "اختبار اتصال ربع سنوي",
-          "status": "قيد التنفيذ"
-        },
-        {
-          "_id": "p_seed_jce_tr08_3",
-          "problem": "الحاجة لتعزيز ربط الفواتير بالتشغيلة",
-          "rootCause": "إدخال رقم التشغيلة غير إلزامي في نموذج التسليم",
-          "action": "إضافة حقل إلزامي لرقم التشغيلة في التسليم",
-          "responsible": "الإدارة/IT",
-          "dueDate": "30/09/2026",
-          "verification": "تدقيق 10 فواتير",
-          "status": "مفتوح"
-        }
-      ],
-      "tr09": [
-        {
-          "_id": "p_seed_jce_tr09_1",
-          "testNo": "MR-JCE-2026-01",
-          "testDate": "05/09/2026",
-          "startTime": "10:00",
-          "traceCompleteTime": "11:20",
-          "commCompleteTime": "11:05",
-          "traceRate": "100",
-          "balanceRate": "100",
-          "controlRate": "100",
-          "overallResult": "ناجح مع فرص تحسين",
-          "keyImprovements": "",
-          "closureDecision": "تعزيز التحقق المرتبط بالخطر: انحراف في البسترة أو سلامة الإغلاق – تحديث بيانات العملاء – ربط رقم التشغيلة بالفواتير"
-        }
-      ],
-      "tr10": [
-        {
-          "_id": "p_seed_jce_tr10_1",
-          "date": "",
-          "customerName": "",
-          "productName": "عصير فواكه",
-          "size": "250 مل",
-          "batchNo": "JCE-________",
-          "qtySent": "________ وحدة",
-          "reason": "انحراف في البسترة أو سلامة الإغلاق",
-          "responsibleName": "",
-          "phone": ""
-        }
-      ],
-      "tr11": [
-        {
-          "_id": "p_seed_jce_tr11_1",
-          "item": "كل تشغيلة نهائية لمنتج عصير فواكه مرتبطة بالمادة/تشغيلة المورد الرئيسية",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_jce_tr11_2",
-          "item": "مواد التعبئة والملصقات مرتبطة بالتشغيلة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_jce_tr11_3",
-          "item": "كل فاتورة/إذن تسليم يحمل رقم التشغيلة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_jce_tr11_4",
-          "item": "بيانات اتصال العملاء والموزعين محدثة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_jce_tr11_5",
-          "item": "منطقة العزل والمرتجعات محددة ومناسبة لـ مخزن المنتج النهائي",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_jce_tr11_6",
-          "item": "فريق الاستدعاء وأرقام الاتصال معروفة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_jce_tr11_7",
-          "item": "النماذج TR-F01 إلى TR-F09 متاحة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_jce_tr11_8",
-          "item": "اختبار استدعاء وهمي منفذ ومراجع",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_jce_tr11_9",
-          "item": "CAPA للاختبار السابق مغلقة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_jce_tr11_10",
-          "item": "سجلات المرتجعات/التصرف النهائي وشروط التخزين محفوظة",
-          "yesNo": "",
-          "evidence": ""
-        }
-      ]
-    }
-  },
-  {
-    "id": "p_seed_nct",
-    "name": "نكتار فواكه",
-    "category": "تصنيع وتعبئة",
-    "code": "TR-NCT-001",
-    "notes": "بيانات تجريبية مبدئية — راجع وعدّل كل قيمة عبر وضع \"تعديل بيانات التتبع\" قبل الاعتماد.",
-    "createdAt": "2026-09-05T09:00:00.000Z",
-    "records": {
-      "tr01": [
-        {
-          "_id": "p_seed_nct_tr01_1",
-          "batchCode": "NCT-260904-01",
-          "productSize": "نكتار فواكه – 250 مل",
-          "prodDate": "04/09/2026",
-          "mainSupplier": "مركز فاكهة/سكر/مياه",
-          "supplierBatch": "SUP-NCT-240903-B07",
-          "receivedDate": "03/09/2026",
-          "receivedQty": "كمية مرتبطة حسب سجل الاستلام",
-          "receiptStatus": "مقبول",
-          "packagingBatch": "PKG-NCT-0826-31",
-          "closureBatch": "CLS-NCT-0826-14",
-          "labelBatch": "LBL-NCT-0904-08",
-          "supervisor": "مسؤول الإنتاج/التعبئة – مثال",
-          "notes": "تم التحقق من مطابقة المواد وبيانات التشغيلة قبل بدء التشغيل"
-        }
-      ],
-      "tr02": [
-        {
-          "_id": "p_seed_nct_tr02_1",
-          "batchCode": "NCT-260904-01",
-          "customer": "عميل/موزع A",
-          "city": "الرياض",
-          "invoiceNo": "INV-04512",
-          "date": "04/09/2026",
-          "qty": "300",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_nct_tr02_2",
-          "batchCode": "NCT-260904-01",
-          "customer": "عميل/فرع B",
-          "city": "الخرج",
-          "invoiceNo": "INV-04518",
-          "date": "04/09/2026",
-          "qty": "250",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_nct_tr02_3",
-          "batchCode": "NCT-260904-01",
-          "customer": "متجر C",
-          "city": "الرياض",
-          "invoiceNo": "INV-04521",
-          "date": "05/09/2026",
-          "qty": "220",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_nct_tr02_4",
-          "batchCode": "NCT-260904-01",
-          "customer": "موزع D",
-          "city": "القصيم",
-          "invoiceNo": "INV-04527",
-          "date": "05/09/2026",
-          "qty": "210",
-          "contact": "05xxxxxxxx"
-        }
-      ],
-      "tr03": [
-        {
-          "_id": "p_seed_nct_tr03_1",
-          "incidentNo": "RC-NCT-2026-001",
-          "reportedAt": "05/09/2026 – 10:00",
-          "source": "مراجعة داخلية/نتيجة فحص/بلاغ مورد",
-          "hazardDesc": "انحراف في البسترة أو عدم مطابقة العبوة",
-          "batchCode": "NCT-260904-01",
-          "isDistributed": "نعم",
-          "riskClass": "مرتفع",
-          "initialDecision": "إيقاف البيع + عزل التشغيلة + تفعيل الاستدعاء/الاختبار الوهمي",
-          "teamLeader": "________________",
-          "mgmtApproval": "________________"
-        }
-      ],
-      "tr04": [
-        {
-          "_id": "p_seed_nct_tr04_1",
-          "location": "مخزن المنتج النهائي",
-          "qtyOnHand": "220",
-          "holdStatus": "معزولة",
-          "holdTag": "نعم",
-          "responsible": "أمين المخزن",
-          "dateTime": "05/09/2026 – 10:15"
-        },
-        {
-          "_id": "p_seed_nct_tr04_2",
-          "location": "منطقة المرتجعات/الحجز",
-          "qtyOnHand": "0",
-          "holdStatus": "قيد المراجعة",
-          "holdTag": "نعم",
-          "responsible": "الجودة",
-          "dateTime": "05/09/2026 – 10:20"
-        }
-      ],
-      "tr05": [
-        {
-          "_id": "p_seed_nct_tr05_1",
-          "time": "10:25",
-          "party": "عميل/موزع A",
-          "channel": "هاتف + بريد",
-          "message": "إيقاف البيع وعزل 300 وحدة",
-          "response": "تم التأكيد 10:32",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_nct_tr05_2",
-          "time": "10:35",
-          "party": "عميل/فرع B",
-          "channel": "هاتف",
-          "message": "إيقاف وعزل 250 وحدة",
-          "response": "تم 10:45",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_nct_tr05_3",
-          "time": "10:40",
-          "party": "متجر C",
-          "channel": "هاتف + واتساب أعمال",
-          "message": "عزل 220 وحدة",
-          "response": "218 متاحة؛ 2 بيعت",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_nct_tr05_4",
-          "time": "10:50",
-          "party": "موزع D",
-          "channel": "هاتف",
-          "message": "إيقاف 210 وحدة قبل البيع",
-          "response": "تم 10:58",
-          "responsible": "المبيعات"
-        }
-      ],
-      "tr06": [
-        {
-          "_id": "p_seed_nct_tr06_1",
-          "item": "إنتاج التشغيلة",
-          "category": "إنتاج التشغيلة",
-          "qty": "1200",
-          "source": "سجل الإنتاج/التعبئة"
-        },
-        {
-          "_id": "p_seed_nct_tr06_2",
-          "item": "مخزون المنشأة",
-          "category": "مخزون المنشأة",
-          "qty": "220",
-          "source": "الجرد – مخزن المنتج النهائي"
-        },
-        {
-          "_id": "p_seed_nct_tr06_3",
-          "item": "موزع",
-          "category": "موزع",
-          "qty": "980",
-          "source": "الفواتير/أذونات التسليم"
-        },
-        {
-          "_id": "p_seed_nct_tr06_4",
-          "item": "مسترجع/موقوف",
-          "category": "مسترجع/موقوف",
-          "qty": "978",
-          "source": "تأكيدات العملاء"
-        },
-        {
-          "_id": "p_seed_nct_tr06_5",
-          "item": "وصل للمستهلك/غير مسترجع",
-          "category": "وصل للمستهلك/غير مسترجع",
-          "qty": "2",
-          "source": "إفادة متجر C"
-        }
-      ],
-      "tr07": [
-        {
-          "_id": "p_seed_nct_tr07_1",
-          "checkItem": "هل تم التواصل مع 100% من العملاء/الموزعين؟",
-          "result": "4/4",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_nct_tr07_2",
-          "checkItem": "هل تم تحديد الكميات لدى كل عميل؟",
-          "result": "نعم",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_nct_tr07_3",
-          "checkItem": "هل توجد كميات غير محددة الموقع؟",
-          "result": "لا",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_nct_tr07_4",
-          "checkItem": "هل توجد كمية وصلت للمستهلك؟",
-          "result": "2 وحدة",
-          "verdict": "يحتاج متابعة"
-        },
-        {
-          "_id": "p_seed_nct_tr07_5",
-          "checkItem": "هل تم إيقاف البيع والحفاظ على شروط التخزين المعتمدة؟",
-          "result": "نعم",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_nct_tr07_6",
-          "checkItem": "هل يمكن إغلاق الاستدعاء؟",
-          "result": "بعد تقييم الوحدات المباعة واعتماد CAPA",
-          "verdict": ""
-        }
-      ],
-      "tr08": [
-        {
-          "_id": "p_seed_nct_tr08_1",
-          "problem": "انحراف في البسترة أو عدم مطابقة العبوة",
-          "rootCause": "قصور في خطوة تحقق/فحص قبل الإفراج أو نقص في الضوابط الوقائية",
-          "action": "تحديث نقطة التحقق وقائمة الفحص قبل الإفراج عن التشغيلة",
-          "responsible": "الجودة",
-          "dueDate": "10/09/2026",
-          "verification": "مراجعة أول 3 تشغيلات",
-          "status": "مفتوح"
-        },
-        {
-          "_id": "p_seed_nct_tr08_2",
-          "problem": "تأخر بسيط في تأكيد أحد العملاء",
-          "rootCause": "بيانات اتصال بديلة غير محدثة",
-          "action": "تحديث سجل العملاء وإضافة جهة اتصال بديلة",
-          "responsible": "المبيعات",
-          "dueDate": "07/09/2026",
-          "verification": "اختبار اتصال ربع سنوي",
-          "status": "قيد التنفيذ"
-        },
-        {
-          "_id": "p_seed_nct_tr08_3",
-          "problem": "الحاجة لتعزيز ربط الفواتير بالتشغيلة",
-          "rootCause": "إدخال رقم التشغيلة غير إلزامي في نموذج التسليم",
-          "action": "إضافة حقل إلزامي لرقم التشغيلة في التسليم",
-          "responsible": "الإدارة/IT",
-          "dueDate": "30/09/2026",
-          "verification": "تدقيق 10 فواتير",
-          "status": "مفتوح"
-        }
-      ],
-      "tr09": [
-        {
-          "_id": "p_seed_nct_tr09_1",
-          "testNo": "MR-NCT-2026-01",
-          "testDate": "05/09/2026",
-          "startTime": "10:00",
-          "traceCompleteTime": "11:20",
-          "commCompleteTime": "11:05",
-          "traceRate": "100",
-          "balanceRate": "100",
-          "controlRate": "100",
-          "overallResult": "ناجح مع فرص تحسين",
-          "keyImprovements": "",
-          "closureDecision": "تعزيز التحقق المرتبط بالخطر: انحراف في البسترة أو عدم مطابقة العبوة – تحديث بيانات العملاء – ربط رقم التشغيلة بالفواتير"
-        }
-      ],
-      "tr10": [
-        {
-          "_id": "p_seed_nct_tr10_1",
-          "date": "",
-          "customerName": "",
-          "productName": "نكتار فواكه",
-          "size": "250 مل",
-          "batchNo": "NCT-________",
-          "qtySent": "________ وحدة",
-          "reason": "انحراف في البسترة أو عدم مطابقة العبوة",
-          "responsibleName": "",
-          "phone": ""
-        }
-      ],
-      "tr11": [
-        {
-          "_id": "p_seed_nct_tr11_1",
-          "item": "كل تشغيلة نهائية لمنتج نكتار فواكه مرتبطة بالمادة/تشغيلة المورد الرئيسية",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_nct_tr11_2",
-          "item": "مواد التعبئة والملصقات مرتبطة بالتشغيلة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_nct_tr11_3",
-          "item": "كل فاتورة/إذن تسليم يحمل رقم التشغيلة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_nct_tr11_4",
-          "item": "بيانات اتصال العملاء والموزعين محدثة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_nct_tr11_5",
-          "item": "منطقة العزل والمرتجعات محددة ومناسبة لـ مخزن المنتج النهائي",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_nct_tr11_6",
-          "item": "فريق الاستدعاء وأرقام الاتصال معروفة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_nct_tr11_7",
-          "item": "النماذج TR-F01 إلى TR-F09 متاحة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_nct_tr11_8",
-          "item": "اختبار استدعاء وهمي منفذ ومراجع",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_nct_tr11_9",
-          "item": "CAPA للاختبار السابق مغلقة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_nct_tr11_10",
-          "item": "سجلات المرتجعات/التصرف النهائي وشروط التخزين محفوظة",
-          "yesNo": "",
-          "evidence": ""
-        }
-      ]
-    }
-  },
-  {
-    "id": "p_seed_sft",
-    "name": "مشروبات غازية",
-    "category": "تصنيع وتعبئة",
-    "code": "TR-SFT-001",
-    "notes": "بيانات تجريبية مبدئية — راجع وعدّل كل قيمة عبر وضع \"تعديل بيانات التتبع\" قبل الاعتماد.",
-    "createdAt": "2026-09-05T09:00:00.000Z",
-    "records": {
-      "tr01": [
-        {
-          "_id": "p_seed_sft_tr01_1",
-          "batchCode": "SFT-260904-01",
-          "productSize": "مشروبات غازية – 330 مل",
-          "prodDate": "04/09/2026",
-          "mainSupplier": "مياه معالجة/شراب مركز/CO2",
-          "supplierBatch": "SUP-SFT-240903-B07",
-          "receivedDate": "03/09/2026",
-          "receivedQty": "كمية مرتبطة حسب سجل الاستلام",
-          "receiptStatus": "مقبول",
-          "packagingBatch": "PKG-SFT-0826-31",
-          "closureBatch": "CLS-SFT-0826-14",
-          "labelBatch": "LBL-SFT-0904-08",
-          "supervisor": "مسؤول الإنتاج/التعبئة – مثال",
-          "notes": "تم التحقق من مطابقة المواد وبيانات التشغيلة قبل بدء التشغيل"
-        }
-      ],
-      "tr02": [
-        {
-          "_id": "p_seed_sft_tr02_1",
-          "batchCode": "SFT-260904-01",
-          "customer": "عميل/موزع A",
-          "city": "الرياض",
-          "invoiceNo": "INV-05512",
-          "date": "04/09/2026",
-          "qty": "300",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_sft_tr02_2",
-          "batchCode": "SFT-260904-01",
-          "customer": "عميل/فرع B",
-          "city": "الخرج",
-          "invoiceNo": "INV-05518",
-          "date": "04/09/2026",
-          "qty": "250",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_sft_tr02_3",
-          "batchCode": "SFT-260904-01",
-          "customer": "متجر C",
-          "city": "الرياض",
-          "invoiceNo": "INV-05521",
-          "date": "05/09/2026",
-          "qty": "220",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_sft_tr02_4",
-          "batchCode": "SFT-260904-01",
-          "customer": "موزع D",
-          "city": "القصيم",
-          "invoiceNo": "INV-05527",
-          "date": "05/09/2026",
-          "qty": "210",
-          "contact": "05xxxxxxxx"
-        }
-      ],
-      "tr03": [
-        {
-          "_id": "p_seed_sft_tr03_1",
-          "incidentNo": "RC-SFT-2026-001",
-          "reportedAt": "05/09/2026 – 10:00",
-          "source": "مراجعة داخلية/نتيجة فحص/بلاغ مورد",
-          "hazardDesc": "تلوث تعبئة أو عدم إحكام الغلق",
-          "batchCode": "SFT-260904-01",
-          "isDistributed": "نعم",
-          "riskClass": "مرتفع",
-          "initialDecision": "إيقاف البيع + عزل التشغيلة + تفعيل الاستدعاء/الاختبار الوهمي",
-          "teamLeader": "________________",
-          "mgmtApproval": "________________"
-        }
-      ],
-      "tr04": [
-        {
-          "_id": "p_seed_sft_tr04_1",
-          "location": "مخزن المنتج النهائي",
-          "qtyOnHand": "220",
-          "holdStatus": "معزولة",
-          "holdTag": "نعم",
-          "responsible": "أمين المخزن",
-          "dateTime": "05/09/2026 – 10:15"
-        },
-        {
-          "_id": "p_seed_sft_tr04_2",
-          "location": "منطقة المرتجعات/الحجز",
-          "qtyOnHand": "0",
-          "holdStatus": "قيد المراجعة",
-          "holdTag": "نعم",
-          "responsible": "الجودة",
-          "dateTime": "05/09/2026 – 10:20"
-        }
-      ],
-      "tr05": [
-        {
-          "_id": "p_seed_sft_tr05_1",
-          "time": "10:25",
-          "party": "عميل/موزع A",
-          "channel": "هاتف + بريد",
-          "message": "إيقاف البيع وعزل 300 وحدة",
-          "response": "تم التأكيد 10:32",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_sft_tr05_2",
-          "time": "10:35",
-          "party": "عميل/فرع B",
-          "channel": "هاتف",
-          "message": "إيقاف وعزل 250 وحدة",
-          "response": "تم 10:45",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_sft_tr05_3",
-          "time": "10:40",
-          "party": "متجر C",
-          "channel": "هاتف + واتساب أعمال",
-          "message": "عزل 220 وحدة",
-          "response": "218 متاحة؛ 2 بيعت",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_sft_tr05_4",
-          "time": "10:50",
-          "party": "موزع D",
-          "channel": "هاتف",
-          "message": "إيقاف 210 وحدة قبل البيع",
-          "response": "تم 10:58",
-          "responsible": "المبيعات"
-        }
-      ],
-      "tr06": [
-        {
-          "_id": "p_seed_sft_tr06_1",
-          "item": "إنتاج التشغيلة",
-          "category": "إنتاج التشغيلة",
-          "qty": "1200",
-          "source": "سجل الإنتاج/التعبئة"
-        },
-        {
-          "_id": "p_seed_sft_tr06_2",
-          "item": "مخزون المنشأة",
-          "category": "مخزون المنشأة",
-          "qty": "220",
-          "source": "الجرد – مخزن المنتج النهائي"
-        },
-        {
-          "_id": "p_seed_sft_tr06_3",
-          "item": "موزع",
-          "category": "موزع",
-          "qty": "980",
-          "source": "الفواتير/أذونات التسليم"
-        },
-        {
-          "_id": "p_seed_sft_tr06_4",
-          "item": "مسترجع/موقوف",
-          "category": "مسترجع/موقوف",
-          "qty": "978",
-          "source": "تأكيدات العملاء"
-        },
-        {
-          "_id": "p_seed_sft_tr06_5",
-          "item": "وصل للمستهلك/غير مسترجع",
-          "category": "وصل للمستهلك/غير مسترجع",
-          "qty": "2",
-          "source": "إفادة متجر C"
-        }
-      ],
-      "tr07": [
-        {
-          "_id": "p_seed_sft_tr07_1",
-          "checkItem": "هل تم التواصل مع 100% من العملاء/الموزعين؟",
-          "result": "4/4",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_sft_tr07_2",
-          "checkItem": "هل تم تحديد الكميات لدى كل عميل؟",
-          "result": "نعم",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_sft_tr07_3",
-          "checkItem": "هل توجد كميات غير محددة الموقع؟",
-          "result": "لا",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_sft_tr07_4",
-          "checkItem": "هل توجد كمية وصلت للمستهلك؟",
-          "result": "2 وحدة",
-          "verdict": "يحتاج متابعة"
-        },
-        {
-          "_id": "p_seed_sft_tr07_5",
-          "checkItem": "هل تم إيقاف البيع والحفاظ على شروط التخزين المعتمدة؟",
-          "result": "نعم",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_sft_tr07_6",
-          "checkItem": "هل يمكن إغلاق الاستدعاء؟",
-          "result": "بعد تقييم الوحدات المباعة واعتماد CAPA",
-          "verdict": ""
-        }
-      ],
-      "tr08": [
-        {
-          "_id": "p_seed_sft_tr08_1",
-          "problem": "تلوث تعبئة أو عدم إحكام الغلق",
-          "rootCause": "قصور في خطوة تحقق/فحص قبل الإفراج أو نقص في الضوابط الوقائية",
-          "action": "تحديث نقطة التحقق وقائمة الفحص قبل الإفراج عن التشغيلة",
-          "responsible": "الجودة",
-          "dueDate": "10/09/2026",
-          "verification": "مراجعة أول 3 تشغيلات",
-          "status": "مفتوح"
-        },
-        {
-          "_id": "p_seed_sft_tr08_2",
-          "problem": "تأخر بسيط في تأكيد أحد العملاء",
-          "rootCause": "بيانات اتصال بديلة غير محدثة",
-          "action": "تحديث سجل العملاء وإضافة جهة اتصال بديلة",
-          "responsible": "المبيعات",
-          "dueDate": "07/09/2026",
-          "verification": "اختبار اتصال ربع سنوي",
-          "status": "قيد التنفيذ"
-        },
-        {
-          "_id": "p_seed_sft_tr08_3",
-          "problem": "الحاجة لتعزيز ربط الفواتير بالتشغيلة",
-          "rootCause": "إدخال رقم التشغيلة غير إلزامي في نموذج التسليم",
-          "action": "إضافة حقل إلزامي لرقم التشغيلة في التسليم",
-          "responsible": "الإدارة/IT",
-          "dueDate": "30/09/2026",
-          "verification": "تدقيق 10 فواتير",
-          "status": "مفتوح"
-        }
-      ],
-      "tr09": [
-        {
-          "_id": "p_seed_sft_tr09_1",
-          "testNo": "MR-SFT-2026-01",
-          "testDate": "05/09/2026",
-          "startTime": "10:00",
-          "traceCompleteTime": "11:20",
-          "commCompleteTime": "11:05",
-          "traceRate": "100",
-          "balanceRate": "100",
-          "controlRate": "100",
-          "overallResult": "ناجح مع فرص تحسين",
-          "keyImprovements": "",
-          "closureDecision": "تعزيز التحقق المرتبط بالخطر: تلوث تعبئة أو عدم إحكام الغلق – تحديث بيانات العملاء – ربط رقم التشغيلة بالفواتير"
-        }
-      ],
-      "tr10": [
-        {
-          "_id": "p_seed_sft_tr10_1",
-          "date": "",
-          "customerName": "",
-          "productName": "مشروبات غازية",
-          "size": "330 مل",
-          "batchNo": "SFT-________",
-          "qtySent": "________ وحدة",
-          "reason": "تلوث تعبئة أو عدم إحكام الغلق",
-          "responsibleName": "",
-          "phone": ""
-        }
-      ],
-      "tr11": [
-        {
-          "_id": "p_seed_sft_tr11_1",
-          "item": "كل تشغيلة نهائية لمنتج مشروبات غازية مرتبطة بالمادة/تشغيلة المورد الرئيسية",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_sft_tr11_2",
-          "item": "مواد التعبئة والملصقات مرتبطة بالتشغيلة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_sft_tr11_3",
-          "item": "كل فاتورة/إذن تسليم يحمل رقم التشغيلة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_sft_tr11_4",
-          "item": "بيانات اتصال العملاء والموزعين محدثة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_sft_tr11_5",
-          "item": "منطقة العزل والمرتجعات محددة ومناسبة لـ مخزن المنتج النهائي",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_sft_tr11_6",
-          "item": "فريق الاستدعاء وأرقام الاتصال معروفة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_sft_tr11_7",
-          "item": "النماذج TR-F01 إلى TR-F09 متاحة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_sft_tr11_8",
-          "item": "اختبار استدعاء وهمي منفذ ومراجع",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_sft_tr11_9",
-          "item": "CAPA للاختبار السابق مغلقة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_sft_tr11_10",
-          "item": "سجلات المرتجعات/التصرف النهائي وشروط التخزين محفوظة",
-          "yesNo": "",
-          "evidence": ""
-        }
-      ]
-    }
-  },
-  {
-    "id": "p_seed_eng",
-    "name": "مشروبات طاقة",
-    "category": "تصنيع وتعبئة",
-    "code": "TR-ENG-001",
-    "notes": "بيانات تجريبية مبدئية — راجع وعدّل كل قيمة عبر وضع \"تعديل بيانات التتبع\" قبل الاعتماد.",
-    "createdAt": "2026-09-05T09:00:00.000Z",
-    "records": {
-      "tr01": [
-        {
-          "_id": "p_seed_eng_tr01_1",
-          "batchCode": "ENG-260904-01",
-          "productSize": "مشروبات طاقة – 250 مل",
-          "prodDate": "04/09/2026",
-          "mainSupplier": "مياه/مكونات وظيفية/منكهات",
-          "supplierBatch": "SUP-ENG-240903-B07",
-          "receivedDate": "03/09/2026",
-          "receivedQty": "كمية مرتبطة حسب سجل الاستلام",
-          "receiptStatus": "مقبول",
-          "packagingBatch": "PKG-ENG-0826-31",
-          "closureBatch": "CLS-ENG-0826-14",
-          "labelBatch": "LBL-ENG-0904-08",
-          "supervisor": "مسؤول الإنتاج/التعبئة – مثال",
-          "notes": "تم التحقق من مطابقة المواد وبيانات التشغيلة قبل بدء التشغيل"
-        }
-      ],
-      "tr02": [
-        {
-          "_id": "p_seed_eng_tr02_1",
-          "batchCode": "ENG-260904-01",
-          "customer": "عميل/موزع A",
-          "city": "الرياض",
-          "invoiceNo": "INV-06512",
-          "date": "04/09/2026",
-          "qty": "300",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_eng_tr02_2",
-          "batchCode": "ENG-260904-01",
-          "customer": "عميل/فرع B",
-          "city": "الخرج",
-          "invoiceNo": "INV-06518",
-          "date": "04/09/2026",
-          "qty": "250",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_eng_tr02_3",
-          "batchCode": "ENG-260904-01",
-          "customer": "متجر C",
-          "city": "الرياض",
-          "invoiceNo": "INV-06521",
-          "date": "05/09/2026",
-          "qty": "220",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_eng_tr02_4",
-          "batchCode": "ENG-260904-01",
-          "customer": "موزع D",
-          "city": "القصيم",
-          "invoiceNo": "INV-06527",
-          "date": "05/09/2026",
-          "qty": "210",
-          "contact": "05xxxxxxxx"
-        }
-      ],
-      "tr03": [
-        {
-          "_id": "p_seed_eng_tr03_1",
-          "incidentNo": "RC-ENG-2026-001",
-          "reportedAt": "05/09/2026 – 10:00",
-          "source": "مراجعة داخلية/نتيجة فحص/بلاغ مورد",
-          "hazardDesc": "خطأ جرعات أو بيان ملصق لمكون حساس",
-          "batchCode": "ENG-260904-01",
-          "isDistributed": "نعم",
-          "riskClass": "مرتفع",
-          "initialDecision": "إيقاف البيع + عزل التشغيلة + تفعيل الاستدعاء/الاختبار الوهمي",
-          "teamLeader": "________________",
-          "mgmtApproval": "________________"
-        }
-      ],
-      "tr04": [
-        {
-          "_id": "p_seed_eng_tr04_1",
-          "location": "مخزن المنتج النهائي",
-          "qtyOnHand": "220",
-          "holdStatus": "معزولة",
-          "holdTag": "نعم",
-          "responsible": "أمين المخزن",
-          "dateTime": "05/09/2026 – 10:15"
-        },
-        {
-          "_id": "p_seed_eng_tr04_2",
-          "location": "منطقة المرتجعات/الحجز",
-          "qtyOnHand": "0",
-          "holdStatus": "قيد المراجعة",
-          "holdTag": "نعم",
-          "responsible": "الجودة",
-          "dateTime": "05/09/2026 – 10:20"
-        }
-      ],
-      "tr05": [
-        {
-          "_id": "p_seed_eng_tr05_1",
-          "time": "10:25",
-          "party": "عميل/موزع A",
-          "channel": "هاتف + بريد",
-          "message": "إيقاف البيع وعزل 300 وحدة",
-          "response": "تم التأكيد 10:32",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_eng_tr05_2",
-          "time": "10:35",
-          "party": "عميل/فرع B",
-          "channel": "هاتف",
-          "message": "إيقاف وعزل 250 وحدة",
-          "response": "تم 10:45",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_eng_tr05_3",
-          "time": "10:40",
-          "party": "متجر C",
-          "channel": "هاتف + واتساب أعمال",
-          "message": "عزل 220 وحدة",
-          "response": "218 متاحة؛ 2 بيعت",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_eng_tr05_4",
-          "time": "10:50",
-          "party": "موزع D",
-          "channel": "هاتف",
-          "message": "إيقاف 210 وحدة قبل البيع",
-          "response": "تم 10:58",
-          "responsible": "المبيعات"
-        }
-      ],
-      "tr06": [
-        {
-          "_id": "p_seed_eng_tr06_1",
-          "item": "إنتاج التشغيلة",
-          "category": "إنتاج التشغيلة",
-          "qty": "1200",
-          "source": "سجل الإنتاج/التعبئة"
-        },
-        {
-          "_id": "p_seed_eng_tr06_2",
-          "item": "مخزون المنشأة",
-          "category": "مخزون المنشأة",
-          "qty": "220",
-          "source": "الجرد – مخزن المنتج النهائي"
-        },
-        {
-          "_id": "p_seed_eng_tr06_3",
-          "item": "موزع",
-          "category": "موزع",
-          "qty": "980",
-          "source": "الفواتير/أذونات التسليم"
-        },
-        {
-          "_id": "p_seed_eng_tr06_4",
-          "item": "مسترجع/موقوف",
-          "category": "مسترجع/موقوف",
-          "qty": "978",
-          "source": "تأكيدات العملاء"
-        },
-        {
-          "_id": "p_seed_eng_tr06_5",
-          "item": "وصل للمستهلك/غير مسترجع",
-          "category": "وصل للمستهلك/غير مسترجع",
-          "qty": "2",
-          "source": "إفادة متجر C"
-        }
-      ],
-      "tr07": [
-        {
-          "_id": "p_seed_eng_tr07_1",
-          "checkItem": "هل تم التواصل مع 100% من العملاء/الموزعين؟",
-          "result": "4/4",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_eng_tr07_2",
-          "checkItem": "هل تم تحديد الكميات لدى كل عميل؟",
-          "result": "نعم",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_eng_tr07_3",
-          "checkItem": "هل توجد كميات غير محددة الموقع؟",
-          "result": "لا",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_eng_tr07_4",
-          "checkItem": "هل توجد كمية وصلت للمستهلك؟",
-          "result": "2 وحدة",
-          "verdict": "يحتاج متابعة"
-        },
-        {
-          "_id": "p_seed_eng_tr07_5",
-          "checkItem": "هل تم إيقاف البيع والحفاظ على شروط التخزين المعتمدة؟",
-          "result": "نعم",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_eng_tr07_6",
-          "checkItem": "هل يمكن إغلاق الاستدعاء؟",
-          "result": "بعد تقييم الوحدات المباعة واعتماد CAPA",
-          "verdict": ""
-        }
-      ],
-      "tr08": [
-        {
-          "_id": "p_seed_eng_tr08_1",
-          "problem": "خطأ جرعات أو بيان ملصق لمكون حساس",
-          "rootCause": "قصور في خطوة تحقق/فحص قبل الإفراج أو نقص في الضوابط الوقائية",
-          "action": "تحديث نقطة التحقق وقائمة الفحص قبل الإفراج عن التشغيلة",
-          "responsible": "الجودة",
-          "dueDate": "10/09/2026",
-          "verification": "مراجعة أول 3 تشغيلات",
-          "status": "مفتوح"
-        },
-        {
-          "_id": "p_seed_eng_tr08_2",
-          "problem": "تأخر بسيط في تأكيد أحد العملاء",
-          "rootCause": "بيانات اتصال بديلة غير محدثة",
-          "action": "تحديث سجل العملاء وإضافة جهة اتصال بديلة",
-          "responsible": "المبيعات",
-          "dueDate": "07/09/2026",
-          "verification": "اختبار اتصال ربع سنوي",
-          "status": "قيد التنفيذ"
-        },
-        {
-          "_id": "p_seed_eng_tr08_3",
-          "problem": "الحاجة لتعزيز ربط الفواتير بالتشغيلة",
-          "rootCause": "إدخال رقم التشغيلة غير إلزامي في نموذج التسليم",
-          "action": "إضافة حقل إلزامي لرقم التشغيلة في التسليم",
-          "responsible": "الإدارة/IT",
-          "dueDate": "30/09/2026",
-          "verification": "تدقيق 10 فواتير",
-          "status": "مفتوح"
-        }
-      ],
-      "tr09": [
-        {
-          "_id": "p_seed_eng_tr09_1",
-          "testNo": "MR-ENG-2026-01",
-          "testDate": "05/09/2026",
-          "startTime": "10:00",
-          "traceCompleteTime": "11:20",
-          "commCompleteTime": "11:05",
-          "traceRate": "100",
-          "balanceRate": "100",
-          "controlRate": "100",
-          "overallResult": "ناجح مع فرص تحسين",
-          "keyImprovements": "",
-          "closureDecision": "تعزيز التحقق المرتبط بالخطر: خطأ جرعات أو بيان ملصق لمكون حساس – تحديث بيانات العملاء – ربط رقم التشغيلة بالفواتير"
-        }
-      ],
-      "tr10": [
-        {
-          "_id": "p_seed_eng_tr10_1",
-          "date": "",
-          "customerName": "",
-          "productName": "مشروبات طاقة",
-          "size": "250 مل",
-          "batchNo": "ENG-________",
-          "qtySent": "________ وحدة",
-          "reason": "خطأ جرعات أو بيان ملصق لمكون حساس",
-          "responsibleName": "",
-          "phone": ""
-        }
-      ],
-      "tr11": [
-        {
-          "_id": "p_seed_eng_tr11_1",
-          "item": "كل تشغيلة نهائية لمنتج مشروبات طاقة مرتبطة بالمادة/تشغيلة المورد الرئيسية",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_eng_tr11_2",
-          "item": "مواد التعبئة والملصقات مرتبطة بالتشغيلة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_eng_tr11_3",
-          "item": "كل فاتورة/إذن تسليم يحمل رقم التشغيلة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_eng_tr11_4",
-          "item": "بيانات اتصال العملاء والموزعين محدثة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_eng_tr11_5",
-          "item": "منطقة العزل والمرتجعات محددة ومناسبة لـ مخزن المنتج النهائي",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_eng_tr11_6",
-          "item": "فريق الاستدعاء وأرقام الاتصال معروفة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_eng_tr11_7",
-          "item": "النماذج TR-F01 إلى TR-F09 متاحة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_eng_tr11_8",
-          "item": "اختبار استدعاء وهمي منفذ ومراجع",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_eng_tr11_9",
-          "item": "CAPA للاختبار السابق مغلقة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_eng_tr11_10",
-          "item": "سجلات المرتجعات/التصرف النهائي وشروط التخزين محفوظة",
-          "yesNo": "",
-          "evidence": ""
-        }
-      ]
-    }
-  },
-  {
-    "id": "p_seed_srp",
-    "name": "شراب مركز وسيرب",
-    "category": "تصنيع وتعبئة",
-    "code": "TR-SRP-001",
-    "notes": "بيانات تجريبية مبدئية — راجع وعدّل كل قيمة عبر وضع \"تعديل بيانات التتبع\" قبل الاعتماد.",
-    "createdAt": "2026-09-05T09:00:00.000Z",
-    "records": {
-      "tr01": [
-        {
-          "_id": "p_seed_srp_tr01_1",
-          "batchCode": "SRP-260904-01",
-          "productSize": "شراب مركز وسيرب – 750 مل",
-          "prodDate": "04/09/2026",
-          "mainSupplier": "سكر/مركزات/منكهات",
-          "supplierBatch": "SUP-SRP-240903-B07",
-          "receivedDate": "03/09/2026",
-          "receivedQty": "كمية مرتبطة حسب سجل الاستلام",
-          "receiptStatus": "مقبول",
-          "packagingBatch": "PKG-SRP-0826-31",
-          "closureBatch": "CLS-SRP-0826-14",
-          "labelBatch": "LBL-SRP-0904-08",
-          "supervisor": "مسؤول الإنتاج/التعبئة – مثال",
-          "notes": "تم التحقق من مطابقة المواد وبيانات التشغيلة قبل بدء التشغيل"
-        }
-      ],
-      "tr02": [
-        {
-          "_id": "p_seed_srp_tr02_1",
-          "batchCode": "SRP-260904-01",
-          "customer": "عميل/موزع A",
-          "city": "الرياض",
-          "invoiceNo": "INV-07512",
-          "date": "04/09/2026",
-          "qty": "300",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_srp_tr02_2",
-          "batchCode": "SRP-260904-01",
-          "customer": "عميل/فرع B",
-          "city": "الخرج",
-          "invoiceNo": "INV-07518",
-          "date": "04/09/2026",
-          "qty": "250",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_srp_tr02_3",
-          "batchCode": "SRP-260904-01",
-          "customer": "متجر C",
-          "city": "الرياض",
-          "invoiceNo": "INV-07521",
-          "date": "05/09/2026",
-          "qty": "220",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_srp_tr02_4",
-          "batchCode": "SRP-260904-01",
-          "customer": "موزع D",
-          "city": "القصيم",
-          "invoiceNo": "INV-07527",
-          "date": "05/09/2026",
-          "qty": "210",
-          "contact": "05xxxxxxxx"
-        }
-      ],
-      "tr03": [
-        {
-          "_id": "p_seed_srp_tr03_1",
-          "incidentNo": "RC-SRP-2026-001",
-          "reportedAt": "05/09/2026 – 10:00",
-          "source": "مراجعة داخلية/نتيجة فحص/بلاغ مورد",
-          "hazardDesc": "تلوث أو جسم غريب/عدم إحكام الإغلاق",
-          "batchCode": "SRP-260904-01",
-          "isDistributed": "نعم",
-          "riskClass": "مرتفع",
-          "initialDecision": "إيقاف البيع + عزل التشغيلة + تفعيل الاستدعاء/الاختبار الوهمي",
-          "teamLeader": "________________",
-          "mgmtApproval": "________________"
-        }
-      ],
-      "tr04": [
-        {
-          "_id": "p_seed_srp_tr04_1",
-          "location": "مخزن المنتج النهائي",
-          "qtyOnHand": "220",
-          "holdStatus": "معزولة",
-          "holdTag": "نعم",
-          "responsible": "أمين المخزن",
-          "dateTime": "05/09/2026 – 10:15"
-        },
-        {
-          "_id": "p_seed_srp_tr04_2",
-          "location": "منطقة المرتجعات/الحجز",
-          "qtyOnHand": "0",
-          "holdStatus": "قيد المراجعة",
-          "holdTag": "نعم",
-          "responsible": "الجودة",
-          "dateTime": "05/09/2026 – 10:20"
-        }
-      ],
-      "tr05": [
-        {
-          "_id": "p_seed_srp_tr05_1",
-          "time": "10:25",
-          "party": "عميل/موزع A",
-          "channel": "هاتف + بريد",
-          "message": "إيقاف البيع وعزل 300 وحدة",
-          "response": "تم التأكيد 10:32",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_srp_tr05_2",
-          "time": "10:35",
-          "party": "عميل/فرع B",
-          "channel": "هاتف",
-          "message": "إيقاف وعزل 250 وحدة",
-          "response": "تم 10:45",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_srp_tr05_3",
-          "time": "10:40",
-          "party": "متجر C",
-          "channel": "هاتف + واتساب أعمال",
-          "message": "عزل 220 وحدة",
-          "response": "218 متاحة؛ 2 بيعت",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_srp_tr05_4",
-          "time": "10:50",
-          "party": "موزع D",
-          "channel": "هاتف",
-          "message": "إيقاف 210 وحدة قبل البيع",
-          "response": "تم 10:58",
-          "responsible": "المبيعات"
-        }
-      ],
-      "tr06": [
-        {
-          "_id": "p_seed_srp_tr06_1",
-          "item": "إنتاج التشغيلة",
-          "category": "إنتاج التشغيلة",
-          "qty": "1200",
-          "source": "سجل الإنتاج/التعبئة"
-        },
-        {
-          "_id": "p_seed_srp_tr06_2",
-          "item": "مخزون المنشأة",
-          "category": "مخزون المنشأة",
-          "qty": "220",
-          "source": "الجرد – مخزن المنتج النهائي"
-        },
-        {
-          "_id": "p_seed_srp_tr06_3",
-          "item": "موزع",
-          "category": "موزع",
-          "qty": "980",
-          "source": "الفواتير/أذونات التسليم"
-        },
-        {
-          "_id": "p_seed_srp_tr06_4",
-          "item": "مسترجع/موقوف",
-          "category": "مسترجع/موقوف",
-          "qty": "978",
-          "source": "تأكيدات العملاء"
-        },
-        {
-          "_id": "p_seed_srp_tr06_5",
-          "item": "وصل للمستهلك/غير مسترجع",
-          "category": "وصل للمستهلك/غير مسترجع",
-          "qty": "2",
-          "source": "إفادة متجر C"
-        }
-      ],
-      "tr07": [
-        {
-          "_id": "p_seed_srp_tr07_1",
-          "checkItem": "هل تم التواصل مع 100% من العملاء/الموزعين؟",
-          "result": "4/4",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_srp_tr07_2",
-          "checkItem": "هل تم تحديد الكميات لدى كل عميل؟",
-          "result": "نعم",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_srp_tr07_3",
-          "checkItem": "هل توجد كميات غير محددة الموقع؟",
-          "result": "لا",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_srp_tr07_4",
-          "checkItem": "هل توجد كمية وصلت للمستهلك؟",
-          "result": "2 وحدة",
-          "verdict": "يحتاج متابعة"
-        },
-        {
-          "_id": "p_seed_srp_tr07_5",
-          "checkItem": "هل تم إيقاف البيع والحفاظ على شروط التخزين المعتمدة؟",
-          "result": "نعم",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_srp_tr07_6",
-          "checkItem": "هل يمكن إغلاق الاستدعاء؟",
-          "result": "بعد تقييم الوحدات المباعة واعتماد CAPA",
-          "verdict": ""
-        }
-      ],
-      "tr08": [
-        {
-          "_id": "p_seed_srp_tr08_1",
-          "problem": "تلوث أو جسم غريب/عدم إحكام الإغلاق",
-          "rootCause": "قصور في خطوة تحقق/فحص قبل الإفراج أو نقص في الضوابط الوقائية",
-          "action": "تحديث نقطة التحقق وقائمة الفحص قبل الإفراج عن التشغيلة",
-          "responsible": "الجودة",
-          "dueDate": "10/09/2026",
-          "verification": "مراجعة أول 3 تشغيلات",
-          "status": "مفتوح"
-        },
-        {
-          "_id": "p_seed_srp_tr08_2",
-          "problem": "تأخر بسيط في تأكيد أحد العملاء",
-          "rootCause": "بيانات اتصال بديلة غير محدثة",
-          "action": "تحديث سجل العملاء وإضافة جهة اتصال بديلة",
-          "responsible": "المبيعات",
-          "dueDate": "07/09/2026",
-          "verification": "اختبار اتصال ربع سنوي",
-          "status": "قيد التنفيذ"
-        },
-        {
-          "_id": "p_seed_srp_tr08_3",
-          "problem": "الحاجة لتعزيز ربط الفواتير بالتشغيلة",
-          "rootCause": "إدخال رقم التشغيلة غير إلزامي في نموذج التسليم",
-          "action": "إضافة حقل إلزامي لرقم التشغيلة في التسليم",
-          "responsible": "الإدارة/IT",
-          "dueDate": "30/09/2026",
-          "verification": "تدقيق 10 فواتير",
-          "status": "مفتوح"
-        }
-      ],
-      "tr09": [
-        {
-          "_id": "p_seed_srp_tr09_1",
-          "testNo": "MR-SRP-2026-01",
-          "testDate": "05/09/2026",
-          "startTime": "10:00",
-          "traceCompleteTime": "11:20",
-          "commCompleteTime": "11:05",
-          "traceRate": "100",
-          "balanceRate": "100",
-          "controlRate": "100",
-          "overallResult": "ناجح مع فرص تحسين",
-          "keyImprovements": "",
-          "closureDecision": "تعزيز التحقق المرتبط بالخطر: تلوث أو جسم غريب/عدم إحكام الإغلاق – تحديث بيانات العملاء – ربط رقم التشغيلة بالفواتير"
-        }
-      ],
-      "tr10": [
-        {
-          "_id": "p_seed_srp_tr10_1",
-          "date": "",
-          "customerName": "",
-          "productName": "شراب مركز وسيرب",
-          "size": "750 مل",
-          "batchNo": "SRP-________",
-          "qtySent": "________ وحدة",
-          "reason": "تلوث أو جسم غريب/عدم إحكام الإغلاق",
-          "responsibleName": "",
-          "phone": ""
-        }
-      ],
-      "tr11": [
-        {
-          "_id": "p_seed_srp_tr11_1",
-          "item": "كل تشغيلة نهائية لمنتج شراب مركز وسيرب مرتبطة بالمادة/تشغيلة المورد الرئيسية",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_srp_tr11_2",
-          "item": "مواد التعبئة والملصقات مرتبطة بالتشغيلة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_srp_tr11_3",
-          "item": "كل فاتورة/إذن تسليم يحمل رقم التشغيلة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_srp_tr11_4",
-          "item": "بيانات اتصال العملاء والموزعين محدثة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_srp_tr11_5",
-          "item": "منطقة العزل والمرتجعات محددة ومناسبة لـ مخزن المنتج النهائي",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_srp_tr11_6",
-          "item": "فريق الاستدعاء وأرقام الاتصال معروفة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_srp_tr11_7",
-          "item": "النماذج TR-F01 إلى TR-F09 متاحة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_srp_tr11_8",
-          "item": "اختبار استدعاء وهمي منفذ ومراجع",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_srp_tr11_9",
-          "item": "CAPA للاختبار السابق مغلقة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_srp_tr11_10",
-          "item": "سجلات المرتجعات/التصرف النهائي وشروط التخزين محفوظة",
-          "yesNo": "",
-          "evidence": ""
-        }
-      ]
-    }
-  },
-  {
-    "id": "p_seed_mlt",
-    "name": "مشروب شعير غير كحولي",
-    "category": "تصنيع وتعبئة",
-    "code": "TR-MLT-001",
-    "notes": "بيانات تجريبية مبدئية — راجع وعدّل كل قيمة عبر وضع \"تعديل بيانات التتبع\" قبل الاعتماد.",
-    "createdAt": "2026-09-05T09:00:00.000Z",
-    "records": {
-      "tr01": [
-        {
-          "_id": "p_seed_mlt_tr01_1",
-          "batchCode": "MLT-260904-01",
-          "productSize": "مشروب شعير غير كحولي – 330 مل",
-          "prodDate": "04/09/2026",
-          "mainSupplier": "مستخلص شعير/مياه/منكهات",
-          "supplierBatch": "SUP-MLT-240903-B07",
-          "receivedDate": "03/09/2026",
-          "receivedQty": "كمية مرتبطة حسب سجل الاستلام",
-          "receiptStatus": "مقبول",
-          "packagingBatch": "PKG-MLT-0826-31",
-          "closureBatch": "CLS-MLT-0826-14",
-          "labelBatch": "LBL-MLT-0904-08",
-          "supervisor": "مسؤول الإنتاج/التعبئة – مثال",
-          "notes": "تم التحقق من مطابقة المواد وبيانات التشغيلة قبل بدء التشغيل"
-        }
-      ],
-      "tr02": [
-        {
-          "_id": "p_seed_mlt_tr02_1",
-          "batchCode": "MLT-260904-01",
-          "customer": "عميل/موزع A",
-          "city": "الرياض",
-          "invoiceNo": "INV-08512",
-          "date": "04/09/2026",
-          "qty": "300",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_mlt_tr02_2",
-          "batchCode": "MLT-260904-01",
-          "customer": "عميل/فرع B",
-          "city": "الخرج",
-          "invoiceNo": "INV-08518",
-          "date": "04/09/2026",
-          "qty": "250",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_mlt_tr02_3",
-          "batchCode": "MLT-260904-01",
-          "customer": "متجر C",
-          "city": "الرياض",
-          "invoiceNo": "INV-08521",
-          "date": "05/09/2026",
-          "qty": "220",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_mlt_tr02_4",
-          "batchCode": "MLT-260904-01",
-          "customer": "موزع D",
-          "city": "القصيم",
-          "invoiceNo": "INV-08527",
-          "date": "05/09/2026",
-          "qty": "210",
-          "contact": "05xxxxxxxx"
-        }
-      ],
-      "tr03": [
-        {
-          "_id": "p_seed_mlt_tr03_1",
-          "incidentNo": "RC-MLT-2026-001",
-          "reportedAt": "05/09/2026 – 10:00",
-          "source": "مراجعة داخلية/نتيجة فحص/بلاغ مورد",
-          "hazardDesc": "انحراف في المعالجة الحرارية أو سلامة العبوة",
-          "batchCode": "MLT-260904-01",
-          "isDistributed": "نعم",
-          "riskClass": "مرتفع",
-          "initialDecision": "إيقاف البيع + عزل التشغيلة + تفعيل الاستدعاء/الاختبار الوهمي",
-          "teamLeader": "________________",
-          "mgmtApproval": "________________"
-        }
-      ],
-      "tr04": [
-        {
-          "_id": "p_seed_mlt_tr04_1",
-          "location": "مخزن المنتج النهائي",
-          "qtyOnHand": "220",
-          "holdStatus": "معزولة",
-          "holdTag": "نعم",
-          "responsible": "أمين المخزن",
-          "dateTime": "05/09/2026 – 10:15"
-        },
-        {
-          "_id": "p_seed_mlt_tr04_2",
-          "location": "منطقة المرتجعات/الحجز",
-          "qtyOnHand": "0",
-          "holdStatus": "قيد المراجعة",
-          "holdTag": "نعم",
-          "responsible": "الجودة",
-          "dateTime": "05/09/2026 – 10:20"
-        }
-      ],
-      "tr05": [
-        {
-          "_id": "p_seed_mlt_tr05_1",
-          "time": "10:25",
-          "party": "عميل/موزع A",
-          "channel": "هاتف + بريد",
-          "message": "إيقاف البيع وعزل 300 وحدة",
-          "response": "تم التأكيد 10:32",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_mlt_tr05_2",
-          "time": "10:35",
-          "party": "عميل/فرع B",
-          "channel": "هاتف",
-          "message": "إيقاف وعزل 250 وحدة",
-          "response": "تم 10:45",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_mlt_tr05_3",
-          "time": "10:40",
-          "party": "متجر C",
-          "channel": "هاتف + واتساب أعمال",
-          "message": "عزل 220 وحدة",
-          "response": "218 متاحة؛ 2 بيعت",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_mlt_tr05_4",
-          "time": "10:50",
-          "party": "موزع D",
-          "channel": "هاتف",
-          "message": "إيقاف 210 وحدة قبل البيع",
-          "response": "تم 10:58",
-          "responsible": "المبيعات"
-        }
-      ],
-      "tr06": [
-        {
-          "_id": "p_seed_mlt_tr06_1",
-          "item": "إنتاج التشغيلة",
-          "category": "إنتاج التشغيلة",
-          "qty": "1200",
-          "source": "سجل الإنتاج/التعبئة"
-        },
-        {
-          "_id": "p_seed_mlt_tr06_2",
-          "item": "مخزون المنشأة",
-          "category": "مخزون المنشأة",
-          "qty": "220",
-          "source": "الجرد – مخزن المنتج النهائي"
-        },
-        {
-          "_id": "p_seed_mlt_tr06_3",
-          "item": "موزع",
-          "category": "موزع",
-          "qty": "980",
-          "source": "الفواتير/أذونات التسليم"
-        },
-        {
-          "_id": "p_seed_mlt_tr06_4",
-          "item": "مسترجع/موقوف",
-          "category": "مسترجع/موقوف",
-          "qty": "978",
-          "source": "تأكيدات العملاء"
-        },
-        {
-          "_id": "p_seed_mlt_tr06_5",
-          "item": "وصل للمستهلك/غير مسترجع",
-          "category": "وصل للمستهلك/غير مسترجع",
-          "qty": "2",
-          "source": "إفادة متجر C"
-        }
-      ],
-      "tr07": [
-        {
-          "_id": "p_seed_mlt_tr07_1",
-          "checkItem": "هل تم التواصل مع 100% من العملاء/الموزعين؟",
-          "result": "4/4",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_mlt_tr07_2",
-          "checkItem": "هل تم تحديد الكميات لدى كل عميل؟",
-          "result": "نعم",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_mlt_tr07_3",
-          "checkItem": "هل توجد كميات غير محددة الموقع؟",
-          "result": "لا",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_mlt_tr07_4",
-          "checkItem": "هل توجد كمية وصلت للمستهلك؟",
-          "result": "2 وحدة",
-          "verdict": "يحتاج متابعة"
-        },
-        {
-          "_id": "p_seed_mlt_tr07_5",
-          "checkItem": "هل تم إيقاف البيع والحفاظ على شروط التخزين المعتمدة؟",
-          "result": "نعم",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_mlt_tr07_6",
-          "checkItem": "هل يمكن إغلاق الاستدعاء؟",
-          "result": "بعد تقييم الوحدات المباعة واعتماد CAPA",
-          "verdict": ""
-        }
-      ],
-      "tr08": [
-        {
-          "_id": "p_seed_mlt_tr08_1",
-          "problem": "انحراف في المعالجة الحرارية أو سلامة العبوة",
-          "rootCause": "قصور في خطوة تحقق/فحص قبل الإفراج أو نقص في الضوابط الوقائية",
-          "action": "تحديث نقطة التحقق وقائمة الفحص قبل الإفراج عن التشغيلة",
-          "responsible": "الجودة",
-          "dueDate": "10/09/2026",
-          "verification": "مراجعة أول 3 تشغيلات",
-          "status": "مفتوح"
-        },
-        {
-          "_id": "p_seed_mlt_tr08_2",
-          "problem": "تأخر بسيط في تأكيد أحد العملاء",
-          "rootCause": "بيانات اتصال بديلة غير محدثة",
-          "action": "تحديث سجل العملاء وإضافة جهة اتصال بديلة",
-          "responsible": "المبيعات",
-          "dueDate": "07/09/2026",
-          "verification": "اختبار اتصال ربع سنوي",
-          "status": "قيد التنفيذ"
-        },
-        {
-          "_id": "p_seed_mlt_tr08_3",
-          "problem": "الحاجة لتعزيز ربط الفواتير بالتشغيلة",
-          "rootCause": "إدخال رقم التشغيلة غير إلزامي في نموذج التسليم",
-          "action": "إضافة حقل إلزامي لرقم التشغيلة في التسليم",
-          "responsible": "الإدارة/IT",
-          "dueDate": "30/09/2026",
-          "verification": "تدقيق 10 فواتير",
-          "status": "مفتوح"
-        }
-      ],
-      "tr09": [
-        {
-          "_id": "p_seed_mlt_tr09_1",
-          "testNo": "MR-MLT-2026-01",
-          "testDate": "05/09/2026",
-          "startTime": "10:00",
-          "traceCompleteTime": "11:20",
-          "commCompleteTime": "11:05",
-          "traceRate": "100",
-          "balanceRate": "100",
-          "controlRate": "100",
-          "overallResult": "ناجح مع فرص تحسين",
-          "keyImprovements": "",
-          "closureDecision": "تعزيز التحقق المرتبط بالخطر: انحراف في المعالجة الحرارية أو سلامة العبوة – تحديث بيانات العملاء – ربط رقم التشغيلة بالفواتير"
-        }
-      ],
-      "tr10": [
-        {
-          "_id": "p_seed_mlt_tr10_1",
-          "date": "",
-          "customerName": "",
-          "productName": "مشروب شعير غير كحولي",
-          "size": "330 مل",
-          "batchNo": "MLT-________",
-          "qtySent": "________ وحدة",
-          "reason": "انحراف في المعالجة الحرارية أو سلامة العبوة",
-          "responsibleName": "",
-          "phone": ""
-        }
-      ],
-      "tr11": [
-        {
-          "_id": "p_seed_mlt_tr11_1",
-          "item": "كل تشغيلة نهائية لمنتج مشروب شعير غير كحولي مرتبطة بالمادة/تشغيلة المورد الرئيسية",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_mlt_tr11_2",
-          "item": "مواد التعبئة والملصقات مرتبطة بالتشغيلة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_mlt_tr11_3",
-          "item": "كل فاتورة/إذن تسليم يحمل رقم التشغيلة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_mlt_tr11_4",
-          "item": "بيانات اتصال العملاء والموزعين محدثة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_mlt_tr11_5",
-          "item": "منطقة العزل والمرتجعات محددة ومناسبة لـ مخزن المنتج النهائي",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_mlt_tr11_6",
-          "item": "فريق الاستدعاء وأرقام الاتصال معروفة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_mlt_tr11_7",
-          "item": "النماذج TR-F01 إلى TR-F09 متاحة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_mlt_tr11_8",
-          "item": "اختبار استدعاء وهمي منفذ ومراجع",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_mlt_tr11_9",
-          "item": "CAPA للاختبار السابق مغلقة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_mlt_tr11_10",
-          "item": "سجلات المرتجعات/التصرف النهائي وشروط التخزين محفوظة",
-          "yesNo": "",
-          "evidence": ""
-        }
-      ]
-    }
-  },
-  {
-    "id": "p_seed_rdc",
-    "name": "قهوة جاهزة للشرب",
-    "category": "تصنيع وتعبئة",
-    "code": "TR-RDC-001",
-    "notes": "بيانات تجريبية مبدئية — راجع وعدّل كل قيمة عبر وضع \"تعديل بيانات التتبع\" قبل الاعتماد.",
-    "createdAt": "2026-09-05T09:00:00.000Z",
-    "records": {
-      "tr01": [
-        {
-          "_id": "p_seed_rdc_tr01_1",
-          "batchCode": "RDC-260904-01",
-          "productSize": "قهوة جاهزة للشرب – 250 مل",
-          "prodDate": "04/09/2026",
-          "mainSupplier": "قهوة/مياه/مكونات إضافية",
-          "supplierBatch": "SUP-RDC-240903-B07",
-          "receivedDate": "03/09/2026",
-          "receivedQty": "كمية مرتبطة حسب سجل الاستلام",
-          "receiptStatus": "مقبول",
-          "packagingBatch": "PKG-RDC-0826-31",
-          "closureBatch": "CLS-RDC-0826-14",
-          "labelBatch": "LBL-RDC-0904-08",
-          "supervisor": "مسؤول الإنتاج/التعبئة – مثال",
-          "notes": "تم التحقق من مطابقة المواد وبيانات التشغيلة قبل بدء التشغيل"
-        }
-      ],
-      "tr02": [
-        {
-          "_id": "p_seed_rdc_tr02_1",
-          "batchCode": "RDC-260904-01",
-          "customer": "عميل/موزع A",
-          "city": "الرياض",
-          "invoiceNo": "INV-09512",
-          "date": "04/09/2026",
-          "qty": "300",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_rdc_tr02_2",
-          "batchCode": "RDC-260904-01",
-          "customer": "عميل/فرع B",
-          "city": "الخرج",
-          "invoiceNo": "INV-09518",
-          "date": "04/09/2026",
-          "qty": "250",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_rdc_tr02_3",
-          "batchCode": "RDC-260904-01",
-          "customer": "متجر C",
-          "city": "الرياض",
-          "invoiceNo": "INV-09521",
-          "date": "05/09/2026",
-          "qty": "220",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_rdc_tr02_4",
-          "batchCode": "RDC-260904-01",
-          "customer": "موزع D",
-          "city": "القصيم",
-          "invoiceNo": "INV-09527",
-          "date": "05/09/2026",
-          "qty": "210",
-          "contact": "05xxxxxxxx"
-        }
-      ],
-      "tr03": [
-        {
-          "_id": "p_seed_rdc_tr03_1",
-          "incidentNo": "RC-RDC-2026-001",
-          "reportedAt": "05/09/2026 – 10:00",
-          "source": "مراجعة داخلية/نتيجة فحص/بلاغ مورد",
-          "hazardDesc": "انحراف حراري أو بيان حساسية غير مكتمل عند وجود الحليب",
-          "batchCode": "RDC-260904-01",
-          "isDistributed": "نعم",
-          "riskClass": "مرتفع",
-          "initialDecision": "إيقاف البيع + عزل التشغيلة + تفعيل الاستدعاء/الاختبار الوهمي",
-          "teamLeader": "________________",
-          "mgmtApproval": "________________"
-        }
-      ],
-      "tr04": [
-        {
-          "_id": "p_seed_rdc_tr04_1",
-          "location": "مخزن مبرد/نهائي",
-          "qtyOnHand": "220",
-          "holdStatus": "معزولة",
-          "holdTag": "نعم",
-          "responsible": "أمين المخزن",
-          "dateTime": "05/09/2026 – 10:15"
-        },
-        {
-          "_id": "p_seed_rdc_tr04_2",
-          "location": "منطقة المرتجعات/الحجز",
-          "qtyOnHand": "0",
-          "holdStatus": "قيد المراجعة",
-          "holdTag": "نعم",
-          "responsible": "الجودة",
-          "dateTime": "05/09/2026 – 10:20"
-        }
-      ],
-      "tr05": [
-        {
-          "_id": "p_seed_rdc_tr05_1",
-          "time": "10:25",
-          "party": "عميل/موزع A",
-          "channel": "هاتف + بريد",
-          "message": "إيقاف البيع وعزل 300 وحدة",
-          "response": "تم التأكيد 10:32",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_rdc_tr05_2",
-          "time": "10:35",
-          "party": "عميل/فرع B",
-          "channel": "هاتف",
-          "message": "إيقاف وعزل 250 وحدة",
-          "response": "تم 10:45",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_rdc_tr05_3",
-          "time": "10:40",
-          "party": "متجر C",
-          "channel": "هاتف + واتساب أعمال",
-          "message": "عزل 220 وحدة",
-          "response": "218 متاحة؛ 2 بيعت",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_rdc_tr05_4",
-          "time": "10:50",
-          "party": "موزع D",
-          "channel": "هاتف",
-          "message": "إيقاف 210 وحدة قبل البيع",
-          "response": "تم 10:58",
-          "responsible": "المبيعات"
-        }
-      ],
-      "tr06": [
-        {
-          "_id": "p_seed_rdc_tr06_1",
-          "item": "إنتاج التشغيلة",
-          "category": "إنتاج التشغيلة",
-          "qty": "1200",
-          "source": "سجل الإنتاج/التعبئة"
-        },
-        {
-          "_id": "p_seed_rdc_tr06_2",
-          "item": "مخزون المنشأة",
-          "category": "مخزون المنشأة",
-          "qty": "220",
-          "source": "الجرد – مخزن مبرد/نهائي"
-        },
-        {
-          "_id": "p_seed_rdc_tr06_3",
-          "item": "موزع",
-          "category": "موزع",
-          "qty": "980",
-          "source": "الفواتير/أذونات التسليم"
-        },
-        {
-          "_id": "p_seed_rdc_tr06_4",
-          "item": "مسترجع/موقوف",
-          "category": "مسترجع/موقوف",
-          "qty": "978",
-          "source": "تأكيدات العملاء"
-        },
-        {
-          "_id": "p_seed_rdc_tr06_5",
-          "item": "وصل للمستهلك/غير مسترجع",
-          "category": "وصل للمستهلك/غير مسترجع",
-          "qty": "2",
-          "source": "إفادة متجر C"
-        }
-      ],
-      "tr07": [
-        {
-          "_id": "p_seed_rdc_tr07_1",
-          "checkItem": "هل تم التواصل مع 100% من العملاء/الموزعين؟",
-          "result": "4/4",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_rdc_tr07_2",
-          "checkItem": "هل تم تحديد الكميات لدى كل عميل؟",
-          "result": "نعم",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_rdc_tr07_3",
-          "checkItem": "هل توجد كميات غير محددة الموقع؟",
-          "result": "لا",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_rdc_tr07_4",
-          "checkItem": "هل توجد كمية وصلت للمستهلك؟",
-          "result": "2 وحدة",
-          "verdict": "يحتاج متابعة"
-        },
-        {
-          "_id": "p_seed_rdc_tr07_5",
-          "checkItem": "هل تم إيقاف البيع والمحافظة على سلسلة التبريد/التجميد؟",
-          "result": "نعم",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_rdc_tr07_6",
-          "checkItem": "هل يمكن إغلاق الاستدعاء؟",
-          "result": "بعد تقييم الوحدات المباعة واعتماد CAPA",
-          "verdict": ""
-        }
-      ],
-      "tr08": [
-        {
-          "_id": "p_seed_rdc_tr08_1",
-          "problem": "انحراف حراري أو بيان حساسية غير مكتمل عند وجود الحليب",
-          "rootCause": "قصور في خطوة تحقق/فحص قبل الإفراج أو نقص في الضوابط الوقائية",
-          "action": "تحديث نقطة التحقق وقائمة الفحص قبل الإفراج عن التشغيلة",
-          "responsible": "الجودة",
-          "dueDate": "10/09/2026",
-          "verification": "مراجعة أول 3 تشغيلات",
-          "status": "مفتوح"
-        },
-        {
-          "_id": "p_seed_rdc_tr08_2",
-          "problem": "تأخر بسيط في تأكيد أحد العملاء",
-          "rootCause": "بيانات اتصال بديلة غير محدثة",
-          "action": "تحديث سجل العملاء وإضافة جهة اتصال بديلة",
-          "responsible": "المبيعات",
-          "dueDate": "07/09/2026",
-          "verification": "اختبار اتصال ربع سنوي",
-          "status": "قيد التنفيذ"
-        },
-        {
-          "_id": "p_seed_rdc_tr08_3",
-          "problem": "الحاجة لتعزيز ربط الفواتير بالتشغيلة",
-          "rootCause": "إدخال رقم التشغيلة غير إلزامي في نموذج التسليم",
-          "action": "إضافة حقل إلزامي لرقم التشغيلة في التسليم",
-          "responsible": "الإدارة/IT",
-          "dueDate": "30/09/2026",
-          "verification": "تدقيق 10 فواتير",
-          "status": "مفتوح"
-        }
-      ],
-      "tr09": [
-        {
-          "_id": "p_seed_rdc_tr09_1",
-          "testNo": "MR-RDC-2026-01",
-          "testDate": "05/09/2026",
-          "startTime": "10:00",
-          "traceCompleteTime": "11:20",
-          "commCompleteTime": "11:05",
-          "traceRate": "100",
-          "balanceRate": "100",
-          "controlRate": "100",
-          "overallResult": "ناجح مع فرص تحسين",
-          "keyImprovements": "",
-          "closureDecision": "تعزيز التحقق المرتبط بالخطر: انحراف حراري أو بيان حساسية غير مكتمل عند وجود الحليب – تحديث بيانات العملاء – ربط رقم التشغيلة بالفواتير"
-        }
-      ],
-      "tr10": [
-        {
-          "_id": "p_seed_rdc_tr10_1",
-          "date": "",
-          "customerName": "",
-          "productName": "قهوة جاهزة للشرب",
-          "size": "250 مل",
-          "batchNo": "RDC-________",
-          "qtySent": "________ وحدة",
-          "reason": "انحراف حراري أو بيان حساسية غير مكتمل عند وجود الحليب",
-          "responsibleName": "",
-          "phone": ""
-        }
-      ],
-      "tr11": [
-        {
-          "_id": "p_seed_rdc_tr11_1",
-          "item": "كل تشغيلة نهائية لمنتج قهوة جاهزة للشرب مرتبطة بالمادة/تشغيلة المورد الرئيسية",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_rdc_tr11_2",
-          "item": "مواد التعبئة والملصقات مرتبطة بالتشغيلة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_rdc_tr11_3",
-          "item": "كل فاتورة/إذن تسليم يحمل رقم التشغيلة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_rdc_tr11_4",
-          "item": "بيانات اتصال العملاء والموزعين محدثة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_rdc_tr11_5",
-          "item": "منطقة العزل والمرتجعات محددة ومناسبة لـ مخزن مبرد/نهائي",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_rdc_tr11_6",
-          "item": "فريق الاستدعاء وأرقام الاتصال معروفة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_rdc_tr11_7",
-          "item": "النماذج TR-F01 إلى TR-F09 متاحة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_rdc_tr11_8",
-          "item": "اختبار استدعاء وهمي منفذ ومراجع",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_rdc_tr11_9",
-          "item": "CAPA للاختبار السابق مغلقة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_rdc_tr11_10",
-          "item": "سجلات المرتجعات/التصرف النهائي وشروط التخزين محفوظة",
-          "yesNo": "",
-          "evidence": ""
-        }
-      ]
-    }
-  },
-  {
-    "id": "p_seed_ict",
-    "name": "شاي مثلج جاهز للشرب",
-    "category": "تصنيع وتعبئة",
-    "code": "TR-ICT-001",
-    "notes": "بيانات تجريبية مبدئية — راجع وعدّل كل قيمة عبر وضع \"تعديل بيانات التتبع\" قبل الاعتماد.",
-    "createdAt": "2026-09-05T09:00:00.000Z",
-    "records": {
-      "tr01": [
-        {
-          "_id": "p_seed_ict_tr01_1",
-          "batchCode": "ICT-260904-01",
-          "productSize": "شاي مثلج جاهز للشرب – 250 مل",
-          "prodDate": "04/09/2026",
-          "mainSupplier": "شاي/مياه/سكر",
-          "supplierBatch": "SUP-ICT-240903-B07",
-          "receivedDate": "03/09/2026",
-          "receivedQty": "كمية مرتبطة حسب سجل الاستلام",
-          "receiptStatus": "مقبول",
-          "packagingBatch": "PKG-ICT-0826-31",
-          "closureBatch": "CLS-ICT-0826-14",
-          "labelBatch": "LBL-ICT-0904-08",
-          "supervisor": "مسؤول الإنتاج/التعبئة – مثال",
-          "notes": "تم التحقق من مطابقة المواد وبيانات التشغيلة قبل بدء التشغيل"
-        }
-      ],
-      "tr02": [
-        {
-          "_id": "p_seed_ict_tr02_1",
-          "batchCode": "ICT-260904-01",
-          "customer": "عميل/موزع A",
-          "city": "الرياض",
-          "invoiceNo": "INV-10512",
-          "date": "04/09/2026",
-          "qty": "300",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_ict_tr02_2",
-          "batchCode": "ICT-260904-01",
-          "customer": "عميل/فرع B",
-          "city": "الخرج",
-          "invoiceNo": "INV-10518",
-          "date": "04/09/2026",
-          "qty": "250",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_ict_tr02_3",
-          "batchCode": "ICT-260904-01",
-          "customer": "متجر C",
-          "city": "الرياض",
-          "invoiceNo": "INV-10521",
-          "date": "05/09/2026",
-          "qty": "220",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_ict_tr02_4",
-          "batchCode": "ICT-260904-01",
-          "customer": "موزع D",
-          "city": "القصيم",
-          "invoiceNo": "INV-10527",
-          "date": "05/09/2026",
-          "qty": "210",
-          "contact": "05xxxxxxxx"
-        }
-      ],
-      "tr03": [
-        {
-          "_id": "p_seed_ict_tr03_1",
-          "incidentNo": "RC-ICT-2026-001",
-          "reportedAt": "05/09/2026 – 10:00",
-          "source": "مراجعة داخلية/نتيجة فحص/بلاغ مورد",
-          "hazardDesc": "انحراف في المعالجة الحرارية أو سلامة الإغلاق",
-          "batchCode": "ICT-260904-01",
-          "isDistributed": "نعم",
-          "riskClass": "مرتفع",
-          "initialDecision": "إيقاف البيع + عزل التشغيلة + تفعيل الاستدعاء/الاختبار الوهمي",
-          "teamLeader": "________________",
-          "mgmtApproval": "________________"
-        }
-      ],
-      "tr04": [
-        {
-          "_id": "p_seed_ict_tr04_1",
-          "location": "مخزن المنتج النهائي",
-          "qtyOnHand": "220",
-          "holdStatus": "معزولة",
-          "holdTag": "نعم",
-          "responsible": "أمين المخزن",
-          "dateTime": "05/09/2026 – 10:15"
-        },
-        {
-          "_id": "p_seed_ict_tr04_2",
-          "location": "منطقة المرتجعات/الحجز",
-          "qtyOnHand": "0",
-          "holdStatus": "قيد المراجعة",
-          "holdTag": "نعم",
-          "responsible": "الجودة",
-          "dateTime": "05/09/2026 – 10:20"
-        }
-      ],
-      "tr05": [
-        {
-          "_id": "p_seed_ict_tr05_1",
-          "time": "10:25",
-          "party": "عميل/موزع A",
-          "channel": "هاتف + بريد",
-          "message": "إيقاف البيع وعزل 300 وحدة",
-          "response": "تم التأكيد 10:32",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_ict_tr05_2",
-          "time": "10:35",
-          "party": "عميل/فرع B",
-          "channel": "هاتف",
-          "message": "إيقاف وعزل 250 وحدة",
-          "response": "تم 10:45",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_ict_tr05_3",
-          "time": "10:40",
-          "party": "متجر C",
-          "channel": "هاتف + واتساب أعمال",
-          "message": "عزل 220 وحدة",
-          "response": "218 متاحة؛ 2 بيعت",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_ict_tr05_4",
-          "time": "10:50",
-          "party": "موزع D",
-          "channel": "هاتف",
-          "message": "إيقاف 210 وحدة قبل البيع",
-          "response": "تم 10:58",
-          "responsible": "المبيعات"
-        }
-      ],
-      "tr06": [
-        {
-          "_id": "p_seed_ict_tr06_1",
-          "item": "إنتاج التشغيلة",
-          "category": "إنتاج التشغيلة",
-          "qty": "1200",
-          "source": "سجل الإنتاج/التعبئة"
-        },
-        {
-          "_id": "p_seed_ict_tr06_2",
-          "item": "مخزون المنشأة",
-          "category": "مخزون المنشأة",
-          "qty": "220",
-          "source": "الجرد – مخزن المنتج النهائي"
-        },
-        {
-          "_id": "p_seed_ict_tr06_3",
-          "item": "موزع",
-          "category": "موزع",
-          "qty": "980",
-          "source": "الفواتير/أذونات التسليم"
-        },
-        {
-          "_id": "p_seed_ict_tr06_4",
-          "item": "مسترجع/موقوف",
-          "category": "مسترجع/موقوف",
-          "qty": "978",
-          "source": "تأكيدات العملاء"
-        },
-        {
-          "_id": "p_seed_ict_tr06_5",
-          "item": "وصل للمستهلك/غير مسترجع",
-          "category": "وصل للمستهلك/غير مسترجع",
-          "qty": "2",
-          "source": "إفادة متجر C"
-        }
-      ],
-      "tr07": [
-        {
-          "_id": "p_seed_ict_tr07_1",
-          "checkItem": "هل تم التواصل مع 100% من العملاء/الموزعين؟",
-          "result": "4/4",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_ict_tr07_2",
-          "checkItem": "هل تم تحديد الكميات لدى كل عميل؟",
-          "result": "نعم",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_ict_tr07_3",
-          "checkItem": "هل توجد كميات غير محددة الموقع؟",
-          "result": "لا",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_ict_tr07_4",
-          "checkItem": "هل توجد كمية وصلت للمستهلك؟",
-          "result": "2 وحدة",
-          "verdict": "يحتاج متابعة"
-        },
-        {
-          "_id": "p_seed_ict_tr07_5",
-          "checkItem": "هل تم إيقاف البيع والحفاظ على شروط التخزين المعتمدة؟",
-          "result": "نعم",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_ict_tr07_6",
-          "checkItem": "هل يمكن إغلاق الاستدعاء؟",
-          "result": "بعد تقييم الوحدات المباعة واعتماد CAPA",
-          "verdict": ""
-        }
-      ],
-      "tr08": [
-        {
-          "_id": "p_seed_ict_tr08_1",
-          "problem": "انحراف في المعالجة الحرارية أو سلامة الإغلاق",
-          "rootCause": "قصور في خطوة تحقق/فحص قبل الإفراج أو نقص في الضوابط الوقائية",
-          "action": "تحديث نقطة التحقق وقائمة الفحص قبل الإفراج عن التشغيلة",
-          "responsible": "الجودة",
-          "dueDate": "10/09/2026",
-          "verification": "مراجعة أول 3 تشغيلات",
-          "status": "مفتوح"
-        },
-        {
-          "_id": "p_seed_ict_tr08_2",
-          "problem": "تأخر بسيط في تأكيد أحد العملاء",
-          "rootCause": "بيانات اتصال بديلة غير محدثة",
-          "action": "تحديث سجل العملاء وإضافة جهة اتصال بديلة",
-          "responsible": "المبيعات",
-          "dueDate": "07/09/2026",
-          "verification": "اختبار اتصال ربع سنوي",
-          "status": "قيد التنفيذ"
-        },
-        {
-          "_id": "p_seed_ict_tr08_3",
-          "problem": "الحاجة لتعزيز ربط الفواتير بالتشغيلة",
-          "rootCause": "إدخال رقم التشغيلة غير إلزامي في نموذج التسليم",
-          "action": "إضافة حقل إلزامي لرقم التشغيلة في التسليم",
-          "responsible": "الإدارة/IT",
-          "dueDate": "30/09/2026",
-          "verification": "تدقيق 10 فواتير",
-          "status": "مفتوح"
-        }
-      ],
-      "tr09": [
-        {
-          "_id": "p_seed_ict_tr09_1",
-          "testNo": "MR-ICT-2026-01",
-          "testDate": "05/09/2026",
-          "startTime": "10:00",
-          "traceCompleteTime": "11:20",
-          "commCompleteTime": "11:05",
-          "traceRate": "100",
-          "balanceRate": "100",
-          "controlRate": "100",
-          "overallResult": "ناجح مع فرص تحسين",
-          "keyImprovements": "",
-          "closureDecision": "تعزيز التحقق المرتبط بالخطر: انحراف في المعالجة الحرارية أو سلامة الإغلاق – تحديث بيانات العملاء – ربط رقم التشغيلة بالفواتير"
-        }
-      ],
-      "tr10": [
-        {
-          "_id": "p_seed_ict_tr10_1",
-          "date": "",
-          "customerName": "",
-          "productName": "شاي مثلج جاهز للشرب",
-          "size": "250 مل",
-          "batchNo": "ICT-________",
-          "qtySent": "________ وحدة",
-          "reason": "انحراف في المعالجة الحرارية أو سلامة الإغلاق",
-          "responsibleName": "",
-          "phone": ""
-        }
-      ],
-      "tr11": [
-        {
-          "_id": "p_seed_ict_tr11_1",
-          "item": "كل تشغيلة نهائية لمنتج شاي مثلج جاهز للشرب مرتبطة بالمادة/تشغيلة المورد الرئيسية",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_ict_tr11_2",
-          "item": "مواد التعبئة والملصقات مرتبطة بالتشغيلة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_ict_tr11_3",
-          "item": "كل فاتورة/إذن تسليم يحمل رقم التشغيلة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_ict_tr11_4",
-          "item": "بيانات اتصال العملاء والموزعين محدثة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_ict_tr11_5",
-          "item": "منطقة العزل والمرتجعات محددة ومناسبة لـ مخزن المنتج النهائي",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_ict_tr11_6",
-          "item": "فريق الاستدعاء وأرقام الاتصال معروفة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_ict_tr11_7",
-          "item": "النماذج TR-F01 إلى TR-F09 متاحة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_ict_tr11_8",
-          "item": "اختبار استدعاء وهمي منفذ ومراجع",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_ict_tr11_9",
-          "item": "CAPA للاختبار السابق مغلقة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_ict_tr11_10",
-          "item": "سجلات المرتجعات/التصرف النهائي وشروط التخزين محفوظة",
-          "yesNo": "",
-          "evidence": ""
-        }
-      ]
-    }
-  },
-  {
-    "id": "p_seed_pmk",
-    "name": "حليب مبستر",
-    "category": "تصنيع وتعبئة",
-    "code": "TR-PMK-001",
-    "notes": "بيانات تجريبية مبدئية — راجع وعدّل كل قيمة عبر وضع \"تعديل بيانات التتبع\" قبل الاعتماد.",
-    "createdAt": "2026-09-05T09:00:00.000Z",
-    "records": {
-      "tr01": [
-        {
-          "_id": "p_seed_pmk_tr01_1",
-          "batchCode": "PMK-260904-01",
-          "productSize": "حليب مبستر – 1 لتر",
-          "prodDate": "04/09/2026",
-          "mainSupplier": "حليب خام معتمد",
-          "supplierBatch": "SUP-PMK-240903-B07",
-          "receivedDate": "03/09/2026",
-          "receivedQty": "كمية مرتبطة حسب سجل الاستلام",
-          "receiptStatus": "مقبول",
-          "packagingBatch": "PKG-PMK-0826-31",
-          "closureBatch": "CLS-PMK-0826-14",
-          "labelBatch": "LBL-PMK-0904-08",
-          "supervisor": "مسؤول الإنتاج/التعبئة – مثال",
-          "notes": "تم التحقق من مطابقة المواد وبيانات التشغيلة قبل بدء التشغيل"
-        }
-      ],
-      "tr02": [
-        {
-          "_id": "p_seed_pmk_tr02_1",
-          "batchCode": "PMK-260904-01",
-          "customer": "عميل/موزع A",
-          "city": "الرياض",
-          "invoiceNo": "INV-11512",
-          "date": "04/09/2026",
-          "qty": "300",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_pmk_tr02_2",
-          "batchCode": "PMK-260904-01",
-          "customer": "عميل/فرع B",
-          "city": "الخرج",
-          "invoiceNo": "INV-11518",
-          "date": "04/09/2026",
-          "qty": "250",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_pmk_tr02_3",
-          "batchCode": "PMK-260904-01",
-          "customer": "متجر C",
-          "city": "الرياض",
-          "invoiceNo": "INV-11521",
-          "date": "05/09/2026",
-          "qty": "220",
-          "contact": "05xxxxxxxx"
-        },
-        {
-          "_id": "p_seed_pmk_tr02_4",
-          "batchCode": "PMK-260904-01",
-          "customer": "موزع D",
-          "city": "القصيم",
-          "invoiceNo": "INV-11527",
-          "date": "05/09/2026",
-          "qty": "210",
-          "contact": "05xxxxxxxx"
-        }
-      ],
-      "tr03": [
-        {
-          "_id": "p_seed_pmk_tr03_1",
-          "incidentNo": "RC-PMK-2026-001",
-          "reportedAt": "05/09/2026 – 10:00",
-          "source": "مراجعة داخلية/نتيجة فحص/بلاغ مورد",
-          "hazardDesc": "انحراف في البسترة أو سلسلة التبريد",
-          "batchCode": "PMK-260904-01",
-          "isDistributed": "نعم",
-          "riskClass": "مرتفع",
-          "initialDecision": "إيقاف البيع + عزل التشغيلة + تفعيل الاستدعاء/الاختبار الوهمي",
-          "teamLeader": "________________",
-          "mgmtApproval": "________________"
-        }
-      ],
-      "tr04": [
-        {
-          "_id": "p_seed_pmk_tr04_1",
-          "location": "مخزن التبريد",
-          "qtyOnHand": "220",
-          "holdStatus": "معزولة",
-          "holdTag": "نعم",
-          "responsible": "أمين المخزن",
-          "dateTime": "05/09/2026 – 10:15"
-        },
-        {
-          "_id": "p_seed_pmk_tr04_2",
-          "location": "منطقة المرتجعات/الحجز",
-          "qtyOnHand": "0",
-          "holdStatus": "قيد المراجعة",
-          "holdTag": "نعم",
-          "responsible": "الجودة",
-          "dateTime": "05/09/2026 – 10:20"
-        }
-      ],
-      "tr05": [
-        {
-          "_id": "p_seed_pmk_tr05_1",
-          "time": "10:25",
-          "party": "عميل/موزع A",
-          "channel": "هاتف + بريد",
-          "message": "إيقاف البيع وعزل 300 وحدة",
-          "response": "تم التأكيد 10:32",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_pmk_tr05_2",
-          "time": "10:35",
-          "party": "عميل/فرع B",
-          "channel": "هاتف",
-          "message": "إيقاف وعزل 250 وحدة",
-          "response": "تم 10:45",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_pmk_tr05_3",
-          "time": "10:40",
-          "party": "متجر C",
-          "channel": "هاتف + واتساب أعمال",
-          "message": "عزل 220 وحدة",
-          "response": "218 متاحة؛ 2 بيعت",
-          "responsible": "المبيعات"
-        },
-        {
-          "_id": "p_seed_pmk_tr05_4",
-          "time": "10:50",
-          "party": "موزع D",
-          "channel": "هاتف",
-          "message": "إيقاف 210 وحدة قبل البيع",
-          "response": "تم 10:58",
-          "responsible": "المبيعات"
-        }
-      ],
-      "tr06": [
-        {
-          "_id": "p_seed_pmk_tr06_1",
-          "item": "إنتاج التشغيلة",
-          "category": "إنتاج التشغيلة",
-          "qty": "1200",
-          "source": "سجل الإنتاج/التعبئة"
-        },
-        {
-          "_id": "p_seed_pmk_tr06_2",
-          "item": "مخزون المنشأة",
-          "category": "مخزون المنشأة",
-          "qty": "220",
-          "source": "الجرد – مخزن التبريد"
-        },
-        {
-          "_id": "p_seed_pmk_tr06_3",
-          "item": "موزع",
-          "category": "موزع",
-          "qty": "980",
-          "source": "الفواتير/أذونات التسليم"
-        },
-        {
-          "_id": "p_seed_pmk_tr06_4",
-          "item": "مسترجع/موقوف",
-          "category": "مسترجع/موقوف",
-          "qty": "978",
-          "source": "تأكيدات العملاء"
-        },
-        {
-          "_id": "p_seed_pmk_tr06_5",
-          "item": "وصل للمستهلك/غير مسترجع",
-          "category": "وصل للمستهلك/غير مسترجع",
-          "qty": "2",
-          "source": "إفادة متجر C"
-        }
-      ],
-      "tr07": [
-        {
-          "_id": "p_seed_pmk_tr07_1",
-          "checkItem": "هل تم التواصل مع 100% من العملاء/الموزعين؟",
-          "result": "4/4",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_pmk_tr07_2",
-          "checkItem": "هل تم تحديد الكميات لدى كل عميل؟",
-          "result": "نعم",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_pmk_tr07_3",
-          "checkItem": "هل توجد كميات غير محددة الموقع؟",
-          "result": "لا",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_pmk_tr07_4",
-          "checkItem": "هل توجد كمية وصلت للمستهلك؟",
-          "result": "2 وحدة",
-          "verdict": "يحتاج متابعة"
-        },
-        {
-          "_id": "p_seed_pmk_tr07_5",
-          "checkItem": "هل تم إيقاف البيع والمحافظة على سلسلة التبريد/التجميد؟",
-          "result": "نعم",
-          "verdict": "ناجح"
-        },
-        {
-          "_id": "p_seed_pmk_tr07_6",
-          "checkItem": "هل يمكن إغلاق الاستدعاء؟",
-          "result": "بعد تقييم الوحدات المباعة واعتماد CAPA",
-          "verdict": ""
-        }
-      ],
-      "tr08": [
-        {
-          "_id": "p_seed_pmk_tr08_1",
-          "problem": "انحراف في البسترة أو سلسلة التبريد",
-          "rootCause": "قصور في خطوة تحقق/فحص قبل الإفراج أو نقص في الضوابط الوقائية",
-          "action": "تحديث نقطة التحقق وقائمة الفحص قبل الإفراج عن التشغيلة",
-          "responsible": "الجودة",
-          "dueDate": "10/09/2026",
-          "verification": "مراجعة أول 3 تشغيلات",
-          "status": "مفتوح"
-        },
-        {
-          "_id": "p_seed_pmk_tr08_2",
-          "problem": "تأخر بسيط في تأكيد أحد العملاء",
-          "rootCause": "بيانات اتصال بديلة غير محدثة",
-          "action": "تحديث سجل العملاء وإضافة جهة اتصال بديلة",
-          "responsible": "المبيعات",
-          "dueDate": "07/09/2026",
-          "verification": "اختبار اتصال ربع سنوي",
-          "status": "قيد التنفيذ"
-        },
-        {
-          "_id": "p_seed_pmk_tr08_3",
-          "problem": "الحاجة لتعزيز ربط الفواتير بالتشغيلة",
-          "rootCause": "إدخال رقم التشغيلة غير إلزامي في نموذج التسليم",
-          "action": "إضافة حقل إلزامي لرقم التشغيلة في التسليم",
-          "responsible": "الإدارة/IT",
-          "dueDate": "30/09/2026",
-          "verification": "تدقيق 10 فواتير",
-          "status": "مفتوح"
-        }
-      ],
-      "tr09": [
-        {
-          "_id": "p_seed_pmk_tr09_1",
-          "testNo": "MR-PMK-2026-01",
-          "testDate": "05/09/2026",
-          "startTime": "10:00",
-          "traceCompleteTime": "11:20",
-          "commCompleteTime": "11:05",
-          "traceRate": "100",
-          "balanceRate": "100",
-          "controlRate": "100",
-          "overallResult": "ناجح مع فرص تحسين",
-          "keyImprovements": "",
-          "closureDecision": "تعزيز التحقق المرتبط بالخطر: انحراف في البسترة أو سلسلة التبريد – تحديث بيانات العملاء – ربط رقم التشغيلة بالفواتير"
-        }
-      ],
-      "tr10": [
-        {
-          "_id": "p_seed_pmk_tr10_1",
-          "date": "",
-          "customerName": "",
-          "productName": "حليب مبستر",
-          "size": "1 لتر",
-          "batchNo": "PMK-________",
-          "qtySent": "________ وحدة",
-          "reason": "انحراف في البسترة أو سلسلة التبريد",
-          "responsibleName": "",
-          "phone": ""
-        }
-      ],
-      "tr11": [
-        {
-          "_id": "p_seed_pmk_tr11_1",
-          "item": "كل تشغيلة نهائية لمنتج حليب مبستر مرتبطة بالمادة/تشغيلة المورد الرئيسية",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_pmk_tr11_2",
-          "item": "مواد التعبئة والملصقات مرتبطة بالتشغيلة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_pmk_tr11_3",
-          "item": "كل فاتورة/إذن تسليم يحمل رقم التشغيلة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_pmk_tr11_4",
-          "item": "بيانات اتصال العملاء والموزعين محدثة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_pmk_tr11_5",
-          "item": "منطقة العزل والمرتجعات محددة ومناسبة لـ مخزن التبريد",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_pmk_tr11_6",
-          "item": "فريق الاستدعاء وأرقام الاتصال معروفة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_pmk_tr11_7",
-          "item": "النماذج TR-F01 إلى TR-F09 متاحة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_pmk_tr11_8",
-          "item": "اختبار استدعاء وهمي منفذ ومراجع",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_pmk_tr11_9",
-          "item": "CAPA للاختبار السابق مغلقة",
-          "yesNo": "",
-          "evidence": ""
-        },
-        {
-          "_id": "p_seed_pmk_tr11_10",
-          "item": "سجلات المرتجعات/التصرف النهائي وشروط التخزين محفوظة",
-          "yesNo": "",
-          "evidence": ""
-        }
-      ]
-    }
+// ============ TRACE FILES — every product in reference-data.js has a traceability & recall file ============
+// Source: docs/seed/SAFORA_Seed_v7.xlsx → reference-data.js (products: batch code, activity, recall example, storage type, sector)
+// + raw-materials-data.js (suggested recipe per product). Product edits saved from 12_Products … 15_GeneralHazards
+// (localStorage["safora.reference.v2"]) and raw-material edits saved from 5_HACCPPlans (localStorage["safora.haccpPlans.v1"])
+// are applied on top. Each file is generated from ONE template (traceTemplate) with the product's values;
+// edits made here are saved per product in localStorage["safora.trace.v1"] and replace the generated file.
+const REF_KEY = 'safora.reference.v2';
+const PLAN_KEY = 'safora.haccpPlans.v1';
+const TRACE_KEY = 'safora.trace.v1';
+
+const REF = (() => {
+  const db = window.SAFORA_REF_SEED;
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(REF_KEY) || 'null'); } catch (e) {}
+  if (saved && saved.sectors) ['sectors', 'storage', 'products'].forEach(k => { if (Array.isArray(saved[k])) db[k] = saved[k]; });
+  // TR-<batch>-001; the second product with the same batch code gets -002
+  const seen = {};
+  const docNo = new Map(db.products.map(p => {
+    const b = p.batch || 'PRD'; seen[b] = (seen[b] || 0) + 1;
+    return [p.code, 'TR-' + b + '-' + String(seen[b]).padStart(3, '0')];
+  }));
+  return { db, docNo };
+})();
+
+function readStore(key){ try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) { return {}; } }
+
+const SECTOR_ICONS = {
+  'SEC-01':'fa-solid fa-bottle-water', 'SEC-02':'fa-solid fa-cow', 'SEC-03':'fa-solid fa-ice-cream', 'SEC-04':'fa-solid fa-wheat-awn',
+  'SEC-05':'fa-solid fa-bread-slice', 'SEC-06':'fa-solid fa-candy-cane', 'SEC-07':'fa-solid fa-drumstick-bite', 'SEC-08':'fa-solid fa-fish',
+  'SEC-09':'fa-solid fa-apple-whole', 'SEC-10':'fa-solid fa-jar', 'SEC-11':'fa-solid fa-bowl-food', 'SEC-12':'fa-solid fa-oil-can',
+  'SEC-13':'fa-solid fa-egg', 'SEC-14':'fa-solid fa-flask', 'SEC-15':'fa-solid fa-mug-hot', 'SEC-16':'fa-solid fa-baby', 'SEC-17':'fa-solid fa-seedling',
+};
+
+/* Where the finished product is held — follows the product's storage type */
+const STORE_LOCATION = {
+  FROZEN:'مخزن التجميد', CHILLED:'مخزن التبريد', DRY:'مخزن المنتج النهائي الجاف',
+  AMBIENT_CONTROLLED:'مخزن المنتج النهائي (حرارة محكومة)', UNSPECIFIED:'مخزن المنتج النهائي',
+};
+const COLD_STORAGE = new Set(['FROZEN', 'CHILLED']);
+
+/* Values hand-written in the original 11 sample files (pack size, main supplier wording, store, cold chain) — kept as they were.
+   Every other product: size is left for the site, main supplier comes from the recipe, store/cold chain from the storage type. */
+const SAMPLE_VALUES = {
+  'PRD-0001':{ size:'330 مل', supplier:'مياه خام/مصدر معتمد' },
+  'PRD-0002':{ size:'2 كجم', supplier:'مياه معالجة' },
+  'PRD-0003':{ size:'250 مل', supplier:'مركز/فاكهة ومياه معالجة', cold:true },
+  'PRD-0004':{ size:'250 مل', supplier:'مركز فاكهة/سكر/مياه' },
+  'PRD-0005':{ size:'330 مل', supplier:'مياه معالجة/شراب مركز/CO2' },
+  'PRD-0006':{ size:'250 مل', supplier:'مياه/مكونات وظيفية/منكهات' },
+  'PRD-0007':{ size:'750 مل', supplier:'سكر/مركزات/منكهات' },
+  'PRD-0008':{ size:'330 مل', supplier:'مستخلص شعير/مياه/منكهات' },
+  'PRD-0009':{ size:'250 مل', supplier:'قهوة/مياه/مكونات إضافية', location:'مخزن مبرد/نهائي' },
+  'PRD-0010':{ size:'250 مل', supplier:'شاي/مياه/سكر' },
+  'PRD-0011':{ size:'1 لتر', supplier:'حليب خام معتمد' },
+};
+
+/* ============ RAW MATERIALS — same recipe the HACCP plan shows (raw-materials-data.js, or the plan's saved edit) ============ */
+const RAW = window.SAFORA_RAW || { types:{}, materials:{}, recipes:{} };
+const ADDITIVE_TYPES = new Set(['additive', 'emulsifier', 'flavor', 'color', 'vitamin', 'acid', 'gas']);
+function productMaterials(code){
+  const planRaw = (readStore(PLAN_KEY)[code] || {}).raw;
+  if (Array.isArray(planRaw)) {
+    return { edited:true, list:planRaw.map(r => ({ name:r.name || '', pct:r.pct === '' || r.pct == null ? null : Number(r.pct), main:r.role === 'مكون رئيسي' })) };
   }
-];
+  const recipe = RAW.recipes[String(code).slice(4)] || '';
+  const parts = recipe ? recipe.split('|').map(x => { const [k, p] = x.split(':'); return { k, p:p === undefined ? null : Number(p) }; }) : [];
+  const food = parts.filter(x => !ADDITIVE_TYPES.has((RAW.materials[x.k] || [])[1]) && x.p !== null);
+  const top = Math.max(0, ...food.map(x => x.p));
+  return { edited:false, list:parts.map(x => ({ name:(RAW.materials[x.k] || [x.k])[0], pct:x.p, main:x.p !== null && x.p === top && top >= 20 })) };
+}
+/* "Main material / supplier" of TR-F01: the main ingredient(s), else the two largest food ingredients */
+function mainSupplierOf(materials){
+  const ranked = materials.filter(m => m.pct !== null).sort((a, b) => b.pct - a.pct);
+  const main = materials.filter(m => m.main);
+  const picked = (main.length ? main : ranked.slice(0, 2)).map(m => m.name);
+  return picked.length ? picked.join(' / ') + ' – مورد معتمد' : 'المادة الرئيسية – مورد معتمد';
+}
+
+/* ============ THE TEMPLATE — one trace file (TR-F01 … TR-F11), filled with a product's values ============ */
+function traceTemplate(t){
+  const B = t.batch + '-260904-01';
+  const inv = n => 'INV-' + t.invoiceSeq + n;
+  const size = t.size ? t.name + ' – ' + t.size : t.name;
+  return {
+    tr01:[{ batchCode:B, productSize:size, prodDate:'04/09/2026', mainSupplier:t.supplier, supplierBatch:'SUP-' + t.batch + '-240903-B07',
+      receivedDate:'03/09/2026', receivedQty:'كمية مرتبطة حسب سجل الاستلام', receiptStatus:'مقبول',
+      packagingBatch:'PKG-' + t.batch + '-0826-31', closureBatch:'CLS-' + t.batch + '-0826-14', labelBatch:'LBL-' + t.batch + '-0904-08',
+      supervisor:'مسؤول الإنتاج/التعبئة – مثال', notes:'تم التحقق من مطابقة المواد وبيانات التشغيلة قبل بدء التشغيل' }],
+    tr02:[
+      { batchCode:B, customer:'عميل/موزع A', city:'الرياض', invoiceNo:inv('512'), date:'04/09/2026', qty:'300', contact:'05xxxxxxxx' },
+      { batchCode:B, customer:'عميل/فرع B', city:'الخرج', invoiceNo:inv('518'), date:'04/09/2026', qty:'250', contact:'05xxxxxxxx' },
+      { batchCode:B, customer:'متجر C', city:'الرياض', invoiceNo:inv('521'), date:'05/09/2026', qty:'220', contact:'05xxxxxxxx' },
+      { batchCode:B, customer:'موزع D', city:'القصيم', invoiceNo:inv('527'), date:'05/09/2026', qty:'210', contact:'05xxxxxxxx' },
+    ],
+    tr03:[{ incidentNo:'RC-' + t.batch + '-2026-001', reportedAt:'05/09/2026 – 10:00', source:'مراجعة داخلية/نتيجة فحص/بلاغ مورد',
+      hazardDesc:t.hazard, batchCode:B, isDistributed:'نعم', riskClass:'مرتفع',
+      initialDecision:'إيقاف البيع + عزل التشغيلة + تفعيل الاستدعاء/الاختبار الوهمي', teamLeader:'________________', mgmtApproval:'________________' }],
+    tr04:[
+      { location:t.location, qtyOnHand:'220', holdStatus:'معزولة', holdTag:'نعم', responsible:'أمين المخزن', dateTime:'05/09/2026 – 10:15' },
+      { location:'منطقة المرتجعات/الحجز', qtyOnHand:'0', holdStatus:'قيد المراجعة', holdTag:'نعم', responsible:'الجودة', dateTime:'05/09/2026 – 10:20' },
+    ],
+    tr05:[
+      { time:'10:25', party:'عميل/موزع A', channel:'هاتف + بريد', message:'إيقاف البيع وعزل 300 وحدة', response:'تم التأكيد 10:32', responsible:'المبيعات' },
+      { time:'10:35', party:'عميل/فرع B', channel:'هاتف', message:'إيقاف وعزل 250 وحدة', response:'تم 10:45', responsible:'المبيعات' },
+      { time:'10:40', party:'متجر C', channel:'هاتف + واتساب أعمال', message:'عزل 220 وحدة', response:'218 متاحة؛ 2 بيعت', responsible:'المبيعات' },
+      { time:'10:50', party:'موزع D', channel:'هاتف', message:'إيقاف 210 وحدة قبل البيع', response:'تم 10:58', responsible:'المبيعات' },
+    ],
+    tr06:[
+      { item:'إنتاج التشغيلة', category:'إنتاج التشغيلة', qty:'1200', source:'سجل الإنتاج/التعبئة' },
+      { item:'مخزون المنشأة', category:'مخزون المنشأة', qty:'220', source:'الجرد – ' + t.location },
+      { item:'موزع', category:'موزع', qty:'980', source:'الفواتير/أذونات التسليم' },
+      { item:'مسترجع/موقوف', category:'مسترجع/موقوف', qty:'978', source:'تأكيدات العملاء' },
+      { item:'وصل للمستهلك/غير مسترجع', category:'وصل للمستهلك/غير مسترجع', qty:'2', source:'إفادة متجر C' },
+    ],
+    tr07:[
+      { checkItem:'هل تم التواصل مع 100% من العملاء/الموزعين؟', result:'4/4', verdict:'ناجح' },
+      { checkItem:'هل تم تحديد الكميات لدى كل عميل؟', result:'نعم', verdict:'ناجح' },
+      { checkItem:'هل توجد كميات غير محددة الموقع؟', result:'لا', verdict:'ناجح' },
+      { checkItem:'هل توجد كمية وصلت للمستهلك؟', result:'2 وحدة', verdict:'يحتاج متابعة' },
+      { checkItem:t.cold ? 'هل تم إيقاف البيع والمحافظة على سلسلة التبريد/التجميد؟' : 'هل تم إيقاف البيع والحفاظ على شروط التخزين المعتمدة؟', result:'نعم', verdict:'ناجح' },
+      { checkItem:'هل يمكن إغلاق الاستدعاء؟', result:'بعد تقييم الوحدات المباعة واعتماد CAPA', verdict:'' },
+    ],
+    tr08:[
+      { problem:t.hazard, rootCause:'قصور في خطوة تحقق/فحص قبل الإفراج أو نقص في الضوابط الوقائية',
+        action:'تحديث نقطة التحقق وقائمة الفحص قبل الإفراج عن التشغيلة', responsible:'الجودة', dueDate:'10/09/2026', verification:'مراجعة أول 3 تشغيلات', status:'مفتوح' },
+      { problem:'تأخر بسيط في تأكيد أحد العملاء', rootCause:'بيانات اتصال بديلة غير محدثة',
+        action:'تحديث سجل العملاء وإضافة جهة اتصال بديلة', responsible:'المبيعات', dueDate:'07/09/2026', verification:'اختبار اتصال ربع سنوي', status:'قيد التنفيذ' },
+      { problem:'الحاجة لتعزيز ربط الفواتير بالتشغيلة', rootCause:'إدخال رقم التشغيلة غير إلزامي في نموذج التسليم',
+        action:'إضافة حقل إلزامي لرقم التشغيلة في التسليم', responsible:'الإدارة/IT', dueDate:'30/09/2026', verification:'تدقيق 10 فواتير', status:'مفتوح' },
+    ],
+    tr09:[{ testNo:'MR-' + t.batch + '-2026-01', testDate:'05/09/2026', startTime:'10:00', traceCompleteTime:'11:20', commCompleteTime:'11:05',
+      traceRate:'100', balanceRate:'100', controlRate:'100', overallResult:'ناجح مع فرص تحسين', keyImprovements:'',
+      closureDecision:'تعزيز التحقق المرتبط بالخطر: ' + t.hazard + ' – تحديث بيانات العملاء – ربط رقم التشغيلة بالفواتير' }],
+    tr10:[{ date:'', customerName:'', productName:t.name, size:t.size, batchNo:t.batch + '-________', qtySent:'________ وحدة',
+      reason:t.hazard, responsibleName:'', phone:'' }],
+    tr11:[
+      'كل تشغيلة نهائية لمنتج ' + t.name + ' مرتبطة بالمادة/تشغيلة المورد الرئيسية',
+      'مواد التعبئة والملصقات مرتبطة بالتشغيلة',
+      'كل فاتورة/إذن تسليم يحمل رقم التشغيلة',
+      'بيانات اتصال العملاء والموزعين محدثة',
+      'منطقة العزل والمرتجعات محددة ومناسبة لـ ' + t.location,
+      'فريق الاستدعاء وأرقام الاتصال معروفة',
+      'النماذج TR-F01 إلى TR-F09 متاحة',
+      'اختبار استدعاء وهمي منفذ ومراجع',
+      'CAPA للاختبار السابق مغلقة',
+      'سجلات المرتجعات/التصرف النهائي وشروط التخزين محفوظة',
+    ].map(item => ({ item, yesNo:'', evidence:'' })),
+  };
+}
+
+const DEFAULT_NOTES = 'ملف مبني من قالب التتبع والاستدعاء وبيانات المنتج (رمز التشغيلة، مثال الاستدعاء، نوع التخزين، التركيبة) — القيم التوضيحية (العملاء، الكميات، التواريخ) تُستبدل ببيانات الموقع الفعلية عبر وضع "تعديل بيانات التتبع" قبل الاعتماد.';
+
+let rowSeq = 0;
+const withIds = records => Object.fromEntries(Object.entries(records).map(([k, rows]) => [k, rows.map(r => ({ ...r, _id:'r' + (++rowSeq) }))]));
+
+/* Builds the trace file of one product: the saved edit if there is one, otherwise the template filled from the product's data. */
+function buildTrace(code){
+  const { db, docNo } = REF;
+  const p = db.products.find(x => x.code === code);
+  const sample = SAMPLE_VALUES[code] || {};
+  const mats = productMaterials(code);
+  const saved = readStore(TRACE_KEY)[code];
+  const values = {
+    batch:p.batch || 'PRD', name:p.ar, size:sample.size || '',
+    supplier:sample.supplier || mainSupplierOf(mats.list),
+    hazard:p.recall || 'انحراف في سلامة المنتج يستدعي الإيقاف',
+    location:sample.location || STORE_LOCATION[p.storage] || STORE_LOCATION.UNSPECIFIED,
+    cold:sample.cold ?? COLD_STORAGE.has(p.storage),
+    invoiceSeq:String(parseInt(String(code).replace(/\D/g, ''), 10) || 0).padStart(2, '0'),
+  };
+  return {
+    id:p.code, docNo:docNo.get(p.code), batch:values.batch, name:p.ar, nameEn:p.en || '',
+    category:p.activity || '', recall:p.recall || '',
+    sectorName:(db.sectors.find(s => s.code === p.sector) || {}).ar || p.sector || '—',
+    storageName:(db.storage.find(s => s.code === p.storage) || {}).ar || p.storage || '—',
+    icon:SECTOR_ICONS[p.sector] || 'fa-solid fa-box',
+    cold:values.cold,
+    materials:mats.list, materialsEdited:mats.edited,
+    notes:saved ? (saved.notes ?? '') : DEFAULT_NOTES,
+    records:withIds(saved && saved.records ? saved.records : traceTemplate(values)),
+    edited:!!saved, savedAt:saved ? saved.savedAt : null,
+  };
+}
 
 function traceabilityApp(){
   return {
-    // ---------- Tab schema: field structure only, no product data ----------
+    // ---------- Tab schema: the fixed structure of every trace file ----------
     tabOrder:['tr01','tr02','tr03','tr04','tr05','tr06','tr07','tr08','tr09','tr10','tr11'],
     tabDefs:{
       tr01:{ code:'TR-F01', mode:'cards', icon:'fa-solid fa-truck-ramp-box', label:'التتبع الخلفي (المورد)',
@@ -4214,10 +629,10 @@ function traceabilityApp(){
         fields:[
           {key:'batchCode', label:'كود التشغيلة النهائية', type:'text'},
           {key:'productSize', label:'المنتج / الحجم', type:'text'},
-          {key:'prodDate', label:'تاريخ الإنتاج/التعبئة', type:'date'},
+          {key:'prodDate', label:'تاريخ الإنتاج/التعبئة', type:'date', hint:'DD/MM/YYYY'},
           {key:'mainSupplier', label:'المادة / المورد الرئيسي', type:'text'},
           {key:'supplierBatch', label:'تشغيلة المورد/المادة', type:'text'},
-          {key:'receivedDate', label:'تاريخ الاستلام', type:'date'},
+          {key:'receivedDate', label:'تاريخ الاستلام', type:'date', hint:'DD/MM/YYYY'},
           {key:'receivedQty', label:'الكمية المستلمة المرتبطة', type:'text'},
           {key:'receiptStatus', label:'حالة الاستلام', type:'select', options:['مقبول','مرفوض','قيد الفحص']},
           {key:'packagingBatch', label:'دفعة العبوات', type:'text'},
@@ -4233,7 +648,7 @@ function traceabilityApp(){
           {key:'customer', label:'العميل', type:'text'},
           {key:'city', label:'المدينة', type:'text'},
           {key:'invoiceNo', label:'الفاتورة/الإذن', type:'text'},
-          {key:'date', label:'التاريخ', type:'date'},
+          {key:'date', label:'التاريخ', type:'date', hint:'DD/MM/YYYY'},
           {key:'qty', label:'الكمية', type:'number'},
           {key:'contact', label:'بيانات التواصل', type:'text'},
         ]},
@@ -4241,7 +656,7 @@ function traceabilityApp(){
         desc:'تصنيف الخطر يعتمد على الحالة الفعلية واحتمال وشدة الضرر، وليس على مثال جاهز.',
         fields:[
           {key:'incidentNo', label:'رقم الواقعة', type:'text'},
-          {key:'reportedAt', label:'تاريخ/وقت البلاغ', type:'datetime-local'},
+          {key:'reportedAt', label:'تاريخ/وقت البلاغ', type:'datetime', hint:'DD/MM/YYYY – HH:MM'},
           {key:'source', label:'مصدر البلاغ', type:'text'},
           {key:'hazardDesc', label:'وصف الخطر', type:'textarea', full:true},
           {key:'batchCode', label:'التشغيلة', type:'text'},
@@ -4259,12 +674,12 @@ function traceabilityApp(){
           {key:'holdStatus', label:'حالة العزل', type:'select', options:['معزولة','قيد المراجعة','مفرج عنها']},
           {key:'holdTag', label:'وسم HOLD', type:'select', options:['نعم','لا']},
           {key:'responsible', label:'المسؤول', type:'text'},
-          {key:'dateTime', label:'التاريخ/الوقت', type:'datetime-local'},
+          {key:'dateTime', label:'التاريخ/الوقت', type:'datetime', hint:'DD/MM/YYYY – HH:MM'},
         ]},
       tr05:{ code:'TR-F05', mode:'table', icon:'fa-solid fa-phone-volume', label:'سجل اتصالات الاستدعاء',
         desc:'يوثق جميع الاتصالات مع العملاء والجهات ذات العلاقة ووقت الاستجابة والإجراء المتخذ.',
         fields:[
-          {key:'time', label:'الوقت', type:'datetime-local'},
+          {key:'time', label:'الوقت', type:'time', hint:'HH:MM'},
           {key:'party', label:'الطرف', type:'text'},
           {key:'channel', label:'وسيلة الاتصال', type:'text'},
           {key:'message', label:'الرسالة/الإجراء', type:'textarea'},
@@ -4293,7 +708,7 @@ function traceabilityApp(){
           {key:'rootCause', label:'السبب الجذري', type:'textarea'},
           {key:'action', label:'الإجراء التصحيحي', type:'textarea'},
           {key:'responsible', label:'المسؤول', type:'text'},
-          {key:'dueDate', label:'الموعد', type:'date'},
+          {key:'dueDate', label:'الموعد', type:'date', hint:'DD/MM/YYYY'},
           {key:'verification', label:'التحقق', type:'text'},
           {key:'status', label:'الحالة', type:'select', options:['مفتوح','قيد التنفيذ','مغلق']},
         ]},
@@ -4301,10 +716,10 @@ function traceabilityApp(){
         desc:'يلخص اختبار الاستدعاء الوهمي من حيث الزمن والتتبع والموازنة والسيطرة على الكميات.',
         fields:[
           {key:'testNo', label:'رقم الاختبار', type:'text'},
-          {key:'testDate', label:'تاريخ الاختبار', type:'date'},
-          {key:'startTime', label:'وقت البداية', type:'time'},
-          {key:'traceCompleteTime', label:'وقت اكتمال التتبع', type:'time'},
-          {key:'commCompleteTime', label:'وقت اكتمال التواصل', type:'time'},
+          {key:'testDate', label:'تاريخ الاختبار', type:'date', hint:'DD/MM/YYYY'},
+          {key:'startTime', label:'وقت البداية', type:'time', hint:'HH:MM'},
+          {key:'traceCompleteTime', label:'وقت اكتمال التتبع', type:'time', hint:'HH:MM'},
+          {key:'commCompleteTime', label:'وقت اكتمال التواصل', type:'time', hint:'HH:MM'},
           {key:'traceRate', label:'نسبة التتبع %', type:'number'},
           {key:'balanceRate', label:'نسبة الموازنة %', type:'number'},
           {key:'controlRate', label:'نسبة السيطرة على الكمية الموزعة %', type:'number'},
@@ -4315,7 +730,7 @@ function traceabilityApp(){
       tr10:{ code:'TR-F10', mode:'cards', icon:'fa-solid fa-envelope-open-text', label:'إخطار العميل', hasPreview:true,
         desc:'نموذج اتصال رسمي للعميل عند إيقاف منتج أو سحبه/استدعائه.',
         fields:[
-          {key:'date', label:'التاريخ', type:'date'},
+          {key:'date', label:'التاريخ', type:'date', hint:'DD/MM/YYYY'},
           {key:'customerName', label:'اسم العميل / الجهة', type:'text'},
           {key:'productName', label:'اسم المنتج', type:'text'},
           {key:'size', label:'الحجم', type:'text'},
@@ -4334,97 +749,110 @@ function traceabilityApp(){
         ]},
     },
 
-    // ---------- State (in-memory only; NO predefined products/records) ----------
-    traceProducts: JSON.parse(JSON.stringify(SEED_TRACE_PRODUCTS)),
-    activeProductId: SEED_TRACE_PRODUCTS[0]?.id || null,
-    activeSection: 'tr01',
-    addProductOpen: false,
-    editMode: false,
-    editSnapshot: null,
-    editSnapshotIndex: -1,
-    toastMsg: '',
-    draftProduct: { name:'', category:'', code:'', notes:'' },
+    products:REF.db.products,
+    sectors:REF.db.sectors,
+    storageTypes:REF.db.storage.slice().sort((a, b) => (a.order || 0) - (b.order || 0)),
+    pickQ:'', pickSector:'', pickStorage:'',
+    activeProductId:null,
+    trace:null,
+    savedCodes:Object.keys(readStore(TRACE_KEY)),
+    activeSection:'tr01',
+    editMode:false,
+    editSnapshot:null,
+    toastMsg:'',
     previewOpen:false, previewRow:null,
 
-    get activeProduct(){
-      return this.traceProducts.find(p=>p.id===this.activeProductId) || null;
+    init(){
+      const fromHash = () => decodeURIComponent(location.hash.replace('#', ''));
+      const first = this.products.some(p => p.code === fromHash()) ? fromHash() : this.products[0].code;
+      this.selectProduct(first);
+      window.addEventListener('hashchange', () => { const c = fromHash(); if (!this.editMode && c !== this.activeProductId && this.products.some(p => p.code === c)) this.selectProduct(c); });
+      window.addEventListener('storage', e => { if (e.key === REF_KEY || e.key === PLAN_KEY) this.toast('تم تعديل بيانات المنتجات في صفحة أخرى — أعد تحميل الصفحة لعرضها'); });
     },
 
-    uid(){ return 'id_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); },
-    newRecordShell(){ const rec={}; this.tabOrder.forEach(k=>rec[k]=[]); return rec; },
-
-    createProduct(){
-      if(!this.draftProduct.name.trim()) return;
-      const id = 'p_' + this.uid();
-      this.traceProducts.push({
-        id, name: this.draftProduct.name.trim(), category: this.draftProduct.category.trim(),
-        code: this.draftProduct.code.trim(), notes: this.draftProduct.notes.trim(),
-        createdAt: new Date().toISOString(), records: this.newRecordShell(),
+    get activeProduct(){ return this.trace; },
+    get editedCount(){ return this.savedCodes.filter(c => this.products.some(p => p.code === c)).length; },
+    get pickerList(){
+      const q = this.pickQ.trim().toLowerCase();
+      return this.products.filter(p =>
+        (!this.pickSector || p.sector === this.pickSector) &&
+        (!this.pickStorage || p.storage === this.pickStorage) &&
+        (!q || (p.code + ' ' + p.ar + ' ' + (p.en || '') + ' ' + (p.batch || '') + ' ' + this.docNoOf(p)).toLowerCase().includes(q)));
+    },
+    docNoOf(p){ return REF.docNo.get(p.code) || ''; },
+    sectorIcon(code){ return SECTOR_ICONS[code] || 'fa-solid fa-box'; },
+    selectProduct(code){
+      if (this.editMode) return;
+      this.activeProductId = code;
+      this.trace = buildTrace(code);
+      if (location.hash.replace('#', '') !== code) history.replaceState(null, '', '#' + code);
+      // keep the selected chip visible inside the scrolling picker (without scrolling the page)
+      this.$nextTick(() => {
+        const el = document.querySelector('.prod-chip.active'), box = el && el.parentElement;
+        if (!box) return;
+        const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top;
+        if (top < 0 || top + el.offsetHeight > box.clientHeight) box.scrollTop += top - 8;
       });
-      this.activeProductId = id;
-      this.activeSection = 'tr01';
-      this.addProductOpen = false;
-      this.draftProduct = { name:'', category:'', code:'', notes:'' };
-      this.toast('تمت إضافة المنتج. فعّل "تعديل بيانات التتبع" لبدء إدخال بياناته.');
-    },
-    confirmDeleteProduct(id){
-      const p = this.traceProducts.find(x=>x.id===id);
-      if(!p) return;
-      if(confirm(`حذف المنتج "${p.name}" وكل بيانات التتبع والاستدعاء المرتبطة به؟ لا يمكن التراجع.`)){
-        this.traceProducts = this.traceProducts.filter(x=>x.id!==id);
-        if(this.activeProductId===id) this.activeProductId = this.traceProducts[0]?.id || null;
-        this.toast('تم حذف المنتج وكل بياناته.');
-      }
     },
 
-    // ---- Edit lifecycle: snapshot the *currently selected product only*, so Cancel rolls
-    // back that one product without touching any other product in traceProducts ----
+    // ---- Edit lifecycle: snapshot the selected product's file only; Save writes it to safora.trace.v1 ----
     startEdit(){
-      this.editSnapshotIndex = this.traceProducts.findIndex(p=>p.id===this.activeProductId);
-      this.editSnapshot = JSON.parse(JSON.stringify(this.activeProduct));
+      this.editSnapshot = JSON.parse(JSON.stringify({ notes:this.trace.notes, records:this.trace.records }));
       this.editMode = true;
     },
     cancelEdit(){
-      if(this.editSnapshot && this.editSnapshotIndex > -1){
-        this.traceProducts.splice(this.editSnapshotIndex, 1, this.editSnapshot);
-      }
-      this.editMode = false; this.editSnapshot = null; this.editSnapshotIndex = -1;
+      if (this.editSnapshot) { this.trace.notes = this.editSnapshot.notes; this.trace.records = this.editSnapshot.records; }
+      this.editMode = false; this.editSnapshot = null;
       this.toast('تم التراجع عن التعديلات');
     },
     saveEdit(){
-      const name = this.activeProduct.name;
-      this.editMode = false; this.editSnapshot = null; this.editSnapshotIndex = -1;
-      this.toast('تم حفظ بيانات التتبع الخاصة بـ «' + name + '» بنجاح');
+      const store = readStore(TRACE_KEY);
+      const records = Object.fromEntries(Object.entries(this.trace.records).map(([k, rows]) => [k, rows.map(({ _id, ...r }) => r)]));
+      const savedAt = new Date().toISOString();
+      store[this.trace.id] = { notes:this.trace.notes, records, savedAt };
+      try { localStorage.setItem(TRACE_KEY, JSON.stringify(store)); }
+      catch (e) { this.toast('تعذر الحفظ في المتصفح — مساحة التخزين ممتلئة'); return; }
+      this.trace.edited = true; this.trace.savedAt = savedAt;
+      if (!this.savedCodes.includes(this.trace.id)) this.savedCodes.push(this.trace.id);
+      this.editMode = false; this.editSnapshot = null;
+      this.toast('تم حفظ بيانات التتبع الخاصة بـ «' + this.trace.name + '» بنجاح');
+    },
+    resetToTemplate(){
+      if (!confirm('حذف التعديلات المحفوظة لملف «' + this.trace.name + '» وإعادة بنائه من القالب وبيانات المنتج؟')) return;
+      const store = readStore(TRACE_KEY);
+      delete store[this.trace.id];
+      localStorage.setItem(TRACE_KEY, JSON.stringify(store));
+      this.savedCodes = this.savedCodes.filter(c => c !== this.trace.id);
+      this.trace = buildTrace(this.trace.id);
+      this.toast('تمت استعادة ملف التتبع من القالب');
     },
 
     addRow(key){
-      const blank = {_id:this.uid()};
-      this.tabDefs[key].fields.forEach(f=>blank[f.key]='');
-      this.activeProduct.records[key].push(blank);
+      const blank = { _id:'r' + (++rowSeq) };
+      this.tabDefs[key].fields.forEach(f => blank[f.key] = '');
+      this.trace.records[key].push(blank);
     },
 
     // ---------- Computed metrics ----------
     openCapaCount(){
-      const p=this.activeProduct; if(!p) return 0;
-      return p.records.tr08.filter(r=>r.status && r.status!=='مغلق').length;
+      return this.trace.records.tr08.filter(r => r.status && r.status !== 'مغلق').length;
     },
     readinessPct(){
-      const p=this.activeProduct; if(!p) return 0;
-      const rows = p.records.tr11; if(!rows.length) return 0;
-      return Math.round((rows.filter(r=>r.yesNo==='نعم').length/rows.length)*100);
+      const rows = this.trace.records.tr11; if (!rows.length) return 0;
+      return Math.round((rows.filter(r => r.yesNo === 'نعم').length / rows.length) * 100);
     },
     balance(){
-      const rows = this.activeProduct ? this.activeProduct.records.tr06 : [];
-      const sum = (cat)=>rows.filter(r=>r.category===cat).reduce((a,r)=>a+(parseFloat(r.qty)||0),0);
-      const production=sum('إنتاج التشغيلة'), facility=sum('مخزون المنشأة'), distributed=sum('موزع');
-      const returned=sum('مسترجع/موقوف'), reached=sum('وصل للمستهلك/غير مسترجع');
-      return { diff1: production-(facility+distributed), diff2: distributed-(returned+reached) };
+      const rows = this.trace.records.tr06;
+      const sum = cat => rows.filter(r => r.category === cat).reduce((a, r) => a + (parseFloat(r.qty) || 0), 0);
+      const production = sum('إنتاج التشغيلة'), facility = sum('مخزون المنشأة'), distributed = sum('موزع');
+      const returned = sum('مسترجع/موقوف'), reached = sum('وصل للمستهلك/غير مسترجع');
+      return { diff1:production - (facility + distributed), diff2:distributed - (returned + reached) };
     },
 
     openPreview(row){ this.previewRow = row; this.previewOpen = true; },
 
-    toast(msg){ this.toastMsg = msg; setTimeout(()=>{ this.toastMsg=''; }, 2800); },
-  }
+    toast(msg){ this.toastMsg = msg; setTimeout(() => { this.toastMsg = ''; }, 2800); },
+  };
 }
 </script>
 </body>

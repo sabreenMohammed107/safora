@@ -1,0 +1,22 @@
+[
+    {
+        "code": "DRY",
+        "name_ar": "جاف"
+    },
+    {
+        "code": "CHILLED",
+        "name_ar": "مبرد"
+    },
+    {
+        "code": "FROZEN",
+        "name_ar": "مجمد"
+    },
+    {
+        "code": "AMBIENT_CONTROLLED",
+        "name_ar": "مكيف/حرارة محكومة"
+    },
+    {
+        "code": "UNSPECIFIED",
+        "name_ar": "غير محدد — يحدده المصنع"
+    }
+]

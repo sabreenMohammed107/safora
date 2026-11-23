@@ -16,6 +16,9 @@ use App\Services\PortalSession;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -27,6 +30,10 @@ use Illuminate\View\View;
 class ModuleRecordController extends Controller
 {
     use RequiresBranch;
+
+    public const string FLOW_SECTION = 'flow';
+
+    public const int MAX_FLOW_STEPS = 200;
 
     public function __construct(
         private readonly PortalSession $portal,
@@ -86,6 +93,80 @@ class ModuleRecordController extends Controller
         $moduleRecord->delete();
 
         return $this->back($module, $moduleItem, $section, 'prp.record.flash.deleted');
+    }
+
+    /**
+     * Saves the plan's flow diagram in one go from the infographic editor: posted steps are kept in
+     * their order (renumbered 1…n), steps without an id are created and the section's steps that are
+     * no longer posted are deleted. Adding and removing steps need records.create / records.delete.
+     */
+    public function sync(Request $request, HaccpModule $module, Model $moduleItem, string $section): RedirectResponse
+    {
+        abort_unless($module === HaccpModule::Plan && $section === self::FLOW_SECTION, 404);
+        $branch = $this->open($module, $moduleItem, $section);
+
+        $steps = json_decode((string) $request->input('steps'), true);
+
+        if (! is_array($steps) || ! array_is_list($steps) || count($steps) > self::MAX_FLOW_STEPS) {
+            throw ValidationException::withMessages(['steps' => __('modules.flow_diagram.invalid')]);
+        }
+
+        $existing = HaccpRecord::query()
+            ->where('branch_id', $branch->id)->where('module', $module)->where('ref_id', $moduleItem->getKey())->where('section', $section)
+            ->get()->keyBy('id');
+        $fields = $this->forms->fields($module, $moduleItem, $section);
+        $rows = [];
+
+        foreach ($steps as $index => $step) {
+            $id = is_array($step) && is_numeric($step['id'] ?? null) ? (int) $step['id'] : null;
+            abort_if($id !== null && ! $existing->has($id), 404);
+
+            try {
+                $validated = $this->validator->validate($fields, [...(is_array($step['data'] ?? null) ? $step['data'] : []), 'no' => $index + 1]);
+            } catch (ValidationException $exception) {
+                throw ValidationException::withMessages(['steps' => __('modules.flow_diagram.step_error', ['no' => $index + 1, 'message' => $exception->validator->errors()->first()])]);
+            }
+
+            $rows[] = ['id' => $id, 'values' => $validated];
+        }
+
+        $kept = array_filter(array_column($rows, 'id'));
+        $removed = $existing->except($kept);
+        abort_if(count($kept) !== count(array_unique($kept)), 422);
+        abort_if(count($rows) > count($kept) && Gate::denies('records.create'), 403);
+        abort_if($removed->isNotEmpty() && Gate::denies('records.delete'), 403);
+
+        $userId = $this->portal->user()->id;
+
+        DB::transaction(function () use ($rows, $existing, $removed, $branch, $module, $moduleItem, $section, $userId): void {
+            $removed->each->delete();
+
+            foreach ($rows as $row) {
+                if ($row['id'] !== null) {
+                    $record = $existing->get($row['id']);
+                    $record->fill($row['values']);
+
+                    if ($record->isDirty()) {
+                        $record->fill(['updated_by' => $userId])->save();
+                    }
+
+                    continue;
+                }
+
+                HaccpRecord::create([
+                    ...$row['values'],
+                    'client_id' => $branch->client_id,
+                    'branch_id' => $branch->id,
+                    'module' => $module,
+                    'ref_id' => $moduleItem->getKey(),
+                    'section' => $section,
+                    'created_by' => $userId,
+                    'updated_by' => $userId,
+                ]);
+            }
+        });
+
+        return $this->back($module, $moduleItem, $section, 'modules.flow_diagram.saved');
     }
 
     /**

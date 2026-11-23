@@ -97,7 +97,7 @@ class HaccpLibrarySeeder extends Seeder
             HaccpCriticalLimit::create([
                 'code' => $limit['id'],
                 // Some sectors carry an Arabic suffix ("Dairy ألبان"); the key is the English part.
-                'sector' => trim((string) preg_replace('/\s*\p{Arabic}.*$/u', '', $limit['sector'])),
+                'sector' => SectorSeeder::key(trim((string) preg_replace('/\s*\p{Arabic}.*$/u', '', $limit['sector']))),
                 'product' => $this->attr($limit['productAr'], $limit['productEn'] ?? ''),
                 'step' => $this->attr($limit['stepAr'], $limit['stepEn'] ?? ''),
                 'control_class' => $this->limitClass($limit['controlClass']),
@@ -244,11 +244,11 @@ class HaccpLibrarySeeder extends Seeder
     {
         foreach (self::PLAN_SECTORS as $key => $sectors) {
             HaccpPlanTemplate::withTrashed()->where('key', $key)->whereNull('sectors')->get()
-                ->each(fn (HaccpPlanTemplate $plan) => $plan->update(['sectors' => $sectors]));
+                ->each(fn (HaccpPlanTemplate $plan) => $plan->update(['sectors' => array_values(array_unique(array_map(SectorSeeder::key(...), $sectors)))]));
         }
 
         foreach (self::TRACE_SECTORS as $code => $sector) {
-            HaccpTraceTemplate::withTrashed()->where('code', $code)->whereNull('sector')->update(['sector' => $sector]);
+            HaccpTraceTemplate::withTrashed()->where('code', $code)->whereNull('sector')->update(['sector' => SectorSeeder::key($sector)]);
         }
     }
 
