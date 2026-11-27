@@ -42,7 +42,7 @@ tailwind.config = {
   .toast-item{ animation:toastIn .25s ease-out; }
 </style>
 </head>
-<!-- 13_Sectors.html — مولدة من قالب واحد مشترك مع صفحات البيانات المرجعية الأخرى (12–15)؛ البيانات في reference-data.js من docs/seed/SAFORA_Seed_v7.xlsx -->
+<!-- 13_Sectors.html — مولدة من قالب واحد مشترك مع صفحات البيانات المرجعية الأخرى (12–16)؛ البيانات في reference-data.js من docs/seed/SAFORA_Seed_v7.xlsx -->
 <body class="bg-canvas text-ink font-cairo antialiased" x-data="referenceData()" x-init="init()">
 
 <div class="min-h-screen flex">
@@ -78,7 +78,6 @@ tailwind.config = {
           <a href="5_HACCPPlans.html" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition"><i class="fa-regular fa-file-lines w-4 text-xs"></i> قوالب خطط الهاسب <span class="text-white/30 text-[10px] mono">HACCP Plan</span></a>
           <a href="6_TraceabilityRecall.html" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition"><i class="fa-solid fa-route w-4 text-xs"></i> التتبع والاستدعاء <span class="text-white/30 text-[10px] mono">Traceability</span></a>
           <a href="9_CriticalLimits.html" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition"><i class="fa-solid fa-temperature-half w-4 text-xs"></i> الحدود الحرجة والحرارة <span class="text-white/30 text-[10px] mono">Critical Limits</span></a>
-          <a href="10_CCPLibrary.html" class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/60 hover:bg-white/[0.06] hover:text-white text-[13px] transition"><i class="fa-solid fa-crosshairs w-4 text-xs"></i> نقاط التحكم CCP / OPRP <span class="text-white/30 text-[10px] mono">Control Points</span></a>
           <a href="15_GeneralHazards.html" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] transition" :class="PAGE === 'hazards' ? 'bg-white/[0.08] text-white' : 'text-white/60 hover:bg-white/[0.06] hover:text-white'"><i class="fa-solid fa-triangle-exclamation w-4 text-xs"></i> مكتبة المخاطر العامة <span class="text-white/30 text-[10px] mono">General Hazards</span></a>
         </div>
       </div>
@@ -87,7 +86,7 @@ tailwind.config = {
       <div class="pt-3 mt-2 border-t border-ink-border">
         <p class="px-3 pb-1 text-[10.5px] font-bold text-white/40">البيانات المرجعية</p>
         <div class="space-y-0.5">
-          <template x-for="key in ['sectors', 'storage']" :key="key">
+          <template x-for="key in ['sectors', 'storage', 'risk']" :key="key">
             <a :href="PAGES[key].file" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] transition"
                :class="PAGE === key ? 'bg-white/[0.08] text-white' : 'text-white/60 hover:bg-white/[0.06] hover:text-white'">
               <i class="fa-solid w-5 text-brand" :class="PAGES[key].icon"></i> <span x-text="PAGES[key].ar"></span>
@@ -228,6 +227,72 @@ tailwind.config = {
             </template>
           </tbody>
         </table>
+      </section>
+
+      <!-- ═════════ RISK CLASSIFICATION (S×L) — نطاقات الناتج والتصنيف التلقائي ═════════ -->
+      <section x-show="PAGE === 'risk'" x-cloak class="grid xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-5 items-start">
+        <div class="bg-white rounded-2xl border border-black/[0.06] shadow-card">
+          <div class="p-5 border-b border-black/5">
+            <h2 class="font-extrabold"><i class="fa-solid fa-sliders text-brand-deep"></i> نطاقات الناتج</h2>
+            <p class="text-[12.5px] text-ink/60 mt-1">كل نطاق يغطي نواتج S×L من — إلى (1 إلى 25). لا يجوز تداخل النطاقات، والناتج الذي لا يغطيه نطاق يبقى تصنيفه يدوياً.</p>
+          </div>
+          <p x-show="riskError" class="mx-5 mt-4 rounded-lg bg-rose-soft text-rose-deep text-[12.5px] font-bold px-3 py-2" x-text="riskError"></p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-[13px] min-w-[420px]">
+              <thead><tr class="text-[11px] font-extrabold text-ink/60 bg-canvas/60">
+                <th class="px-4 py-2 text-start">من</th><th class="px-4 py-2 text-start">إلى</th><th class="px-4 py-2 text-start">التصنيف</th><th class="px-4 py-2"></th>
+              </tr></thead>
+              <tbody>
+                <template x-for="(band, index) in riskDraft" :key="band.key">
+                  <tr class="border-t border-black/5">
+                    <td class="px-4 py-2"><input type="number" min="1" max="25" x-model.number="band.min" class="fld mono w-24" dir="ltr" :aria-label="'من ' + (index + 1)"></td>
+                    <td class="px-4 py-2"><input type="number" min="1" max="25" x-model.number="band.max" class="fld mono w-24" dir="ltr" :aria-label="'إلى ' + (index + 1)"></td>
+                    <td class="px-4 py-2">
+                      <select x-model="band.cls" class="fld w-36 font-bold" :class="riskTone(band.cls)" :aria-label="'التصنيف ' + (index + 1)">
+                        <template x-for="c in ['CCP', 'OPRP', 'PRP', 'NONE']" :key="c"><option :value="c" class="bg-white text-ink" :selected="band.cls === c" x-text="RISK_LABEL[c]"></option></template>
+                      </select>
+                    </td>
+                    <td class="px-4 py-2 text-end"><button type="button" @click="riskDraft.splice(index, 1)" class="w-8 h-8 rounded-lg hover:bg-rose-soft text-rose-deep" aria-label="حذف"><i class="fa-regular fa-trash-can"></i></button></td>
+                  </tr>
+                </template>
+                <tr x-show="!riskDraft.length" class="border-t border-black/5"><td colspan="4" class="px-4 py-8 text-center text-ink/55">لا توجد نطاقات: كل التصنيفات تحدد يدوياً.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="p-5 border-t border-black/5 space-y-4">
+            <button type="button" @click="addBand()" class="px-3 py-2 rounded-xl border border-black/10 hover:bg-canvas font-bold text-[13px]"><i class="fa-solid fa-plus"></i> إضافة نطاق</button>
+            <p class="text-[12.5px]">
+              <span x-show="uncoveredScores().length" class="text-amber-deep"><i class="fa-solid fa-circle-exclamation"></i> نواتج ممكنة غير مغطاة (تصنف يدوياً): <span class="mono font-bold" dir="ltr" x-text="uncoveredScores().join(', ')"></span></span>
+              <span x-show="!uncoveredScores().length" class="text-emerald-deep"><i class="fa-solid fa-circle-check"></i> كل النواتج الممكنة (1–25) مغطاة.</span>
+            </p>
+            <p class="rounded-lg bg-canvas/70 text-ink/60 text-[12px] px-3 py-2"><i class="fa-solid fa-circle-info"></i> يطبق التصنيف تلقائياً في شاشة المنتجات عند تعديل الشدة أو الاحتمال لأي خطر.</p>
+            <div class="flex items-center gap-2 justify-end">
+              <button type="button" @click="resetRiskDraft()" class="px-4 py-2.5 rounded-xl text-ink/60 hover:bg-canvas font-bold text-sm">تراجع</button>
+              <button type="button" @click="saveRisk()" class="px-4 py-2.5 rounded-xl bg-brand text-ink hover:bg-brand-deep hover:text-white font-bold text-sm"><i class="fa-solid fa-floppy-disk"></i> حفظ</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-black/[0.06] shadow-card p-5">
+          <h2 class="font-extrabold"><i class="fa-solid fa-table-cells text-brand-deep"></i> مصفوفة الخطر</h2>
+          <p class="text-[12.5px] text-ink/60 mt-1">معاينة التصنيف الذي تأخذه كل تركيبة S × L حسب النطاقات.</p>
+          <div class="mt-4 grid grid-cols-[auto_repeat(5,minmax(0,1fr))] gap-1 text-center" dir="ltr">
+            <span class="text-[10.5px] font-extrabold text-ink/50 self-end pb-1">S \ L</span>
+            <template x-for="l in [1, 2, 3, 4, 5]" :key="'h' + l"><span class="text-[11px] font-extrabold text-ink/60 pb-1" x-text="l"></span></template>
+            <template x-for="cell in [5, 4, 3, 2, 1].flatMap(s => [{ head:true, s }, ...[1, 2, 3, 4, 5].map(l => ({ s, l }))])" :key="cell.head ? 'r' + cell.s : cell.s + '-' + cell.l">
+              <div :class="cell.head ? 'text-[11px] font-extrabold text-ink/60 pe-2 self-center' : 'rounded-lg py-2 leading-tight ' + (draftClassFor(cell.s * cell.l) ? riskTone(draftClassFor(cell.s * cell.l)) : 'bg-white border border-dashed border-black/15 text-ink/40')">
+                <template x-if="cell.head"><span x-text="cell.s"></span></template>
+                <template x-if="!cell.head">
+                  <span><span class="block mono font-extrabold text-[13px]" x-text="cell.s * cell.l"></span><span class="block text-[9.5px] font-bold" x-text="draftClassFor(cell.s * cell.l) ? RISK_LABEL[draftClassFor(cell.s * cell.l)] : '?'"></span></span>
+                </template>
+              </div>
+            </template>
+          </div>
+          <div class="mt-4 flex flex-wrap gap-1.5 text-[11.5px]">
+            <template x-for="c in ['CCP', 'OPRP', 'PRP', 'NONE']" :key="'lg' + c"><span class="px-2 py-0.5 rounded-full font-bold" :class="riskTone(c)" x-text="RISK_LABEL[c]"></span></template>
+            <span class="px-2 py-0.5 rounded-full font-bold bg-white border border-dashed border-black/15 text-ink/50">? يحدد يدوياً</span>
+          </div>
+        </div>
       </section>
 
       <!-- ═════════ PRODUCTS (HACCP plans): list ═════════ -->
@@ -693,8 +758,10 @@ tailwind.config = {
               <label class="block"><span class="lbl">الشدة S</span><input type="number" min="1" max="5" x-model.number="draft.s" class="fld mono" dir="ltr"></label>
               <label class="block"><span class="lbl">الاحتمال L</span><input type="number" min="1" max="5" x-model.number="draft.l" class="fld mono" dir="ltr"></label>
               <div class="block"><span class="lbl">S×L</span><p class="fld mono font-extrabold bg-canvas/60 text-center" dir="ltr" x-text="draft.s && draft.l ? draft.s * draft.l : '—'"></p></div>
-              <label class="block"><span class="lbl">التصنيف</span><select x-model="draft.cls" class="fld"><option value="">—</option><option>CCP</option><option>OPRP</option><option>PRP</option></select></label>
+              <div class="block"><span class="lbl">التصنيف</span><p x-show="autoClass(draft.s, draft.l) !== null" class="fld bg-canvas/60 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold" :class="riskTone(autoClass(draft.s, draft.l))" x-text="RISK_LABEL[autoClass(draft.s, draft.l)]"></span></p><select x-show="autoClass(draft.s, draft.l) === null" x-model="draft.cls" class="fld"><option value="">—</option><option>CCP</option><option>OPRP</option><option>PRP</option></select></div>
             </div>
+            <p x-show="autoClass(draft.s, draft.l) !== null" class="text-[11.5px] text-ink/55"><i class="fa-solid fa-wand-magic-sparkles text-brand-deep"></i> يحدد تلقائياً من S×L — <a :href="PAGES.risk.file" class="text-brand-deep hover:underline font-bold">قواعد التصنيف</a></p>
+            <p x-show="autoClass(draft.s, draft.l) === null && draft.s && draft.l" class="text-[11.5px] text-amber-deep"><i class="fa-solid fa-circle-exclamation"></i> لا يوجد نطاق يغطي هذا الناتج: اختر التصنيف يدوياً.</p>
             <label class="block"><span class="lbl">إجراء التحكم</span><textarea x-model="draft.measure" rows="2" class="fld"></textarea></label>
             <label class="block"><span class="lbl">المبرر</span><textarea x-model="draft.just" rows="2" class="fld"></textarea></label>
             <label class="inline-flex items-center gap-2 text-[13px] font-bold"><input type="checkbox" x-model="draft.cand" class="w-4 h-4 accent-[#FD8118]"> مرشح CCP</label>
@@ -711,8 +778,10 @@ tailwind.config = {
                 <label class="block"><span class="lbl">الشدة S</span><input type="number" min="1" max="5" x-model.number="draft.s" class="fld mono" dir="ltr"></label>
                 <label class="block"><span class="lbl">الاحتمال L</span><input type="number" min="1" max="5" x-model.number="draft.l" class="fld mono" dir="ltr"></label>
                 <div class="block"><span class="lbl">S×L</span><p class="fld mono font-extrabold bg-canvas/60 text-center" dir="ltr" x-text="draft.s && draft.l ? draft.s * draft.l : '—'"></p></div>
-                <label class="block"><span class="lbl">التصنيف</span><select x-model="draft.cls" class="fld"><option value="">—</option><option>CCP</option><option>OPRP</option><option>PRP</option></select></label>
+                <div class="block"><span class="lbl">التصنيف</span><p x-show="autoClass(draft.s, draft.l) !== null" class="fld bg-canvas/60 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold" :class="riskTone(autoClass(draft.s, draft.l))" x-text="RISK_LABEL[autoClass(draft.s, draft.l)]"></span></p><select x-show="autoClass(draft.s, draft.l) === null" x-model="draft.cls" class="fld"><option value="">—</option><option>CCP</option><option>OPRP</option><option>PRP</option></select></div>
               </div>
+              <p x-show="autoClass(draft.s, draft.l) !== null" class="text-[11.5px] text-ink/55"><i class="fa-solid fa-wand-magic-sparkles text-brand-deep"></i> يحدد تلقائياً من S×L — <a :href="PAGES.risk.file" class="text-brand-deep hover:underline font-bold">قواعد التصنيف</a></p>
+              <p x-show="autoClass(draft.s, draft.l) === null && draft.s && draft.l" class="text-[11.5px] text-amber-deep"><i class="fa-solid fa-circle-exclamation"></i> لا يوجد نطاق يغطي هذا الناتج: اختر التصنيف يدوياً.</p>
               <label class="block"><span class="lbl">إجراء التحكم</span><textarea x-model="draft.measure" rows="2" class="fld"></textarea></label>
             </fieldset>
             <fieldset class="space-y-3 rounded-xl bg-canvas/60 p-3">
@@ -839,6 +908,7 @@ function referenceData(){
       products:  { file:"12_Products.html", ar:"المنتجات", eyebrow:"PRODUCTS · HACCP PLANS", icon:"fa-boxes-stacked", newLabel:"منتج جديد", intro:"كل منتج هو خطة هاسب: بياناته، ومخطط التدفق من مراحل قالب العملية، وتحليل المخاطر لكل مرحلة. افتح المنتج لعرض خطته." },
       sectors:   { file:"13_Sectors.html", ar:"القطاعات", eyebrow:"REFERENCE DATA · SECTORS", icon:"fa-sitemap", newLabel:"قطاع جديد", intro:"القطاعات الغذائية التي تصنف بها المنتجات وتمنح للعملاء عبر تصنيفاتهم. لا يمكن حذف قطاع ما زالت له منتجات." },
       storage:   { file:"14_StorageTypes.html", ar:"أنواع التخزين", eyebrow:"REFERENCE DATA · STORAGE TYPES", icon:"fa-warehouse", newLabel:"نوع تخزين جديد", intro:"طريقة حفظ المنتج النهائي (جاف، مبرد، مجمد…). الرمز ثابت بعد الإنشاء." },
+      risk:      { file:"16_RiskClasses.html", ar:"تصنيف الخطر (S×L)", eyebrow:"REFERENCE DATA · RISK CLASSIFICATION", icon:"fa-table-cells", newLabel:"إضافة نطاق", intro:"ناتج الشدة × الاحتمال يحدد تصنيف كل خطر في خطط المنتجات: كل ناتج داخل نطاق يأخذ تصنيف النطاق تلقائياً (CCP / OPRP / PRP / لا يوجد)." },
       hazards:   { file:"15_GeneralHazards.html", ar:"مكتبة المخاطر العامة", eyebrow:"REFERENCE DATA · GENERAL HAZARDS", icon:"fa-triangle-exclamation", newLabel:"خطر عام جديد", intro:"المخاطر العامة (LH) التي توصف بها مراحل المنتجات، وكل خطر مربوط بالمخاطر المحددة في السجل السعودي (HZ)." },
     },
     GROUPS: { B:"بيولوجي", C:"كيميائي", P:"فيزيائي", A:"مسبب حساسية", X:"مختلط" },
@@ -856,6 +926,10 @@ function referenceData(){
       none: { border:"border-transparent", num:"bg-gradient-to-br from-brand to-brand-red", pill:"bg-canvas text-ink/60" },
     },
     SAUDI,
+    RISK_DEFAULTS: [{ min:1, max:2, cls:"NONE" }, { min:3, max:7, cls:"PRP" }, { min:8, max:14, cls:"OPRP" }, { min:15, max:25, cls:"CCP" }],
+    RISK_LABEL: { CCP:"CCP", OPRP:"OPRP", PRP:"PRP", NONE:"لا يوجد" },
+    RISK_SCORES: [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 16, 20, 25],
+    risk: [], riskDraft: [], riskKey: 0, riskError: "",
     db: null, dirty: new Set(), flashReload:false, prodCode:null, openStage:null, sidebarOpen:false,
     q:"", f:{ sector:"", storage:"", group:"" }, page:1,
     modal:null, draft:null, error:"", hzFilter:"", toasts:[], openHazard:null,
@@ -875,6 +949,8 @@ function referenceData(){
           this.dirty.add(code);
         });
       }
+      this.risk = Array.isArray(saved?.risk) ? saved.risk : this.RISK_DEFAULTS.map(b => ({ ...b }));
+      this.resetRiskDraft();
       const params = new URLSearchParams(location.search);
       ["sector", "storage"].forEach(k => { if (params.get(k)) this.f[k] = params.get(k); });
       this.readHash();
@@ -895,7 +971,7 @@ function referenceData(){
         slices[code] = { stages, stageHazards:this.db.stageHazards.filter(h => codes.has(h.stage)), limits:this.db.limits.filter(l => codes.has(l.stage)) };
       });
       const { sectors, storage, products, hazards } = this.db;
-      try { localStorage.setItem(REF_KEY, JSON.stringify({ sectors, storage, products, hazards, slices })); }
+      try { localStorage.setItem(REF_KEY, JSON.stringify({ sectors, storage, products, hazards, slices, risk:this.risk })); }
       catch (e) { this.notify("تعذر الحفظ في المتصفح (المساحة ممتلئة).", "error"); }
     },
     resetData(){
@@ -905,7 +981,25 @@ function referenceData(){
     notify(text, type = "ok"){ const id = Date.now() + Math.random(); this.toasts.push({ id, text, type }); setTimeout(() => this.toasts = this.toasts.filter(t => t.id !== id), 3200); },
 
     pageInfo(){ return this.PAGES[PAGE]; },
-    countFor(key){ return { sectors:this.db.sectors, storage:this.db.storage, products:this.db.products, hazards:this.db.hazards }[key].length; },
+
+    /* ── تصنيف الخطر (S×L): النطاقات ── */
+    bandFor(bands, score){ return bands.find(b => Number(b.min) <= score && score <= Number(b.max)) || null; },
+    /** Class from S × L with the saved bands: "CCP" / "OPRP" / "PRP" / "NONE", or null (not rated / no band → by hand). */
+    autoClass(s, l){ const score = Number(s) * Number(l); return s && l ? (this.bandFor(this.risk, score)?.cls ?? null) : null; },
+    /** The class to store: the band's (NONE → none), else the one chosen by hand. */
+    resolveClass(s, l, manual){ const auto = this.autoClass(s, l); return auto === null ? (manual || null) : (auto === "NONE" ? null : auto); },
+    riskTone(cls){ return cls === "NONE" ? "bg-canvas text-ink/60" : (this.TONE[cls] || this.TONE.none).pill; },
+    resetRiskDraft(){ this.riskDraft = this.risk.map(b => ({ ...b, key:this.riskKey++ })); this.riskError = ""; },
+    addBand(){ const last = this.riskDraft.at(-1); this.riskDraft.push({ min:last ? Math.min(Number(last.max) + 1, 25) : 1, max:25, cls:"PRP", key:this.riskKey++ }); },
+    draftClassFor(score){ return this.bandFor(this.riskDraft, score)?.cls ?? null; },
+    uncoveredScores(){ return this.RISK_SCORES.filter(score => this.draftClassFor(score) === null); },
+    saveRisk(){
+      const bands = this.riskDraft.map(b => ({ min:Number(b.min), max:Number(b.max), cls:b.cls })).sort((a, b) => a.min - b.min);
+      for (const b of bands) if (!(b.min >= 1 && b.max <= 25 && b.min <= b.max)) { this.riskError = "كل نطاق من 1 إلى 25، و«من» لا تزيد عن «إلى»."; return; }
+      for (let i = 1; i < bands.length; i++) if (bands[i].min <= bands[i - 1].max) { this.riskError = "النطاقان " + bands[i - 1].min + "–" + bands[i - 1].max + " و " + bands[i].min + "–" + bands[i].max + " متداخلان."; return; }
+      this.risk = bands; this.persist(); this.resetRiskDraft(); this.notify("تم حفظ نطاقات التصنيف.");
+    },
+    countFor(key){ return { sectors:this.db.sectors, storage:this.db.storage, products:this.db.products, hazards:this.db.hazards, risk:this.riskDraft }[key].length; },
     filtered(list){ const q = this.q.trim().toLowerCase(); return q ? list.filter(x => (x.code + " " + x.ar + " " + (x.en || "")).toLowerCase().includes(q)) : list; },
     nameOf(table, code){ return (this.db[table].find(x => x.code === code) || {}).ar || code || "—"; },
     saudiName(code){ return (SAUDI.find(s => s.code === code) || {}).ar || ""; },
@@ -972,6 +1066,7 @@ function referenceData(){
       return (this.draft.isNew ? "إضافة " : "تعديل ") + t;
     },
     openNew(){
+      if (PAGE === "risk") { this.addBand(); return; }
       const type = { sectors:"sector", storage:"storage", products:"product", hazards:"hazard" }[PAGE];
       const blank = { sector:{}, storage:{ code:"", order:this.db.storage.length + 1 }, product:{ sector:"", storage:"", batch:"", activity:"", recall:"" }, hazard:{ group:"B", hz:[] } }[type];
       this.open(type, { ar:"", en:"", active:true, ...blank, isNew:true });
@@ -1023,7 +1118,7 @@ function referenceData(){
         if (!d.hazard) { this.error = "اختر الخطر."; return; }
         if (this.db.stageHazards.some(h => h.stage === d.stage && h.hazard === d.hazard && h !== d.ref)) { this.error = "هذا الخطر مسجل في المرحلة بالفعل."; return; }
         for (const k of ["s", "l"]) if (d[k] !== null && d[k] !== "" && !(d[k] >= 1 && d[k] <= 5)) { this.error = "الشدة والاحتمال من 1 إلى 5."; return; }
-        const values = { hazard:d.hazard, s:d.s || null, l:d.l || null, cls:d.cls || null, measure:d.measure, just:d.just, cand:d.cand };
+        const values = { hazard:d.hazard, s:d.s || null, l:d.l || null, cls:this.resolveClass(d.s, d.l, d.cls), measure:d.measure, just:d.just, cand:d.cand };
         if (d.isNew) this.db.stageHazards.push({ id:"SH-" + Date.now(), stage:d.stage, ...values });
         else Object.assign(d.ref, values);
       }
@@ -1033,13 +1128,13 @@ function referenceData(){
         if (["range", ">=", "<="].includes(d.op) && num(d.v1) === null) { this.error = "اكتب قيمة الحد."; return; }
         if (d.op === "range" && (num(d.v2) === null || num(d.v2) < num(d.v1))) { this.error = "القيمة الثانية مطلوبة ولا تقل عن الأولى."; return; }
         if (d.top && num(d.tv) === null) { this.error = "اكتب الزمن."; return; }
-        Object.assign(d.ref, { s:num(d.s), l:num(d.l), cls:d.cls || null, measure:d.measure });
+        Object.assign(d.ref, { s:num(d.s), l:num(d.l), cls:this.resolveClass(num(d.s), num(d.l), d.cls), measure:d.measure });
         const limitValues = { op:d.op, v1:d.op && d.op !== "Validated" ? num(d.v1) : null, v2:d.op === "range" ? num(d.v2) : null, unit:d.unit, top:d.top, tv:d.top ? num(d.tv) : null, tu:d.tu, text:d.text, mon:d.mon };
         const hasLimit = Object.values(limitValues).some(v => v !== null && v !== "");
         if (d.limitRef) Object.assign(d.limitRef, limitValues);
         else if (hasLimit) {
           const card = String(parseInt(this.prodCode.slice(4), 10)).padStart(3, "0") + "-LC-" + String(Math.max(0, ...this.db.limits.map(l => parseInt(l.card.split("-LC-")[1], 10) || 0)) + 1).padStart(4, "0");
-          this.db.limits.push({ code:card + "-1", card, opt:1, stage:d.ref.stage, hazard:d.ref.hazard, cls:d.cls || null, label:"", resp:"", corr:"", ver:"", def:true, ...limitValues });
+          this.db.limits.push({ code:card + "-1", card, opt:1, stage:d.ref.stage, hazard:d.ref.hazard, cls:d.ref.cls, label:"", resp:"", corr:"", ver:"", def:true, ...limitValues });
         }
         this.persist(); this.modal = null; this.notify("تم الحفظ في خطة " + this.prodCode + "."); return;
       }

@@ -77,6 +77,16 @@ class PortalAccessTest extends TestCase
         $this->get(route('portal.blocked'))->assertOk()->assertSee(PortalBlock::Pending->title());
     }
 
+    public function test_portal_sign_in_ignores_an_intended_admin_url(): void
+    {
+        [, , $owner] = $this->activeClient();
+
+        $this->get(route('admin.dashboard'))->assertRedirect(route('admin.login'));
+
+        $this->post(route('portal.login.store'), ['email' => $owner->email, 'password' => 'password'])
+            ->assertRedirect(route('portal.home'));
+    }
+
     public function test_active_owner_signs_in_and_sees_home(): void
     {
         [$client, , $owner] = $this->activeClient();

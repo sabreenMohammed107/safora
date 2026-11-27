@@ -102,6 +102,7 @@ tailwind.config = {
   .sheet .fld{ background:#FAFBFD; border-color:#E1E7EE; }
   .sheet .fld:focus{ background:#fff; border-color:#0E86B4; box-shadow:0 0 0 3px rgba(14,134,180,.12); }
   .lbl{ font-size:12px; font-weight:700; color:rgba(7,26,42,.6); }
+  .dots{ background: radial-gradient(rgb(7 26 42 / 0.09) 1px, transparent 1px) 0 0 / 18px 18px, #f8f9fb; }
 </style>
 </head>
 <body class="bg-canvas text-ink font-cairo antialiased" x-data="clientCenter()" x-init="init()">
@@ -479,8 +480,8 @@ tailwind.config = {
       <!-- Links summary -->
       <section class="rounded-xl border border-black/10 p-3">
         <p class="font-extrabold text-[13.5px]">ربط العميل بالوحدات</p>
-        <div class="mt-2 grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
-          <template x-for="m in [{k:'products',l:'منتجات',n:(drawer.myProducts || []).length},{k:'haccp',l:'خطط هاسب'},{k:'ctrl',l:'نقاط تحكم'},{k:'limits',l:'حدود حرجة'},{k:'trace',l:'منتجات تتبع'}]" :key="m.k">
+        <div class="mt-2 grid grid-cols-2 sm:grid-cols-6 gap-2 text-center">
+          <template x-for="m in [{k:'products',l:'منتجات',n:(drawer.myProducts || []).length},{k:'haccp',l:'خطط هاسب'},{k:'custom',l:'خطط مخصصة',n:(drawer.branches || []).reduce((n, b) => n + planCustomCount(b), 0)},{k:'ctrl',l:'نقاط تحكم'},{k:'limits',l:'حدود حرجة'},{k:'trace',l:'منتجات تتبع'}]" :key="m.k">
             <div class="rounded-lg bg-canvas px-2 py-2"><p class="mono text-lg font-bold" x-text="m.n ?? linkedOf(drawer, m.k).length"></p><p class="text-[11px] font-bold text-ink/60" x-text="m.l"></p></div>
           </template>
         </div>
@@ -1256,8 +1257,8 @@ tailwind.config = {
             </tr></template></tbody></table></div>
         </section>
         <section class="bg-white rounded-2xl border border-black/5 shadow-card p-5">
-          <h2 class="font-extrabold">بيانات سلامة الغذاء لقطاعات منشأتك</h2>
-          <p class="text-[12px] text-ink/65 mt-0.5">من محرك SAFORA للحدود الحرجة، حسب القطاعات المسموحة لحسابك.</p>
+          <h2 class="font-extrabold">بيانات سلامة الغذاء <span x-text="curBranch ? 'لمنتجات ' + curBranch.name : 'لمنتجات كل الفروع'"></span></h2>
+          <p class="text-[12px] text-ink/65 mt-0.5">من خطط هاسب منتجات الفرع (مراحلها ومخاطرها وحدودها الحرجة).</p>
           <div class="mt-3 grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="rounded-xl bg-canvas px-4 py-3"><p class="text-[11px] font-bold text-ink/65">حدود معتمدة</p><p class="mono text-2xl font-bold" x-text="portalStats.limits"></p></div>
             <div class="rounded-xl bg-canvas px-4 py-3"><p class="text-[11px] font-bold text-ink/65">حدود حرارة</p><p class="mono text-2xl font-bold text-amber-deep" x-text="portalStats.temp"></p></div>
@@ -1348,8 +1349,9 @@ tailwind.config = {
                     <ul class="mt-1 space-y-0.5">
                       <template x-for="pr in g.items" :key="pr.id">
                         <li class="flex items-center justify-between gap-2 text-[12.5px] rounded-md bg-canvas px-2 py-1">
-                          <span class="truncate" x-text="pr.ar"></span>
-                          <button x-show="branchSel !== 'all' && canManageBranch" @click="toggleMyProduct(P, pr.id)" class="ms-auto text-ink/45 hover:text-rose shrink-0" :aria-label="'إزالة ' + pr.ar"><i class="fa-solid fa-xmark text-[11px]"></i></button>
+                          <span class="truncate flex-1" x-text="pr.ar"></span>
+                          <button x-show="!pr.custom && planHas(P, 'haccp')" @click="openPlan(pr.id)" class="text-ink/45 hover:text-brand-deep shrink-0" :title="'خطة الهاسب: ' + pr.ar" :aria-label="'خطة الهاسب: ' + pr.ar"><i class="fa-solid fa-diagram-project text-[11px]"></i></button>
+                          <button x-show="branchSel !== 'all' && canManageBranch" @click="toggleMyProduct(P, pr.id)" class="text-ink/45 hover:text-rose shrink-0" :aria-label="'إزالة ' + pr.ar"><i class="fa-solid fa-xmark text-[11px]"></i></button>
                         </li>
                       </template>
                     </ul>
@@ -1606,13 +1608,13 @@ tailwind.config = {
               </div>
             </div>
 
-            <div x-show="portalTab==='haccp' && !ws.formCode" class="space-y-4">
+            <div x-show="portalTab==='haccp' && !ws.formCode && !pvOpen" class="space-y-4">
               <div class="flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <h2 class="text-xl font-extrabold">خطط الهاسب</h2>
-                  <p class="text-[12.5px] text-ink/65 mt-0.5">خطط HACCP المتاحة لقطاعات منشأتك. اربط الخطط التي تطبقها لتظهر في متابعتك.</p>
+                  <p class="text-[12.5px] text-ink/65 mt-0.5">خطة هاسب لكل منتج من منتجات <span x-text="curBranch ? curBranch.name : 'كل الفروع'"></span>: مراحله ومخطط تدفقه ومخاطر كل مرحلة (S×L) وحدودها الحرجة. أضف المنتج للفرع لتظهر خطته، وافتحها لعرضها وتخصيصها.</p>
                 </div>
-                <span class="px-3 py-1.5 rounded-lg bg-emerald-soft text-emerald-deep text-[12px] font-bold"><i class="fa-solid fa-link text-[10px]"></i> <span x-text="branchSel === 'all' ? 'مرتبط بالفروع' : 'مرتبط بالفرع'"></span> <span class="mono" x-text="linkedOf(P, 'haccp').length"></span></span>
+                <span class="px-3 py-1.5 rounded-lg bg-emerald-soft text-emerald-deep text-[12px] font-bold"><i class="fa-solid fa-boxes-stacked text-[10px]"></i> <span x-text="branchSel === 'all' ? 'خطط الفروع' : 'خطط الفرع'"></span> <span class="mono" x-text="linkedOf(P, 'haccp').length"></span></span>
               </div>
               <div class="bg-white rounded-2xl border border-black/5 shadow-card p-3 flex flex-wrap items-center gap-2">
                 <label class="flex items-center gap-2 rounded-lg bg-canvas border border-black/5 px-3 py-2 w-full sm:w-64">
@@ -1620,32 +1622,30 @@ tailwind.config = {
                   <input x-model="lk.q" placeholder="بحث" class="bg-transparent outline-none text-sm w-full placeholder:text-ink/40">
                 </label>
                 <div class="seg overflow-x-auto max-w-full" role="tablist" aria-label="القطاع">
-                  <button role="tab" :aria-selected="lk.sector === 'all'" @click="lk.sector = 'all'">كل قطاعاتي</button>
+                  <button role="tab" :aria-selected="lk.sector === 'all'" @click="lk.sector = 'all'">كل القطاعات</button>
                   <template x-for="k in modSectors('haccp')" :key="k"><button role="tab" :aria-selected="lk.sector === k" @click="lk.sector = k" x-text="sectorName(k)"></button></template>
                 </div>
-                
-                <label class="ms-auto inline-flex items-center gap-2 text-[12px] font-bold cursor-pointer"><input type="checkbox" class="w-4 h-4" x-model="lk.onlyLinked"> المرتبط فقط</label>
-              </div>
+                              </div>
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <template x-for="pl in haccpList" :key="pl.id">
-                  <article class="bg-white rounded-2xl border shadow-card p-5" :class="isLinked('haccp', pl.id) ? 'border-emerald/40' : 'border-black/5'">
+                  <article class="bg-white rounded-2xl border border-black/5 shadow-card p-5">
                     <div class="flex flex-wrap items-start justify-between gap-2">
                       <div class="min-w-0">
-                        <p class="mono text-[11px] font-bold text-brand-deep" x-text="pl.docNo"></p>
-                        <h3 class="text-[16px] font-extrabold" x-text="pl.nameAr"></h3>
+                        <p class="mono text-[11px] font-bold text-brand-deep"><span x-text="pl.docNo"></span> <span class="text-ink/40" x-text="'· ' + pl.id"></span></p>
+                        <h3 class="text-[16px] font-extrabold"><button type="button" @click="openPlan(pl.id)" class="hover:underline hover:text-brand-deep text-start" x-text="pl.nameAr"></button></h3>
                         <p class="text-[11.5px] text-ink/60" x-text="pl.nameEn"></p>
                       </div>
-<button x-show="isLinked('haccp', pl.id)" @click="openModule('haccp', pl.id)" class="shrink-0 px-3 py-1.5 rounded-lg bg-ink text-white hover:bg-ink-elev text-[12px] font-bold"><i class="fa-solid fa-table-cells text-[10px]"></i> بيانات الخطة <span class="mono text-[10.5px] text-white/60" x-text="moduleCount('haccp', pl.id)"></span></button>
-                      <button @click="toggleLink('haccp', pl.id)" :aria-pressed="isLinked('haccp', pl.id)" class="shrink-0 px-3 py-1.5 rounded-lg text-[12px] font-bold border transition"
-                          :class="isLinked('haccp', pl.id) ? 'bg-emerald text-white border-emerald' : 'bg-white border-black/15 text-ink/75 hover:border-emerald hover:text-emerald-deep'">
-                    <i class="fa-solid text-[10px]" :class="isLinked('haccp', pl.id) ? 'fa-check' : 'fa-link'"></i> <span x-text="isLinked('haccp', pl.id) ? 'مرتبط' : (branchSel === 'all' ? 'اختر فرعاً للربط' : 'ربط بالفرع')"></span></button>
+<button @click="openModule('haccp', pl.id)" class="shrink-0 px-3 py-1.5 rounded-lg bg-ink text-white hover:bg-ink-elev text-[12px] font-bold"><i class="fa-solid fa-table-cells text-[10px]"></i> بيانات الخطة <span class="mono text-[10.5px] text-white/60" x-text="moduleCount('haccp', pl.id)"></span></button>
                     </div>
                     <div class="mt-3 flex flex-wrap gap-1.5">
                       <template x-for="k in pl.sectors" :key="k"><span class="px-2 py-0.5 rounded-md bg-teal-soft text-teal-deep text-[11px] font-bold" x-text="sectorName(k)"></span></template>
                       <span class="px-2 py-0.5 rounded-md bg-rose-soft text-rose-deep text-[11px] font-bold" x-text="pl.ccps.length + ' CCP'"></span>
                       <span class="px-2 py-0.5 rounded-md bg-amber-soft text-amber-deep text-[11px] font-bold" x-text="pl.oprps.length + ' OPRP'"></span>
                       <span class="px-2 py-0.5 rounded-md bg-canvas text-ink/70 text-[11px] font-bold" x-text="pl.steps.length + ' خطوة'"></span>
+                      <span x-show="pl.custom" class="px-2 py-0.5 rounded-md bg-brand-soft text-brand-deep text-[11px] font-bold"><i class="fa-solid fa-code-branch text-[9px]"></i> <span x-text="'مخصصة لـ ' + (curBranch || {}).name"></span></span>
+                      <span x-show="pl.custom && planOutdated(pl.id)" class="px-2 py-0.5 rounded-md bg-amber-soft text-amber-deep text-[11px] font-bold"><i class="fa-solid fa-bell text-[9px]"></i> تحديث من SAFORA</span>
                     </div>
+                    <button type="button" @click="openPlan(pl.id)" class="mt-3 w-full px-3 py-2 rounded-lg bg-brand-soft text-brand-deep hover:bg-brand hover:text-ink text-[12.5px] font-extrabold"><i class="fa-solid fa-diagram-project"></i> فتح خطة الهاسب <span class="font-bold text-[11px]">(جدول الخطة · مخطط التدفق · المراحل والحدود)</span></button>
                     <button @click="lk.open = lk.open === pl.id ? '' : pl.id" class="mt-3 text-[12px] font-bold text-teal-deep"><i class="fa-solid fa-chevron-down text-[9px] transition" :class="lk.open === pl.id && 'rotate-180'"></i> <span x-text="lk.open === pl.id ? 'إخفاء التفاصيل' : 'مخطط التدفق ونقاط التحكم'"></span></button>
                     <div x-show="lk.open === pl.id" class="mt-3 space-y-3">
                       <ol class="flex flex-wrap gap-1.5 text-[11.5px]">
@@ -1663,100 +1663,539 @@ tailwind.config = {
                   </article>
                 </template>
               </div>
-              <p x-show="!haccpList.length" class="bg-white rounded-2xl border border-dashed border-black/10 p-10 text-center text-[13px] text-ink/65">لا توجد خطط هاسب لقطاعاتك حالياً.</p>
+              <div x-show="!haccpList.length" class="bg-white rounded-2xl border border-dashed border-black/10 p-10 text-center text-[13px] text-ink/65 space-y-2">
+                <p x-text="myProds(P).length ? 'لا توجد خطط مطابقة للبحث.' : 'لا توجد منتجات في هذا الفرع بعد — خطط الهاسب تظهر لكل منتج تضيفه للفرع.'"></p>
+                <button x-show="!myProds(P).length" @click="goTab('products')" class="font-bold text-brand-deep underline">اختيار منتجات الفرع</button>
+              </div>
+            </div>
+            <!-- ═══ خطة الهاسب للمنتج: نفس شاشة الأدمن (12_Products) — نسخة الفرع قابلة للتعديل ═══ -->
+            <template x-if="portalTab==='haccp' && !ws.formCode && pvOpen">
+            <div id="planTop" class="space-y-4 scroll-mt-4">
+              <div class="bg-white rounded-2xl border border-black/5 shadow-card p-4 flex flex-wrap items-center gap-3">
+                <button @click="pv = { code:'', open:null }" class="w-9 h-9 rounded-lg border border-black/10 text-ink/60 hover:bg-canvas flex items-center justify-center" aria-label="رجوع لخطط الهاسب"><i class="fa-solid fa-arrow-right"></i></button>
+                <div class="min-w-0">
+                  <p class="mono text-[11px] font-bold tracking-[.12em] text-teal-deep">HACCP PLAN · <span x-text="pvP.code"></span> · <span x-text="planDocNo(pvP.code)"></span></p>
+                  <h2 class="font-extrabold text-xl" x-text="pvP.ar"></h2>
+                  <p x-show="pvP.en" class="text-[12px] text-ink/55" dir="ltr" style="text-align:right" x-text="pvP.en"></p>
+                </div>
+                <div class="ms-auto flex flex-wrap items-center gap-2">
+                  <span x-show="planCopy(pv.code)" class="px-2.5 py-1 rounded-lg bg-brand-soft text-brand-deep text-[11.5px] font-bold" :title="planCopy(pv.code) ? ('آخر تعديل ' + planCopy(pv.code).at + ' · ' + planCopy(pv.code).by) : ''"><i class="fa-solid fa-code-branch text-[10px]"></i> <span x-text="'نسخة ' + (curBranch || {}).name"></span></span>
+                  <span x-show="!planCopy(pv.code)" class="px-2.5 py-1 rounded-lg bg-teal-soft text-teal-deep text-[11.5px] font-bold"><i class="fa-solid fa-shield-heart text-[10px]"></i> خطة SAFORA</span>
+                  <button x-show="planCopy(pv.code) && canManageBranch" @click="resetPlanCopy(pv.code)" class="px-3 py-2 rounded-lg border border-black/10 hover:bg-canvas text-[12px] font-bold text-ink/70"><i class="fa-solid fa-rotate-left"></i> استعادة خطة SAFORA</button>
+                  <button @click="openModule('haccp', pv.code)" class="px-3 py-2 rounded-lg bg-ink text-white hover:bg-ink-elev text-[12px] font-bold"><i class="fa-solid fa-table-cells text-[10px]"></i> بيانات الخطة</button>
+                </div>
+              </div>
+
+              <!-- حالة النسخة: كل الفروع (قراءة فقط) · نسخة SAFORA · تحديث من SAFORA بعد النسخ -->
+              <p x-show="branchSel === 'all'" class="rounded-xl bg-teal-soft px-4 py-2.5 text-[12.5px] font-bold text-teal-deep"><i class="fa-solid fa-layer-group"></i> تعرض خطة SAFORA. كل فرع له نسخته من الخطة — اختر فرعاً من الشريط بالأعلى لعرض نسخته وتعديلها.</p>
+              <p x-show="branchSel !== 'all' && !planCopy(pv.code)" class="rounded-xl bg-white border border-black/5 shadow-card px-4 py-2.5 text-[12.5px] text-ink/70"><i class="fa-solid fa-circle-info text-teal-deep"></i> هذه خطة SAFORA كما أعدّها الفريق. <span x-show="planCanEdit">أي تعديل (✏️) ينشئ نسخة خاصة بـ <b x-text="(curBranch || {}).name"></b> ولا يغير خطة SAFORA ولا الفروع الأخرى.</span><span x-show="!planCanEdit">التعديل متاح لمسؤول الفرع أو مدير الشركة.</span></p>
+              <div x-show="planOutdated(pv.code)" class="rounded-xl bg-amber-soft border border-amber/30 px-4 py-2.5 text-[12.5px] font-bold text-amber-deep flex flex-wrap items-center gap-2">
+                <i class="fa-solid fa-bell"></i> حدّث فريق SAFORA هذه الخطة بعد أن نسختها للفرع. نسختك لم تتغير.
+                <button x-show="canManageBranch" @click="resetPlanCopy(pv.code)" class="ms-auto px-2.5 py-1 rounded-lg bg-white border border-amber/40 text-[11.5px]">استعادة نسخة SAFORA المحدثة</button>
+              </div>
+
+              <section class="bg-white rounded-2xl border border-black/5 shadow-card p-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-[13px]">
+                <div><span class="lbl">القطاع</span><p class="font-bold mt-1"><span x-text="sectorName(pvP.sector)"></span> <span class="mono text-[11px] text-ink/45" dir="ltr" x-text="pvP.sector"></span></p></div>
+                <div><span class="lbl">نوع التخزين</span><p class="mt-1"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-soft text-teal-deep" x-text="refName('storage', pvP.storage)"></span></p></div>
+                <div><span class="lbl">رمز التشغيلة</span><p class="mono font-bold mt-1" dir="ltr" x-text="pvP.batch || '—'"></p></div>
+                <div><span class="lbl">رقم الوثيقة</span><p class="mono font-bold mt-1" dir="ltr" x-text="planDocNo(pvP.code)"></p></div>
+                <div class="sm:col-span-2"><span class="lbl">النشاط</span><p class="mt-1 text-ink/75" x-text="pvP.activity || '—'"></p></div>
+                <div class="sm:col-span-2"><span class="lbl">مثال سبب استدعاء</span><p class="mt-1 text-ink/75" x-text="pvP.recall || '—'"></p></div>
+              </section>
+              <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <template x-for="card in pvSummary()" :key="card.label">
+                  <div class="bg-white rounded-2xl border border-black/5 shadow-card p-4 flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-xl flex items-center justify-center" :class="card.tone"><i class="fa-solid" :class="card.icon"></i></span>
+                    <span><span class="block mono font-extrabold text-xl leading-none" x-text="card.count"></span><span class="text-[12px] text-ink/55" x-text="card.label"></span></span>
+                  </div>
+                </template>
+              </section>
+
+              <!-- جدول الخطة: سطر لكل خطر في مرحلة، ✏️ للتعديل -->
+              <section class="bg-white rounded-2xl border border-black/5 shadow-card">
+                <div class="p-5 border-b border-black/5">
+                  <h3 class="font-extrabold"><i class="fa-solid fa-table-list text-brand-deep"></i> جدول خطة الهاسب</h3>
+                  <p class="text-[12.5px] text-ink/60 mt-1">كل سطر = خطر في مرحلة. <span x-show="planCanEdit">اضغط ✏️ لتعديل الشدة والاحتمال والتصنيف والحد الحرج في مكان واحد.</span></p>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-[12.5px] min-w-[960px]">
+                    <thead><tr class="text-[11px] font-extrabold text-ink/60 bg-canvas/60">
+                      <th class="px-3 py-2 text-start w-44">المرحلة</th><th class="px-3 py-2 text-start">الخطر</th><th class="px-2 py-2 text-center">S</th><th class="px-2 py-2 text-center">L</th><th class="px-2 py-2 text-center">S×L</th><th class="px-2 py-2 text-center">التصنيف</th><th class="px-3 py-2 text-start">إجراء التحكم</th><th class="px-3 py-2 text-start">الحد الحرج</th><th class="px-3 py-2 text-start">المراقبة</th><th class="px-2 py-2"></th>
+                    </tr></thead>
+                    <template x-for="st in pvStages()" :key="st.code">
+                      <tbody :id="'pst-' + st.code" class="scroll-mt-24" :class="pv.open === st.code && 'bg-brand-soft/40'">
+                        <template x-for="(h, hi) in (pvHazards(st.code).length ? pvHazards(st.code) : [null])" :key="h ? h.id : st.code + '-none'">
+                          <tr class="align-top" :class="hi === 0 ? 'border-t-2 border-black/10' : 'border-t border-black/5'">
+                            <td class="px-3 py-2.5 bg-canvas/40" x-show="hi === 0" :rowspan="Math.max(1, pvHazards(st.code).length)">
+                              <span class="inline-flex w-7 h-7 rounded-lg bg-ink text-white items-center justify-center mono font-extrabold text-[12px]" x-text="st.seq"></span>
+                              <span class="block font-extrabold mt-1.5 leading-snug" x-text="st.ar"></span>
+                              <span x-show="st.cond" class="inline-block px-1.5 py-0.5 rounded-full bg-white text-ink/60 text-[10px] font-bold mt-1">عند الانطباق</span>
+                            </td>
+                            <template x-if="!h"><td colspan="9" class="px-3 py-2.5 text-ink/40">لا توجد مخاطر لهذه المرحلة</td></template>
+                            <template x-if="h"><td class="px-3 py-2.5"><span class="mono text-[10.5px] font-bold text-ink/50" dir="ltr" x-text="h.hazard"></span><span class="block font-bold leading-snug" x-text="hazardName(h.hazard)"></span></td></template>
+                            <template x-if="h"><td class="px-2 py-2.5 text-center mono" x-text="h.s || '—'"></td></template>
+                            <template x-if="h"><td class="px-2 py-2.5 text-center mono" x-text="h.l || '—'"></td></template>
+                            <template x-if="h"><td class="px-2 py-2.5 text-center mono font-extrabold" x-text="h.s && h.l ? h.s * h.l : '—'"></td></template>
+                            <template x-if="h"><td class="px-2 py-2.5 text-center"><span x-show="h.cls" class="px-2 py-0.5 rounded-full text-[11px] font-bold" :class="TONE[h.cls || 'none'].pill" x-text="h.cls"></span></td></template>
+                            <template x-if="h"><td class="px-3 py-2.5 text-ink/75 leading-relaxed" x-text="h.measure"></td></template>
+                            <template x-if="h">
+                              <td class="px-3 py-2.5">
+                                <template x-if="pvDefaultLimit(h)">
+                                  <span><span :class="limitHasValue(pvDefaultLimit(h)) ? 'mono font-bold' : 'text-ink/45'" dir="auto" x-text="limitHasValue(pvDefaultLimit(h)) ? limitSummary(pvDefaultLimit(h)) : 'بلا رقم — المصنع يحدده بدراسة'"></span>
+                                  <span x-show="pvLimits(h.stage, h.hazard).length > 1" class="block text-[11px] text-ink/50 mt-0.5" x-text="'+ ' + (pvLimits(h.stage, h.hazard).length - 1) + ' بديل'"></span></span>
+                                </template>
+                                <span x-show="!pvDefaultLimit(h)" class="text-ink/35">—</span>
+                              </td>
+                            </template>
+                            <template x-if="h"><td class="px-3 py-2.5 text-ink/70 leading-relaxed" x-text="pvDefaultLimit(h)?.mon || '—'"></td></template>
+                            <template x-if="h"><td class="px-2 py-2.5 text-end"><button x-show="planCanEdit" type="button" @click="planEditRow(h)" class="w-8 h-8 rounded-lg hover:bg-canvas text-ink/60" :aria-label="'تعديل: ' + st.ar + ' — ' + h.hazard"><i class="fa-solid fa-pen"></i></button></td></template>
+                          </tr>
+                        </template>
+                      </tbody>
+                    </template>
+                  </table>
+                </div>
+              </section>
+
+              <div class="grid gap-5 items-start xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+                <!-- مخطط التدفق من المراحل -->
+                <section class="bg-white rounded-2xl border border-black/5 shadow-card p-5 xl:sticky xl:top-20">
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-extrabold"><i class="fa-solid fa-diagram-project text-brand-deep"></i> مخطط التدفق</h3>
+                    <a x-show="planCanEdit" href="#planStages" class="ms-auto text-[12px] font-bold text-ink/55 hover:text-brand-deep"><i class="fa-solid fa-pen"></i> تعديل المراحل</a>
+                  </div>
+                  <p class="text-[12.5px] text-ink/60 mt-1 mb-4">يرسم تلقائياً من مراحل المنتج بترتيبها. المرحلة المشروطة بخط متقطع، ولون المرحلة من أعلى تصنيف لمخاطرها.</p>
+                  <div class="rounded-2xl border border-black/5 px-4 py-8 dots">
+                    <ol class="mx-auto max-w-md flex flex-col items-center">
+                      <li><span class="inline-flex items-center gap-2 rounded-full bg-ink text-white px-5 py-2 text-[12.5px] font-extrabold shadow-md"><i class="fa-solid fa-play text-[10px] text-brand"></i> البداية</span></li>
+                      <template x-for="st in pvStages()" :key="st.code">
+                        <li class="w-full flex flex-col items-center">
+                          <div class="relative h-10 w-full flex justify-center">
+                            <span class="absolute inset-y-0 w-0.5" :class="st.cond ? 'border-s-2 border-dashed border-ink/30' : 'bg-gradient-to-b from-ink/25 to-brand/60'"></span>
+                            <i class="fa-solid fa-caret-down absolute -bottom-1.5 text-brand text-[14px]"></i>
+                          </div>
+                          <button type="button" @click="pvJump(st.code)" class="w-full text-start rounded-2xl bg-white border-2 shadow-sm hover:shadow-md transition flex items-center gap-3 p-3" :class="[TONE[pvTopClass(st.code)].border, st.cond ? 'border-dashed' : '']">
+                            <span class="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center mono font-extrabold text-[14px] text-white" :class="TONE[pvTopClass(st.code)].num" x-text="st.seq"></span>
+                            <span class="flex-1 min-w-0">
+                              <span class="block text-[14px] font-extrabold leading-snug" x-text="st.ar"></span>
+                              <span class="flex flex-wrap gap-1 mt-1">
+                                <span x-show="st.cond" class="px-1.5 py-0.5 rounded-full bg-canvas text-ink/60 text-[10px] font-bold">عند الانطباق</span>
+                                <template x-for="c in ['CCP','OPRP','PRP']" :key="c"><span x-show="pvClassCount(st.code, c)" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold" :class="TONE[c].pill" x-text="c + ' × ' + pvClassCount(st.code, c)"></span></template>
+                              </span>
+                            </span>
+                            <span class="shrink-0 mono text-[10.5px] text-ink/40" dir="ltr" x-text="st.code"></span>
+                          </button>
+                        </li>
+                      </template>
+                      <li x-show="!pvStages().length" class="w-full mt-6"><p class="rounded-2xl border-2 border-dashed border-black/10 bg-white/70 px-4 py-6 text-center text-[12.5px] text-ink/50">لا توجد مراحل بعد.</p></li>
+                      <li class="flex flex-col items-center">
+                        <span class="h-10 w-0.5 bg-gradient-to-b from-brand/60 to-ink/25"></span>
+                        <span class="inline-flex items-center gap-2 rounded-full bg-emerald text-white px-5 py-2 text-[12.5px] font-extrabold shadow-md"><i class="fa-solid fa-flag-checkered text-[11px]"></i> النهاية</span>
+                      </li>
+                    </ol>
+                    <div class="mt-6 flex flex-wrap justify-center gap-2 text-[11px]">
+                      <span class="font-bold text-ink/50">دليل الألوان:</span>
+                      <template x-for="c in ['CCP','OPRP','PRP']" :key="c"><span class="px-2 py-0.5 rounded-full font-bold" :class="TONE[c].pill" x-text="c"></span></template>
+                      <span class="px-2 py-0.5 rounded-full font-bold bg-brand-soft text-brand-deep">بلا تصنيف</span>
+                      <span class="px-2 py-0.5 rounded-full font-bold bg-white border border-dashed border-ink/30 text-ink/60">عند الانطباق</span>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- محرر المراحل: إضافة وترتيب وحذف المراحل، ومخاطر كل مرحلة، وبدائل الحدود الحرجة -->
+                <section id="planStages" class="space-y-3 scroll-mt-24">
+                  <div class="px-1">
+                    <h3 class="font-extrabold"><i class="fa-solid fa-list-ol text-brand-deep"></i> مراحل الخطة ومخاطرها <span class="text-ink/50 text-[12.5px]">· <span x-text="pvStages().length"></span> مراحل</span></h3>
+                    <p class="text-[12.5px] text-ink/60 mt-1">مراحل المنتج بالترتيب (ترسم مخطط التدفق)، ومع كل مرحلة مخاطرها وحدودها الحرجة.</p>
+                  </div>
+                  <template x-for="(st, i) in pvStages()" :key="st.code">
+                    <div class="bg-white rounded-2xl border border-black/5 shadow-card" :class="pv.open === st.code && 'ring-2 ring-brand/40'">
+                      <div class="flex items-center gap-3 p-4 cursor-pointer" @click="pv.open = pv.open === st.code ? null : st.code">
+                        <span class="shrink-0 w-9 h-9 rounded-xl bg-ink text-white flex items-center justify-center mono font-extrabold text-[13px]" x-text="st.seq"></span>
+                        <span class="flex-1 min-w-0">
+                          <span class="block font-extrabold leading-snug" x-text="st.ar"></span>
+                          <span class="flex flex-wrap items-center gap-1 mt-1 text-[11px]">
+                            <span class="mono text-ink/45" dir="ltr" x-text="st.code"></span>
+                            <span x-show="st.cond" class="px-1.5 py-0.5 rounded-full bg-canvas text-ink/60 font-bold">عند الانطباق</span>
+                            <template x-for="h in pvHazards(st.code)" :key="h.id"><span class="px-1.5 py-0.5 rounded-full font-bold" :class="TONE[h.cls || 'none'].pill" :title="hazardName(h.hazard)" x-text="h.hazard + (h.cls ? ' · ' + h.cls : '')"></span></template>
+                          </span>
+                        </span>
+                        <span x-show="planCanEdit" class="shrink-0 flex items-center gap-0.5" @click.stop>
+                          <button type="button" @click="planMove(st, -1)" :disabled="i === 0" class="w-8 h-8 rounded-lg text-ink/60 hover:bg-canvas disabled:opacity-25" aria-label="نقل لأعلى"><i class="fa-solid fa-arrow-up text-[12px]"></i></button>
+                          <button type="button" @click="planMove(st, 1)" :disabled="i === pvStages().length - 1" class="w-8 h-8 rounded-lg text-ink/60 hover:bg-canvas disabled:opacity-25" aria-label="نقل لأسفل"><i class="fa-solid fa-arrow-down text-[12px]"></i></button>
+                          <button type="button" @click="planEditStage(st)" class="w-8 h-8 rounded-lg text-ink/60 hover:bg-canvas" aria-label="تعديل المرحلة"><i class="fa-solid fa-pen text-[12px]"></i></button>
+                          <button type="button" @click="planRemove('stage', st)" class="w-8 h-8 rounded-lg text-rose-deep/70 hover:bg-rose-soft" aria-label="حذف المرحلة"><i class="fa-regular fa-trash-can text-[12px]"></i></button>
+                        </span>
+                        <i class="fa-solid fa-chevron-down text-ink/35 text-[12px] transition" :class="pv.open === st.code && 'rotate-180'"></i>
+                      </div>
+                      <div x-show="pv.open === st.code" x-cloak class="border-t border-black/5 p-4">
+                        <h4 class="font-extrabold text-[13.5px] mb-2"><i class="fa-solid fa-triangle-exclamation text-brand-deep"></i> المخاطر المتوقعة في المرحلة</h4>
+                        <div class="rounded-xl border border-black/10 divide-y divide-black/5">
+                          <template x-for="h in pvHazards(st.code)" :key="h.id">
+                            <div class="px-3 py-2.5 text-[13px]">
+                              <div class="flex flex-wrap items-center gap-2">
+                                <span class="mono text-[12px] font-bold" dir="ltr" x-text="h.hazard"></span>
+                                <span class="font-bold flex-1 min-w-0" x-text="hazardName(h.hazard)"></span>
+                                <span x-show="h.s && h.l" class="mono text-[12px] text-ink/60" x-text="'S×L = ' + (h.s * h.l)"></span>
+                                <span x-show="h.cls" class="px-2 py-0.5 rounded-full text-[11px] font-bold" :class="TONE[h.cls || 'none'].pill" x-text="h.cls"></span>
+                                <span x-show="h.cand" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-soft text-rose-deep"><i class="fa-solid fa-star text-[9px]"></i> CCP?</span>
+                                <button x-show="planCanEdit" type="button" @click="planEditHazard(h)" class="w-7 h-7 rounded-lg text-ink/60 hover:bg-canvas" aria-label="تعديل الخطر"><i class="fa-solid fa-pen text-[11px]"></i></button>
+                                <button x-show="planCanEdit" type="button" @click="planRemove('stageHazard', h)" class="w-7 h-7 rounded-lg text-rose-deep/70 hover:bg-rose-soft" aria-label="حذف الخطر"><i class="fa-regular fa-trash-can text-[11px]"></i></button>
+                              </div>
+                              <p x-show="h.measure" class="text-[12px] text-ink/60 mt-1" x-text="h.measure"></p>
+                              <div class="mt-2 rounded-lg bg-canvas/70 p-2.5">
+                                <p class="text-[11.5px] font-extrabold text-ink/60"><i class="fa-solid fa-temperature-half text-brand-deep"></i> الحدود الحرجة</p>
+                                <template x-for="lim in pvLimits(h.stage, h.hazard)" :key="lim.code">
+                                  <div class="mt-1.5 flex flex-wrap items-center gap-2 rounded-lg bg-white border border-black/10 px-2.5 py-1.5 text-[12px]">
+                                    <span class="mono text-[10.5px] text-ink/50" dir="ltr" x-text="lim.code"></span>
+                                    <span x-show="lim.label" class="font-bold" x-text="lim.label"></span>
+                                    <span :class="limitHasValue(lim) ? 'mono font-bold' : 'text-ink/45'" dir="auto" x-text="limitHasValue(lim) ? limitSummary(lim) : 'بلا رقم — المصنع يحدده بدراسة'"></span>
+                                    <span x-show="lim.def" class="px-1.5 py-0.5 rounded-full bg-emerald-soft text-emerald-deep text-[10px] font-bold">الافتراضي</span>
+                                    <span x-show="planCanEdit" class="ms-auto flex">
+                                      <button type="button" @click="planEditLimit(lim)" class="w-7 h-7 rounded-lg text-ink/60 hover:bg-canvas" aria-label="تعديل الحد"><i class="fa-solid fa-pen text-[11px]"></i></button>
+                                      <button type="button" @click="planRemove('limit', lim)" class="w-7 h-7 rounded-lg text-rose-deep/70 hover:bg-rose-soft" aria-label="حذف الحد"><i class="fa-regular fa-trash-can text-[11px]"></i></button>
+                                    </span>
+                                  </div>
+                                </template>
+                                <p x-show="!pvLimits(h.stage, h.hazard).length" class="text-[11.5px] text-ink/45 mt-1">لا توجد حدود مسجلة لهذا الخطر.</p>
+                                <button x-show="planCanEdit" type="button" @click="planNewLimit(h)" class="mt-1.5 text-[12px] font-extrabold text-brand-deep"><i class="fa-solid fa-plus"></i> إضافة حد / بديل</button>
+                              </div>
+                            </div>
+                          </template>
+                          <p x-show="!pvHazards(st.code).length" class="px-3 py-4 text-center text-[12.5px] text-ink/50">لا توجد مخاطر مسجلة لهذه المرحلة.</p>
+                        </div>
+                        <button x-show="planCanEdit" type="button" @click="planNewHazard(st)" class="mt-3 px-3 py-2 rounded-xl border-2 border-dashed border-brand/40 text-brand-deep text-[13px] font-extrabold hover:bg-brand-soft"><i class="fa-solid fa-plus"></i> إضافة خطر للمرحلة</button>
+                      </div>
+                    </div>
+                  </template>
+                  <button x-show="planCanEdit" type="button" @click="planNewStage()" class="w-full p-4 rounded-2xl border-2 border-dashed border-brand/40 text-brand-deep font-extrabold hover:bg-brand-soft"><i class="fa-solid fa-plus"></i> إضافة مرحلة</button>
+                </section>
+              </div>
+            </div>
+            </template>
+            <!-- ═══ المخاطر: نفس شاشة الأدمن (15_GeneralHazards) — كارت لكل خطر عام في خطط منتجات الفرع ═══ -->
+            <div x-show="portalTab==='hazards' && !ws.formCode" class="space-y-4">
+              <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <h2 class="text-xl font-extrabold">المخاطر</h2>
+                  <p class="text-[12.5px] text-ink/65 mt-0.5">المخاطر العامة (LH) في مراحل خطط هاسب منتجات <span x-text="curBranch ? curBranch.name : 'كل الفروع'"></span>: لكل خطر المخاطر المحددة المقابلة في السجل السعودي (HZ)، والمراحل والمنتجات التي يظهر فيها، والشدة والاحتمال وتصنيفه.</p>
+                </div>
+                <span class="px-3 py-1.5 rounded-lg bg-emerald-soft text-emerald-deep text-[12px] font-bold"><i class="fa-solid fa-boxes-stacked text-[10px]"></i> <span x-text="myProds(P).length + ' منتج · '"></span><span class="mono" x-text="hazardCards.length"></span> خطر</span>
+              </div>
+              <div class="bg-white rounded-2xl border border-black/5 shadow-card">
+                <div class="p-3 grid sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-2">
+                  <label class="flex items-center gap-2 rounded-lg bg-canvas border border-black/5 px-3 py-2">
+                    <i class="fa-solid fa-magnifying-glass text-ink/50 text-xs"></i>
+                    <input x-model="hz.q" placeholder="بحث بالرمز أو الاسم…" class="bg-transparent outline-none text-sm w-full placeholder:text-ink/40" aria-label="بحث في المخاطر">
+                  </label>
+                  <select x-model="hz.group" class="fld mt-0" aria-label="نوع الخطر"><option value="">كل الأنواع</option><template x-for="(g, k) in HZ_GROUPS" :key="k"><option :value="k" x-text="g"></option></template></select>
+                </div>
+                <div class="px-4 pb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-ink/55">
+                  <span class="font-bold">درجة الخطورة S×L:</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald"></span>منخفضة (أقل من 8)</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber"></span>جوهرية (8–11)</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose"></span>عالية (12 فأكثر)</span>
+                  <span class="ms-auto mono" x-text="hazardList.length + ' / ' + hazardCards.length"></span>
+                </div>
+              </div>
+
+              <div class="grid xl:grid-cols-2 gap-5 items-start">
+                <template x-for="h in hazardList" :key="h.code">
+                  <article class="bg-white rounded-2xl border border-black/5 shadow-card overflow-hidden flex flex-col">
+                    <header class="p-4 flex items-start gap-3 border-b border-black/5">
+                      <span class="w-11 h-11 shrink-0 rounded-xl grid place-items-center text-lg" :class="HZ_STYLE[h.group || 'X'].tone"><i class="fa-solid" :class="HZ_STYLE[h.group || 'X'].icon"></i></span>
+                      <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span class="mono text-[12px] font-extrabold text-ink/70" dir="ltr" x-text="h.code"></span>
+                          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold" :class="HZ_STYLE[h.group || 'X'].tone" x-text="HZ_GROUPS[h.group || 'X']"></span>
+                        </div>
+                        <h3 class="font-extrabold text-[15px] leading-snug mt-1" x-text="h.ar"></h3>
+                        <p x-show="h.en" class="text-[11.5px] text-ink/50 leading-snug" dir="ltr" style="text-align:right" x-text="h.en"></p>
+                      </div>
+                    </header>
+
+                    <dl class="grid grid-cols-2 sm:grid-cols-4 border-b border-black/5 bg-canvas/40 text-center">
+                      <div class="p-3"><dt class="text-[11px] font-bold text-ink/55"><i class="fa-solid fa-box-open"></i> المنتجات</dt><dd class="mono text-xl font-extrabold mt-0.5" x-text="h.u.productCount"></dd></div>
+                      <div class="p-3 border-s border-black/5"><dt class="text-[11px] font-bold text-ink/55"><i class="fa-solid fa-diagram-project"></i> المراحل</dt><dd class="mono text-xl font-extrabold mt-0.5" x-text="h.u.stages"></dd></div>
+                      <div class="p-3 border-t sm:border-t-0 sm:border-s border-black/5"><dt class="text-[11px] font-bold text-ink/55">الشدة S</dt><dd class="mono text-xl font-extrabold mt-0.5" dir="ltr" x-text="hzRange(h.u.sMin, h.u.sMax)"></dd></div>
+                      <div class="p-3 border-t border-s sm:border-t-0 border-black/5"><dt class="text-[11px] font-bold text-ink/55">الاحتمال L</dt><dd class="mono text-xl font-extrabold mt-0.5" dir="ltr" x-text="hzRange(h.u.lMin, h.u.lMax)"></dd></div>
+                    </dl>
+
+                    <div class="p-4 space-y-4 flex-1">
+                      <div class="flex flex-wrap items-center gap-3">
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold mono" :class="scoreTone(h.u.top)">أعلى S×L: <span dir="ltr" x-text="h.u.top ?? '—'"></span></span>
+                        <div class="flex-1 min-w-[10rem]">
+                          <div class="flex h-2 rounded-full overflow-hidden bg-canvas" role="img" aria-label="التصنيف">
+                            <template x-for="c in ['CCP', 'OPRP', 'PRP']" :key="c"><span x-show="h.u.cls[c]" :class="TONE[c].num" :style="'width:' + (h.u.stages ? h.u.cls[c] / h.u.stages * 100 : 0) + '%'"></span></template>
+                          </div>
+                          <div class="flex flex-wrap gap-1.5 mt-1.5">
+                            <template x-for="c in ['CCP', 'OPRP', 'PRP']" :key="c"><span class="px-1.5 py-0.5 rounded-full mono text-[10.5px] font-bold" :class="h.u.cls[c] ? TONE[c].pill : 'bg-canvas text-ink/35'" x-text="c + ' ' + h.u.cls[c]"></span></template>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div>
+                        <h4 class="text-[12px] font-extrabold text-ink/60 mb-2"><i class="fa-solid fa-microscope text-brand-deep"></i> المخاطر المحددة في السجل السعودي <span class="mono text-ink/40" x-text="'(' + (h.hz || []).length + ')'"></span></h4>
+                        <p x-show="!(h.hz || []).length" class="text-[12.5px] text-ink/45">لم يربط بأي خطر محدد بعد.</p>
+                        <ul x-show="(h.hz || []).length" class="grid sm:grid-cols-2 gap-2">
+                          <template x-for="c in (h.hz || [])" :key="c">
+                            <li class="h-full flex items-start gap-2.5 rounded-xl border border-black/5 bg-white p-2.5">
+                              <span class="w-8 h-8 shrink-0 rounded-lg grid place-items-center text-[13px]" :class="HZ_STYLE[saudiGroup(c)].tone"><i class="fa-solid" :class="HZ_STYLE[saudiGroup(c)].icon"></i></span>
+                              <span class="min-w-0">
+                                <span class="block text-[13px] font-bold leading-snug" x-text="saudiName(c) || c"></span>
+                                <span class="flex flex-wrap items-center gap-x-2 text-[11px] text-ink/50"><span class="mono font-bold" dir="ltr" x-text="c"></span><span x-text="HZ_GROUPS[saudiGroup(c)]"></span></span>
+                              </span>
+                            </li>
+                          </template>
+                        </ul>
+                      </div>
+
+                      <div>
+                        <h4 class="text-[12px] font-extrabold text-ink/60 mb-2"><i class="fa-solid fa-route text-brand-deep"></i> أعلى المراحل خطورة</h4>
+                        <ul class="rounded-xl border border-black/5 divide-y divide-black/5 overflow-hidden">
+                          <template x-for="r in h.u.top4" :key="r.id">
+                            <li><button type="button" @click="hzOpenStage(r)" class="w-full text-start flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1.5 px-3 py-2 hover:bg-canvas/60">
+                              <span class="min-w-0 flex-1 basis-full sm:basis-0">
+                                <span class="block text-[12.5px] font-bold truncate" x-text="r.productAr"></span>
+                                <span class="flex items-center gap-1.5 text-[11px] text-ink/50 min-w-0"><span class="mono shrink-0" dir="ltr" x-text="r.stage"></span><span class="truncate" x-text="r.stageAr"></span></span>
+                              </span>
+                              <span class="flex items-center gap-1 shrink-0 mono text-[11px] font-bold" dir="ltr">
+                                <span class="px-1.5 py-0.5 rounded-full bg-canvas text-ink/70" title="الشدة" x-text="'S ' + (r.s ?? '—')"></span>
+                                <span class="px-1.5 py-0.5 rounded-full bg-canvas text-ink/70" title="الاحتمال" x-text="'L ' + (r.l ?? '—')"></span>
+                                <span class="px-1.5 py-0.5 rounded-full font-extrabold" :class="scoreTone(r.score)" title="S×L" x-text="r.score ?? '—'"></span>
+                              </span>
+                              <span x-show="r.cls" class="px-1.5 py-0.5 rounded-full text-[10.5px] font-bold shrink-0" :class="TONE[r.cls || 'none'].pill" x-text="r.cls"></span>
+                            </button></li>
+                          </template>
+                        </ul>
+                      </div>
+
+                      <template x-if="hz.open === h.code">
+                        <div>
+                          <h4 class="text-[12px] font-extrabold text-ink/60 mb-2"><i class="fa-solid fa-boxes-stacked text-brand-deep"></i> كل منتجات الفرع المرتبطة <span class="mono text-ink/40" x-text="'(' + h.u.productCount + ')'"></span></h4>
+                          <div class="max-h-72 overflow-y-auto flex flex-wrap gap-1.5">
+                            <template x-for="p in h.u.productList" :key="p.code">
+                              <button type="button" @click="openPlan(p.code)" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-canvas text-[11.5px] text-ink/75 hover:bg-brand-soft hover:text-brand-deep" :title="p.stages.join('، ')">
+                                <span class="mono text-[10.5px]" dir="ltr" x-text="p.code"></span><span x-text="p.ar"></span>
+                                <span class="mono text-ink/45" x-text="'×' + p.count"></span>
+                                <span class="px-1.5 rounded-full mono text-[10px] font-extrabold" :class="scoreTone(p.top)" x-text="p.top ?? '—'"></span>
+                              </button>
+                            </template>
+                          </div>
+                        </div>
+                      </template>
+                    </div>
+
+                    <footer x-show="h.u.stages > h.u.top4.length" class="px-4 py-2.5 border-t border-black/5 bg-canvas/40 text-end">
+                      <button type="button" @click="hz.open = hz.open === h.code ? null : h.code" class="text-[12px] font-bold text-brand-deep hover:underline">
+                        <span x-text="hz.open === h.code ? 'إخفاء المنتجات' : 'عرض كل الارتباطات (' + h.u.stages + ' مرحلة · ' + h.u.productCount + ' منتج)'"></span>
+                        <i class="fa-solid" :class="hz.open === h.code ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                      </button>
+                    </footer>
+                  </article>
+                </template>
+              </div>
+              <div x-show="!hazardList.length" class="bg-white rounded-2xl border border-dashed border-black/10 p-10 text-center text-[13px] text-ink/65 space-y-2">
+                <p x-text="myProds(P).length ? 'لا توجد نتائج.' : 'لا توجد منتجات في هذا الفرع بعد — المخاطر تأتي من مراحل خطط منتجاته.'"></p>
+                <button x-show="!myProds(P).length" @click="goTab('products')" class="font-bold text-brand-deep underline">اختيار منتجات الفرع</button>
+              </div>
             </div>
             <div x-show="portalTab==='ctrl' && !ws.formCode" class="space-y-4">
               <div class="flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <h2 class="text-xl font-extrabold">نقاط التحكم (CCP / OPRP)</h2>
-                  <p class="text-[12.5px] text-ink/65 mt-0.5">نقاط التحكم الحرجة والتشغيلية في قطاعات منشأتك من محرك SAFORA. اربط النقاط الموجودة فعلياً في خطوط إنتاجك.</p>
+                  <p class="text-[12.5px] text-ink/65 mt-0.5">نقاط التحكم الحرجة والتشغيلية في خطط هاسب منتجات <span x-text="curBranch ? curBranch.name : 'كل الفروع'"></span>: كل خطر صنّف CCP أو OPRP في مرحلة من مراحل المنتج، مع حده الحرج الافتراضي.</p>
                 </div>
-                <span class="px-3 py-1.5 rounded-lg bg-emerald-soft text-emerald-deep text-[12px] font-bold"><i class="fa-solid fa-link text-[10px]"></i> <span x-text="branchSel === 'all' ? 'مرتبط بالفروع' : 'مرتبط بالفرع'"></span> <span class="mono" x-text="linkedOf(P, 'ctrl').length"></span></span>
+                <span class="px-3 py-1.5 rounded-lg bg-emerald-soft text-emerald-deep text-[12px] font-bold"><i class="fa-solid fa-boxes-stacked text-[10px]"></i> <span x-text="myProds(P).length + ' منتج · '"></span><span class="mono" x-text="linkedOf(P, 'ctrl').length"></span> نقطة</span>
               </div>
               <div class="bg-white rounded-2xl border border-black/5 shadow-card p-3 flex flex-wrap items-center gap-2">
                 <label class="flex items-center gap-2 rounded-lg bg-canvas border border-black/5 px-3 py-2 w-full sm:w-64">
                   <i class="fa-solid fa-magnifying-glass text-ink/50 text-xs"></i>
-                  <input x-model="lk.q" placeholder="بحث" class="bg-transparent outline-none text-sm w-full placeholder:text-ink/40">
+                  <input x-model="lk.q" placeholder="بحث بالمنتج أو المرحلة أو الخطر" class="bg-transparent outline-none text-sm w-full placeholder:text-ink/40">
                 </label>
                 <div class="seg overflow-x-auto max-w-full" role="tablist" aria-label="القطاع">
-                  <button role="tab" :aria-selected="lk.sector === 'all'" @click="lk.sector = 'all'">كل قطاعاتي</button>
+                  <button role="tab" :aria-selected="lk.sector === 'all'" @click="lk.sector = 'all'">كل القطاعات</button>
                   <template x-for="k in modSectors('ctrl')" :key="k"><button role="tab" :aria-selected="lk.sector === k" @click="lk.sector = k" x-text="sectorName(k)"></button></template>
                 </div>
                 <div class="seg" role="tablist" aria-label="النوع"><template x-for="o in [{k:'all',l:'الكل'},{k:'CCP',l:'CCP'},{k:'OPRP',l:'OPRP'}]" :key="o.k"><button role="tab" :aria-selected="lk.cls === o.k" @click="lk.cls = o.k" x-text="o.l"></button></template></div>
-                <label class="ms-auto inline-flex items-center gap-2 text-[12px] font-bold cursor-pointer"><input type="checkbox" class="w-4 h-4" x-model="lk.onlyLinked"> المرتبط فقط</label>
               </div>
               <div class="bg-white rounded-2xl border border-black/5 shadow-card divide-y divide-black/5">
                 <template x-for="cp in ctrlList" :key="cp.id">
-                  <div class="flex flex-wrap items-center gap-3 px-4 py-3" :class="isLinked('ctrl', cp.id) && 'bg-emerald-soft/30'">
-                    <span class="w-[84px] shrink-0 inline-flex items-center gap-1.5 px-2 py-1 rounded-md mono text-[11.5px] font-bold" :class="cp.cls === 'CCP' ? 'bg-rose-soft text-rose-deep' : cp.cls === 'OPRP' ? 'bg-amber-soft text-amber-deep' : 'bg-canvas text-ink/60'"><span class="w-1.5 h-1.5 rounded-full" :class="cp.cls === 'CCP' ? 'bg-rose' : cp.cls === 'OPRP' ? 'bg-amber' : 'bg-ink/30'"></span><span x-text="cp.code"></span></span>
+                  <div class="flex flex-wrap items-center gap-3 px-4 py-3">
+                    <span class="w-[84px] shrink-0 inline-flex items-center gap-1.5 px-2 py-1 rounded-md mono text-[11.5px] font-bold" :class="cp.cls === 'CCP' ? 'bg-rose-soft text-rose-deep' : 'bg-amber-soft text-amber-deep'"><span class="w-1.5 h-1.5 rounded-full" :class="cp.cls === 'CCP' ? 'bg-rose' : 'bg-amber'"></span><span x-text="cp.code"></span></span>
                     <div class="min-w-0 flex-1">
-                      <p class="text-[14px] font-extrabold" x-text="cp.stepAr"></p>
-                      <p class="text-[11.5px] text-ink/60"><span x-text="cp.productAr"></span> · <span x-text="sectorName(cp.sector)"></span> · <span dir="ltr" x-text="cp.hazardName"></span></p>
+                      <p class="text-[14px] font-extrabold"><span class="mono text-[11px] text-ink/45" x-text="cp.seq + '.'"></span> <span x-text="cp.stepAr"></span></p>
+                      <p class="text-[11.5px] text-ink/60"><button type="button" @click="openPlan(cp.product)" class="font-bold hover:underline hover:text-brand-deep" x-text="cp.productAr"></button> · <span x-text="cp.hazardName"></span> <span x-show="cp.s && cp.l" class="mono" x-text="'· S×L ' + (cp.s * cp.l)"></span></p>
                     </div>
                     <div class="text-[12px] w-[220px] shrink-0">
-                      <p><span class="font-bold text-emerald-deep" x-text="cp.cls === 'OPRP' ? 'معيار الفعل' : 'الحد الحرج'"></span> <span class="mono font-bold" dir="ltr" x-text="limitText(cp).std"></span></p>
-                      <p class="text-ink/60"><span x-text="cp.cls === 'OPRP' ? 'عدم مطابقة' : 'انحراف'"></span> <span class="mono" dir="ltr" x-text="limitText(cp).crit"></span></p>
+                      <p><span class="font-bold text-emerald-deep" x-text="cp.cls === 'OPRP' ? 'معيار الفعل' : 'الحد الحرج'"></span> <span :class="limitHasValue(cp.lim) ? 'mono font-bold' : 'text-ink/55'" dir="auto" x-text="limitStdCrit(cp.lim).std"></span></p>
+                      <p class="text-ink/60"><span x-text="cp.cls === 'OPRP' ? 'عدم مطابقة' : 'انحراف'"></span> <span :class="limitHasValue(cp.lim) && cp.lim.op !== 'Validated' ? 'mono' : ''" dir="auto" x-text="limitStdCrit(cp.lim).crit"></span></p>
                     </div>
-<button x-show="isLinked('ctrl', cp.id)" @click="openModule('ctrl', cp.id)" class="shrink-0 px-3 py-1.5 rounded-lg bg-ink text-white hover:bg-ink-elev text-[12px] font-bold"><i class="fa-solid fa-table-cells text-[10px]"></i> السجلات <span class="mono text-[10.5px] text-white/60" x-text="moduleCount('ctrl', cp.id)"></span></button>
-                      <button @click="toggleLink('ctrl', cp.id)" :aria-pressed="isLinked('ctrl', cp.id)" class="shrink-0 px-3 py-1.5 rounded-lg text-[12px] font-bold border transition"
-                          :class="isLinked('ctrl', cp.id) ? 'bg-emerald text-white border-emerald' : 'bg-white border-black/15 text-ink/75 hover:border-emerald hover:text-emerald-deep'">
-                    <i class="fa-solid text-[10px]" :class="isLinked('ctrl', cp.id) ? 'fa-check' : 'fa-link'"></i> <span x-text="isLinked('ctrl', cp.id) ? 'مرتبط' : (branchSel === 'all' ? 'اختر فرعاً للربط' : 'ربط بالفرع')"></span></button>
+                    <button @click="openModule('ctrl', cp.id)" class="shrink-0 px-3 py-1.5 rounded-lg bg-ink text-white hover:bg-ink-elev text-[12px] font-bold"><i class="fa-solid fa-table-cells text-[10px]"></i> السجلات <span class="mono text-[10.5px] text-white/60" x-text="moduleCount('ctrl', cp.id)"></span></button>
                   </div>
                 </template>
               </div>
-              <p x-show="!ctrlList.length" class="bg-white rounded-2xl border border-dashed border-black/10 p-10 text-center text-[13px] text-ink/65">لا توجد نقاط تحكم لقطاعاتك في محرك SAFORA.</p>
+              <div x-show="!ctrlList.length" class="bg-white rounded-2xl border border-dashed border-black/10 p-10 text-center text-[13px] text-ink/65 space-y-2">
+                <p x-text="myProds(P).length ? 'لا توجد نقاط CCP / OPRP مطابقة في خطط منتجات الفرع.' : 'لا توجد منتجات في هذا الفرع بعد — نقاط التحكم تأتي من خطط هاسب منتجاته.'"></p>
+                <button x-show="!myProds(P).length" @click="goTab('products')" class="font-bold text-brand-deep underline">اختيار منتجات الفرع</button>
+              </div>
             </div>
-            <div x-show="portalTab==='limits' && !ws.formCode" class="space-y-4">
-              <div class="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <h2 class="text-xl font-extrabold">الحدود الحرجة والحرارة</h2>
-                  <p class="text-[12.5px] text-ink/65 mt-0.5">الحدود المعتمدة في محرك SAFORA لقطاعات منشأتك. اربط الحدود التي تراقبها لتكوّن قائمة حدودك.</p>
-                </div>
-                <span class="px-3 py-1.5 rounded-lg bg-emerald-soft text-emerald-deep text-[12px] font-bold"><i class="fa-solid fa-link text-[10px]"></i> <span x-text="branchSel === 'all' ? 'مرتبط بالفروع' : 'مرتبط بالفرع'"></span> <span class="mono" x-text="linkedOf(P, 'limits').length"></span></span>
+            <!-- ═══ الحدود الحرجة والحرارة: نفس شاشة الأدمن (9_CriticalLimits) — حدود خطط منتجات الفرع فقط ═══ -->
+            <div x-show="portalTab==='limits' && !ws.formCode" class="space-y-5">
+              <div>
+                <p class="mono text-[11px] text-teal font-semibold tracking-widest" x-text="'CRITICAL LIMITS · ' + (curBranch ? curBranch.name : 'كل الفروع') + ' · ' + myProds(P).length + ' PRODUCTS'"></p>
+                <h2 class="text-xl font-extrabold mt-1">الحدود الحرجة ودرجات الحرارة القياسية</h2>
+                <p class="text-[12.5px] text-ink/65 mt-0.5 max-w-3xl">حدود كل مرحلة في خطط هاسب منتجات <span x-text="curBranch ? curBranch.name : 'كل الفروع'"></span> (<span class="mono" x-text="myProds(P).length"></span> منتج) حسب القطاع. كل بطاقة حد لخطر في مرحلة؛ البطاقات على نفس المرحلة والخطر بدائل. <span x-show="planCanEdit">التعديل هنا يحفظ في نسخة الفرع من خطة المنتج.</span></p>
               </div>
-              <div class="bg-white rounded-2xl border border-black/5 shadow-card p-3 flex flex-wrap items-center gap-2">
-                <label class="flex items-center gap-2 rounded-lg bg-canvas border border-black/5 px-3 py-2 w-full sm:w-64">
-                  <i class="fa-solid fa-magnifying-glass text-ink/50 text-xs"></i>
-                  <input x-model="lk.q" placeholder="بحث" class="bg-transparent outline-none text-sm w-full placeholder:text-ink/40">
-                </label>
-                <div class="seg overflow-x-auto max-w-full" role="tablist" aria-label="القطاع">
-                  <button role="tab" :aria-selected="lk.sector === 'all'" @click="lk.sector = 'all'">كل قطاعاتي</button>
-                  <template x-for="k in modSectors('limits')" :key="k"><button role="tab" :aria-selected="lk.sector === k" @click="lk.sector = k" x-text="sectorName(k)"></button></template>
-                </div>
-                <button @click="lk.tempOnly = !lk.tempOnly" :aria-pressed="lk.tempOnly" class="px-3 py-1.5 rounded-full text-[11.5px] font-bold border" :class="lk.tempOnly ? 'bg-amber-soft text-amber-deep border-amber/40' : 'border-black/10 text-ink/70'"><i class="fa-solid fa-temperature-half"></i> الحرارة فقط</button>
-                <label class="ms-auto inline-flex items-center gap-2 text-[12px] font-bold cursor-pointer"><input type="checkbox" class="w-4 h-4" x-model="lk.onlyLinked"> المرتبط فقط</label>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="bg-white rounded-2xl border border-black/5 shadow-card px-4 py-3"><p class="text-[11px] font-bold text-ink/55">الحدود المعروضة</p><p class="mono text-2xl font-bold mt-0.5" x-text="clView.stats.shown"></p></div>
+                <div class="bg-white rounded-2xl border border-black/5 shadow-card px-4 py-3"><p class="text-[11px] font-bold text-ink/55">نقاط تحكم حرجة CCP</p><p class="mono text-2xl font-bold mt-0.5 text-rose" x-text="clView.stats.ccp"></p></div>
+                <div class="bg-white rounded-2xl border border-black/5 shadow-card px-4 py-3"><p class="text-[11px] font-bold text-ink/55">حدود حرارة</p><p class="mono text-2xl font-bold mt-0.5 text-amber" x-text="clView.stats.temp"></p></div>
               </div>
-              <div class="xl-wrap">
-                <div class="overflow-x-auto">
-                  <table class="xl-grid w-full" style="min-width:900px">
-                    <colgroup><col style="width:44px"><col style="width:190px"><col style="width:170px"><col style="width:150px"><col style="width:150px"><col style="width:96px"><col style="width:120px"></colgroup>
-                    <thead><tr><th class="!text-center"><i class="fa-solid fa-link text-[10px]"></i></th><th>المنتج</th><th>المرحلة</th><th>المدى القياسي</th><th>الحرج</th><th>النوع</th><th>الرمز</th></tr></thead>
-                    <tbody>
-                      <template x-for="l in limitsList" :key="l.id">
-                        <tr :class="isLinked('limits', l.id) && 'is-active'">
-                          <td class="text-center"><input type="checkbox" class="w-4 h-4 accent-emerald-600 cursor-pointer" :checked="isLinked('limits', l.id)" @change="toggleLink('limits', l.id)" :aria-label="'ربط ' + l.stepAr"></td>
-                          <td class="px-3 py-2"><p class="font-bold" x-text="l.productAr"></p><p class="text-[10.5px] text-ink/55" x-text="sectorName(l.sector)"></p></td>
-                          <td class="px-3 py-2" x-text="l.stepAr"></td>
-                          <td class="px-3 py-2"><span class="mono font-bold text-emerald-deep" dir="ltr" x-text="limitText(l).std"></span><p x-show="l.timeValue" class="text-[10.5px] text-ink/55" x-text="timeText(l)"></p></td>
-                          <td class="px-3 py-2"><span class="mono font-bold text-rose-deep" dir="ltr" x-text="limitText(l).crit"></span></td>
-                          <td class="px-3 py-2"><span class="xl-pill" :class="ctrlCls(l).cls" x-text="ctrlCls(l).label"></span></td>
-                          <td class="px-3 py-2 mono text-[11px] text-ink/60"><span x-text="l.id"></span>
-                            <button x-show="isLinked('limits', l.id)" @click="openModule('limits', l.id)" class="block mt-1 px-2 py-0.5 rounded bg-ink text-white text-[10.5px] font-bold font-cairo">القراءات <span class="mono text-white/60" x-text="moduleCount('limits', l.id)"></span></button></td>
-                        </tr>
-                      </template>
-                    </tbody>
-                  </table>
+
+              <div class="grid grid-cols-1 xl:grid-cols-[230px_1fr] gap-5 items-start">
+                <!-- قطاعات منتجات الفرع -->
+                <div class="bg-white rounded-2xl border border-black/5 shadow-card p-3 space-y-1 xl:sticky xl:top-4">
+                  <div class="flex items-center justify-between px-1 pb-1">
+                    <p class="text-xs font-extrabold text-ink/60" x-text="(clView.sectorList.length - 1) + ' قطاع · ' + clView.sectorList[0].count + ' حداً'"></p>
+                    <span class="text-[10px] font-bold text-amber"><i class="fa-solid fa-temperature-half"></i> حرارة</span>
+                  </div>
+                  <template x-for="s in clView.sectorList" :key="s.key">
+                    <button @click="clf.sector = s.key; clf.limit = 12" class="grp-chip w-full text-start flex items-center justify-between gap-2 p-2.5 rounded-xl border border-transparent hover:border-black/10 transition" :class="clView.sector === s.key && 'active'">
+                      <span class="min-w-0">
+                        <span class="g-name block text-xs font-bold leading-snug truncate" x-text="s.nameAr"></span>
+                        <span x-show="s.key !== 'all'" class="g-sub block mono text-[10px] text-ink/40 truncate" dir="ltr" style="text-align:right" x-text="s.key"></span>
+                      </span>
+                      <span class="shrink-0 flex items-center gap-2 mono text-[11px]">
+                        <span x-show="s.temp > 0" class="g-temp text-amber font-bold"><i class="fa-solid fa-temperature-half text-[9px]"></i> <span x-text="s.temp"></span></span>
+                        <span class="g-count text-ink/45" x-text="s.count"></span>
+                      </span>
+                    </button>
+                  </template>
+                </div>
+
+                <div class="space-y-4 min-w-0">
+                  <div class="bg-white rounded-2xl border border-black/5 shadow-card p-3 flex flex-wrap items-center gap-2">
+                    <label class="flex items-center gap-2 rounded-lg bg-canvas border border-black/5 px-3 py-2 w-full sm:w-72">
+                      <i class="fa-solid fa-magnifying-glass text-ink/40 text-xs"></i>
+                      <input x-model.debounce.250ms="clf.q" @input="clf.limit = 12" placeholder="ابحث بالمنتج أو المرحلة أو الخطر أو الرمز" class="bg-transparent outline-none text-sm w-full placeholder:text-ink/40" aria-label="بحث في الحدود">
+                    </label>
+                    <template x-for="f in [{ key:'all', label:'الكل' }, { key:'CCP', label:'CCP' }, { key:'OPRP', label:'OPRP' }]" :key="f.key">
+                      <button @click="clf.cls = f.key; clf.limit = 12" class="px-3 py-1.5 rounded-full text-[11px] font-bold border transition" :class="clf.cls === f.key ? 'bg-ink text-white border-ink' : 'border-black/10 text-ink/60 hover:border-black/20'" x-text="f.label"></button>
+                    </template>
+                    <button @click="clf.temp = !clf.temp; clf.limit = 12" :aria-pressed="clf.temp" class="px-3 py-1.5 rounded-full text-[11px] font-bold border transition" :class="clf.temp ? 'bg-amber-soft text-amber-deep border-amber/40' : 'border-black/10 text-ink/60 hover:border-black/20'"><i class="fa-solid fa-temperature-half"></i> حدود الحرارة فقط</button>
+                    <button @click="clf.blank = !clf.blank; clf.limit = 12" :aria-pressed="clf.blank" class="px-3 py-1.5 rounded-full text-[11px] font-bold border transition" :class="clf.blank ? 'bg-teal-soft text-teal-deep border-teal/40' : 'border-black/10 text-ink/60 hover:border-black/20'"><i class="fa-regular fa-square-minus"></i> المراحل بلا رقم <span class="mono" x-text="clView.totals.blank"></span></button>
+                  </div>
+
+                  <div x-show="!clView.products.length" class="bg-white rounded-2xl border border-dashed border-black/10 p-10 text-center">
+                    <i class="fa-solid fa-layer-group text-2xl text-ink/20"></i>
+                    <p class="font-bold mt-3" x-text="myProds(P).length ? 'لا توجد حدود تطابق الفلاتر الحالية' : 'لا توجد منتجات في هذا الفرع بعد'"></p>
+                    <p class="text-sm text-ink/55 mt-1" x-text="!myProds(P).length ? 'الحدود الحرجة تأتي من خطط هاسب منتجات الفرع.' : (clf.temp ? 'لا توجد حدود حرارة هنا. ألغِ فلتر الحرارة لعرض باقي الحدود.' : (clf.blank ? 'غيّر كلمة البحث أو اختر تصنيفاً آخر.' : 'ليس لها حدود رقمية. اعرض المراحل بلا رقم.'))"></p>
+                    <div class="mt-4 flex flex-wrap justify-center gap-2">
+                      <button x-show="myProds(P).length" @click="clf.temp = false; clf.cls = 'all'; clf.q = ''" class="px-4 py-2 rounded-lg bg-canvas border border-black/10 text-xs font-bold hover:bg-white">مسح الفلاتر</button>
+                      <button x-show="myProds(P).length && !clf.blank" @click="clf.blank = true" class="px-4 py-2 rounded-lg bg-canvas border border-black/10 text-xs font-bold hover:bg-white">عرض المراحل بلا رقم</button>
+                      <button x-show="!myProds(P).length" @click="goTab('products')" class="px-4 py-2 rounded-lg bg-brand text-ink text-xs font-bold">اختيار منتجات الفرع</button>
+                    </div>
+                  </div>
+
+                  <template x-for="p in clView.products.slice(0, clf.limit)" :key="p.code">
+                    <section class="bg-white rounded-2xl border border-black/5 shadow-card p-5">
+                      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div class="min-w-0">
+                          <h3 class="text-lg font-extrabold" x-text="p.nameAr"></h3>
+                          <p class="text-xs text-ink/50 mt-0.5"><span class="mono font-bold text-ink/60" dir="ltr" x-text="p.code"></span><span x-show="p.nameEn"> · <span class="mono" dir="ltr" x-text="p.nameEn"></span></span><span x-show="clView.sector === 'all'" x-text="' — ' + sectorName(p.sector)"></span></p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span x-show="planCopy(p.code)" class="px-2.5 py-1 rounded-full bg-brand-soft text-[11px] font-bold text-brand-deep"><i class="fa-solid fa-code-branch"></i> نسخة الفرع</span>
+                          <span class="px-2.5 py-1 rounded-full bg-canvas text-[11px] font-bold text-ink/60" x-text="p.steps.length + (p.steps.length === 1 ? ' حد' : ' حدود') + ' · ' + p.stageCount + (p.stageCount === 1 ? ' مرحلة' : ' مراحل')"></span>
+                          <button @click="openPlan(p.code)" class="px-3 py-1.5 rounded-lg border border-black/10 text-ink/60 hover:bg-canvas text-[11px] font-bold transition"><i class="fa-regular fa-file-lines"></i> خطة المنتج</button>
+                        </div>
+                      </div>
+
+                      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2 gap-4">
+                        <template x-for="r in p.steps" :key="r.id">
+                          <article class="flex flex-col rounded-xl border border-black/5 bg-white p-4" :class="r.cls === 'CCP' ? 'ccp-card' : 'shadow-card'">
+                            <header class="flex items-start justify-between gap-3">
+                              <div class="min-w-0">
+                                <h4 class="text-[15px] font-extrabold leading-snug" x-text="r.lim.label || r.stepAr"></h4>
+                                <p class="text-[11px] text-ink/50 mt-0.5 truncate"><span class="mono" dir="ltr" x-text="r.stage"></span><span x-show="r.lim.label" x-text="' · ' + r.stepAr"></span><span x-show="r.unit === '°C'"> · حرارة</span></p>
+                              </div>
+                              <div class="shrink-0 flex items-center gap-1">
+                                <span x-show="r.cls" class="px-2 py-0.5 rounded-md text-[11px] font-bold" :class="TONE[r.cls || 'none'].pill" x-text="r.cls"></span>
+                                <button x-show="planCanEdit" @click="clEdit(r)" class="w-7 h-7 rounded-md text-ink/40 hover:text-teal-deep hover:bg-teal-soft transition" :aria-label="'تعديل ' + (r.lim.label || r.stepAr)"><i class="fa-solid fa-pen text-[11px]"></i></button>
+                                <button x-show="planCanEdit" @click="clDelete(r)" class="w-7 h-7 rounded-md text-ink/40 hover:text-rose hover:bg-rose-soft transition" :aria-label="'حذف ' + (r.lim.label || r.stepAr)"><i class="fa-solid fa-trash-can text-[11px]"></i></button>
+                              </div>
+                            </header>
+
+                            <dl class="grid grid-cols-2 gap-2.5 mt-4">
+                              <div class="rounded-lg px-3 py-2.5" :class="r.blank ? 'bg-canvas' : 'bg-emerald-soft'">
+                                <dt class="text-[11px] font-bold" :class="r.blank ? 'text-ink/55' : 'text-emerald-deep'">المدى القياسي</dt>
+                                <dd class="text-sm font-bold mt-1 break-words" :class="clIsWords(clDescribe(r).standard) ? '' : 'mono'" :dir="clIsWords(clDescribe(r).standard) ? 'rtl' : 'ltr'" style="text-align:right" x-text="clDescribe(r).standard"></dd>
+                              </div>
+                              <div class="rounded-lg px-3 py-2.5" :class="r.blank ? 'bg-canvas' : 'bg-rose-soft'">
+                                <dt class="text-[11px] font-bold" :class="r.blank ? 'text-ink/55' : 'text-rose-deep'">الحرج / الانحراف</dt>
+                                <dd class="text-sm font-bold mt-1 break-words" :class="clIsWords(clDescribe(r).critical) ? '' : 'mono'" :dir="clIsWords(clDescribe(r).critical) ? 'rtl' : 'ltr'" style="text-align:right" x-text="clDescribe(r).critical"></dd>
+                              </div>
+                            </dl>
+
+                            <div x-show="r.timeValue !== null || clTolerance(r) !== null || r.altCount > 1" class="flex flex-wrap gap-2 mt-3 text-[11px] font-bold">
+                              <span x-show="r.timeValue !== null" class="px-2 py-1 rounded-md bg-canvas text-ink/70"><i class="fa-regular fa-clock"></i> <span x-text="clTimeLabel(r)"></span></span>
+                              <span x-show="clTolerance(r) !== null" class="px-2 py-1 rounded-md bg-amber-soft text-amber-deep">سماح قصير حتى <span class="mono" dir="ltr" x-text="clVal(clTolerance(r), r.unit)"></span></span>
+                              <span x-show="r.altCount > 1" class="px-2 py-1 rounded-md bg-teal-soft text-teal-deep" x-text="'بديل ' + r.altIndex + ' من ' + r.altCount + (r.lim.def ? ' · افتراضي' : '')"></span>
+                            </div>
+
+                            <template x-if="clGauge(r)">
+                              <div dir="ltr" class="mt-4 select-none" aria-hidden="true">
+                                <div class="relative h-2 rounded-full overflow-hidden bg-canvas">
+                                  <template x-for="(z, i) in clGauge(r).zones" :key="i"><div class="absolute top-0 h-full" :style="`left:${z.left}%;width:${z.width}%;background:${z.color};opacity:${z.op}`"></div></template>
+                                </div>
+                                <div class="relative h-5 mt-1 mono text-[10.5px]">
+                                  <template x-for="(m, i) in clGauge(r).marks" :key="i"><span class="absolute font-bold" :class="m.edge ? 'text-ink/35 font-normal' : 'text-ink'" :style="m.edge === 'l' ? 'left:0' : m.edge === 'r' ? 'right:0' : `left:${m.pos}%;transform:translateX(-50%)`" x-text="m.label"></span></template>
+                                </div>
+                              </div>
+                            </template>
+
+                            <p x-show="r.lim.text || r.blank" class="text-[13px] text-ink/70 leading-relaxed mt-3" x-text="r.lim.text || r.measure"></p>
+
+                            <details class="mt-2 text-xs">
+                              <summary class="cursor-pointer py-1 font-bold text-teal-deep flex items-center gap-1">التفاصيل <i class="chev fa-solid fa-chevron-down text-[9px] transition"></i></summary>
+                              <dl class="mt-2 rounded-lg bg-canvas p-3 space-y-1.5">
+                                <template x-for="f in clKeyFacts(r)" :key="f.k">
+                                  <div class="grid grid-cols-[96px_1fr] gap-2"><dt class="text-[11px] font-bold text-ink/50" x-text="f.k"></dt><dd class="text-[12px] text-ink/80 break-words" dir="auto" x-text="f.v"></dd></div>
+                                </template>
+                              </dl>
+                            </details>
+
+                            <footer class="mt-auto pt-3 border-t border-black/5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink/50" style="margin-top:12px">
+                              <span class="mono font-bold text-ink/80" dir="ltr" x-text="r.code"></span>
+                              <span x-show="r.group" class="px-1.5 rounded bg-canvas mono font-bold" x-text="r.group"></span>
+                              <span class="mono" dir="ltr" x-text="r.hazard"></span>
+                              <span class="truncate max-w-[180px]" :title="r.hazardName" x-text="r.hazardName"></span>
+                              <span x-show="r.s && r.l" class="mono" x-text="'S×L ' + (r.s * r.l)"></span>
+                              <button x-show="!r.blank" @click="openModule('limits', r.id)" class="ms-auto px-2 py-1 rounded-md bg-ink text-white text-[10.5px] font-bold"><i class="fa-solid fa-table-cells text-[9px]"></i> القراءات <span class="mono text-white/60" x-text="moduleCount('limits', r.id)"></span></button>
+                            </footer>
+                          </article>
+                        </template>
+                      </div>
+                    </section>
+                  </template>
+
+                  <div x-show="clView.products.length > clf.limit" class="flex justify-center">
+                    <button @click="clf.limit += 12" class="px-5 py-2.5 rounded-xl bg-white border border-black/10 shadow-card text-sm font-bold hover:bg-canvas transition">
+                      <i class="fa-solid fa-chevron-down text-[11px]"></i> عرض المزيد <span class="text-ink/50 font-semibold" x-text="'(باقي ' + (clView.products.length - clf.limit) + ' منتج)'"></span>
+                    </button>
+                  </div>
                 </div>
               </div>
-              <p x-show="!limitsList.length" class="bg-white rounded-2xl border border-dashed border-black/10 p-10 text-center text-[13px] text-ink/65">لا توجد حدود مطابقة.</p>
             </div>
             <div x-show="portalTab==='trace' && !ws.formCode" class="space-y-4">
               <div class="flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <h2 class="text-xl font-extrabold">التتبع والاستدعاء</h2>
-                  <p class="text-[12.5px] text-ink/65 mt-0.5">نماذج التتبع والاستدعاء الجاهزة لمنتجات قطاعاتك (11 نموذجاً لكل منتج: التتبع الخلفي والأمامي، الاستدعاء، الموازنة، الاستدعاء الوهمي…).</p>
+                  <p class="text-[12.5px] text-ink/65 mt-0.5">ملف تتبع واستدعاء لكل منتج من منتجات <span x-text="curBranch ? curBranch.name : 'كل الفروع'"></span> (11 نموذجاً: التتبع الخلفي والأمامي، الاستدعاء، الموازنة، الاستدعاء الوهمي…).</p>
                 </div>
-                <span class="px-3 py-1.5 rounded-lg bg-emerald-soft text-emerald-deep text-[12px] font-bold"><i class="fa-solid fa-link text-[10px]"></i> <span x-text="branchSel === 'all' ? 'مرتبط بالفروع' : 'مرتبط بالفرع'"></span> <span class="mono" x-text="linkedOf(P, 'trace').length"></span></span>
+                <span class="px-3 py-1.5 rounded-lg bg-emerald-soft text-emerald-deep text-[12px] font-bold"><i class="fa-solid fa-boxes-stacked text-[10px]"></i> <span class="mono" x-text="linkedOf(P, 'trace').length"></span> ملف</span>
               </div>
               <div class="bg-white rounded-2xl border border-black/5 shadow-card p-3 flex flex-wrap items-center gap-2">
                 <label class="flex items-center gap-2 rounded-lg bg-canvas border border-black/5 px-3 py-2 w-full sm:w-64">
@@ -1764,25 +2203,20 @@ tailwind.config = {
                   <input x-model="lk.q" placeholder="بحث" class="bg-transparent outline-none text-sm w-full placeholder:text-ink/40">
                 </label>
                 <div class="seg overflow-x-auto max-w-full" role="tablist" aria-label="القطاع">
-                  <button role="tab" :aria-selected="lk.sector === 'all'" @click="lk.sector = 'all'">كل قطاعاتي</button>
+                  <button role="tab" :aria-selected="lk.sector === 'all'" @click="lk.sector = 'all'">كل القطاعات</button>
                   <template x-for="k in modSectors('trace')" :key="k"><button role="tab" :aria-selected="lk.sector === k" @click="lk.sector = k" x-text="sectorName(k)"></button></template>
                 </div>
-                
-                <label class="ms-auto inline-flex items-center gap-2 text-[12px] font-bold cursor-pointer"><input type="checkbox" class="w-4 h-4" x-model="lk.onlyLinked"> المرتبط فقط</label>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 <template x-for="k in traceList" :key="k.code">
-                  <article class="bg-white rounded-2xl border shadow-card p-4 flex flex-col" :class="isLinked('trace', k.code) ? 'border-emerald/40' : 'border-black/5'">
+                  <article class="bg-white rounded-2xl border border-black/5 shadow-card p-4 flex flex-col">
                     <div class="flex items-start justify-between gap-2">
                       <div class="min-w-0">
-                        <p class="mono text-[11px] font-bold text-brand-deep" x-text="k.code"></p>
-                        <h3 class="text-[15px] font-extrabold" x-text="k.name"></h3>
+                        <p class="mono text-[11px] font-bold text-brand-deep"><span x-text="k.code"></span> <span x-show="k.batch" class="text-ink/40" x-text="'· ' + k.batch"></span></p>
+                        <h3 class="text-[15px] font-extrabold"><button type="button" @click="openPlan(k.product)" class="hover:underline hover:text-brand-deep text-start" x-text="k.name"></button></h3>
                         <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-teal-soft text-teal-deep text-[11px] font-bold" x-text="sectorName(k.sector)"></span>
                       </div>
-<button x-show="isLinked('trace', k.code)" @click="openModule('trace', k.code)" class="shrink-0 px-3 py-1.5 rounded-lg bg-ink text-white hover:bg-ink-elev text-[12px] font-bold"><i class="fa-solid fa-table-cells text-[10px]"></i> السجلات <span class="mono text-[10.5px] text-white/60" x-text="moduleCount('trace', k.code)"></span></button>
-                      <button @click="toggleLink('trace', k.code)" :aria-pressed="isLinked('trace', k.code)" class="shrink-0 px-3 py-1.5 rounded-lg text-[12px] font-bold border transition"
-                          :class="isLinked('trace', k.code) ? 'bg-emerald text-white border-emerald' : 'bg-white border-black/15 text-ink/75 hover:border-emerald hover:text-emerald-deep'">
-                    <i class="fa-solid text-[10px]" :class="isLinked('trace', k.code) ? 'fa-check' : 'fa-link'"></i> <span x-text="isLinked('trace', k.code) ? 'مرتبط' : (branchSel === 'all' ? 'اختر فرعاً للربط' : 'ربط بالفرع')"></span></button>
+                      <button @click="openModule('trace', k.code)" class="shrink-0 px-3 py-1.5 rounded-lg bg-ink text-white hover:bg-ink-elev text-[12px] font-bold"><i class="fa-solid fa-table-cells text-[10px]"></i> السجلات <span class="mono text-[10.5px] text-white/60" x-text="moduleCount('trace', k.code)"></span></button>
                     </div>
                     <button @click="lk.open = lk.open === k.code ? '' : k.code" class="mt-3 text-start text-[12px] font-bold text-teal-deep"><i class="fa-solid fa-chevron-down text-[9px] transition" :class="lk.open === k.code && 'rotate-180'"></i> <span x-text="LINK.traceForms.length + ' نموذج تتبع واستدعاء'"></span></button>
                     <ul x-show="lk.open === k.code" class="mt-2 space-y-1 text-[12px]">
@@ -1791,7 +2225,10 @@ tailwind.config = {
                   </article>
                 </template>
               </div>
-              <p x-show="!traceList.length" class="bg-white rounded-2xl border border-dashed border-black/10 p-10 text-center text-[13px] text-ink/65">لا توجد نماذج تتبع لقطاعاتك حالياً (متاحة حالياً للمشروبات والمياه والثلج والحليب).</p>
+              <div x-show="!traceList.length" class="bg-white rounded-2xl border border-dashed border-black/10 p-10 text-center text-[13px] text-ink/65 space-y-2">
+                <p x-text="myProds(P).length ? 'لا توجد ملفات مطابقة.' : 'لا توجد منتجات في هذا الفرع بعد — ملف التتبع والاستدعاء يُنشأ لكل منتج تضيفه.'"></p>
+                <button x-show="!myProds(P).length" @click="goTab('products')" class="font-bold text-brand-deep underline">اختيار منتجات الفرع</button>
+              </div>
             </div>
 
             <!-- ═══ shared spreadsheet workspace (procedures forms + module records) ═══ -->
@@ -2684,6 +3121,8 @@ MINI_LIMITS.forEach(l => { l[1] = secKey(l[1]); });
    الخطط الأربع القديمة (legumes / cake / poultry / potato) تُحوَّل لرموز منتجاتها. */
 const LEGACY_PLAN_IDS = { legumes:"PRD-0029", cake:"PRD-0032", poultry:"PRD-0053", potato:"PRD-0058" };
 const planIdOf = id => LEGACY_PLAN_IDS[id] || id;
+/* وحدات تأتي من منتجات الفرع (لا ربط يدوي): خطط الهاسب، نقاط CCP/OPRP، الحدود الحرجة، التتبع والاستدعاء */
+const PRODUCT_MODULES = ["haccp", "ctrl", "limits", "trace"];
 const PLAN_REF = (() => {
   const db = window.SAFORA_REF_SEED || { products:[], stages:[], stageHazards:[], limits:[], hazards:[], sectors:[], storage:[] };
   let saved = null; try { saved = JSON.parse(localStorage.getItem("safora.reference.v2") || "null"); } catch (e) {}
@@ -2701,8 +3140,24 @@ const PLAN_REF = (() => {
   const docNo = new Map(db.products.map(p => { const b = p.batch || "PRD"; seen[b] = (seen[b] || 0) + 1; return [p.code, "HACCP-" + b + "-" + String(seen[b]).padStart(3, "0")]; }));
   let meta = {}; try { meta = JSON.parse(localStorage.getItem("safora.haccpPlans.v1") || "{}") || {}; } catch (e) {}
   return { db, docNo, meta, stages:group(db.stages, "product"), hazards:group(db.stageHazards, "stage"), limits:group(db.limits, "stage"),
-    hazardInfo:new Map(db.hazards.map(h => [h.code, h])) };
+    hazardInfo:new Map(db.hazards.map(h => [h.code, h])),
+    // نطاقات تصنيف الخطر S×L من صفحة الأدمن 16_RiskClasses (نفس الافتراضي هناك)
+    risk:Array.isArray(saved?.risk) ? saved.risk : [{ min:1, max:2, cls:"NONE" }, { min:3, max:7, cls:"PRP" }, { min:8, max:14, cls:"OPRP" }, { min:15, max:25, cls:"CCP" }] };
 })();
+/* كتالوج البوابة = منتجات الأدمن وقطاعاته (12_Products / 13_Sectors) بعد تعديلاته: منتج جديد أو معدل أو موقوف يظهر للعميل مباشرة */
+if (PLAN_REF.db.products.length) PRODUCTS.splice(0, PRODUCTS.length, ...PLAN_REF.db.products.filter(p => p.active !== false).map(p => [p.code, p.sector, p.ar, p.en || ""]));
+PLAN_REF.db.sectors.forEach(s => { if (s.ar) SECTOR_AR[s.code] = s.ar; });
+/* خطة منتج كما أعدّها الأدمن: مراحله ومخاطر كل مرحلة وحدودها الحرجة */
+function adminSlice(code){
+  const stages = PLAN_REF.stages.get(code) || [];
+  return { stages, stageHazards:stages.flatMap(st => PLAN_REF.hazards.get(st.code) || []), limits:stages.flatMap(st => PLAN_REF.limits.get(st.code) || []) };
+}
+/* بصمة الخطة: لمعرفة إن عدّل الأدمن الخطة بعد أن نسخها الفرع */
+function sliceSig(slice){
+  const s = JSON.stringify([slice.stages, slice.stageHazards, slice.limits]); let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
 const PLAN_HAZARD_TYPES = { B:"بيولوجي", C:"كيميائي", P:"فيزيائي", A:"حساسية" };
 const PLAN_DESC_ITEMS = ["المكونات", "مسببات الحساسية", "الخصائص المؤثرة في السلامة", "العبوة", "الصلاحية", "الاستخدام المقصود", "المستهلك المستهدف", "طريقة التوزيع", "متطلبات الملصق", "البيان"];
 function planLimitText(l){
@@ -2713,16 +3168,18 @@ function planLimitText(l){
   main = main.trim();
   return [main, l.text && l.text !== main ? l.text : ""].filter(Boolean).join(" — ");
 }
-/* الخطة الكاملة لمنتج: مخطط التدفق، تحليل المخاطر، CCP/OPRP مع الحد الافتراضي، ووصف المنتج */
-function planFull(code){
+/* الخطة الكاملة لمنتج: مخطط التدفق، تحليل المخاطر، CCP/OPRP مع الحد الافتراضي، ووصف المنتج.
+   slice = نسخة الفرع من الخطة إن عدّلها (وإلا خطة الأدمن) */
+function planFull(code, slice){
   const R = PLAN_REF, p = R.db.products.find(x => x.code === code);
   if (!p) return null;
+  const S = slice || adminSlice(code);
   const meta = R.meta[code] || {}, desc = meta.desc || {}, doc = R.docNo.get(code);
-  const stages = (R.stages.get(code) || []).slice().sort((a, b) => a.seq - b.seq);
+  const stages = S.stages.slice().sort((a, b) => a.seq - b.seq);
   const name = st => st.ar || st.code;
-  const hazards = stages.flatMap(st => (R.hazards.get(st.code) || []).map(h => ({ st, h })));
+  const hazards = stages.flatMap(st => S.stageHazards.filter(h => h.stage === st.code).map(h => ({ st, h })));
   const control = (cls, prefix) => hazards.filter(x => x.h.cls === cls).map((x, i) => {
-    const all = (R.limits.get(x.st.code) || []).filter(l => l.hazard === x.h.hazard), lim = all.find(l => l.def) || all[0] || null;
+    const all = S.limits.filter(l => l.stage === x.st.code && l.hazard === x.h.hazard), lim = all.find(l => l.def) || all[0] || null;
     return { id:prefix + "-" + (i + 1), step:name(x.st), hazard:(R.hazardInfo.get(x.h.hazard) || {}).ar || x.h.hazard, limit:planLimitText(lim),
       monitoring:lim?.mon || "", responsible:lim?.resp || "", correction:lim?.corr || "", verification:lim?.ver || "", record:doc + "-" + prefix + (i + 1) };
   });
@@ -2893,6 +3350,13 @@ function clientCenter(){
     SECTOR_AR, MODULES, ICONS, ISO_PACK, HACCP_FORMS, PROCEDURES, FORMS, branchSel:"all", brPick:"", headOpen:false, brForm:null, usrForm:null, brShow:false, usrShow:false, ROLE_AR:{ owner:"مدير الشركة", branch_manager:"مسؤول فرع", branch_user:"مستخدم فرع" }, PRP_LIB_ALL:PRP_LIB, assignHq:"", assignHOpen:"", navOpen:{ haccp:true, iso:false }, PRP_LIB, PRP_GROUPS, PRP_FIELDS, PRP_META, prp:{ q:"", group:"all", sel:"", edit:null, msg:"" },
     categories:[], plans:[], clients:[], customProducts:[], modified:false, ACCEPT, previewDoc:null,
     reqTab:"pending", grantPick:"", LINK, lk:{ q:"", sector:"all", onlyLinked:false, open:"", cls:"all", tempOnly:false },
+    pv:{ code:"", open:null }, pm:{ type:null, d:null, err:"" },
+    hz:{ q:"", group:"", open:null }, clf:{ sector:"all", q:"", cls:"all", temp:false, blank:false, limit:12 },
+    HZ_GROUPS:{ B:"بيولوجي", C:"كيميائي", P:"فيزيائي", A:"مسبب حساسية", X:"مختلط" },
+    HZ_STYLE:{ B:{ icon:"fa-bacteria", tone:"bg-emerald-soft text-emerald-deep" }, C:{ icon:"fa-flask", tone:"bg-amber-soft text-amber-deep" }, P:{ icon:"fa-shapes", tone:"bg-teal-soft text-teal-deep" },
+               A:{ icon:"fa-wheat-awn", tone:"bg-rose-soft text-rose-deep" }, X:{ icon:"fa-layer-group", tone:"bg-canvas text-ink/70" } }, RISK_LABEL:{ CCP:"CCP", OPRP:"OPRP", PRP:"PRP", NONE:"لا يوجد" },
+    TONE:{ CCP:{ border:"border-rose/60", num:"bg-rose", pill:"bg-rose-soft text-rose-deep" }, OPRP:{ border:"border-amber/60", num:"bg-amber", pill:"bg-amber-soft text-amber-deep" },
+           PRP:{ border:"border-teal/50", num:"bg-teal", pill:"bg-teal-soft text-teal-deep" }, none:{ border:"border-transparent", num:"bg-gradient-to-br from-brand to-brand-red", pill:"bg-canvas text-ink/60" } },
     clientMode:false, cl:{ email:"", password:"", show:false, remember:false, forgot:false, msg:"", cls:"", icon:"", fails:0, lockUntil:0 }, nowTick:Date.now(), PROCEDURES, FORMS, assignOpenProc:"", assignQuery:"",
     ws:{ formCode:"", query:"", status:"all", mode:"grid" }, ed:{ id:"", data:{}, err:{} }, nr:{ data:{}, err:{} }, activeRow:"", rowDel:"", formOpen:false, flowView:"diagram", fd:{ steps:[], initial:"[]", open:null }, flashId:"", activeCell:{ r:-1, c:-1 }, formsQuery:"", formsProc:"all", switcherOpen:false, switcherQuery:"", decision:{ c:{}, r:{}, mode:"", note:"", name:"", sectorId:"", scope:"private" }, decisionOpen:false, sectorReq:{ picked:[] }, sectorReqOpen:false, portalTab:"home", productReq:{ name:"", sectorId:"", desc:"", reason:"", err:"" }, productReqOpen:false, portalSector:"", portalQuery:"",
     view:"clients", tab:"all", query:"", catFilter:"",
@@ -3206,7 +3670,7 @@ function clientCenter(){
     scopeBranches(c){ if (!c || !c.branches) return []; if (c === this.P && this.portalOpen) return this.branchSel === "all" ? this.activeBranches(c) : [this.curBranch].filter(Boolean); return this.activeBranches(c); },
     brLinked(b, mod){ b.linked = b.linked || {}; if (!Array.isArray(b.linked[mod])) b.linked[mod] = []; return b.linked[mod]; },
     brProducts(b){ if (!Array.isArray(b.products)) b.products = []; return b.products; },
-    linkedOf(c, mod){ if (!c) return []; if (!c.branches){ c.linked = c.linked || {}; return c.linked[mod] || []; } return [...new Set(this.scopeBranches(c).flatMap(b => this.brLinked(b, mod)))]; },
+    linkedOf(c, mod){ if (!c) return []; if (PRODUCT_MODULES.includes(mod)) return this.moduleItems(c, mod).map(x => x.id); if (!c.branches){ c.linked = c.linked || {}; return c.linked[mod] || []; } return [...new Set(this.scopeBranches(c).flatMap(b => this.brLinked(b, mod)))]; },
     myProds(c){ if (!c) return []; if (!c.branches) return c.myProducts || []; return [...new Set(this.scopeBranches(c).flatMap(b => this.brProducts(b)))]; },
     isLinked(mod, id){ return this.linkedOf(this.P, mod).includes(id); },
     needBranch(){ if (this.portalOpen && this.branchSel === "all"){ this.flash("اختر فرعاً أولاً — الربط والمنتجات تختلف من فرع لآخر"); return true; } return false; },
@@ -3227,22 +3691,13 @@ function clientCenter(){
       let src = LINK.limits; try { const live = JSON.parse(localStorage.getItem(LIMITS_KEY) || "null"); if (Array.isArray(live)) src = live; } catch (e) {}
       return src.map(l => ({ ...l, sector:secKey(l.sector) || "SEC-14", controlClass:String(l.controlClass || "").replace(/\s*\(.*$/, "").replace(/:.*$/, "").trim(), v1:l.v1 === "" ? null : l.v1, v2:l.v2 === "" || l.v2 === undefined ? null : l.v2 }));
     },
-    get haccpList(){ return LINK.plans.filter(p => this.lkMatch("haccp", p.id, p.sectors, p.nameAr + " " + p.nameEn + " " + p.docNo)); },
-    get traceList(){ return LINK.kits.filter(k => this.lkMatch("trace", k.code, [k.sector], k.name + " " + k.code)); },
-    get limitsList(){ return this.portalLimits.filter(l => (!this.lk.tempOnly || l.unit === "°C") && this.lkMatch("limits", l.id, [l.sector], [l.id, l.productAr, l.stepAr, l.productEn, l.stepEn].join(" "))); },
-    get ctrlList(){
-      let ctrl = null; try { ctrl = JSON.parse(localStorage.getItem(CTRL_KEY) || "null"); } catch (e) {}
-      const lim = this.portalLimits, out = [];
-      if (Array.isArray(ctrl)) ctrl.forEach(c => { const l = lim.find(x => x.id === c.limitId); if (l && ["CCP", "OPRP"].includes(c.cls)) out.push({ ...l, id:l.id, cls:c.cls, code:c.code || c.cls }); });
-      else { let n = { CCP:0, OPRP:0 }; lim.forEach(l => { const cl = l.controlClass.startsWith("OPRP/CCP") ? "pending" : l.controlClass.startsWith("CCP") ? "CCP" : l.controlClass.startsWith("OPRP") ? "OPRP" : null;
-        if (cl === "CCP" || cl === "OPRP") out.push({ ...l, cls:cl, code:cl + "-" + String(++n[cl]).padStart(2, "0") }); }); }
-      return out.filter(cp => (this.lk.cls === "all" || cp.cls === this.lk.cls) && this.lkMatch("ctrl", cp.id, [cp.sector], [cp.code, cp.productAr, cp.stepAr, cp.hazardName].join(" ")));
-    },
-    modSectors(mod){
-      const allowed = this.allowedSectors(this.P);
-      const all = mod === "haccp" ? LINK.plans.flatMap(p => p.sectors) : mod === "trace" ? LINK.kits.map(k => k.sector) : this.portalLimits.filter(l => mod === "limits" || /CCP|OPRP/.test(l.controlClass)).map(l => l.sector);
-      return [...new Set(all)].filter(k => allowed.includes(k));
-    },
+    get haccpList(){ const mine = new Set(this.myProds(this.P)); return LINK.plans.filter(p => mine.has(p.id) && this.itemMatch(p.sectors[0], p.id + " " + p.nameAr + " " + p.nameEn + " " + p.docNo)).map(p => this.planCard(p)); },
+    planDocNo(code){ return PLAN_REF.docNo.get(code) || ""; },
+    get traceList(){ return this.moduleItems(this.P, "trace").filter(k => this.itemMatch(k.sector, k.name + " " + k.code + " " + k.batch)); },
+    get limitsList(){ return this.moduleItems(this.P, "limits").filter(l => (!this.lk.tempOnly || l.lim.unit === "°C") && (!this.lk.onlyLinked || l.lim.def) && (this.lk.cls === "all" || l.cls === this.lk.cls)
+      && this.itemMatch(l.sector, [l.code, l.productAr, l.stepAr, l.hazard, l.hazardName, l.lim.label].join(" "))); },
+    get ctrlList(){ return this.moduleItems(this.P, "ctrl").filter(cp => (this.lk.cls === "all" || cp.cls === this.lk.cls) && this.itemMatch(cp.sector, [cp.code, cp.productAr, cp.stepAr, cp.hazard, cp.hazardName].join(" "))); },
+    modSectors(mod){ return [...new Set(this.moduleItems(this.P, mod).map(x => x.sector))]; },
     planStepClass(pl, st){ return pl.ccps.some(c => c.step === st) ? "bg-rose-soft text-rose-deep font-bold" : pl.oprps.some(o => o.step === st) ? "bg-amber-soft text-amber-deep font-bold" : "bg-canvas text-ink/75"; },
     ctrlCls(l){ const c = l.controlClass; return c.startsWith("OPRP/CCP") ? { label:"OPRP/CCP", cls:"bg-rose-soft text-rose-deep" } : c.startsWith("CCP") ? { label:"CCP", cls:"bg-rose-soft text-rose-deep" } : c.startsWith("OPRP") ? { label:"OPRP", cls:"bg-amber-soft text-amber-deep" } : { label:({ "Release":"إفراج", "Verification":"تحقق", "Operational":"تشغيلي", "Performance":"أداء", "Benchmark":"مرجع" })[c.split(" ")[0]] || c, cls:"bg-teal-soft text-teal-deep" }; },
     limitText(l){
@@ -3253,6 +3708,335 @@ function clientCenter(){
       return { std:"عملية مُثبتة", crit:"أي انحراف" };
     },
     timeText(l){ return l.timeValue ? "الزمن: " + l.timeValue + " " + ({ s:"ث", min:"د", h:"س", day:"يوم" })[l.timeUnit] : ""; },
+
+    /* ───── وحدات الهاسب من منتجات الفرع ─────
+       منتجات الفرع (أو اتحاد الفروع في «كل الفروع») هي المصدر الوحيد: خطة هاسب لكل منتج، ومن مراحل خطته
+       (نسخة الفرع إن عدّلها، وإلا خطة SAFORA) تأتي نقاط CCP/OPRP والحدود الحرجة، وملف تتبع واستدعاء لكل منتج.
+       إضافة المنتج للفرع تُظهر كل ذلك، وإزالته تخفيه (السجلات المعبأة تبقى محفوظة). */
+    scopeProducts(c){ return this.myProds(c).map(id => PLAN_REF.db.products.find(p => p.code === id && p.active !== false)).filter(Boolean); },
+    sliceFor(c, code){ return c === this.P && this.portalOpen ? this.planSlice(code) : adminSlice(code); },
+    productCtrl(c, p){
+      const S = this.sliceFor(c, p.code), n = { CCP:0, OPRP:0 }, out = [];
+      S.stages.slice().sort((a, b) => a.seq - b.seq).forEach(st => S.stageHazards.filter(h => h.stage === st.code && (h.cls === "CCP" || h.cls === "OPRP")).forEach(h => {
+        const all = S.limits.filter(l => l.stage === st.code && l.hazard === h.hazard), lim = all.find(l => l.def) || all[0] || null;
+        out.push({ id:p.code + "~" + h.id, code:h.cls + "-" + (++n[h.cls]), cls:h.cls, product:p.code, productAr:p.ar, sector:p.sector, stage:st.code, stepAr:st.ar || st.code, seq:st.seq,
+          hazard:h.hazard, hazardName:this.hazardName(h.hazard), s:h.s, l:h.l, lim });
+      }));
+      return out;
+    },
+    productLimits(c, p){
+      const S = this.sliceFor(c, p.code), stOf = new Map(S.stages.map(st => [st.code, st]));
+      const alts = new Map(); S.limits.forEach(l => { if (this.clHas(l)) alts.set(l.card, (alts.get(l.card) || []).concat(l)); });
+      alts.forEach(list => list.sort((a, b) => a.opt - b.opt));
+      return S.limits.filter(l => stOf.has(l.stage)).map(l => { const st = stOf.get(l.stage), h = S.stageHazards.find(x => x.stage === l.stage && x.hazard === l.hazard), list = alts.get(l.card) || [];
+        return { id:p.code + "~" + l.code, code:l.code, product:p.code, productAr:p.ar, productEn:p.en || "", sector:p.sector, stage:l.stage, stepAr:st.ar || st.code, seq:st.seq,
+          hazard:l.hazard, hazardName:this.hazardName(l.hazard), group:(PLAN_REF.hazardInfo.get(l.hazard) || {}).group || "", cls:(h && h.cls) || l.cls || "", lim:l,
+          s:h ? h.s : null, l:h ? h.l : null, measure:h ? h.measure || "" : "", card:l.card, opt:l.opt, altIndex:list.indexOf(l) + 1, altCount:list.length }; })
+        .sort((a, b) => a.seq - b.seq || String(a.card).localeCompare(String(b.card)) || a.opt - b.opt);
+    },
+    moduleItems(c, mod){
+      const ps = this.scopeProducts(c);
+      if (mod === "haccp") return ps.map(p => ({ id:p.code, sector:p.sector }));
+      if (mod === "trace") return ps.map(p => ({ id:"TR-" + p.code, code:"TR-" + p.code, name:p.ar, product:p.code, sector:p.sector, batch:p.batch || "" }));
+      if (mod === "ctrl") return ps.flatMap(p => this.productCtrl(c, p));
+      if (mod === "limits") return ps.flatMap(p => this.productLimits(c, p));
+      return [];
+    },
+    kitFor(id){
+      const p = String(id).startsWith("TR-PRD-") ? PLAN_REF.db.products.find(x => x.code === String(id).slice(3)) : null;
+      return p ? { code:id, name:p.ar, sector:p.sector } : LINK.kits.find(k => k.code === id) || null;
+    },
+    /* المطابق والحرج من الحد الحرج: ≥ 72 °C → الحرج < 72 °C */
+    limitStdCrit(l){
+      if (!l) return { std:"—", crit:"—" };
+      const u = l.unit ? " " + l.unit : "", has = v => v !== null && v !== "" && v !== undefined;
+      const std = this.limitHasValue(l) ? this.limitSummary(l) : (l.text || "بلا رقم — يحدده المصنع بدراسة");
+      const crit = l.op === ">=" && has(l.v1) ? "< " + l.v1 + u : l.op === "<=" && has(l.v1) ? "> " + l.v1 + u : l.op === "range" && has(l.v1) ? "< " + l.v1 + " أو > " + l.v2 + u : "أي انحراف";
+      return { std, crit };
+    },
+    itemMatch(sector, text){ const q = this.lk.q.trim().toLowerCase(); if (this.lk.sector !== "all" && sector !== this.lk.sector) return false; return !q || text.toLowerCase().includes(q); },
+    get pvOpen(){ return !!this.pv.code && !!this.pvProduct && this.myProds(this.P).includes(this.pv.code); },
+
+    /* ───── شاشة المخاطر (مثل 15_GeneralHazards) على منتجات الفرع ─────
+       لكل خطر عام في مراحل خطط منتجات الفرع: عدد المنتجات والمراحل، مدى S و L، أعلى S×L، توزيع التصنيف، وأعلى المراحل خطورة. */
+    get hazardCards(){
+      const map = new Map(), minOf = (a, b) => a === null ? b : Math.min(a, b), maxOf = (a, b) => a === null ? b : Math.max(a, b);
+      this.scopeProducts(this.P).forEach(p => {
+        const S = this.sliceFor(this.P, p.code), stOf = new Map(S.stages.map(st => [st.code, st]));
+        S.stageHazards.forEach(h => {
+          const st = stOf.get(h.stage); if (!st) return;
+          const u = map.get(h.hazard) || { stages:0, products:new Map(), sMin:null, sMax:null, lMin:null, lMax:null, top:null, cls:{ CCP:0, OPRP:0, PRP:0 }, rows:[] };
+          map.set(h.hazard, u);
+          const score = h.s && h.l ? h.s * h.l : null, pr = u.products.get(p.code) || { code:p.code, ar:p.ar, count:0, top:null, stages:[] };
+          pr.count++; pr.stages.push(st.ar); if (score !== null) pr.top = maxOf(pr.top, score); u.products.set(p.code, pr);
+          u.stages++;
+          if (h.s){ u.sMin = minOf(u.sMin, h.s); u.sMax = maxOf(u.sMax, h.s); }
+          if (h.l){ u.lMin = minOf(u.lMin, h.l); u.lMax = maxOf(u.lMax, h.l); }
+          if (score !== null) u.top = maxOf(u.top, score);
+          if (h.cls in u.cls) u.cls[h.cls]++;
+          u.rows.push({ id:p.code + "~" + h.id, stage:st.code, stageAr:st.ar, product:p.code, productAr:p.ar, s:h.s, l:h.l, score, cls:h.cls });
+        });
+      });
+      return [...map.entries()].map(([code, u]) => {
+        u.rows.sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || a.stage.localeCompare(b.stage));
+        const productList = [...u.products.values()].sort((a, b) => (b.top ?? -1) - (a.top ?? -1) || a.code.localeCompare(b.code));
+        const info = PLAN_REF.hazardInfo.get(code) || { code, ar:code, en:"", group:null, hz:[] };
+        return { ...info, code, u:{ stages:u.stages, productCount:productList.length, productList, sMin:u.sMin, sMax:u.sMax, lMin:u.lMin, lMax:u.lMax, top:u.top, cls:u.cls, top4:u.rows.slice(0, 4) } };
+      }).sort((a, b) => a.code.localeCompare(b.code));
+    },
+    get hazardList(){
+      const q = this.hz.q.trim().toLowerCase();
+      return this.hazardCards.filter(h => (!this.hz.group || (h.group || "X") === this.hz.group) && (!q || (h.code + " " + h.ar + " " + (h.en || "")).toLowerCase().includes(q)));
+    },
+    hzRange(min, max){ return min === null ? "—" : min === max ? String(min) : min + "–" + max; },
+    scoreTone(score){ return score === null || score === undefined ? "bg-canvas text-ink/50" : score >= 12 ? "bg-rose-soft text-rose-deep" : score >= 8 ? "bg-amber-soft text-amber-deep" : "bg-emerald-soft text-emerald-deep"; },
+    saudiName(code){ return ((window.SAFORA_SAUDI || []).find(x => x.code === code) || {}).ar || ""; },
+    saudiGroup(code){ const g = String(code).split("-")[1]; return g in this.HZ_GROUPS ? g : "X"; },
+    hzOpenStage(r){ this.openPlan(r.product); this.$nextTick(() => setTimeout(() => this.pvJump(r.stage), 60)); },
+
+    /* ───── شاشة الحدود الحرجة (مثل 9_CriticalLimits) على منتجات الفرع ───── */
+    clHas(l){ return !!l && (l.op === "Validated" || (l.v1 !== null && l.v1 !== "" && l.v1 !== undefined) || String(l.text || "").trim() !== ""); },
+    /* range مع شرط زمن = منحنى تبريد: البداية = العليا والنهاية = الدنيا */
+    clShape(l){
+      const n = v => v === null || v === undefined || v === "" || isNaN(Number(v)) ? null : Number(v), op = String(l.op || ""), top = String(l.top || ""), profile = op === "range" && top !== "";
+      return { operator:profile ? "profile" : op, v1:profile ? n(l.v2) : n(l.v1), v2:profile ? n(l.v1) : n(l.v2), unit:String(l.unit || ""),
+        timeOp:top, timeValue:top ? n(l.tv) : null, timeUnit:String(l.tu || ""), blank:!this.clHas(l) };
+    },
+    get clView(){
+      const q = this.clf.q.trim().toLowerCase(), rows = this.moduleItems(this.P, "limits").map(r => ({ ...r, ...this.clShape(r.lim) }));
+      const pool = rows.filter(r => this.clf.blank || !r.blank), temp = list => list.filter(r => r.unit === "°C").length;
+      const sectors = [...new Set(pool.map(r => r.sector))].map(k => { const list = pool.filter(r => r.sector === k); return { key:k, nameAr:this.sectorName(k), count:list.length, temp:temp(list) }; })
+        .sort((a, b) => b.temp - a.temp || b.count - a.count || a.key.localeCompare(b.key));
+      const sectorList = [{ key:"all", nameAr:"كل قطاعات الفرع", count:pool.length, temp:temp(pool) }, ...sectors];
+      const sector = sectorList.some(x => x.key === this.clf.sector) ? this.clf.sector : "all";
+      const vis = pool.filter(r => (sector === "all" || r.sector === sector) && (!this.clf.temp || r.unit === "°C") && (this.clf.cls === "all" || r.cls === this.clf.cls)
+        && (!q || [r.code, r.product, r.productAr, r.productEn, r.stage, r.stepAr, r.lim.label, r.hazard, r.hazardName, r.lim.text].join(" ").toLowerCase().includes(q)));
+      const byP = new Map();
+      vis.forEach(r => { let g = byP.get(r.product); if (!g) byP.set(r.product, g = { code:r.product, nameAr:r.productAr, nameEn:r.productEn, sector:r.sector, steps:[] }); g.steps.push(r); });
+      const products = [...byP.values()].sort((a, b) => a.code.localeCompare(b.code));
+      products.forEach(g => { g.stageCount = new Set(g.steps.map(r => r.stage)).size; });
+      return { sector, sectorList, products, stats:{ shown:vis.length, ccp:vis.filter(r => r.cls === "CCP").length, temp:temp(vis) },
+        totals:{ valued:rows.filter(r => !r.blank).length, blank:rows.filter(r => r.blank).length } };
+    },
+    clFmt(n){ return Number(n).toLocaleString("en-US", { maximumFractionDigits:3 }); },
+    clVal(n, unit){ if (n === null || n === undefined) return "—"; if (unit === "°C") return this.clFmt(n) + "°C"; if (unit === "pH") return "pH " + this.clFmt(n); return (this.clFmt(n) + " " + (unit || "")).trim(); },
+    clIsWords(t){ return /[؀-ۿ]/.test(t); },
+    clTolerance(r){ return (r.operator === "<=" || r.operator === "<") && r.v2 !== null ? r.v2 : null; },
+    clDescribe(r){
+      const u = r.unit, pre = u === "°C" ? "Temp " : "";
+      if (r.blank) return { standard:"بلا رقم — يحدده المصنع بدراسة", critical:"—" };
+      if (r.operator === "Validated") return { standard:"عملية مجدولة مُثبتة علمياً", critical:"أي انحراف عن العملية المعتمدة" };
+      if (!r.operator || r.v1 === null) return { standard:"حد نصي (انظر النص)", critical:"أي خروج عن الحد" };
+      if (r.operator === "profile") return { standard:this.clVal(r.v1, u) + " → " + this.clVal(r.v2, u), critical:"Core > " + this.clVal(r.v2, u) + " بعد المهلة" };
+      if (r.operator === "range") return { standard:pre + this.clVal(r.v1, u) + " – " + this.clVal(r.v2, u), critical:"< " + this.clVal(r.v1, u) + " أو > " + this.clVal(r.v2, u) };
+      if (r.operator === ">=" || r.operator === ">") return { standard:pre + (r.operator === ">=" ? "≥" : ">") + " " + this.clVal(r.v1, u), critical:"Critical " + (r.operator === ">=" ? "<" : "≤") + " " + this.clVal(r.v1, u) };
+      const tol = this.clTolerance(r);
+      return { standard:pre + (r.operator === "<=" ? "≤" : "<") + " " + this.clVal(r.v1, u), critical:"Critical " + ((r.operator === "<=" || tol !== null) ? ">" : "≥") + " " + this.clVal(tol !== null ? tol : r.v1, u) };
+    },
+    clTimeLabel(r){
+      if (r.timeValue === null) return "";
+      const t = this.clFmt(r.timeValue) + " " + ({ s:"ث", min:"د", h:"س", day:"يوم" }[r.timeUnit] || r.timeUnit), op = { ">=":"≥", "<=":"≤", "<":"<", ">":">" }[r.timeOp] || "";
+      return r.timeOp === ">=" || r.timeOp === ">" ? "زمن احتجاز " + op + " " + t : "خلال " + op + " " + t;
+    },
+    clKeyFacts(r){
+      return [
+        ["رمز الحد", r.code],
+        ["البطاقة", r.card + (r.altCount > 1 ? " · بديل " + r.altIndex + " من " + r.altCount + (r.lim.def ? " (افتراضي)" : "") : "")],
+        ["المرحلة", r.seq + ". " + r.stepAr + " · " + r.stage],
+        ["الخطر", [r.group && this.HZ_GROUPS[r.group], r.hazard, r.hazardName].filter(Boolean).join(" · ")],
+        ["S × L", r.s && r.l ? r.s + " × " + r.l + " = " + r.s * r.l : ""],
+        ["إجراء التحكم", r.measure], ["المراقبة", r.lim.mon], ["المسؤول", r.lim.resp], ["التصحيح", r.lim.corr], ["التحقق", r.lim.ver],
+      ].filter(([, v]) => v).map(([k, v]) => ({ k, v }));
+    },
+    clGauge(r){
+      const sc = { "°C":[-25, 85], "pH":[0, 14] }[r.unit], ZONE = { ok:"#0FA968", warn:"#C58B00", bad:"#E11D48" };
+      if (!sc || r.blank || r.operator === "Validated" || r.v1 === null) return null;
+      const [lo, hi] = sc, pos = v => Math.min(100, Math.max(0, (v - lo) / (hi - lo) * 100));
+      const z = (a, b, c) => ({ left:pos(a), width:Math.max(0, pos(b) - pos(a)), color:ZONE[c], op:c === "ok" ? .85 : .55 });
+      const tol = this.clTolerance(r); let zones, pts;
+      if (r.operator === ">=" || r.operator === ">"){ zones = [z(lo, r.v1, "bad"), z(r.v1, hi, "ok")]; pts = [r.v1]; }
+      else if (r.operator === "profile"){ if (r.v2 === null) return null; zones = [z(lo, r.v2, "ok"), z(r.v2, r.v1, "warn"), z(r.v1, hi, "bad")]; pts = [r.v1, r.v2]; }
+      else if (r.operator === "range"){ if (r.v2 === null) return null; zones = [z(lo, r.v1, "bad"), z(r.v1, r.v2, "ok"), z(r.v2, hi, "bad")]; pts = [r.v1, r.v2]; }
+      else { zones = [z(lo, r.v1, "ok")]; if (tol !== null) zones.push(z(r.v1, tol, "warn")); zones.push(z(tol ?? r.v1, hi, "bad")); pts = [r.v1, tol].filter(m => m !== null); }
+      const lab = v => r.unit === "pH" ? this.clFmt(v) : this.clFmt(v) + "°", near = e => pts.some(m => Math.abs(m - e) / (hi - lo) < .12);
+      const marks = pts.map(m => ({ pos:pos(m), label:lab(m) }));
+      if (!near(lo)) marks.push({ edge:"l", label:lab(lo) });
+      if (!near(hi)) marks.push({ edge:"r", label:lab(hi) });
+      return { zones, marks };
+    },
+    /* التعديل والحذف من هنا يحفظان في نسخة الفرع من خطة المنتج (نفس نافذة الخطة) */
+    clEdit(r){ this.pv = { code:r.product, open:null }; this.planEditLimit(r.lim); },
+    clDelete(r){ this.pv = { code:r.product, open:null }; this.planRemove("limit", r.lim); },
+
+    /* ───── خطة الهاسب للمنتج في البوابة (نفس شاشة الأدمن 12_Products) ─────
+       كل منتج من الـ 360 خطة: مراحله (مخطط التدفق) ← مخاطر كل مرحلة (S×L والتصنيف) ← الحدود الحرجة وبدائلها.
+       الفرع يرى خطة SAFORA كما أعدّها الأدمن، وعند أول تعديل تنسخ للفرع: branch.plans[PRD-xxxx] = { stages, stageHazards, limits, base, at, by }.
+       base = بصمة خطة الأدمن وقت النسخ؛ إن اختلفت لاحقاً يظهر تنبيه بتحديث SAFORA مع خيار استعادة نسختها.
+       التصنيف من S×L حسب نطاقات الأدمن (16_RiskClasses)، والناتج غير المغطى يصنف يدوياً. */
+    planCopy(code, b = this.curBranch){ return b && b.plans && b.plans[code] || null; },
+    planSlice(code){ return this.planCopy(code) || adminSlice(code); },
+    planCustomCount(b){ return Object.keys((b && b.plans) || {}).length; },
+    get planCanEdit(){ return !!this.curBranch && this.canManageBranch && this.planHas(this.P, "haccp"); },
+    planOutdated(code){ const c = this.planCopy(code); return !!c && c.base !== sliceSig(adminSlice(code)); },
+    /* ملخص الخطة للبطاقة: من نسخة الفرع إن وجدت */
+    planCard(pl){
+      const c = this.planCopy(pl.id); if (!c) return pl;
+      const stages = c.stages.slice().sort((a, b) => a.seq - b.seq), name = st => st.ar || st.code;
+      const pts = cls => stages.flatMap(st => c.stageHazards.filter(h => h.stage === st.code && h.cls === cls).map(() => name(st))).map((step, i) => ({ id:cls + "-" + (i + 1), step }));
+      return { ...pl, steps:stages.map(name), ccps:pts("CCP"), oprps:pts("OPRP"), custom:true };
+    },
+    openPlan(code){
+      if (!this.planHas(this.P, "haccp")){ this.flash("خطط الهاسب متاحة في خطة " + this.upgradeFor("haccp")); return; }
+      if (!this.myProds(this.P).includes(code)){ this.flash("أضف المنتج لمنتجات " + (this.curBranch ? this.curBranch.name : "الفرع") + " لتظهر خطته"); return; }
+      if (this.ws.formCode) this.closeForm();
+      this.portalTab = "haccp"; this.pv = { code, open:null }; this.$nextTick(() => document.getElementById("planTop")?.scrollIntoView({ block:"start" }));
+    },
+    get pvP(){ return this.pvProduct || {}; },   // للقالب: يبقى كائناً أثناء إغلاق العرض
+    get pvProduct(){ return this.pv.code ? PLAN_REF.db.products.find(p => p.code === this.pv.code) || null : null; },
+    get pvSlice(){ return this.pv.code ? this.planSlice(this.pv.code) : { stages:[], stageHazards:[], limits:[] }; },
+    pvStages(){ return this.pvSlice.stages.slice().sort((a, b) => a.seq - b.seq); },
+    pvHazards(stage){ return this.pvSlice.stageHazards.filter(h => h.stage === stage); },
+    pvLimits(stage, hazard){ return this.pvSlice.limits.filter(l => l.stage === stage && l.hazard === hazard).sort((a, b) => String(a.card).localeCompare(String(b.card)) || a.opt - b.opt); },
+    pvDefaultLimit(h){ const all = this.pvLimits(h.stage, h.hazard); return all.find(l => l.def) || all[0] || null; },
+    pvClassCount(stage, cls){ return this.pvHazards(stage).filter(h => h.cls === cls).length; },
+    pvTopClass(stage){ return ["CCP", "OPRP", "PRP"].find(c => this.pvClassCount(stage, c)) || "none"; },
+    pvSummary(){
+      const hs = this.pvSlice.stageHazards;
+      return [
+        { label:"مراحل", count:this.pvSlice.stages.length, icon:"fa-list-ol", tone:"bg-brand-soft text-brand-deep" },
+        { label:"مخاطر", count:hs.length, icon:"fa-triangle-exclamation", tone:"bg-canvas text-ink/70" },
+        { label:"نقاط CCP", count:hs.filter(h => h.cls === "CCP").length, icon:"fa-crosshairs", tone:"bg-rose-soft text-rose-deep" },
+        { label:"OPRP", count:hs.filter(h => h.cls === "OPRP").length, icon:"fa-shield-halved", tone:"bg-amber-soft text-amber-deep" },
+      ];
+    },
+    refName(table, code){ return (PLAN_REF.db[table].find(x => x.code === code) || {}).ar || code || "—"; },
+    hazardName(code){ return (PLAN_REF.hazardInfo.get(code) || {}).ar || code; },
+    get planHazardOptions(){ return PLAN_REF.db.hazards.filter(h => h.active !== false); },
+    limitHasValue(l){ if (!l) return false; return (l.v1 !== null && l.v1 !== "" && l.v1 !== undefined) || l.op === "Validated"; },
+    limitSummary(l){
+      if (!l) return "";
+      const sym = { ">=":"≥", "<=":"≤", "<":"<", ">":">" };
+      let main = l.op === "range" ? l.v1 + " – " + l.v2 + " " + (l.unit || "") : l.op === "Validated" ? "طريقة معتمدة بدراسة" : (l.v1 !== null && l.v1 !== "" && l.v1 !== undefined ? (sym[l.op] || l.op) + " " + l.v1 + " " + (l.unit || "") : "");
+      if (l.tv !== null && l.tv !== "" && l.tv !== undefined && l.top) main += " · " + (sym[l.top] || l.top) + " " + l.tv + " " + (l.tu || "");
+      return main.trim() || l.text || "";
+    },
+    /* التصنيف من S×L: "CCP" / "OPRP" / "PRP" / "NONE"، أو null (غير مقيّم / لا نطاق → يدوي) */
+    autoClass(s, l){ const score = Number(s) * Number(l); return s && l ? (PLAN_REF.risk.find(b => Number(b.min) <= score && score <= Number(b.max))?.cls ?? null) : null; },
+    resolveClass(s, l, manual){ const auto = this.autoClass(s, l); return auto === null ? (manual || null) : (auto === "NONE" ? null : auto); },
+    riskTone(cls){ return cls === "NONE" ? "bg-canvas text-ink/60" : (this.TONE[cls] || this.TONE.none).pill; },
+    pvJump(code){ this.pv.open = code; this.$nextTick(() => document.getElementById("pst-" + code)?.scrollIntoView({ behavior:"smooth", block:"center" })); },
+
+    /* النسخ عند أول تعديل، ثم كل تعديل على نسخة الفرع */
+    ensurePlanCopy(code){
+      const b = this.curBranch; if (!b.plans) b.plans = {};
+      if (!b.plans[code]){
+        const base = adminSlice(code);
+        b.plans[code] = { ...JSON.parse(JSON.stringify(base)), base:sliceSig(base), at:nowStamp(), by:this.me.name || this.P.contactName || "" };
+        (this.P.log = this.P.log || []).push({ at:nowStamp(), by:this.me.name || this.P.contactName, text:"نسخ خطة هاسب " + code + " للفرع " + b.name + " لتخصيصها" });
+      }
+      return b.plans[code];
+    },
+    planTouched(code){ const c = this.planCopy(code); if (c){ c.at = nowStamp(); c.by = this.me.name || this.P.contactName || ""; } this.persist(); },
+    resetPlanCopy(code){
+      const b = this.curBranch; if (!b || !this.planCopy(code)) return;
+      if (!this.canManageBranch){ this.flash("متاح لمسؤول الفرع أو مدير الشركة"); return; }
+      this.confirm = { title:"استعادة خطة SAFORA", text:"ستحذف تعديلات " + b.name + " على خطة " + code + " وتعود الخطة كما أعدّها فريق SAFORA. سجلات الخطة المعبأة لا تتأثر.", danger:true,
+        ok:() => { const rest = { ...b.plans }; delete rest[code]; b.plans = rest; (this.P.log = this.P.log || []).push({ at:nowStamp(), by:this.me.name || this.P.contactName, text:"استعادة خطة SAFORA للمنتج " + code + " في " + b.name }); this.persist(); this.flash("عادت الخطة لنسخة SAFORA"); } };
+    },
+    planNextCode(list, prefix, pad){ const n = Math.max(0, ...list.map(x => x.code).filter(c => c && c.startsWith(prefix)).map(c => parseInt(c.slice(prefix.length), 10) || 0)); return prefix + String(n + 1).padStart(pad, "0"); },
+    planNum(code){ return String(parseInt(String(code).slice(4), 10) || 0).padStart(3, "0"); },
+    planResequence(C, ordered){ (ordered || C.stages.slice().sort((a, b) => a.seq - b.seq)).forEach((s, i, all) => { s.seq = i + 1; s.next = all[i + 1]?.code || null; }); },
+    planNeedEdit(){ if (this.needBranch()) return false; if (!this.planCanEdit){ this.flash("تعديل الخطة متاح لمسؤول الفرع أو مدير الشركة"); return false; } return true; },
+    planMove(st, dir){
+      if (!this.planNeedEdit()) return;
+      const C = this.ensurePlanCopy(this.pv.code), list = C.stages.slice().sort((a, b) => a.seq - b.seq), i = list.findIndex(s => s.code === st.code), j = i + dir;
+      if (i < 0 || j < 0 || j >= list.length) return;
+      [list[i], list[j]] = [list[j], list[i]]; this.planResequence(C, list); this.planTouched(this.pv.code);
+    },
+    planOpen(type, d){ if (!this.planNeedEdit()) return; this.pm = { type, d, err:"" }; },
+    planNewStage(){ const list = this.pvStages(); this.planOpen("stage", { ar:"", en:"", cond:false, after:list.at(-1)?.code || "", isNew:true }); },
+    planEditStage(st){ this.planOpen("stage", { key:st.code, code:st.code, ar:st.ar, en:st.en || "", cond:!!st.cond }); },
+    planNewHazard(st){ this.planOpen("stageHazard", { stage:st.code, hazard:"", s:null, l:null, cls:"", measure:"", just:"", cand:false, isNew:true }); },
+    planEditHazard(h){ this.planOpen("stageHazard", { key:h.id, stage:h.stage, hazard:h.hazard, s:h.s, l:h.l, cls:h.cls || "", measure:h.measure || "", just:h.just || "", cand:!!h.cand }); },
+    planNewLimit(h){ this.planOpen("limit", { stage:h.stage, hazard:h.hazard, cls:h.cls, op:"", v1:null, v2:null, unit:"", top:"", tv:null, tu:"", label:"", text:"", mon:"", resp:"", corr:"", ver:"", def:!this.pvLimits(h.stage, h.hazard).length, isNew:true }); },
+    planEditLimit(l){ this.planOpen("limit", { ...JSON.parse(JSON.stringify(l)), key:l.code }); },
+    planEditRow(h){
+      const st = this.pvSlice.stages.find(x => x.code === h.stage), lim = this.pvDefaultLimit(h);
+      this.planOpen("planRow", { key:h.id, limitKey:lim?.code || "", code:lim?.code || "", stageLabel:st.seq + ". " + st.ar, hazardLabel:h.hazard + " · " + this.hazardName(h.hazard),
+        s:h.s, l:h.l, cls:h.cls || "", measure:h.measure || "",
+        op:lim?.op || "", v1:lim?.v1 ?? null, v2:lim?.v2 ?? null, unit:lim?.unit || "", top:lim?.top || "", tv:lim?.tv ?? null, tu:lim?.tu || "", text:lim?.text || "", mon:lim?.mon || "" });
+    },
+    planModalTitle(){ const t = { stage:"المرحلة", stageHazard:"خطر المرحلة", limit:"الحد الحرج", planRow:"الخطر والحد الحرج" }[this.pm.type] || ""; return (this.pm.d && this.pm.d.isNew ? "إضافة " : "تعديل ") + t; },
+    planSave(){
+      const d = this.pm.d, type = this.pm.type, code = this.pv.code, err = t => { this.pm.err = t; };
+      const num = v => v === "" || v === null || v === undefined || Number.isNaN(Number(v)) ? null : Number(v);
+      const newCard = C => this.planNum(code) + "-LC-" + String(Math.max(0, ...C.limits.map(l => parseInt(String(l.card).split("-LC-")[1], 10) || 0)) + 1).padStart(4, "0");
+      // التحقق قبل النسخ حتى لا تنشأ نسخة للفرع من محاولة فاشلة
+      if (type === "stage" && !String(d.ar || "").trim()) return err("اسم المرحلة بالعربي مطلوب.");
+      if (type === "stageHazard"){
+        if (!d.hazard) return err("اختر الخطر.");
+        if (this.pvSlice.stageHazards.some(h => h.stage === d.stage && h.hazard === d.hazard && h.id !== d.key)) return err("هذا الخطر مسجل في المرحلة بالفعل.");
+      }
+      if (["stageHazard", "planRow"].includes(type)) for (const k of ["s", "l"]) if (num(d[k]) !== null && !(d[k] >= 1 && d[k] <= 5)) return err("الشدة والاحتمال من 1 إلى 5.");
+      if (["limit", "planRow"].includes(type)){
+        if (["range", ">=", "<="].includes(d.op) && num(d.v1) === null) return err("اكتب قيمة الحد.");
+        if (d.op === "range" && (num(d.v2) === null || num(d.v2) < num(d.v1))) return err("القيمة الثانية مطلوبة ولا تقل عن الأولى.");
+        if (d.top && num(d.tv) === null) return err("اكتب الزمن.");
+      }
+      const C = this.ensurePlanCopy(code);
+      if (type === "stage"){
+        const fields = { ar:String(d.ar).trim(), en:String(d.en || "").trim(), cond:!!d.cond };
+        if (d.isNew){
+          const list = C.stages.slice().sort((a, b) => a.seq - b.seq);
+          const stage = { code:this.planNextCode(C.stages, "P" + this.planNum(code) + "-S", 2), product:code, seq:0, next:null, ...fields };
+          C.stages.push(stage); const ref = C.stages[C.stages.length - 1];
+          list.splice(d.after ? list.findIndex(s => s.code === d.after) + 1 : 0, 0, ref);
+          this.planResequence(C, list); this.pv.open = stage.code;
+        } else Object.assign(C.stages.find(s => s.code === d.key) || {}, fields);
+      }
+      if (type === "stageHazard"){
+        const values = { hazard:d.hazard, s:num(d.s), l:num(d.l), cls:this.resolveClass(num(d.s), num(d.l), d.cls), measure:d.measure, just:d.just, cand:!!d.cand };
+        if (d.isNew) C.stageHazards.push({ id:"SH-B" + Date.now(), stage:d.stage, ...values });
+        else {
+          const h = C.stageHazards.find(x => x.id === d.key);
+          if (h && h.hazard !== values.hazard) C.limits.filter(l => l.stage === h.stage && l.hazard === h.hazard).forEach(l => l.hazard = values.hazard);
+          Object.assign(h || {}, values);
+        }
+      }
+      if (type === "planRow"){
+        const h = C.stageHazards.find(x => x.id === d.key); if (!h) return err("تعذر العثور على السطر.");
+        Object.assign(h, { s:num(d.s), l:num(d.l), cls:this.resolveClass(num(d.s), num(d.l), d.cls), measure:d.measure });
+        const limitValues = { op:d.op, v1:d.op && d.op !== "Validated" ? num(d.v1) : null, v2:d.op === "range" ? num(d.v2) : null, unit:d.unit, top:d.top, tv:d.top ? num(d.tv) : null, tu:d.tu, text:d.text, mon:d.mon };
+        const lim = d.limitKey ? C.limits.find(l => l.code === d.limitKey) : null;
+        if (lim) Object.assign(lim, limitValues);
+        else if (Object.values(limitValues).some(v => v !== null && v !== "")){
+          const card = newCard(C);
+          C.limits.push({ code:card + "-1", card, opt:1, stage:h.stage, hazard:h.hazard, cls:h.cls, label:"", resp:"", corr:"", ver:"", def:true, ...limitValues });
+        }
+      }
+      if (type === "limit"){
+        const values = { op:d.op, v1:d.op && d.op !== "Validated" ? num(d.v1) : null, v2:d.op === "range" ? num(d.v2) : null, unit:d.unit, top:d.top, tv:d.top ? num(d.tv) : null, tu:d.tu, label:d.label, text:d.text, mon:d.mon, resp:d.resp, corr:d.corr, ver:d.ver, def:!!d.def };
+        let limit;
+        if (d.isNew){
+          const same = C.limits.filter(l => l.stage === d.stage && l.hazard === d.hazard), card = same[0]?.card || newCard(C);
+          const opt = Math.max(0, ...C.limits.filter(l => l.card === card).map(l => l.opt)) + 1;
+          C.limits.push({ code:card + "-" + opt, card, opt, stage:d.stage, hazard:d.hazard, cls:d.cls, ...values }); limit = C.limits[C.limits.length - 1];
+        } else { limit = C.limits.find(l => l.code === d.key); Object.assign(limit || {}, values); }
+        if (limit && limit.def) C.limits.filter(l => l.card === limit.card && l.code !== limit.code).forEach(l => l.def = false);
+      }
+      this.planTouched(code); this.pm.type = null; this.flash("تم الحفظ في خطة " + (this.curBranch || {}).name);
+    },
+    planRemove(type, item){
+      if (!this.planNeedEdit()) return;
+      const code = this.pv.code, label = type === "stage" ? item.ar : type === "stageHazard" ? item.hazard + " · " + this.hazardName(item.hazard) : item.code;
+      this.confirm = { title:"حذف من خطة الفرع", text:"حذف «" + label + "» من خطة " + code + " في " + this.curBranch.name + "؟ خطة SAFORA لا تتأثر.", danger:true, ok:() => {
+        const C = this.ensurePlanCopy(code);
+        if (type === "stage"){ C.stages = C.stages.filter(s => s.code !== item.code); C.stageHazards = C.stageHazards.filter(h => h.stage !== item.code); C.limits = C.limits.filter(l => l.stage !== item.code); this.planResequence(C); }
+        if (type === "stageHazard"){ C.stageHazards = C.stageHazards.filter(h => h.id !== item.id); C.limits = C.limits.filter(l => !(l.stage === item.stage && l.hazard === item.hazard)); }
+        if (type === "limit") C.limits = C.limits.filter(l => l.code !== item.code);
+        this.planTouched(code); this.flash("تم الحذف من خطة الفرع");
+      } };
+    },
 
     /* ───── القطاعات المسموحة ───── */
     sectorName(k){ return SECTOR_AR[k] || k; },
@@ -3381,13 +4165,16 @@ function clientCenter(){
     moduleForm(code){
       if (code && HACCP_FORMS.some(f => f.code === code)) return this.haccpForm(code);
       if (!code || !code.includes("|")) return null;
-      if (MF_CACHE[code]) return MF_CACHE[code];
+      // أقسام خطة الهاسب تبنى من نسخة الفرع إن عدّلها، فالمفتاح يتضمن الفرع وآخر تعديل
+      const [m0, id0] = code.split("|"), prod = m0 === "H" ? planIdOf(id0) : ["C", "L"].includes(m0) ? String(id0).split("~")[0] : null;
+      const copy = prod ? this.planCopy(prod) : null, ck = copy ? code + "@" + this.branchSel + "@" + copy.at : code;
+      if (MF_CACHE[ck]) return MF_CACHE[ck];
       const [m, id, sec] = code.split("|"), sign = (k, l, req = true) => ({ k, label:l, type:"sign", req });
       let def = null;
       if (m === "H"){
         const pl = LINK.plans.find(p => p.id === planIdOf(id)); if (!pl) return null;
-        const pts = [...pl.ccps.map(c => c.id + " — " + c.step), ...pl.oprps.map(o => o.id + " — " + o.step)];
-        const F = planFull(pl.id) || {}, flow = F.flow || pl.steps, ccps = F.ccps || pl.ccps, oprps = F.oprps || pl.oprps;
+        const F = planFull(pl.id, copy) || {}, flow = F.flow || pl.steps, ccps = F.ccps || pl.ccps, oprps = F.oprps || pl.oprps;
+        const pts = [...ccps.map(c => c.id + " — " + c.step), ...oprps.map(o => o.id + " — " + o.step)];
         const ctlOf = st => ccps.some(c => c.step === st) ? "CCP" : oprps.some(o => o.step === st) ? "OPRP" : "PRP";
         const T = (k, label, extra = {}) => ({ k, label, type:"text", ...extra }), A = (k, label, extra = {}) => ({ k, label, type:"textarea", ...extra });
         const S = {
@@ -3443,14 +4230,15 @@ function clientCenter(){
         def = { ...sc, module:"haccp", itemId:id, badge:pl.docNo, titleAr:pl.nameAr + " — " + sc.label, crumb:"خطط الهاسب · " + pl.nameAr, freq:"",
           group:Object.entries(S).map(([k, v]) => ({ code:`H|${id}|${k}`, label:v.label, icon:v.icon })) };
       } else if (m === "T"){
-        const kit = LINK.kits.find(k => k.code === id), tab = LINK.traceTabs.find(t => t.code === sec); if (!kit || !tab) return null;
+        const kit = this.kitFor(id), tab = LINK.traceTabs.find(t => t.code === sec); if (!kit || !tab) return null;
         const tm = { tr01:"fa-truck-ramp-box", tr02:"fa-people-carry-box", tr03:"fa-triangle-exclamation", tr04:"fa-lock", tr05:"fa-phone", tr06:"fa-scale-balanced", tr07:"fa-check-double", tr08:"fa-screwdriver-wrench", tr09:"fa-flag-checkered", tr10:"fa-envelope", tr11:"fa-clipboard-check" };
         def = { module:"trace", itemId:id, badge:kit.code + " · " + tab.code, titleAr:kit.name + " — " + tab.label, crumb:"التتبع والاستدعاء · " + kit.name, desc:tab.desc, freq:"",
           fields:tab.fields.map((f, i) => ({ ...f, req:i === 0 })),
           group:LINK.traceTabs.map(t => ({ code:`T|${id}|${t.code}`, label:t.code.replace("TR-", "") + " " + t.label, icon:tm[t.tab] || "fa-file-lines" })) };
       } else if (m === "C" || m === "L"){
-        const l = this.portalLimits.find(x => x.id === id); if (!l) return null;
-        const unit = l.unit || "", check = { operator:l.operator, v1:l.v1, v2:l.v2 }, lt = this.limitText(l);
+        const item = this.moduleItems(this.P, m === "C" ? "ctrl" : "limits").find(x => x.id === id); if (!item || !item.lim) return null;
+        const lim = item.lim, l = { id:item.product + " · " + item.code, operator:lim.op, v1:lim.v1, v2:lim.v2, productAr:item.productAr, stepAr:item.stepAr + " · " + item.hazardName };
+        const unit = lim.unit || "", check = { operator:l.operator, v1:l.v1, v2:l.v2 }, lt = this.limitStdCrit(lim);
         const mon = [{ k:"date", label:"التاريخ", type:"date", req:true }, { k:"time", label:"الوقت", type:"time", req:true },
           m === "L" ? { k:"where", label:"الجهاز / الموقع", type:"text" } : { k:"batch", label:"التشغيلة", type:"text" },
           { k:"value", label:"القراءة", type:"number", unit, req:true }, { k:"ok", label:"ضمن الحد (تلقائي)", type:"passfail", req:true },
@@ -3466,7 +4254,7 @@ function clientCenter(){
           desc:sc.fields.some(f => f.k === "ok") && ["<=", "<", ">=", ">"].includes(String(l.operator)) ? "خانة «ضمن الحد» تُحسب تلقائياً من القراءة مقابل الحد " + lt.std + "." : "",
           group:Object.entries(secs).map(([k, v]) => ({ code:`${m}|${id}|${k}`, label:v.label, icon:v.icon })) };
       }
-      if (def){ def.code = code; def.proc = ""; MF_CACHE[code] = def; }
+      if (def){ def.code = code; def.proc = ""; MF_CACHE[ck] = def; }
       return def;
     },
     /* ───── نماذج الهاسب (من جدول safora.haccp.v1) ───── */
@@ -3575,8 +4363,8 @@ function clientCenter(){
         { key:"products", label:"المنتجات", icon:"fa-boxes-stacked", zone:"top", badge:this.myProds(c).length || "" },
         { key:"prp", group:"haccp", label:"برامج المتطلبات الأولية PRPs", icon:"fa-layer-group", module:"prp", locked:!this.planHas(c, "prp"), badge:PRP_LIB.length },
         { key:"haccp", group:"haccp", label:"خطط الهاسب", icon:"fa-diagram-project", module:"haccp", locked:!this.planHas(c, "haccp"), badge:this.linkedOf(c, "haccp").length || "" },
-        { key:"ctrl", group:"haccp", label:"نقاط التحكم", icon:"fa-crosshairs", module:"ccp", locked:!this.planHas(c, "ccp"), badge:this.linkedOf(c, "ctrl").length || "" },
-        { key:"limits", group:"haccp", label:"الحدود الحرجة والحرارة", icon:"fa-temperature-half", module:"limits", locked:!this.planHas(c, "limits"), badge:this.linkedOf(c, "limits").length || "" },
+        { key:"hazards", group:"haccp", label:"المخاطر", icon:"fa-triangle-exclamation", module:"haccp", locked:!this.planHas(c, "haccp"), badge:this.hazardCards.length || "" },
+        { key:"limits", group:"haccp", label:"الحدود الحرجة والحرارة", icon:"fa-temperature-half", module:"limits", locked:!this.planHas(c, "limits"), badge:this.moduleItems(c, "limits").filter(r => this.clHas(r.lim)).length || "" },
         { key:"trace", group:"haccp", label:"التتبع والاستدعاء", icon:"fa-route", module:"trace", locked:!this.planHas(c, "trace"), badge:this.linkedOf(c, "trace").length || "" },
         { key:"procedures", group:"iso", label:"الإجراءات والنماذج", icon:"fa-folder-tree", module:"sops", locked:!this.planHas(c, "sops") && !this.planHas(c, "forms"), badge:PROCEDURES.length },
         ...ISO_PACK.map(x => ({ key:x.key, group:"iso", label:x.label, icon:x.icon, module:"iso", locked:!this.planHas(c, "iso"), badge:x.rows.length })),
@@ -3754,7 +4542,7 @@ function clientCenter(){
       this.persist(); this.loadFlow(); this.flash("تم حفظ مخطط التدفق — " + this.fd.steps.length + " خطوة");
     },
     closeForm(){ this.formOpen = false; this.ws = { formCode:"", query:"", status:"all", mode:"grid" }; this.ed = { id:"", data:{}, err:{} }; this.rowDel = ""; this.switcherOpen = false; },
-    goTab(k){ const gi = (this.portalMenu.find(m => m.key === k) || {}).group; if (gi) this.navOpen[gi] = true; if (k === "procedures" || this.ws.formCode) this.closeForm(); if (k !== this.portalTab){ this.prp.sel = ""; this.prp.edit = null; } if (k !== this.portalTab) this.lk = { q:"", sector:"all", onlyLinked:false, open:"", cls:"all", tempOnly:false }; this.portalTab = k; },
+    goTab(k){ const gi = (this.portalMenu.find(m => m.key === k) || {}).group; if (gi) this.navOpen[gi] = true; if (k === "procedures" || this.ws.formCode) this.closeForm(); if (k !== this.portalTab){ this.prp.sel = ""; this.prp.edit = null; } if (k !== this.portalTab) this.lk = { q:"", sector:"all", onlyLinked:false, open:"", cls:"all", tempOnly:false }; this.pv = { code:"", open:null }; this.portalTab = k; },
 
     /* ───── فهرس النماذج: بحث بالاسم/الرقم + تصفية بالإجراء + المفضلة ───── */
     get assignedForms(){ return FORMS.filter(f => f.status !== "Draft"); },
@@ -4111,14 +4899,9 @@ function clientCenter(){
     },
     upgradeFor(key){ const p = this.plans.filter(p => p.active && p.modules.includes(key)).sort((a, b) => a.priceMonthly - b.priceMonthly)[0]; return p ? p.nameAr : "أعلى"; },
     get portalStats(){
-      const secs = new Set(this.allowedSectors(this.P));
-      let limits = MINI_LIMITS.map(([id, sector, unit, cls]) => ({ id, sector, unit, cls }));
-      try { const live = JSON.parse(localStorage.getItem(LIMITS_KEY) || "null"); if (Array.isArray(live)) limits = live.map(l => ({ id:l.id, sector:secKey(l.sector), unit:l.unit, cls:String(l.controlClass).split(" ")[0] })); } catch (e) {}
-      let ctrl = null; try { ctrl = JSON.parse(localStorage.getItem(CTRL_KEY) || "null"); } catch (e) {}
-      const mine = limits.filter(l => secs.has(l.sector)), ids = new Set(mine.map(l => l.id));
-      const cls = ctrl ? ctrl.filter(c => ids.has(c.limitId)).map(c => c.cls) : mine.map(l => l.cls);
-      const bySector = [...secs].map(k => ({ key:k, name:SECTOR_AR[k] || k, n:limits.filter(l => l.sector === k).length })).filter(x => x.n);
-      return { limits:mine.length, temp:mine.filter(l => l.unit === "°C").length, ccp:cls.filter(x => x === "CCP").length, oprp:cls.filter(x => x === "OPRP").length, bySector };
+      const L = this.moduleItems(this.P, "limits"), C = this.moduleItems(this.P, "ctrl");
+      const bySector = [...new Set(L.map(l => l.sector))].map(k => ({ key:k, name:SECTOR_AR[k] || k, n:L.filter(l => l.sector === k).length }));
+      return { limits:L.length, temp:L.filter(l => l.lim.unit === "°C").length, ccp:C.filter(x => x.cls === "CCP").length, oprp:C.filter(x => x.cls === "OPRP").length, bySector };
     },
   };
 }
@@ -4181,6 +4964,128 @@ function clientCenter(){
     </div></template>
   </div>
   </template>
+</div>
+<!-- ═══════════ تعديل خطة الهاسب في البوابة (نسخة الفرع) — نفس نافذة الأدمن 12_Products ═══════════ -->
+<div x-show="pm.type" x-cloak class="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/40" @keydown.escape.window="pm.type = null" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+  <div class="bg-white rounded-2xl shadow-card w-full max-w-2xl max-h-[90vh] overflow-y-auto" @click.outside="pm.type = null">
+    <template x-if="pm.type && pm.d">
+      <form @submit.prevent="planSave()" class="p-5 space-y-4">
+        <div class="flex items-center gap-2">
+          <h2 id="pmTitle" class="font-extrabold text-lg" x-text="planModalTitle()"></h2>
+          <span class="mono text-[12px] text-ink/45" dir="ltr" x-text="pm.d.code || ''"></span>
+          <button type="button" @click="pm.type = null" class="ms-auto w-8 h-8 rounded-lg hover:bg-canvas text-ink/50" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <p x-show="!planCopy(pv.code)" class="rounded-lg bg-brand-soft text-brand-deep text-[12.5px] font-bold px-3 py-2"><i class="fa-solid fa-code-branch"></i> عند الحفظ تنسخ الخطة لـ <span x-text="(curBranch || {}).name"></span>، وتبقى خطة SAFORA والفروع الأخرى كما هي.</p>
+
+        <template x-if="pm.type === 'stage'">
+          <div class="space-y-3">
+            <div>
+              <span class="lbl">اسم المرحلة *</span>
+              <div class="grid sm:grid-cols-2 gap-2 mt-1">
+                <input x-model="pm.d.ar" class="fld mt-0" placeholder="عربي" lang="ar" aria-label="اسم المرحلة بالعربي">
+                <input x-model="pm.d.en" class="fld mt-0" dir="ltr" placeholder="English" lang="en" aria-label="اسم المرحلة بالإنجليزي">
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3 items-end">
+              <label x-show="pm.d.isNew" class="block"><span class="lbl">تضاف بعد</span>
+                <select x-model="pm.d.after" class="fld"><option value="">في البداية</option><template x-for="st in pvStages()" :key="st.code"><option :value="st.code" :selected="pm.d.after === st.code" x-text="st.seq + '. ' + st.ar"></option></template></select>
+              </label>
+              <label class="inline-flex items-center gap-2 text-[13px] font-bold pb-2"><input type="checkbox" x-model="pm.d.cond" class="w-4 h-4 accent-[#FD8118]"> مرحلة مشروطة (عند الانطباق)</label>
+            </div>
+          </div>
+        </template>
+
+        <template x-if="pm.type === 'stageHazard'">
+          <div class="space-y-3">
+            <label class="block"><span class="lbl">الخطر *</span>
+              <select x-model="pm.d.hazard" class="fld"><option value=""></option><template x-for="h in planHazardOptions" :key="h.code"><option :value="h.code" :selected="pm.d.hazard === h.code" x-text="h.code + ' · ' + h.ar"></option></template></select>
+            </label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <label class="block"><span class="lbl">الشدة S</span><input type="number" min="1" max="5" x-model.number="pm.d.s" class="fld mono" dir="ltr"></label>
+              <label class="block"><span class="lbl">الاحتمال L</span><input type="number" min="1" max="5" x-model.number="pm.d.l" class="fld mono" dir="ltr"></label>
+              <div class="block"><span class="lbl">S×L</span><p class="fld mono font-extrabold bg-canvas/60 text-center" dir="ltr" x-text="pm.d.s && pm.d.l ? pm.d.s * pm.d.l : '—'"></p></div>
+              <div class="block"><span class="lbl">التصنيف</span><p x-show="autoClass(pm.d.s, pm.d.l) !== null" class="fld bg-canvas/60 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold" :class="riskTone(autoClass(pm.d.s, pm.d.l))" x-text="RISK_LABEL[autoClass(pm.d.s, pm.d.l)]"></span></p><select x-show="autoClass(pm.d.s, pm.d.l) === null" x-model="pm.d.cls" class="fld"><option value="">—</option><option>CCP</option><option>OPRP</option><option>PRP</option></select></div>
+            </div>
+            <p x-show="autoClass(pm.d.s, pm.d.l) !== null" class="text-[11.5px] text-ink/55"><i class="fa-solid fa-wand-magic-sparkles text-brand-deep"></i> يحدد تلقائياً من S×L حسب قواعد التصنيف في SAFORA.</p>
+            <p x-show="autoClass(pm.d.s, pm.d.l) === null && pm.d.s && pm.d.l" class="text-[11.5px] text-amber-deep"><i class="fa-solid fa-circle-exclamation"></i> لا يوجد نطاق يغطي هذا الناتج: اختر التصنيف يدوياً.</p>
+            <label class="block"><span class="lbl">إجراء التحكم</span><textarea x-model="pm.d.measure" rows="2" class="fld"></textarea></label>
+            <label class="block"><span class="lbl">المبرر</span><textarea x-model="pm.d.just" rows="2" class="fld"></textarea></label>
+            <label class="inline-flex items-center gap-2 text-[13px] font-bold"><input type="checkbox" x-model="pm.d.cand" class="w-4 h-4 accent-[#FD8118]"> مرشح CCP</label>
+          </div>
+        </template>
+
+        <template x-if="pm.type === 'planRow'">
+          <div class="space-y-4">
+            <p class="text-[12.5px] text-ink/60"><span class="font-bold" x-text="pm.d.stageLabel"></span> · <span x-text="pm.d.hazardLabel"></span></p>
+            <fieldset class="space-y-3">
+              <legend class="font-extrabold text-[13px] mb-1"><i class="fa-solid fa-triangle-exclamation text-brand-deep"></i> الخطر</legend>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <label class="block"><span class="lbl">الشدة S</span><input type="number" min="1" max="5" x-model.number="pm.d.s" class="fld mono" dir="ltr"></label>
+                <label class="block"><span class="lbl">الاحتمال L</span><input type="number" min="1" max="5" x-model.number="pm.d.l" class="fld mono" dir="ltr"></label>
+                <div class="block"><span class="lbl">S×L</span><p class="fld mono font-extrabold bg-canvas/60 text-center" dir="ltr" x-text="pm.d.s && pm.d.l ? pm.d.s * pm.d.l : '—'"></p></div>
+                <div class="block"><span class="lbl">التصنيف</span><p x-show="autoClass(pm.d.s, pm.d.l) !== null" class="fld bg-canvas/60 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold" :class="riskTone(autoClass(pm.d.s, pm.d.l))" x-text="RISK_LABEL[autoClass(pm.d.s, pm.d.l)]"></span></p><select x-show="autoClass(pm.d.s, pm.d.l) === null" x-model="pm.d.cls" class="fld"><option value="">—</option><option>CCP</option><option>OPRP</option><option>PRP</option></select></div>
+              </div>
+              <p x-show="autoClass(pm.d.s, pm.d.l) !== null" class="text-[11.5px] text-ink/55"><i class="fa-solid fa-wand-magic-sparkles text-brand-deep"></i> يحدد تلقائياً من S×L حسب قواعد التصنيف في SAFORA.</p>
+              <p x-show="autoClass(pm.d.s, pm.d.l) === null && pm.d.s && pm.d.l" class="text-[11.5px] text-amber-deep"><i class="fa-solid fa-circle-exclamation"></i> لا يوجد نطاق يغطي هذا الناتج: اختر التصنيف يدوياً.</p>
+              <label class="block"><span class="lbl">إجراء التحكم</span><textarea x-model="pm.d.measure" rows="2" class="fld"></textarea></label>
+            </fieldset>
+            <fieldset class="space-y-3 rounded-xl bg-canvas/60 p-3">
+              <legend class="font-extrabold text-[13px]"><i class="fa-solid fa-temperature-half text-brand-deep"></i> الحد الحرج (البديل الافتراضي)</legend>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
+                <label class="block"><span class="lbl">المعامل</span>
+                  <select x-model="pm.d.op" class="fld"><option value="">— نص فقط —</option><option value=">=">≥ لا يقل عن</option><option value="<=">≤ لا يزيد عن</option><option value="range">مدى بين قيمتين</option><option value="Validated">طريقة معتمدة</option></select>
+                </label>
+                <label x-show="['>=','<=','range'].includes(pm.d.op)" class="block"><span class="lbl">القيمة</span><input type="number" step="any" x-model.number="pm.d.v1" class="fld mono" dir="ltr"></label>
+                <label x-show="pm.d.op === 'range'" class="block"><span class="lbl">القيمة الثانية</span><input type="number" step="any" x-model.number="pm.d.v2" class="fld mono" dir="ltr"></label>
+                <label x-show="['>=','<=','range'].includes(pm.d.op)" class="block"><span class="lbl">الوحدة</span><input x-model="pm.d.unit" class="fld mono" dir="ltr" placeholder="°C"></label>
+              </div>
+              <div class="grid grid-cols-3 gap-3 items-end">
+                <label class="block"><span class="lbl">معامل الزمن</span><select x-model="pm.d.top" class="fld"><option value="">—</option><option value=">=">≥</option><option value="<=">≤</option><option value="<">&lt;</option><option value=">">&gt;</option></select></label>
+                <label x-show="pm.d.top" class="block"><span class="lbl">الزمن</span><input type="number" step="any" min="0" x-model.number="pm.d.tv" class="fld mono" dir="ltr"></label>
+                <label x-show="pm.d.top" class="block"><span class="lbl">وحدة الزمن</span><input x-model="pm.d.tu" class="fld mono" dir="ltr" placeholder="s"></label>
+              </div>
+              <label class="block"><span class="lbl">نص الحد</span><input x-model="pm.d.text" class="fld"></label>
+              <label class="block"><span class="lbl">المراقبة</span><input x-model="pm.d.mon" class="fld"></label>
+              <p class="text-[11.5px] text-ink/55">للبدائل الأخرى (مثل البسترة بالدفعات) عدّلها من قسم «مراحل الخطة ومخاطرها».</p>
+            </fieldset>
+          </div>
+        </template>
+
+        <template x-if="pm.type === 'limit'">
+          <div class="space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
+              <label class="block"><span class="lbl">المعامل</span>
+                <select x-model="pm.d.op" class="fld"><option value="">— نص فقط —</option><option value=">=">≥ لا يقل عن</option><option value="<=">≤ لا يزيد عن</option><option value="range">مدى بين قيمتين</option><option value="Validated">طريقة معتمدة</option></select>
+              </label>
+              <label x-show="['>=','<=','range'].includes(pm.d.op)" class="block"><span class="lbl">القيمة</span><input type="number" step="any" x-model.number="pm.d.v1" class="fld mono" dir="ltr"></label>
+              <label x-show="pm.d.op === 'range'" class="block"><span class="lbl">القيمة الثانية</span><input type="number" step="any" x-model.number="pm.d.v2" class="fld mono" dir="ltr"></label>
+              <label x-show="['>=','<=','range'].includes(pm.d.op)" class="block"><span class="lbl">الوحدة</span><input x-model="pm.d.unit" class="fld mono" dir="ltr" placeholder="°C"></label>
+            </div>
+            <div class="grid grid-cols-3 gap-3 items-end">
+              <label class="block"><span class="lbl">معامل الزمن</span><select x-model="pm.d.top" class="fld"><option value="">—</option><option value=">=">≥</option><option value="<=">≤</option><option value="<">&lt;</option><option value=">">&gt;</option></select></label>
+              <label x-show="pm.d.top" class="block"><span class="lbl">الزمن</span><input type="number" step="any" min="0" x-model.number="pm.d.tv" class="fld mono" dir="ltr"></label>
+              <label x-show="pm.d.top" class="block"><span class="lbl">وحدة الزمن</span><input x-model="pm.d.tu" class="fld mono" dir="ltr" placeholder="s"></label>
+            </div>
+            <label class="block"><span class="lbl">اسم البديل</span><input x-model="pm.d.label" class="fld" placeholder="البسترة HTST"></label>
+            <label class="block"><span class="lbl">نص الحد</span><input x-model="pm.d.text" class="fld"></label>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <label class="block"><span class="lbl">المراقبة</span><textarea x-model="pm.d.mon" rows="2" class="fld"></textarea></label>
+              <label class="block"><span class="lbl">المسؤول</span><textarea x-model="pm.d.resp" rows="2" class="fld"></textarea></label>
+              <label class="block"><span class="lbl">التصحيح</span><textarea x-model="pm.d.corr" rows="2" class="fld"></textarea></label>
+              <label class="block"><span class="lbl">التحقق</span><textarea x-model="pm.d.ver" rows="2" class="fld"></textarea></label>
+            </div>
+            <label class="inline-flex items-center gap-2 text-[13px] font-bold"><input type="checkbox" x-model="pm.d.def" class="w-4 h-4 accent-[#FD8118]"> البديل الافتراضي</label>
+          </div>
+        </template>
+
+        <p x-show="pm.err" class="rounded-lg bg-rose-soft text-rose-deep text-[13px] font-bold px-3 py-2" x-text="pm.err"></p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" @click="pm.type = null" class="px-4 py-2 rounded-xl border border-black/10 font-bold text-sm">إلغاء</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-brand text-ink hover:bg-brand-deep hover:text-white font-bold text-sm"><i class="fa-solid fa-floppy-disk"></i> حفظ</button>
+        </div>
+      </form>
+    </template>
+  </div>
 </div>
 </body>
 </html>

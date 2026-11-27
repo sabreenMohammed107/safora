@@ -7,6 +7,7 @@ namespace App\Http\Requests\Admin;
 use App\Enums\StageHazardClass;
 use App\Http\Requests\Concerns\ReadsTranslations;
 use App\Models\StageCriticalLimit;
+use App\Services\Haccp\RiskClassifier;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -73,10 +74,13 @@ class PlanRowRequest extends FormRequest
      */
     public function hazardData(): array
     {
+        $severity = $this->filled('severity') ? $this->integer('severity') : null;
+        $likelihood = $this->filled('likelihood') ? $this->integer('likelihood') : null;
+
         return [
-            'severity' => $this->filled('severity') ? $this->integer('severity') : null,
-            'likelihood' => $this->filled('likelihood') ? $this->integer('likelihood') : null,
-            'plan_class' => $this->enum('plan_class', StageHazardClass::class),
+            'severity' => $severity,
+            'likelihood' => $likelihood,
+            'plan_class' => app(RiskClassifier::class)->resolve($severity, $likelihood, $this->enum('plan_class', StageHazardClass::class)),
             'control_measure' => $this->localized('control_measure') ?: null,
         ];
     }

@@ -61,6 +61,25 @@ class LoginRequest extends FormRequest
     }
 
     /**
+     * Where to go after signing in: the page that sent the guest to this login, but only when it
+     * lies inside $area ("admin" or "portal"). Both guards share one session key, so an intended
+     * portal URL must not send a freshly signed-in admin to the portal login (and vice versa).
+     */
+    public function intendedUrlWithin(string $area, string $default): string
+    {
+        $intended = $this->session()->pull('url.intended');
+
+        if (! is_string($intended)) {
+            return $default;
+        }
+
+        $path = trim((string) parse_url($intended, PHP_URL_PATH), '/');
+        $sameHost = parse_url($intended, PHP_URL_HOST) === $this->getHost();
+
+        return $sameHost && ($path === $area || str_starts_with($path, $area.'/')) ? $intended : $default;
+    }
+
+    /**
      * @throws ValidationException
      */
     private function ensureIsNotRateLimited(): void

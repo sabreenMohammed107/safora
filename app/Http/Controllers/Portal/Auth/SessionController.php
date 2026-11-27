@@ -33,7 +33,7 @@ class SessionController extends Controller
 
         $user->client->logActivity('portal_login', ['email' => $user->email], $user);
 
-        return redirect()->intended(route('portal.home'));
+        return redirect()->to($request->intendedUrlWithin('portal', route('portal.home')));
     }
 
     /**

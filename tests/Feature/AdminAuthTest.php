@@ -32,6 +32,28 @@ class AdminAuthTest extends TestCase
         $this->assertNotNull($admin->fresh()->last_login_at);
     }
 
+    public function test_admin_sign_in_ignores_an_intended_portal_url(): void
+    {
+        $admin = Admin::factory()->create();
+
+        $this->get(route('portal.home'))->assertRedirect(route('portal.login'));
+
+        $this->post(route('admin.login.store'), ['email' => $admin->email, 'password' => 'password'])
+            ->assertRedirect(route('admin.dashboard'));
+
+        $this->assertNull(session('url.intended'));
+    }
+
+    public function test_admin_sign_in_returns_to_the_intended_admin_page(): void
+    {
+        $admin = Admin::factory()->create();
+
+        $this->get(route('admin.clients.index'))->assertRedirect(route('admin.login'));
+
+        $this->post(route('admin.login.store'), ['email' => $admin->email, 'password' => 'password'])
+            ->assertRedirect(route('admin.clients.index'));
+    }
+
     public function test_wrong_password_is_rejected(): void
     {
         $admin = Admin::factory()->create();

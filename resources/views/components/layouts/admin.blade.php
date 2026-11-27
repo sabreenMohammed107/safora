@@ -53,7 +53,6 @@
                                 'haccp_plans' => ['plans', 'fa-file-lines'],
                                 'traceability' => ['trace', 'fa-route'],
                                 'critical_limits' => ['limits', 'fa-temperature-half'],
-                                'control_points' => ['points', 'fa-crosshairs'],
                                 'hazards' => ['hazards', 'fa-biohazard'],
                             ] as $key => [$section, $icon])
                                 @php($current = request()->routeIs('admin.haccp.'.$section.'.*'))
@@ -74,6 +73,7 @@
                             @foreach ([
                                 'sectors' => ['sectors', 'fa-sitemap'],
                                 'storage_types' => ['storage-types', 'fa-warehouse'],
+                                'risk_classes' => ['risk-classes', 'fa-table-cells'],
                                 'hazards' => ['general-hazards', 'fa-triangle-exclamation'],
                             ] as $key => [$section, $icon])
                                 @php($current = request()->routeIs('admin.reference.'.$section.'.*'))

@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             SectorSeeder::class,
             SectorCategorySeeder::class,
             StorageTypeSeeder::class,
+            RiskClassRuleSeeder::class,
             ProductSeeder::class,
             ProductStageSeeder::class,
             HaccpProgramSeeder::class,

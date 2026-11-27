@@ -29,7 +29,7 @@ class SessionController extends Controller
         SetLocale::syncAtLogin($request->session(), $admin);
         $admin->forceFill(['last_login_at' => now()])->save();
 
-        return redirect()->intended(route('admin.dashboard'));
+        return redirect()->to($request->intendedUrlWithin('admin', route('admin.dashboard')));
     }
 
     public function destroy(Request $request): RedirectResponse

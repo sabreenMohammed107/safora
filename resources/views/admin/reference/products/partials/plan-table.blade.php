@@ -48,6 +48,9 @@
     row: @js($reopen),
     open(id) { this.row = JSON.parse(JSON.stringify(this.rows[id])); },
     score() { return this.row && this.row.severity && this.row.likelihood ? this.row.severity * this.row.likelihood : '—'; },
+    riskMap: @js((object) $riskClasses['map']),
+    riskOptions: @js($riskClasses['options']),
+    autoClass() { const score = this.score(); return typeof score === 'number' ? (this.riskMap[score] ?? null) : null; },
 }">
     <div class="p-5 border-b border-black/5">
         <h2 class="font-extrabold"><i class="fa-solid fa-table-list text-brand-deep"></i> {{ __('reference.plan.title') }}</h2>
@@ -145,10 +148,23 @@
                             <label class="block"><span class="lbl">{{ __('reference.fields.severity') }}</span><input type="number" min="1" max="5" name="severity" x-model="row.severity" class="fld font-mono" dir="ltr"></label>
                             <label class="block"><span class="lbl">{{ __('reference.fields.likelihood') }}</span><input type="number" min="1" max="5" name="likelihood" x-model="row.likelihood" class="fld font-mono" dir="ltr"></label>
                             <div class="block"><span class="lbl">S×L</span><p class="fld font-mono font-extrabold bg-canvas/60 text-center" dir="ltr" x-text="score()" aria-live="polite"></p></div>
-                            <label class="block"><span class="lbl">{{ __('reference.fields.plan_class') }}</span>
-                                <select name="plan_class" x-model="row.plan_class" class="fld"><option value="">—</option>@foreach (StageHazardClass::cases() as $class)<option value="{{ $class->value }}">{{ $class->label() }}</option>@endforeach</select>
-                            </label>
+                            <div class="block"><span class="lbl">{{ __('reference.fields.plan_class') }}</span>
+                                {{-- Classified from S×L by the bands when one covers the score (saved server-side), else by hand --}}
+                                <template x-if="autoClass() !== null">
+                                    <p class="fld bg-canvas/60 text-center" aria-live="polite"><span class="pill" :class="riskOptions[autoClass()].style" x-text="riskOptions[autoClass()].label"></span></p>
+                                </template>
+                                <template x-if="autoClass() === null">
+                                    <select name="plan_class" x-model="row.plan_class" class="fld" aria-label="{{ __('reference.fields.plan_class') }}"><option value="">—</option>@foreach (StageHazardClass::cases() as $class)<option value="{{ $class->value }}">{{ $class->label() }}</option>@endforeach</select>
+                                </template>
+                            </div>
                         </div>
+                        <p class="text-[11.5px] text-ink/55" x-show="autoClass() !== null">
+                            <i class="fa-solid fa-wand-magic-sparkles text-brand-deep"></i> {{ __('reference.risk_classes.auto_hint') }}
+                            <a href="{{ route('admin.reference.risk-classes.index') }}" class="text-brand-deep hover:underline font-bold">{{ __('reference.risk_classes.rules_link') }}</a>
+                        </p>
+                        <p class="text-[11.5px] text-amber-deep" x-show="autoClass() === null && typeof score() === 'number' && Object.keys(riskMap).length > 0">
+                            <i class="fa-solid fa-circle-exclamation"></i> {{ __('reference.risk_classes.manual_hint') }}
+                        </p>
                         <div>
                             <span class="lbl">{{ __('reference.fields.control_measure') }}</span>
                             <div class="grid sm:grid-cols-2 gap-2 mt-1">

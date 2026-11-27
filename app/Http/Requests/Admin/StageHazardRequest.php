@@ -8,6 +8,7 @@ use App\Enums\StageHazardClass;
 use App\Http\Requests\Concerns\ReadsTranslations;
 use App\Models\ProductStage;
 use App\Models\StageHazard;
+use App\Services\Haccp\RiskClassifier;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -70,11 +71,14 @@ class StageHazardRequest extends FormRequest
      */
     public function stageHazardData(): array
     {
+        $severity = $this->filled('severity') ? $this->integer('severity') : null;
+        $likelihood = $this->filled('likelihood') ? $this->integer('likelihood') : null;
+
         return [
             'general_hazard_id' => $this->integer('general_hazard_id'),
-            'severity' => $this->filled('severity') ? $this->integer('severity') : null,
-            'likelihood' => $this->filled('likelihood') ? $this->integer('likelihood') : null,
-            'plan_class' => $this->enum('plan_class', StageHazardClass::class),
+            'severity' => $severity,
+            'likelihood' => $likelihood,
+            'plan_class' => app(RiskClassifier::class)->resolve($severity, $likelihood, $this->enum('plan_class', StageHazardClass::class)),
             'control_measure' => $this->localized('control_measure') ?: null,
             'justification' => $this->localized('justification') ?: null,
             'ccp_candidate' => $this->boolean('ccp_candidate'),

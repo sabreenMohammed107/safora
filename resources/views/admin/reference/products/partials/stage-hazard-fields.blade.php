@@ -11,7 +11,13 @@
 
 <input type="hidden" name="_form" value="{{ $formKey }}">
 <div class="grid sm:grid-cols-2 lg:grid-cols-[minmax(0,3fr)_repeat(4,minmax(0,1fr))] gap-3 items-end"
-     x-data="{ s: @js((string) $value('severity', $stageHazard->severity)), l: @js((string) $value('likelihood', $stageHazard->likelihood)) }">
+     x-data="{
+         s: @js((string) $value('severity', $stageHazard->severity)),
+         l: @js((string) $value('likelihood', $stageHazard->likelihood)),
+         riskMap: @js((object) $riskClasses['map']),
+         riskOptions: @js($riskClasses['options']),
+         autoClass() { return this.s && this.l ? (this.riskMap[this.s * this.l] ?? null) : null; },
+     }">
     <label class="block">
         <span class="lbl">{{ __('reference.fields.hazard') }} *</span>
         <select name="general_hazard_id" class="fld" required>
@@ -33,15 +39,19 @@
         <span class="lbl">{{ __('reference.fields.score') }}</span>
         <p class="fld font-mono font-extrabold bg-canvas/60 text-center" dir="ltr" x-text="s && l ? s * l : '—'" aria-live="polite">{{ $stageHazard->score() ?? '—' }}</p>
     </div>
-    <label class="block">
+    <div class="block">
         <span class="lbl">{{ __('reference.fields.plan_class') }}</span>
-        <select name="plan_class" class="fld">
+        {{-- Classified from S×L by the bands when one covers the score (saved server-side), else by hand --}}
+        <p x-show="autoClass() !== null" x-cloak class="fld bg-canvas/60 text-center" title="{{ __('reference.risk_classes.auto_hint') }} {{ __('reference.risk_classes.rules_link') }}">
+            <span class="pill" :class="autoClass() && riskOptions[autoClass()].style" x-text="autoClass() && riskOptions[autoClass()].label"></span>
+        </p>
+        <select name="plan_class" class="fld" x-show="autoClass() === null" :disabled="autoClass() !== null" aria-label="{{ __('reference.fields.plan_class') }}">
             <option value="">—</option>
             @foreach (StageHazardClass::cases() as $class)
                 <option value="{{ $class->value }}" @selected($value('plan_class', $stageHazard->plan_class?->value) === $class->value)>{{ $class->label() }}</option>
             @endforeach
         </select>
-    </label>
+    </div>
 </div>
 
 @foreach (['control_measure', 'justification'] as $field)

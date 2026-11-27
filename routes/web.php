@@ -123,6 +123,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware('can:haccp.manage')->prefix('reference')->name('reference.')->group(function () {
             Route::resource('sectors', Admin\SectorController::class)->except('show');
             Route::resource('storage-types', Admin\StorageTypeController::class)->except('show')->parameters(['storage-types' => 'storageType']);
+            Route::get('risk-classes', [Admin\RiskClassRuleController::class, 'index'])->name('risk-classes.index');
+            Route::put('risk-classes', [Admin\RiskClassRuleController::class, 'update'])->name('risk-classes.update');
             Route::resource('products', Admin\ProductController::class);
             Route::resource('general-hazards', Admin\GeneralHazardController::class)->except('show')->parameters(['general-hazards' => 'generalHazard']);
 

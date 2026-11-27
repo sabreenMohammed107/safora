@@ -13,6 +13,7 @@ use App\Models\Product;
 use App\Models\ProductDescription;
 use App\Models\Sector;
 use App\Models\StorageType;
+use App\Services\Haccp\RiskClassifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -67,7 +68,7 @@ class ProductController extends Controller
      * The product's HACCP plan: its details, the plan table (hazard, S×L, class, critical limit per stage),
      * the flow diagram from its stages, and the stage editor.
      */
-    public function show(Product $product): View
+    public function show(Product $product, RiskClassifier $classifier): View
     {
         abort_if($product->client_id !== null, 404);
 
@@ -79,6 +80,7 @@ class ProductController extends Controller
         return view('admin.reference.products.show', [
             'product' => $product,
             'generalHazards' => GeneralHazard::query()->orderBy('code')->get(),
+            'riskClasses' => ['map' => $classifier->map(), 'options' => $classifier->options()],
         ]);
     }
 
