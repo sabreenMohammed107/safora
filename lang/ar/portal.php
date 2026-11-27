@@ -64,6 +64,7 @@ return [
         'iso_pack' => 'حزمة الأيزو',
         'prp' => 'برامج PRPs',
         'haccp_plans' => 'خطط الهاسب',
+        'plan_hazards' => 'المخاطر',
         'hazard_analysis' => 'تحليل المخاطر',
         'plan_builder' => 'بناء خطة الهاسب',
         'haccp_team' => 'فريق الهاسب',
@@ -143,6 +144,14 @@ return [
     ],
 
     'home' => [
+        'safety' => [
+            'heading' => 'بيانات سلامة الغذاء لمنتجات :scope',
+            'intro' => 'من خطط هاسب منتجات الفرع (مراحلها ومخاطرها وحدودها الحرجة).',
+            'limits' => 'حدود معتمدة',
+            'temperature' => 'حدود حرارة',
+            'ccp' => 'نقاط CCP',
+            'oprp' => 'برامج OPRP',
+        ],
         'welcome' => 'مرحباً، :name',
         'plan' => 'الخطة',
         'valid_until' => 'صالح حتى',

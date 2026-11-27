@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'plan' => 'HACCP plan',
+    'open_plan' => 'HACCP plan: :name',
     'title' => 'Products',
     'intro' => 'Choose the products :branch handles, from the sectors your company is allowed. HACCP plans, control points and traceability matching them are marked.',
     'intro_all' => 'Products chosen across all branches (view only). Choose a branch to change its products.',

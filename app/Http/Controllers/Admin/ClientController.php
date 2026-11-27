@@ -60,7 +60,7 @@ class ClientController extends Controller
             'category.sectors',
             'extraSectors',
             'subscription.plan',
-            'branches' => fn ($query) => $query->withCount('users')->orderBy('code'),
+            'branches' => fn ($query) => $query->withCount(['users', 'products', 'productPlans'])->orderBy('code'),
             'users' => fn ($query) => $query->with(['branch', 'clientRole'])->orderBy('role')->orderBy('name'),
             'documents',
             'activityLogs' => fn ($query) => $query->limit(30),

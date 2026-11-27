@@ -18,6 +18,7 @@ use App\Models\HaccpTeamMember;
 use App\Models\HazardAnalysis;
 use App\Models\PackagingMaterial;
 use App\Models\ProcessFlow;
+use App\Models\Product;
 use App\Models\RawMaterial;
 use App\Services\PortalSession;
 use App\Services\PricingService;
@@ -77,6 +78,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('haccp.module', fn (Authenticatable $user, HaccpModule|string $module): bool => $user instanceof ClientUser
             && ($module = $module instanceof HaccpModule ? $module : HaccpModule::tryFrom($module)) !== null
             && $user->hasPermission($module->permission()));
+
+        // The product HACCP plans (and their hazards, control points and limits) are readable by every
+        // company user whose plan includes HACCP; changing a branch's copy needs haccp_plans.manage.
+        Gate::define('haccp.plans.view', fn (Authenticatable $user): bool => $user instanceof ClientUser
+            && ClientPermission::HaccpPlansManage->isAvailableOn($user->client->subscription?->plan));
     }
 
     /**
@@ -137,6 +143,18 @@ class AppServiceProvider extends ServiceProvider
         Route::bind('packagingMaterial', fn (string $value): PackagingMaterial => PackagingMaterial::query()
             ->where('client_id', $tenantClientId())
             ->findOrFail($value));
+
+        // An active product (catalogue or the company's own) that one of the company's branches makes;
+        // the plan controllers narrow it to the open branch (or the branches in "all branches" mode).
+        Route::bind('planProduct', fn (string $value): Product => Product::query()
+            ->active()
+            ->where('code', $value)
+            ->where(fn ($query) => $query->whereNull('client_id')->orWhere('client_id', $tenantClientId()))
+            ->whereExists(fn ($query) => $query->from('branch_products')
+                ->join('client_branches', 'client_branches.id', '=', 'branch_products.branch_id')
+                ->whereColumn('branch_products.product_id', 'products.id')
+                ->where('client_branches.client_id', $tenantClientId()))
+            ->firstOrFail());
 
         // Company-scoped here; the plan controllers also require the open branch.
         Route::bind('haccpPlan', fn (string $value): HaccpPlan => HaccpPlan::query()

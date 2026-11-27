@@ -67,6 +67,16 @@ class ClientBranch extends Model
         return $this->hasMany(HaccpBranchLink::class, 'branch_id');
     }
 
+    /**
+     * The branch's customised copies of its products' HACCP plans.
+     *
+     * @return HasMany<BranchProductPlan, $this>
+     */
+    public function productPlans(): HasMany
+    {
+        return $this->hasMany(BranchProductPlan::class, 'branch_id');
+    }
+
     #[Scope]
     protected function active(Builder $query): Builder
     {

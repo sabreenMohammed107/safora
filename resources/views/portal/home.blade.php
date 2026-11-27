@@ -63,6 +63,27 @@
         </section>
     @endif
 
+    @if ($safety)
+        {{-- Food-safety data from the HACCP plans of the branch products (11_ClientCenter portalStats) --}}
+        <section class="card p-5">
+            <h2 class="font-extrabold">{{ __('portal.home.safety.heading', ['scope' => $portal->currentBranch()?->name ?? __('product_plans.all_branches')]) }}</h2>
+            <p class="text-[12px] text-ink/65 mt-0.5">{{ __('portal.home.safety.intro') }}</p>
+            <div class="mt-3 grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <a href="{{ route('portal.plan-limits.index') }}" class="rounded-xl bg-canvas px-4 py-3 hover:bg-black/5"><p class="text-[11px] font-bold text-ink/65">{{ __('portal.home.safety.limits') }}</p><p class="font-mono text-2xl font-bold">{{ $safety['limits'] }}</p></a>
+                <a href="{{ route('portal.plan-limits.index', ['temperature' => 1]) }}" class="rounded-xl bg-canvas px-4 py-3 hover:bg-black/5"><p class="text-[11px] font-bold text-ink/65">{{ __('portal.home.safety.temperature') }}</p><p class="font-mono text-2xl font-bold text-amber-deep">{{ $safety['temperature'] }}</p></a>
+                <a href="{{ route('portal.plan-controls.index', ['class' => 'CCP']) }}" class="rounded-xl bg-canvas px-4 py-3 hover:bg-black/5"><p class="text-[11px] font-bold text-ink/65">{{ __('portal.home.safety.ccp') }}</p><p class="font-mono text-2xl font-bold text-rose">{{ $safety['ccp'] }}</p></a>
+                <a href="{{ route('portal.plan-controls.index', ['class' => 'OPRP']) }}" class="rounded-xl bg-canvas px-4 py-3 hover:bg-black/5"><p class="text-[11px] font-bold text-ink/65">{{ __('portal.home.safety.oprp') }}</p><p class="font-mono text-2xl font-bold text-amber-deep">{{ $safety['oprp'] }}</p></a>
+            </div>
+            @if ($safety['sectors'] !== [])
+                <div class="mt-3 flex flex-wrap gap-1.5">
+                    @foreach ($safety['sectors'] as $sector)
+                        <span class="pill bg-teal-soft text-teal-deep">{{ $sector['name'] }} · <span class="font-mono">{{ $sector['count'] }}</span></span>
+                    @endforeach
+                </div>
+            @endif
+        </section>
+    @endif
+
     <section class="card">
         <header class="px-5 py-4 border-b border-black/5"><h2 class="font-extrabold">{{ __('portal.home.modules_heading') }}</h2></header>
         <div class="p-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">

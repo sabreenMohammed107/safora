@@ -26,4 +26,6 @@ return [
     'product_requested' => 'Requested product “:name” for :branch',
     'product_request_approved' => 'Approved product “:name” for :branch (:scope)',
     'product_request_rejected' => 'Rejected product request “:name”: :note',
+    'plan_copied' => 'Copied HACCP plan :code to branch :branch to customise it',
+    'plan_restored' => 'Restored the SAFORA plan of :code in :branch',
 ];

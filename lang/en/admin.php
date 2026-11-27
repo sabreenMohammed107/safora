@@ -115,6 +115,8 @@ return [
             'branch' => 'Branch',
             'manager' => 'Manager',
             'users' => 'Users',
+            'products' => 'Products',
+            'custom_plans' => 'Custom plans',
             'role' => 'Role',
             'last_login' => 'Last sign in',
         ],

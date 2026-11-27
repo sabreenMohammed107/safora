@@ -1,3 +1,7 @@
+@php
+    $canViewPlans = auth('client')->user()->can('haccp.plans.view');
+@endphp
+
 <x-layouts.portal :title="__('products.title')">
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -56,6 +60,11 @@
                                             <span class="font-bold block">{{ $product->name }}</span>
                                             <span class="font-mono text-[10.5px] text-ink/50">{{ $product->code }}</span>
                                             @if ($product->client_id)<span class="pill bg-brand-soft text-brand-deep ms-1">{{ __('products.private') }}</span>@endif
+                                            @if ($canViewPlans && $chosen->has($product->id))
+                                                <a href="{{ route('portal.product-plans.show', $product->code) }}" class="ms-1 text-[11px] font-bold text-ink/45 hover:text-brand-deep" title="{{ __('products.open_plan', ['name' => $product->name]) }}">
+                                                    <i class="fa-solid fa-diagram-project text-[10px]"></i> {{ __('products.plan') }}
+                                                </a>
+                                            @endif
                                         </span>
                                     </label>
                                 </li>
@@ -77,6 +86,9 @@
                             <li class="px-5 py-2.5 flex flex-wrap items-center gap-3 text-[13px]">
                                 <span class="font-mono text-[11px] text-ink/50 w-20">{{ $product->code }}</span>
                                 <span class="font-bold flex-1 min-w-0">{{ $product->name }}</span>
+                                @if ($canViewPlans)
+                                    <a href="{{ route('portal.product-plans.show', $product->code) }}" class="text-ink/45 hover:text-brand-deep" title="{{ __('products.open_plan', ['name' => $product->name]) }}" aria-label="{{ __('products.open_plan', ['name' => $product->name]) }}"><i class="fa-solid fa-diagram-project text-[12px]"></i></a>
+                                @endif
                                 <span class="flex flex-wrap gap-1">
                                     @foreach ($chosen[$product->id] as $branchId)
                                         <span class="pill bg-canvas text-ink/70">{{ $branches[$branchId]?->name }}</span>

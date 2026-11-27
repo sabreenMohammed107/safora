@@ -155,6 +155,8 @@
                             <th class="px-4 py-2 text-start">{{ __('admin.clients.columns.branch') }}</th>
                             <th class="px-4 py-2 text-start">{{ __('admin.clients.columns.manager') }}</th>
                             <th class="px-4 py-2 text-start">{{ __('admin.clients.columns.users') }}</th>
+                            <th class="px-4 py-2 text-start">{{ __('admin.clients.columns.products') }}</th>
+                            <th class="px-4 py-2 text-start">{{ __('admin.clients.columns.custom_plans') }}</th>
                             <th class="px-4 py-2 text-start">{{ __('admin.clients.columns.status') }}</th>
                             <th class="px-4 py-2"></th>
                         </tr></thead>
@@ -165,6 +167,14 @@
                                     <td class="px-4 py-2.5 font-bold">{{ $branch->name }}<span class="block text-[11px] font-normal text-ink/55">{{ $branch->city }}</span></td>
                                     <td class="px-4 py-2.5">{{ $branch->manager ?? '—' }}</td>
                                     <td class="px-4 py-2.5 font-mono">{{ $branch->users_count }}</td>
+                                    <td class="px-4 py-2.5 font-mono">{{ $branch->products_count }}</td>
+                                    <td class="px-4 py-2.5">
+                                        @if ($branch->product_plans_count)
+                                            <span class="pill bg-brand-soft text-brand-deep"><i class="fa-solid fa-code-branch text-[9px]"></i> <span class="font-mono">{{ $branch->product_plans_count }}</span></span>
+                                        @else
+                                            <span class="font-mono text-ink/40">0</span>
+                                        @endif
+                                    </td>
                                     <td class="px-4 py-2.5">
                                         <span @class(['pill', 'bg-emerald-soft text-emerald-deep' => $branch->active, 'bg-canvas text-ink/55' => ! $branch->active])>{{ $branch->active ? __('common.active') : __('common.inactive') }}</span>
                                     </td>
@@ -180,7 +190,7 @@
                                     </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="6" class="px-4 py-6 text-center text-ink/55">{{ __('admin.clients.no_branches') }}</td></tr>
+                                <tr><td colspan="8" class="px-4 py-6 text-center text-ink/55">{{ __('admin.clients.no_branches') }}</td></tr>
                             @endforelse
                         </tbody>
                     </table>

@@ -96,6 +96,16 @@ class SecurityAuditTest extends TestCase
                 $this->assertContains('can:haccp.module,module', $middleware, "{$name} must require the module's permission.");
             }
 
+            // Product HACCP plans and the screens drawn from them: readable with HACCP in the plan,
+            // changeable (a branch's copy) only with haccp_plans.manage.
+            if (Str::startsWith($name, ['portal.product-plans.', 'portal.plan-hazards.', 'portal.plan-limits.', 'portal.plan-controls.'])) {
+                $this->assertContains('can:haccp.plans.view', $middleware, "{$name} must require HACCP in the plan.");
+
+                if (! in_array('GET', $route->methods(), true)) {
+                    $this->assertContains('can:haccp_plans.manage', $middleware, "{$name} must require haccp_plans.manage.");
+                }
+            }
+
             if (str_starts_with($name, 'portal.haccp.records.') || str_ends_with($name, 'link')) {
                 $this->assertTrue(collect($middleware)->contains(fn (string $item): bool => in_array($item, ['can:records.create', 'can:records.edit', 'can:records.delete', 'can:products.manage'], true)), "{$name} needs a write permission.");
             }

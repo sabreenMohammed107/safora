@@ -115,6 +115,8 @@ return [
             'branch' => 'الفرع',
             'manager' => 'المسؤول',
             'users' => 'المستخدمون',
+            'products' => 'المنتجات',
+            'custom_plans' => 'خطط مخصصة',
             'role' => 'الدور',
             'last_login' => 'آخر دخول',
         ],

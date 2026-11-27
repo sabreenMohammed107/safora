@@ -64,6 +64,7 @@ return [
         'iso_pack' => 'ISO pack',
         'prp' => 'PRP programs',
         'haccp_plans' => 'HACCP plans',
+        'plan_hazards' => 'Hazards',
         'hazard_analysis' => 'Hazard analysis',
         'plan_builder' => 'HACCP plan builder',
         'haccp_team' => 'HACCP team',
@@ -143,6 +144,14 @@ return [
     ],
 
     'home' => [
+        'safety' => [
+            'heading' => 'Food-safety data for the products of :scope',
+            'intro' => 'From the HACCP plans of the branch products (their stages, hazards and critical limits).',
+            'limits' => 'Critical limits',
+            'temperature' => 'Temperature limits',
+            'ccp' => 'CCP points',
+            'oprp' => 'OPRP programmes',
+        ],
         'welcome' => 'Welcome, :name',
         'plan' => 'Plan',
         'valid_until' => 'Valid until',

@@ -26,4 +26,6 @@ return [
     'product_requested' => 'طلب منتج «:name» لفرع :branch',
     'product_request_approved' => 'اعتماد المنتج «:name» لفرع :branch (:scope)',
     'product_request_rejected' => 'رفض طلب المنتج «:name»: :note',
+    'plan_copied' => 'نسخ خطة هاسب :code للفرع :branch لتخصيصها',
+    'plan_restored' => 'استعادة خطة SAFORA للمنتج :code في :branch',
 ];

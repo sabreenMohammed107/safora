@@ -212,6 +212,33 @@ Route::prefix('portal')->name('portal.')->group(function () {
             Route::get('products', [Portal\ProductController::class, 'index'])->name('products.index');
             Route::put('products', [Portal\ProductController::class, 'update'])->middleware('can:products.manage')->name('products.update');
 
+            // Product HACCP plans (11_ClientCenter): one plan per branch product, read from SAFORA's plan until
+            // the branch's first change copies it; hazards, control points and limits are drawn from those plans.
+            Route::middleware('can:haccp.plans.view')->group(function () {
+                Route::get('product-plans', [Portal\ProductPlanController::class, 'index'])->name('product-plans.index');
+                Route::get('product-plans/{planProduct}', [Portal\ProductPlanController::class, 'show'])->name('product-plans.show');
+                Route::get('plan-hazards', [Portal\PlanHazardController::class, 'index'])->name('plan-hazards.index');
+                Route::get('plan-limits', [Portal\PlanLimitController::class, 'index'])->name('plan-limits.index');
+                Route::get('plan-controls', [Portal\PlanControlPointController::class, 'index'])->name('plan-controls.index');
+
+                Route::middleware('can:haccp_plans.manage')->prefix('product-plans/{planProduct}')->name('product-plans.')
+                    ->where(['stage' => '[A-Za-z0-9_-]+', 'hazard' => '[A-Za-z0-9_-]+', 'limit' => '[A-Za-z0-9_-]+'])
+                    ->group(function () {
+                        Route::delete('copy', [Portal\ProductPlanController::class, 'destroy'])->name('restore');
+                        Route::post('stages', [Portal\ProductPlanStageController::class, 'store'])->name('stages.store');
+                        Route::put('stages/{stage}', [Portal\ProductPlanStageController::class, 'update'])->name('stages.update');
+                        Route::post('stages/{stage}/move', [Portal\ProductPlanStageController::class, 'move'])->name('stages.move');
+                        Route::delete('stages/{stage}', [Portal\ProductPlanStageController::class, 'destroy'])->name('stages.destroy');
+                        Route::post('stages/{stage}/hazards', [Portal\ProductPlanHazardController::class, 'store'])->name('hazards.store');
+                        Route::put('stages/{stage}/hazards/{hazard}', [Portal\ProductPlanHazardController::class, 'update'])->name('hazards.update');
+                        Route::delete('stages/{stage}/hazards/{hazard}', [Portal\ProductPlanHazardController::class, 'destroy'])->name('hazards.destroy');
+                        Route::put('stages/{stage}/hazards/{hazard}/row', [Portal\ProductPlanRowController::class, 'update'])->name('rows.update');
+                        Route::post('stages/{stage}/hazards/{hazard}/limits', [Portal\ProductPlanLimitController::class, 'store'])->name('limits.store');
+                        Route::put('limits/{limit}', [Portal\ProductPlanLimitController::class, 'update'])->name('limits.update');
+                        Route::delete('limits/{limit}', [Portal\ProductPlanLimitController::class, 'destroy'])->name('limits.destroy');
+                    });
+            });
+
             Route::get('product-requests', [Portal\ProductRequestController::class, 'index'])->name('product-requests.index');
             Route::post('product-requests', [Portal\ProductRequestController::class, 'store'])->middleware('can:product_requests.create')->name('product-requests.store');
 
