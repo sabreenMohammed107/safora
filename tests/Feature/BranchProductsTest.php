@@ -72,8 +72,10 @@ class BranchProductsTest extends TestCase
 
     public function test_branch_products_are_chosen_per_sector_within_allowed_sectors(): void
     {
-        [$milk, $cheese] = Product::factory()->count(2)->for($this->dairy)->create();
-        $bread = Product::factory()->for($this->bakery)->create();
+        // Fixed names: random ones can contain each other ("منتج dolor" / "منتج doloremque").
+        [$milk, $cheese] = Product::factory()->count(2)->for($this->dairy)
+            ->sequence(['name' => ['ar' => 'حليب طازج']], ['name' => ['ar' => 'جبنة بيضاء']])->create();
+        $bread = Product::factory()->for($this->bakery)->create(['name' => ['ar' => 'خبز عربي']]);
 
         $this->asOwnerIn($this->branchA)->get(route('portal.products.index'))
             ->assertOk()->assertSee($milk->name)->assertDontSee($bread->name);

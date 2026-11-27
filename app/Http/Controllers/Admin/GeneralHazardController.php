@@ -32,14 +32,13 @@ class GeneralHazardController extends Controller
         ]);
 
         $hazards = GeneralHazard::query()
-            ->with([
-                'saudiHazards',
-                'riskiestStageHazards' => fn ($query) => $query->limit(self::TOP_STAGES)->with('stage.product'),
-            ])
+            ->with('saudiHazards')
             ->when($filters['q'] ?? null, fn ($query, string $term) => $query->search($term))
             ->when($filters['group'] ?? null, fn ($query, string $group) => $query->where('group', $group))
             ->orderBy('code')
             ->get();
+
+        GeneralHazard::loadRiskiestStageHazards($hazards, self::TOP_STAGES);
 
         return view('admin.reference.hazards.index', [
             'hazards' => $hazards,

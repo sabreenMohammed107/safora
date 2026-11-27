@@ -10,11 +10,13 @@ use Database\Factories\GeneralHazardFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Spatie\Translatable\HasTranslations;
 
 /**
@@ -74,9 +76,41 @@ class GeneralHazard extends Model
      */
     public function riskiestStageHazards(): HasMany
     {
+        // `score` is the indexed generated column severity × likelihood (unrated hazards sort last).
         return $this->hasMany(StageHazard::class)
-            ->orderByRaw('severity * likelihood desc')
+            ->orderByDesc('score')
             ->orderBy('id');
+    }
+
+    /**
+     * The $limit riskiest stage hazards of each general hazard, with their stage and product, set as the
+     * riskiestStageHazards relation. Ranked on the (general_hazard_id, score, id) index alone, then only
+     * the winners are loaded: an eager limit() would rank every full row (JSON columns included).
+     *
+     * @param  EloquentCollection<int, self>  $hazards
+     */
+    public static function loadRiskiestStageHazards(EloquentCollection $hazards, int $limit): void
+    {
+        if ($hazards->isEmpty()) {
+            return;
+        }
+
+        $ranked = StageHazard::query()
+            ->select(['id', 'general_hazard_id'])
+            ->selectRaw('row_number() over (partition by general_hazard_id order by score desc, id asc) as position')
+            ->whereIn('general_hazard_id', $hazards->modelKeys());
+
+        $ids = DB::query()->fromSub($ranked, 'ranked')->where('position', '<=', $limit)->pluck('id');
+
+        $top = StageHazard::query()
+            ->whereKey($ids)
+            ->with('stage.product')
+            ->orderByDesc('score')
+            ->orderBy('id')
+            ->get()
+            ->groupBy('general_hazard_id');
+
+        $hazards->each(fn (self $hazard) => $hazard->setRelation('riskiestStageHazards', $top->get($hazard->id, new EloquentCollection)));
     }
 
     /**

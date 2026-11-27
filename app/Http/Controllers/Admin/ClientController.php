@@ -63,8 +63,11 @@ class ClientController extends Controller
             'branches' => fn ($query) => $query->withCount(['users', 'products', 'productPlans'])->orderBy('code'),
             'users' => fn ($query) => $query->with(['branch', 'clientRole'])->orderBy('role')->orderBy('name'),
             'documents',
-            'activityLogs' => fn ($query) => $query->limit(30),
         ]);
+
+        // A plain "latest 30" query reads the (client_id, created_at) index; an eager-load limit() would
+        // rank every log of the client with a window function, which grows with the log.
+        $client->setRelation('activityLogs', $client->activityLogs()->limit(30)->get());
 
         $activeBranches = $client->branches->where('active', true)->count();
 
