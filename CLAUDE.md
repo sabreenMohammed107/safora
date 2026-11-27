@@ -103,7 +103,7 @@ SAFORA is a bilingual (Arabic RTL default, English LTR), multi-tenant SaaS for f
 ## 8. Localization
 
 - `config/safora.php` `locales`: ar (rtl, default), en (ltr). `SetLocale` stores locale in session and syncs to the account. Note `config/app.php` defaults to `en`; `.env.example` sets `ar`.
-- 19 matching files in `lang/ar` and `lang/en`: accounts, activity, admin, clients, common, flows, forms, haccp, haccp_plan, hazards, library, materials, modules, permissions, portal, products, prp, requests, team. `lang/ar` additionally has auth, pagination, validation.
+- Matching files in `lang/ar` and `lang/en`: accounts, activity, admin, clients, common, critical_limits, flows, forms, haccp, haccp_plan, hazards, library, materials, modules, permissions, plans, portal, product_plans, products, prp, reference, requests, team, trace. `lang/ar` additionally has auth, pagination, validation.
 - **Always add a key to both languages.** New permission → also label it in `lang/*/permissions.php`.
 
 ## 9. Page map: mockups → Blade
@@ -117,19 +117,19 @@ The design source is `docs/html-assets/*.html` — self-contained Arabic prototy
 | `2_FormBuilder.html` (form studio) | `admin/haccp/forms/*` (HACCP only; `std=iso` not built) |
 | `3_MonthlyGridLog.html` | **not built** (engine has `matrix_month` layout) |
 | `4_IncidentsCAPA.html` | **not built** |
-| `5_HACCPPlans.html` (plan templates, 13 sections) | `admin/haccp/plans/*`, `admin/haccp/library/*` |
-| `6_TraceabilityRecall.html` | `admin/haccp/trace/*` |
+| `5_HACCPPlans.html` (every product is a plan: 14 sections, raw materials, edit mode) | `admin/haccp/product-plans/*` (`ProductPlanDocument`, `product_plan_details`, raw-material library `database/seeders/data/reference/raw_materials.json` via `RawMaterialLibrary`); fixed sections read `HaccpPlanRef`. Legacy templates `admin/haccp/plans/*` are off the menu |
+| `6_TraceabilityRecall.html` (a trace file per product, TR-F01…F11) | `admin/haccp/product-trace/*` (`ProductTraceDocument`, `product_trace_files`; no row = generated from the template). Legacy `admin/haccp/trace/*` is off the menu |
 | `7_SectorManagement.html` ("full files") | **not built** |
 | `8_CoreSOPs.html` | **not built** |
-| `9_CriticalLimits.html` | `admin/haccp/limits/*` |
+| `9_CriticalLimits.html` (product stage limits by sector) | `admin/haccp/critical-limits/index` (`CriticalLimitBoard`, `LimitDisplay`; writes through `StageLimits`). Legacy CL library `admin/haccp/limits/*` is off the menu |
 | `10_CCPLibrary.html` | `admin/haccp/points/*` |
 | `12_Products.html` (products = HACCP plans: list + plan view with plan table, flow diagram and stage editor) | `admin/reference/products/*` (main menu entry) |
 | `13_Sectors.html`, `14_StorageTypes.html`, `15_GeneralHazards.html`, `16_RiskClasses.html` — all five pages (with 12) are identical copies of one shared template except `<title>`, the header comment and `const PAGE`; edit one and copy to the others. The workbook data is in the shared `reference-data.js` (≈7 MB); browser edits are saved as small tables + S×L bands (`risk`) + per-product plan slices under `safora.reference.v2` | `admin/reference/{sectors,storage-types,risk-classes,general-hazards}/*` |
-| `11_ClientCenter.html` (admin clients + portal; uses the 17 `SEC-xx` sectors and 360 workbook products, old keys mapped by `secKey()`) | admin: `admin/clients/*`, `admin/requests/index`, `admin/plans/index`; portal: `resources/views/portal/*` — HACCP plans / Hazards / Critical limits / CCP-OPRP tabs: `portal/product-plans/*`, `portal/plan-hazards`, `portal/plan-limits`, `portal/plan-controls` |
+| `11_ClientCenter.html` (admin clients + portal; the admin pages share `<x-client-center-tabs>`: clients · requests · sector categories (`admin/categories/index`, `can:categories.manage`) · plans; uses the 17 `SEC-xx` sectors and 360 workbook products, old keys mapped by `secKey()`) | admin: `admin/clients/*`, `admin/requests/index`, `admin/plans/index`; portal: `resources/views/portal/*` — HACCP plans / Hazards / Critical limits / CCP-OPRP tabs: `portal/product-plans/*`, `portal/plan-hazards`, `portal/plan-limits`, `portal/plan-controls` |
 
 Seed data workbook: `docs/seed/SAFORA_Seed_v7.xlsx` (Arabic; CSV copy `SAFORA_Seed_v7_CSV.zip`; v6 kept for history). Sheets: 01 360 products, 02 3513 product stages (P001-S01…), 03 hazard library (`LH-xx` → `HZ-*`), 04 9584 stage hazards (S, L, class), 05 control plan (1691 CCP/OPRP rows), 06 6619 critical-limit options, 07 17 sectors, 08 storage types, 09–10 Saudi regulatory scopes and product ↔ scope links, 11 data issues (open decisions). Imported: 01–04, 06, 07, 08. Not yet: 05 control plan, 09–10 regulatory scopes.
 
-Not built from mockup 11: admin sector categories, compliance dashboard, portal ISO items. Built with **no** mockup: portal Codex plan builder (`portal/haccp-plans`, `haccp-team`, `process-flows`, `hazard-analysis`, `product-descriptions`, `materials`) and admin `haccp/hazards`.
+Not built from mockup 11: compliance dashboard, portal ISO items. The HACCP center menu's "general hazard library" opens `admin/reference/general-hazards` (mockup 15); the old HZ library `admin/haccp/hazards` is off the menu. Built with **no** mockup: portal Codex plan builder (`portal/haccp-plans`, `haccp-team`, `process-flows`, `hazard-analysis`, `product-descriptions`, `materials`) and admin `haccp/hazards`.
 
 ## 10. Gotchas
 

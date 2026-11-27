@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Spatie\Translatable\HasTranslations;
 
 #[Fillable(['code', 'batch_code', 'sector_id', 'storage_type_id', 'client_id', 'name', 'activity', 'recall_example', 'active'])]
@@ -108,6 +109,26 @@ class Product extends Model
     public function client(): BelongsTo
     {
         return $this->belongsTo(Client::class);
+    }
+
+    /**
+     * The plan-only fields of this product's HACCP plan (document control, description, edited recipe).
+     *
+     * @return HasOne<ProductPlanDetail, $this>
+     */
+    public function planDetail(): HasOne
+    {
+        return $this->hasOne(ProductPlanDetail::class);
+    }
+
+    /**
+     * This product's saved traceability & recall file (none: generated from the template).
+     *
+     * @return HasOne<ProductTraceFile, $this>
+     */
+    public function traceFile(): HasOne
+    {
+        return $this->hasOne(ProductTraceFile::class);
     }
 
     /**

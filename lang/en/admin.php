@@ -14,7 +14,7 @@ return [
         'traceability' => 'Traceability & recall',
         'critical_limits' => 'Critical limits & temperature',
         'control_points' => 'Control points CCP / OPRP',
-        'hazards' => 'Hazard library',
+        'hazards' => 'General hazard library',
         'iso_center' => 'ISO 22000 command center',
         'full_files' => 'Full files',
         'client_center' => 'Client center',
@@ -95,6 +95,48 @@ return [
         'active' => 'Active',
         'suspended' => 'Suspended',
         'expiring' => 'Expiring in :days days / expired',
+    ],
+
+    'client_center' => [
+        'tabs_label' => 'Client center sections',
+        'tabs' => [
+            'clients' => 'Clients',
+            'requests' => 'Client requests',
+            'categories' => 'Sector categories',
+            'plans' => 'Plans & pricing',
+        ],
+    ],
+
+    'categories' => [
+        'intro' => 'Only active categories are offered on the registration form. The SAFORA sectors linked to a category decide which data its clients see in their portal.',
+        'add' => 'Add category',
+        'edit' => 'Edit category',
+        'empty' => 'No categories yet.',
+        'active' => 'Active',
+        'inactive' => 'Inactive',
+        'name_taken' => 'A category with this name already exists.',
+        'confirm_delete' => 'Delete the category ":name"?',
+        'columns' => [
+            'category' => 'Category',
+            'sectors' => 'Linked SAFORA sectors',
+            'clients' => 'Clients',
+            'status' => 'Status',
+        ],
+        'fields' => [
+            'name_ar' => 'Arabic name',
+            'name_en' => 'English name',
+            'icon' => 'Icon',
+            'sectors' => 'Linked SAFORA sectors (decide the client portal data)',
+            'active' => 'Active (offered on the registration form)',
+        ],
+        'flash' => [
+            'created' => 'Category ":name" added.',
+            'saved' => 'Category ":name" saved.',
+            'activated' => 'Category ":name" is active and offered at registration.',
+            'deactivated' => 'Category ":name" deactivated and hidden from registration.',
+            'deleted' => 'Category ":name" deleted.',
+            'in_use' => 'Category ":name" cannot be deleted: :count clients use it. Deactivate it instead to hide it from registration and keep the current clients.',
+        ],
     ],
 
     'clients' => [

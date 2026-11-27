@@ -80,6 +80,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::put('plans/{plan:code}', [Admin\PlanController::class, 'update'])->name('plans.update');
         });
 
+        Route::middleware('can:categories.manage')->group(function () {
+            Route::resource('categories', Admin\SectorCategoryController::class)->only(['index', 'store', 'update', 'destroy']);
+            Route::patch('categories/{category}/status', [Admin\SectorCategoryController::class, 'toggle'])->name('categories.status');
+        });
+
         Route::middleware('can:clients.sectors')->group(function () {
             Route::post('clients/{client}/sectors', [Admin\ClientSectorController::class, 'store'])->name('clients.sectors.store');
             Route::delete('clients/{client}/sectors/{sector}', [Admin\ClientSectorController::class, 'destroy'])->name('clients.sectors.destroy');
@@ -105,6 +110,26 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::delete('forms/{form}', [Admin\HaccpFormController::class, 'destroy'])->name('forms.destroy');
             Route::get('forms/{form}/print', [Admin\HaccpFormController::class, 'print'])->name('forms.print');
             Route::get('forms/{form}/map', [Admin\HaccpFormController::class, 'map'])->name('forms.map');
+
+            // HACCP plans (5_HACCPPlans.html): one plan document per product.
+            Route::get('product-plans', [Admin\ProductPlanDocumentController::class, 'index'])->name('product-plans.index');
+            Route::get('product-plans/materials/{key}', [Admin\ProductPlanDocumentController::class, 'material'])->name('product-plans.material')->where('key', '[A-Za-z0-9_-]+');
+            Route::get('product-plans/{product:code}', [Admin\ProductPlanDocumentController::class, 'show'])->name('product-plans.show');
+            Route::put('product-plans/{product:code}', [Admin\ProductPlanDocumentController::class, 'update'])->name('product-plans.update');
+            Route::get('product-plans/{product:code}/suggested-materials', [Admin\ProductPlanDocumentController::class, 'suggested'])->name('product-plans.suggested');
+
+            // Traceability & recall (6_TraceabilityRecall.html): a trace file per product.
+            Route::get('product-trace', [Admin\ProductTraceController::class, 'index'])->name('product-trace.index');
+            Route::get('product-trace/{product:code}', [Admin\ProductTraceController::class, 'show'])->name('product-trace.show');
+            Route::put('product-trace/{product:code}', [Admin\ProductTraceController::class, 'update'])->name('product-trace.update');
+            Route::delete('product-trace/{product:code}', [Admin\ProductTraceController::class, 'destroy'])->name('product-trace.destroy');
+
+            // Critical limits & temperatures (9_CriticalLimits.html): the limits of every product's plan.
+            Route::get('critical-limits', [Admin\CriticalLimitController::class, 'index'])->name('critical-limits.index');
+            Route::get('critical-limits/options', [Admin\CriticalLimitController::class, 'options'])->name('critical-limits.options');
+            Route::post('critical-limits', [Admin\CriticalLimitController::class, 'store'])->name('critical-limits.store');
+            Route::put('critical-limits/{criticalLimit}', [Admin\CriticalLimitController::class, 'update'])->name('critical-limits.update');
+            Route::delete('critical-limits/{criticalLimit}', [Admin\CriticalLimitController::class, 'destroy'])->name('critical-limits.destroy');
 
             Route::resource('limits', Admin\HaccpCriticalLimitController::class)->except('show');
             Route::resource('points', Admin\HaccpControlPointController::class)->except('show');

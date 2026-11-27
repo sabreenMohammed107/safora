@@ -40,7 +40,12 @@ class StageCriticalLimitRequest extends FormRequest
             'control_class' => ['nullable', Rule::enum(StageHazardClass::class)],
             'operator' => ['nullable', Rule::in(StageCriticalLimit::OPERATORS)],
             'target_value' => ['nullable', 'numeric', Rule::requiredIf(fn (): bool => in_array($this->input('operator'), ['>=', '<=', 'range'], true))],
-            'value2' => ['nullable', 'numeric', Rule::requiredIf(fn (): bool => $this->input('operator') === 'range'), 'gte:target_value'],
+            // A range needs its upper value; a maximum (≤) may carry a short tolerance above it.
+            'value2' => match ($this->input('operator')) {
+                'range' => ['required', 'numeric', 'gte:target_value'],
+                '<=' => ['nullable', 'numeric', 'gt:target_value'],
+                default => ['nullable', 'numeric'],
+            },
             'unit' => ['nullable', 'string', 'max:32'],
             'time_operator' => ['nullable', Rule::in(['>=', '<=', '<', '>'])],
             'time_value' => ['nullable', 'numeric', 'min:0', Rule::requiredIf(fn (): bool => $this->filled('time_operator'))],
@@ -82,7 +87,7 @@ class StageCriticalLimitRequest extends FormRequest
             'control_class' => $this->enum('control_class', StageHazardClass::class),
             'operator' => $text('operator'),
             'target_value' => $number('target_value'),
-            'value2' => $this->input('operator') === 'range' ? $number('value2') : null,
+            'value2' => in_array($this->input('operator'), ['range', '<='], true) ? $number('value2') : null,
             'unit' => $text('unit'),
             'time_operator' => $text('time_operator'),
             'time_value' => $this->filled('time_operator') ? $number('time_value') : null,

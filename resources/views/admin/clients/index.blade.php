@@ -1,9 +1,10 @@
-<x-layouts.admin :title="__('admin.clients.title')" eyebrow="CLIENT MANAGEMENT" :heading="__('admin.clients.heading')" :intro="__('admin.clients.intro')">
+<x-layouts.admin :title="__('admin.clients.title')" eyebrow="CLIENT MANAGEMENT & PORTAL" :heading="__('admin.clients.heading')" :intro="__('admin.clients.intro')">
     <x-slot:breadcrumbs>
         <a href="{{ route('admin.dashboard') }}" class="hover:text-ink">{{ __('admin.nav.dashboard') }}</a>
         <span class="text-ink/30">/</span>
         <span class="font-bold text-ink">{{ __('admin.nav.clients') }}</span>
     </x-slot:breadcrumbs>
+    <x-slot:actions><x-client-center-tabs active="clients" /></x-slot:actions>
 
     <section class="card">
         <form method="GET" action="{{ route('admin.clients.index') }}" class="p-3 border-b border-black/5 flex flex-wrap items-center gap-2">

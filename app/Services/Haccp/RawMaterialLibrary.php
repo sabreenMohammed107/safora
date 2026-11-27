@@ -1,0 +1,125 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services\Haccp;
+
+/**
+ * The raw-material library behind the plans' "raw materials" section (raw-materials-data.js →
+ * database/seeders/data/reference/raw_materials.json). Not from the seed workbook: a suggested recipe per
+ * product, to be matched to the factory's real recipe before approval.
+ *
+ * - types:     category → [nature, main hazards, receipt & storage, acceptance criteria, halal certificate?]
+ * - materials: key → [name, category, allergen codes, default role (aid / culture)]
+ * - recipes:   product number (0001) → "KEY:pct|KEY|…" (no percentage = under 1 %)
+ *
+ * @phpstan-type Row array{key: string, name: string, role: string, pct: float|null, nature: string, allergens: list<string>, halal: bool, hazards: string, storage: string, spec: string, supplier: string, origin: string}
+ */
+final class RawMaterialLibrary
+{
+    /** Allergen codes (labels in lang/{locale}/plans.php `allergens`). */
+    public const array ALLERGENS = ['G', 'C', 'E', 'F', 'P', 'S', 'M', 'N', 'Y', 'U', 'X', 'W', 'L', 'O'];
+
+    /** Roles of a material in the recipe (labels in `plans.raw.roles`). */
+    public const array ROLES = ['main', 'ingredient', 'additive', 'aid', 'culture'];
+
+    /** Categories that are additives (not food ingredients). */
+    private const array ADDITIVE_TYPES = ['additive', 'emulsifier', 'flavor', 'color', 'vitamin', 'acid', 'gas'];
+
+    /** @var array{types: array<string, list<mixed>>, materials: array<string, list<string>>, recipes: array<string, string>}|null */
+    private static ?array $data = null;
+
+    /**
+     * @return array{types: array<string, list<mixed>>, materials: array<string, list<string>>, recipes: array<string, string>}
+     */
+    private function data(): array
+    {
+        return self::$data ??= json_decode((string) file_get_contents(database_path('seeders/data/reference/raw_materials.json')), true);
+    }
+
+    /**
+     * Every library material, by name: key, name and nature.
+     *
+     * @return list<array{key: string, name: string, nature: string}>
+     */
+    public function materials(): array
+    {
+        $list = [];
+
+        foreach ($this->data()['materials'] as $key => $material) {
+            $list[] = ['key' => (string) $key, 'name' => $material[0], 'nature' => (string) ($this->data()['types'][$material[1]][0] ?? '')];
+        }
+
+        usort($list, fn (array $a, array $b): int => strcmp($a['name'], $b['name']));
+
+        return $list;
+    }
+
+    /**
+     * One recipe row from a library material, with its category's hazards, storage and acceptance criteria.
+     *
+     * @return Row
+     */
+    public function row(string $key, ?float $pct = null, bool $main = false): array
+    {
+        $material = $this->data()['materials'][$key] ?? ['', 'additive'];
+        $type = $this->data()['types'][$material[1]] ?? [];
+        $role = match (true) {
+            ($material[3] ?? '') === 'aid' => 'aid',
+            ($material[3] ?? '') === 'culture' => 'culture',
+            in_array($material[1], self::ADDITIVE_TYPES, true) => 'additive',
+            $main => 'main',
+            default => 'ingredient',
+        };
+
+        return [
+            'key' => $key, 'name' => (string) $material[0], 'role' => $role, 'pct' => $pct,
+            'nature' => (string) ($type[0] ?? ''), 'allergens' => (string) ($material[2] ?? '') === '' ? [] : str_split((string) $material[2]),
+            'halal' => (bool) ($type[4] ?? false),
+            'hazards' => (string) ($type[1] ?? ''), 'storage' => (string) ($type[2] ?? ''), 'spec' => (string) ($type[3] ?? ''),
+            'supplier' => '', 'origin' => '',
+        ];
+    }
+
+    /**
+     * The suggested recipe of a product (PRD-0001 → recipe "0001"). The largest food ingredient(s), at 20 % or
+     * more, are the main ones.
+     *
+     * @return list<Row>
+     */
+    public function suggested(string $productCode): array
+    {
+        $recipe = $this->data()['recipes'][substr($productCode, 4)] ?? null;
+
+        if (! $recipe) {
+            return [];
+        }
+
+        $parts = array_map(function (string $part): array {
+            [$key, $pct] = array_pad(explode(':', $part, 2), 2, null);
+
+            return ['key' => $key, 'pct' => $pct === null ? null : (float) $pct];
+        }, explode('|', $recipe));
+
+        $food = array_filter($parts, fn (array $part): bool => $part['pct'] !== null
+            && ! in_array($this->data()['materials'][$part['key']][1] ?? '', self::ADDITIVE_TYPES, true));
+        $top = $food === [] ? 0.0 : max(array_column($food, 'pct'));
+
+        return array_map(fn (array $part): array => $this->row($part['key'], $part['pct'], $part['pct'] !== null && $part['pct'] === $top && $top >= 20), $parts);
+    }
+
+    /**
+     * Whether two recipes hold the same rows (so an unchanged recipe is not saved as an edit).
+     *
+     * @param  list<array<string, mixed>>  $a
+     * @param  list<array<string, mixed>>  $b
+     */
+    public static function same(array $a, array $b): bool
+    {
+        $normal = fn (array $rows): string => json_encode(array_map(fn (array $row): array => [
+            ...$row, 'pct' => $row['pct'] === null || $row['pct'] === '' ? null : (float) $row['pct'], 'allergens' => array_values($row['allergens'] ?? []),
+        ], $rows), JSON_UNESCAPED_UNICODE);
+
+        return $normal($a) === $normal($b);
+    }
+}

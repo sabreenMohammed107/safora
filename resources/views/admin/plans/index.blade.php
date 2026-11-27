@@ -4,12 +4,15 @@
     use App\Services\PriceQuote;
 @endphp
 
-<x-layouts.admin :title="__('admin.plans.title')" eyebrow="CLIENT CENTER · PLANS" :heading="__('admin.plans.title')" :intro="__('admin.plans.intro')">
+<x-layouts.admin :title="__('admin.plans.title')" eyebrow="CLIENT MANAGEMENT & PORTAL" :heading="__('admin.clients.heading')" :intro="__('admin.clients.intro')">
     <x-slot:breadcrumbs>
         <a href="{{ route('admin.dashboard') }}" class="hover:text-ink">{{ __('admin.nav.dashboard') }}</a>
         <span class="text-ink/30">/</span>
         <span class="font-bold text-ink">{{ __('admin.nav.plans') }}</span>
     </x-slot:breadcrumbs>
+    <x-slot:actions><x-client-center-tabs active="plans" /></x-slot:actions>
+
+    <p class="text-[13px] text-ink/70 max-w-2xl">{{ __('admin.plans.intro') }}</p>
 
     <div class="grid xl:grid-cols-2 gap-5 items-start">
         @foreach ($plans as $plan)

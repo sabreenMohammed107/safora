@@ -1,11 +1,14 @@
 @php use App\Enums\RequestStatus; @endphp
 
-<x-layouts.admin :title="__('requests.admin.title')">
-    <div>
-        <p class="font-mono text-[11px] text-teal-deep font-semibold tracking-widest">REQUESTS</p>
-        <h1 class="text-2xl font-extrabold mt-1">{{ __('requests.admin.title') }}</h1>
-        <p class="text-sm text-ink/65 mt-1 max-w-2xl">{{ __('requests.admin.intro') }}</p>
-    </div>
+<x-layouts.admin :title="__('requests.admin.title')" eyebrow="CLIENT MANAGEMENT & PORTAL" :heading="__('admin.clients.heading')" :intro="__('admin.clients.intro')">
+    <x-slot:breadcrumbs>
+        <a href="{{ route('admin.dashboard') }}" class="hover:text-ink">{{ __('admin.nav.dashboard') }}</a>
+        <span class="text-ink/30">/</span>
+        <span class="font-bold text-ink">{{ __('requests.admin.title') }}</span>
+    </x-slot:breadcrumbs>
+    <x-slot:actions><x-client-center-tabs active="requests" /></x-slot:actions>
+
+    <p class="text-[13px] text-ink/70 max-w-2xl">{{ __('requests.admin.intro') }}</p>
 
     @if ($errors->any())
         <div class="card p-4 border-rose/40 bg-rose-soft/40 text-[12.5px] text-rose-deep" role="alert">

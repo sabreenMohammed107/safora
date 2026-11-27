@@ -2,6 +2,15 @@
 
 @php
     $soon = '<span class="ms-auto rounded bg-white/10 px-1.5 py-0.5 text-[9.5px] font-bold text-white/45">'.e(__('common.soon')).'</span>';
+
+    // The client center is one menu entry; the page itself switches clients · requests · categories · plans.
+    $clientCenterRoute = collect([
+        'clients.view' => 'admin.clients.index',
+        'clients.approve' => 'admin.requests.index',
+        'categories.manage' => 'admin.categories.index',
+        'plans.manage' => 'admin.plans.index',
+    ])->first(fn (string $route, string $ability): bool => (bool) auth('admin')->user()?->can($ability));
+    $pendingRequests = auth('admin')->user()?->can('clients.approve') ? \App\Models\ClientRequest::query()->products()->pending()->count() : 0;
 @endphp
 
 {{-- Admin shell (prototype: 0_HACCPCenter.html sidebar, 01_ADMIN.md menu). --}}
@@ -39,7 +48,7 @@
 
                 <div class="pt-3 mt-2 border-t border-ink-border">
                     @can('haccp.manage')
-                        <a href="{{ route('admin.haccp.programs.index') }}" class="nav-link" @if (request()->routeIs('admin.haccp.*')) aria-current="page" @endif>
+                        <a href="{{ route('admin.haccp.programs.index') }}" class="nav-link" @if (request()->routeIs('admin.haccp.*', 'admin.reference.general-hazards.*')) aria-current="page" @endif>
                             <i class="fa-solid fa-shield-heart w-5 text-brand"></i> {{ __('admin.nav.haccp_center') }}
                         </a>
                     @else
@@ -47,16 +56,17 @@
                     @endcan
                     <div class="ps-8 me-3 mt-1 space-y-0.5 border-s border-white/10 text-[13px]">
                         @can('haccp.manage')
+                            {{-- 0_HACCPCenter.html: PRPs, forms, then the product-driven plans, trace files, limits and general hazards. --}}
                             @foreach ([
-                                'prp' => ['programs', 'fa-layer-group'],
-                                'haccp_forms' => ['forms', 'fa-table-list'],
-                                'haccp_plans' => ['plans', 'fa-file-lines'],
-                                'traceability' => ['trace', 'fa-route'],
-                                'critical_limits' => ['limits', 'fa-temperature-half'],
-                                'hazards' => ['hazards', 'fa-biohazard'],
-                            ] as $key => [$section, $icon])
-                                @php($current = request()->routeIs('admin.haccp.'.$section.'.*'))
-                                <a href="{{ route('admin.haccp.'.$section.'.index') }}" @if ($current) aria-current="page" @endif
+                                'prp' => ['admin.haccp.programs.index', 'admin.haccp.programs.*', 'fa-layer-group'],
+                                'haccp_forms' => ['admin.haccp.forms.index', 'admin.haccp.forms.*', 'fa-table-list'],
+                                'haccp_plans' => ['admin.haccp.product-plans.index', 'admin.haccp.product-plans.*', 'fa-file-lines'],
+                                'traceability' => ['admin.haccp.product-trace.index', 'admin.haccp.product-trace.*', 'fa-route'],
+                                'critical_limits' => ['admin.haccp.critical-limits.index', 'admin.haccp.critical-limits.*', 'fa-temperature-half'],
+                                'hazards' => ['admin.reference.general-hazards.index', 'admin.reference.general-hazards.*', 'fa-triangle-exclamation'],
+                            ] as $key => [$target, $pattern, $icon])
+                                @php($current = request()->routeIs($pattern))
+                                <a href="{{ route($target) }}" @if ($current) aria-current="page" @endif
                                    @class(['flex items-center gap-2 px-3 py-1.5 rounded-lg transition', 'bg-white/[0.08] text-white' => $current, 'text-white/65 hover:bg-white/[0.06] hover:text-white' => ! $current])>
                                     <i class="fa-solid {{ $icon }} w-4 text-xs"></i> {{ __('admin.nav.'.$key) }}
                                     @if ($key === 'prp')<span class="text-white/30 text-[10px] font-mono">PRPs</span>@endif
@@ -74,7 +84,6 @@
                                 'sectors' => ['sectors', 'fa-sitemap'],
                                 'storage_types' => ['storage-types', 'fa-warehouse'],
                                 'risk_classes' => ['risk-classes', 'fa-table-cells'],
-                                'hazards' => ['general-hazards', 'fa-triangle-exclamation'],
                             ] as $key => [$section, $icon])
                                 @php($current = request()->routeIs('admin.reference.'.$section.'.*'))
                                 <a href="{{ route('admin.reference.'.$section.'.index') }}" @if ($current) aria-current="page" @endif
@@ -93,24 +102,13 @@
 
                 <div class="pt-3 mt-2 border-t border-ink-border">
                     <p class="px-3 pb-1 text-[10.5px] font-bold text-white/40">{{ __('admin.nav.client_center') }}</p>
-                    @can('clients.view')
-                        <a href="{{ route('admin.clients.index') }}" class="nav-link" @if (request()->routeIs('admin.clients.*')) aria-current="page" @endif>
+                    {{-- One entry; the page itself switches clients · requests · categories · plans (11_ClientCenter.html). --}}
+                    @if ($clientCenterRoute)
+                        <a href="{{ route($clientCenterRoute) }}" class="nav-link" @if (request()->routeIs('admin.clients.*', 'admin.requests.*', 'admin.categories.*', 'admin.plans.*')) aria-current="page" @endif>
                             <i class="fa-solid fa-building-user w-5 text-brand"></i> {{ __('admin.nav.clients') }}
+                            @if ($pendingRequests > 0)<span class="ms-auto rounded-full bg-brand px-1.5 text-[10.5px] font-bold text-ink" title="{{ __('admin.nav.requests') }}">{{ $pendingRequests }}</span>@endif
                         </a>
-                    @endcan
-                    @can('clients.approve')
-                        @php($pendingRequests = \App\Models\ClientRequest::query()->products()->pending()->count())
-                        <a href="{{ route('admin.requests.index') }}" class="nav-link" @if (request()->routeIs('admin.requests.*')) aria-current="page" @endif>
-                            <i class="fa-solid fa-inbox w-5 text-brand"></i> {{ __('admin.nav.requests') }}
-                            @if ($pendingRequests > 0)<span class="ms-auto rounded-full bg-brand px-1.5 text-[10.5px] font-bold text-ink">{{ $pendingRequests }}</span>@endif
-                        </a>
-                    @endcan
-                    @can('plans.manage')
-                        <a href="{{ route('admin.plans.index') }}" class="nav-link" @if (request()->routeIs('admin.plans.*')) aria-current="page" @endif>
-                            <i class="fa-solid fa-tags w-5 text-brand"></i> {{ __('admin.nav.plans') }}
-                        </a>
-                    @endcan
-                    <span class="nav-link" aria-disabled="true"><i class="fa-solid fa-sitemap w-5"></i> {{ __('admin.nav.categories') }} {!! $soon !!}</span>
+                    @endif
                 </div>
 
                 @canany(['staff.manage', 'roles.manage'])
