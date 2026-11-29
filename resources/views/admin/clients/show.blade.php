@@ -46,7 +46,7 @@
                             <span class="lbl">{{ __('admin.clients.fields.plan') }} *</span>
                             <select name="plan_id" required class="fld">
                                 @foreach ($plans as $plan)
-                                    <option value="{{ $plan->id }}" @selected(old('plan_id') == $plan->id)>{{ $plan->name }} — {{ number_format((float) $plan->price_monthly) }} {{ __('common.currency') }}/{{ __('common.cycles.monthly') }}</option>
+                                    <option value="{{ $plan->id }}" @selected(old('plan_id', $client->requested_plan_id) == $plan->id)>{{ $plan->name }} — {{ number_format((float) $plan->price_monthly) }} {{ __('common.currency') }}/{{ __('common.cycles.monthly') }}</option>
                                 @endforeach
                             </select>
                             @error('plan_id')<p class="fld-error">{{ $message }}</p>@enderror
@@ -55,7 +55,7 @@
                             <span class="lbl">{{ __('admin.clients.fields.cycle') }} *</span>
                             <select name="cycle" required class="fld">
                                 @foreach ($cycles as $cycle)
-                                    <option value="{{ $cycle->value }}" @selected(old('cycle') === $cycle->value)>{{ __('common.cycles.'.$cycle->value) }}</option>
+                                    <option value="{{ $cycle->value }}" @selected(old('cycle', $client->requested_cycle?->value) === $cycle->value)>{{ __('common.cycles.'.$cycle->value) }}</option>
                                 @endforeach
                             </select>
                             @error('cycle')<p class="fld-error">{{ $message }}</p>@enderror
@@ -136,6 +136,25 @@
                         <dt class="lbl">{{ __('admin.clients.source') }}</dt>
                         <dd class="mt-1 font-bold"><i class="fa-solid {{ $client->source->icon() }} text-ink/45 text-[11px]"></i> {{ $client->source->label() }}</dd>
                     </div>
+                    @if ($client->agent)
+                        <div>
+                            <dt class="lbl">{{ __('agents.columns.agent') }}</dt>
+                            <dd class="mt-1 font-bold">
+                                @can('agents.manage')
+                                    <a href="{{ route('admin.agents.show', $client->agent) }}" class="hover:text-teal-deep">{{ $client->agent->name }}</a>
+                                @else
+                                    {{ $client->agent->name }}
+                                @endcan
+                                <span class="font-mono text-[11px] text-ink/55">{{ $client->agent->code }}</span>
+                            </dd>
+                        </div>
+                    @endif
+                    @if ($client->requestedPlan)
+                        <div>
+                            <dt class="lbl">{{ __('agents.requested_plan') }}</dt>
+                            <dd class="mt-1 font-bold">{{ $client->requestedPlan->name }}@if ($client->requested_cycle) · {{ __('common.cycles.'.$client->requested_cycle->value) }}@endif</dd>
+                        </div>
+                    @endif
                 </dl>
             </section>
 

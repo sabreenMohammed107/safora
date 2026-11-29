@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Admin;
+use App\Models\Agent;
 use App\Models\ClientUser;
 use App\Models\User;
 
@@ -54,6 +55,11 @@ return [
             'driver' => 'session',
             'provider' => 'client_users',
         ],
+
+        'agent' => [
+            'driver' => 'session',
+            'provider' => 'agents',
+        ],
     ],
 
     /*
@@ -87,6 +93,11 @@ return [
         'client_users' => [
             'driver' => 'eloquent',
             'model' => ClientUser::class,
+        ],
+
+        'agents' => [
+            'driver' => 'eloquent',
+            'model' => Agent::class,
         ],
 
         // 'users' => [

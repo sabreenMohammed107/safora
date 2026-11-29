@@ -32,6 +32,7 @@ return [
         'ip' => 'IP address',
     ],
     'areas' => [
+        'agent' => 'Agents',
         'admin' => 'Admin',
         'portal' => 'Portal',
         'public' => 'Website',
@@ -49,6 +50,7 @@ return [
         'restored' => 'Restored',
     ],
     'models' => [
+        'Agent' => 'Agent',
         'Admin' => 'Staff member',
         'AdminRole' => 'Staff role',
         'Client' => 'Client',

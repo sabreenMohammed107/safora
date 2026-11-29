@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Enums\BillingCycle;
 use App\Enums\ClientSource;
 use App\Enums\ClientStatus;
 use App\Enums\ClientUserRole;
 use App\Models\Admin;
+use App\Models\Agent;
 use App\Models\Client;
 use App\Models\ClientDocument;
 use App\Models\ClientRole;
+use App\Models\Plan;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -34,12 +37,25 @@ class ClientRegistrationService
      * @param  array{company: string, sector_category_id: int|string, contact_name: string, phone: string, email: string, cr_number: string}  $data
      * @param  list<UploadedFile>  $documents
      */
-    public function register(array $data, string $password, array $documents = []): Client
+    public function register(array $data, string $password, array $documents = [], ?Agent $referredBy = null): Client
     {
-        return $this->create($data, $password, $documents, ClientSource::Website, temporaryPassword: false, afterCreate: function (Client $client): void {
-            $client->logActivity('registered', actorName: $client->contact_name);
-            $this->audit->record('registered', $client, actorName: $client->contact_name);
-        });
+        // A registration through an active agent's referral link (/r/{code}) belongs to that agent.
+        $referredBy = $referredBy?->active ? $referredBy : null;
+
+        return $this->create(
+            $data,
+            $password,
+            $documents,
+            $referredBy ? ClientSource::Agent : ClientSource::Website,
+            temporaryPassword: false,
+            extra: ['agent_id' => $referredBy?->getKey()],
+            afterCreate: function (Client $client) use ($referredBy): void {
+                $referredBy
+                    ? $client->logActivity('registered_via_agent', ['agent' => $referredBy->name], actorName: $client->contact_name)
+                    : $client->logActivity('registered', actorName: $client->contact_name);
+                $this->audit->record('registered', $client, $referredBy ? ['agent' => $referredBy->code] : [], actorName: $client->contact_name);
+            },
+        );
     }
 
     /**
@@ -49,26 +65,62 @@ class ClientRegistrationService
      * @param  array{company: string, sector_category_id: int|string, contact_name: string, phone: string, email: string, cr_number: string}  $data
      * @param  list<UploadedFile>  $documents
      */
-    public function createByAdmin(array $data, string $password, Admin $admin, array $documents = []): Client
+    public function createByAdmin(array $data, string $password, Admin $admin, array $documents = [], ?Agent $forAgent = null): Client
     {
-        return $this->create($data, $password, $documents, ClientSource::Admin, temporaryPassword: true, afterCreate: function (Client $client) use ($admin): void {
-            $client->logActivity('created_by_admin', ['name' => $admin->name], $admin);
-        });
+        return $this->create(
+            $data,
+            $password,
+            $documents,
+            $forAgent ? ClientSource::Agent : ClientSource::Admin,
+            temporaryPassword: true,
+            extra: ['agent_id' => $forAgent?->getKey()],
+            afterCreate: function (Client $client) use ($admin): void {
+                $client->logActivity('created_by_admin', ['name' => $admin->name], $admin);
+            },
+        );
+    }
+
+    /**
+     * A client added by an agent from the agent dashboard, with the plan and billing cycle the agent asks for.
+     * It lands as pending; only an admin approves it (the request pre-fills the approval form).
+     *
+     * @param  array{company: string, sector_category_id: int|string, contact_name: string, phone: string, email: string, cr_number: string}  $data
+     * @param  list<UploadedFile>  $documents
+     */
+    public function createByAgent(array $data, string $password, Agent $agent, ?Plan $requestedPlan, ?BillingCycle $requestedCycle, array $documents = []): Client
+    {
+        return $this->create(
+            $data,
+            $password,
+            $documents,
+            ClientSource::Agent,
+            temporaryPassword: true,
+            extra: [
+                'agent_id' => $agent->getKey(),
+                'requested_plan_id' => $requestedPlan?->getKey(),
+                'requested_cycle' => $requestedCycle,
+            ],
+            afterCreate: function (Client $client) use ($agent): void {
+                $client->logActivity('created_by_agent', ['name' => $agent->name], $agent);
+            },
+        );
     }
 
     /**
      * @param  array{company: string, sector_category_id: int|string, contact_name: string, phone: string, email: string, cr_number: string}  $data
      * @param  list<UploadedFile>  $documents
+     * @param  array<string, mixed>  $extra
      * @param  callable(Client): void  $afterCreate
      */
-    private function create(array $data, string $password, array $documents, ClientSource $source, bool $temporaryPassword, callable $afterCreate): Client
+    private function create(array $data, string $password, array $documents, ClientSource $source, bool $temporaryPassword, array $extra, callable $afterCreate): Client
     {
         $storedPaths = [];
 
         try {
-            return DB::transaction(function () use ($data, $password, $documents, $source, $temporaryPassword, $afterCreate, &$storedPaths): Client {
+            return DB::transaction(function () use ($data, $password, $documents, $source, $temporaryPassword, $extra, $afterCreate, &$storedPaths): Client {
                 $client = Client::create([
                     ...$data,
+                    ...$extra,
                     'status' => ClientStatus::Pending,
                     'source' => $source,
                     'registered_at' => now(),

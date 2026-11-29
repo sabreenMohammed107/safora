@@ -32,6 +32,8 @@ class AuditLog extends Model
 
     public const string AREA_PUBLIC = 'public';
 
+    public const string AREA_AGENT = 'agent';
+
     /** Events in the order the filter lists them. */
     public const array EVENTS = [
         'login', 'logout', 'login_failed', 'impersonated', 'impersonation_ended', 'registered', 'created', 'updated', 'deleted', 'restored',

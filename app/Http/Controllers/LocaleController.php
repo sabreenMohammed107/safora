@@ -22,6 +22,7 @@ class LocaleController extends Controller
         $request->session()->put(SetLocale::SESSION_KEY, $locale);
 
         $request->user('admin')?->forceFill(['locale' => $locale])->save();
+        $request->user('agent')?->forceFill(['locale' => $locale])->save();
 
         if (! $request->session()->has(PortalSession::IMPERSONATOR_KEY)) {
             $request->user('client')?->forceFill(['locale' => $locale])->save();

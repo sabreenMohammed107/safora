@@ -39,7 +39,11 @@ class UpdateOwnPasswordRequest extends FormRequest
 
     public function guardName(): string
     {
-        return $this->routeIs('admin.*') ? 'admin' : 'client';
+        return match (true) {
+            $this->routeIs('admin.*') => 'admin',
+            $this->routeIs('agent.*') => 'agent',
+            default => 'client',
+        };
     }
 
     public function newPassword(): string

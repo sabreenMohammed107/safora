@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Middleware\EnsureAdminIsActive;
+use App\Http\Middleware\EnsureAgentIsActive;
+use App\Http\Middleware\EnsureAgentOwnsClient;
 use App\Http\Middleware\EnsurePortalAccess;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\SecurityHeaders;
@@ -22,16 +24,22 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'portal.access' => EnsurePortalAccess::class,
             'admin.active' => EnsureAdminIsActive::class,
+            'agent.active' => EnsureAgentIsActive::class,
+            'agent.client' => EnsureAgentOwnsClient::class,
             'password.change' => RequirePasswordChange::class,
         ]);
 
-        $middleware->redirectGuestsTo(fn (Request $request): string => $request->is('admin', 'admin/*')
-            ? route('admin.login')
-            : route('portal.login'));
+        $middleware->redirectGuestsTo(fn (Request $request): string => match (true) {
+            $request->is('admin', 'admin/*') => route('admin.login'),
+            $request->is('agent', 'agent/*') => route('agent.login'),
+            default => route('portal.login'),
+        });
 
-        $middleware->redirectUsersTo(fn (Request $request): string => $request->is('admin', 'admin/*')
-            ? route('admin.dashboard')
-            : route('portal.home'));
+        $middleware->redirectUsersTo(fn (Request $request): string => match (true) {
+            $request->is('admin', 'admin/*') => route('admin.dashboard'),
+            $request->is('agent', 'agent/*') => route('agent.dashboard'),
+            default => route('portal.home'),
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -40,7 +40,7 @@
             </select>
             <select name="area" class="rounded-lg bg-canvas border border-black/5 px-3 py-2 text-sm font-semibold text-ink/80 outline-none" aria-label="{{ __('audit.columns.area') }}">
                 <option value="">{{ __('audit.all_areas') }}</option>
-                @foreach (['admin', 'portal', 'public'] as $option)
+                @foreach (['admin', 'agent', 'portal', 'public'] as $option)
                     <option value="{{ $option }}" @selected($area === $option)>{{ __('audit.areas.'.$option) }}</option>
                 @endforeach
             </select>

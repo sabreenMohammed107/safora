@@ -23,6 +23,8 @@ return [
         'categories' => 'تصنيفات القطاعات',
         'administration' => 'الإدارة',
         'staff' => 'فريق العمل والأدوار',
+        'agents_section' => 'الوكلاء',
+        'agents' => 'الوكلاء',
         'audit_logs' => 'سجل النشاط',
     ],
 

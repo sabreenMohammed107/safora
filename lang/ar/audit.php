@@ -32,6 +32,7 @@ return [
         'ip' => 'عنوان IP',
     ],
     'areas' => [
+        'agent' => 'الوكلاء',
         'admin' => 'الإدارة',
         'portal' => 'البوابة',
         'public' => 'الموقع',
@@ -49,6 +50,7 @@ return [
         'restored' => 'استرجاع',
     ],
     'models' => [
+        'Agent' => 'وكيل',
         'Admin' => 'موظف',
         'AdminRole' => 'دور موظف',
         'Client' => 'عميل',

@@ -14,6 +14,12 @@
     <form method="POST" action="{{ route('portal.register.store') }}" enctype="multipart/form-data" class="mt-5 space-y-5" novalidate>
         @csrf
 
+        @if ($referringAgent)
+            <p class="rounded-xl bg-teal-soft text-teal-deep px-4 py-3 text-[13px] font-bold">
+                <i class="fa-solid fa-handshake"></i> {{ __('agents.referral.registering_via', ['name' => $referringAgent->name]) }}
+            </p>
+        @endif
+
         <fieldset class="grid sm:grid-cols-2 gap-4">
             <legend class="sr-only">{{ __('portal.register.company_section') }}</legend>
             <label class="block sm:col-span-2">

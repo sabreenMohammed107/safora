@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\BillingCycle;
 use App\Enums\ClientSource;
 use App\Enums\ClientStatus;
 use App\Enums\ClientUserRole;
@@ -21,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable([
     'company', 'cr_number', 'contact_name', 'email', 'phone', 'sector_category_id',
-    'status', 'source', 'status_reason', 'registered_at', 'approved_at',
+    'status', 'source', 'agent_id', 'requested_plan_id', 'requested_cycle', 'status_reason', 'registered_at', 'approved_at',
 ])]
 class Client extends Model
 {
@@ -56,9 +57,30 @@ class Client extends Model
         return [
             'status' => ClientStatus::class,
             'source' => ClientSource::class,
+            'requested_cycle' => BillingCycle::class,
             'registered_at' => 'datetime',
             'approved_at' => 'datetime',
         ];
+    }
+
+    /**
+     * The agent who brought this client in (source "agent").
+     *
+     * @return BelongsTo<Agent, $this>
+     */
+    public function agent(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class);
+    }
+
+    /**
+     * The plan asked for at sign-up (by an agent); pre-fills the approval form.
+     *
+     * @return BelongsTo<Plan, $this>
+     */
+    public function requestedPlan(): BelongsTo
+    {
+        return $this->belongsTo(Plan::class, 'requested_plan_id');
     }
 
     /**

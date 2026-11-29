@@ -245,6 +245,7 @@ class AuditLogger
         return match (true) {
             $request === null => AuditLog::AREA_PUBLIC,
             $request->is('admin', 'admin/*') => AuditLog::AREA_ADMIN,
+            $request->is('agent', 'agent/*') => AuditLog::AREA_AGENT,
             $request->is('portal', 'portal/*') && Auth::guard('client')->check() => AuditLog::AREA_PORTAL,
             default => AuditLog::AREA_PUBLIC,
         };
@@ -252,7 +253,11 @@ class AuditLogger
 
     private function guardArea(?string $guard): string
     {
-        return $guard === 'admin' ? AuditLog::AREA_ADMIN : AuditLog::AREA_PORTAL;
+        return match ($guard) {
+            'admin' => AuditLog::AREA_ADMIN,
+            'agent' => AuditLog::AREA_AGENT,
+            default => AuditLog::AREA_PORTAL,
+        };
     }
 
     private function currentActor(): ?Model
@@ -262,6 +267,7 @@ class AuditLogger
         $user = match (true) {
             $request === null => null,
             $request->is('admin', 'admin/*') => Auth::guard('admin')->user(),
+            $request->is('agent', 'agent/*') => Auth::guard('agent')->user(),
             $request->is('portal', 'portal/*') => Auth::guard('client')->user(),
             default => Auth::guard('admin')->user() ?? Auth::guard('client')->user(),
         };

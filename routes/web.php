@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\Agent as AgentArea;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Portal;
+use App\Http\Controllers\ReferralController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/portal');
@@ -103,6 +105,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // The audit trail is read-only: there are no routes that change or delete entries.
         Route::get('audit-logs', [Admin\AuditLogController::class, 'index'])->middleware('can:audit.view')->name('audit-logs.index');
 
+        // Agents: deactivated, never deleted.
+        Route::middleware('can:agents.manage')->group(function () {
+            Route::resource('agents', Admin\AgentController::class)->except(['destroy']);
+            Route::patch('agents/{agent}/status', [Admin\AgentController::class, 'updateStatus'])->name('agents.status');
+            Route::post('agents/{agent}/password', [Admin\AgentController::class, 'resetPassword'])->name('agents.password');
+        });
+
         Route::middleware('can:haccp.manage')->prefix('haccp')->name('haccp.')->group(function () {
             Route::get('programs', [Admin\HaccpProgramController::class, 'index'])->name('programs.index');
             Route::post('programs', [Admin\HaccpProgramController::class, 'store'])->name('programs.store');
@@ -172,6 +181,55 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::resource('products.stages.hazards.limits', Admin\StageCriticalLimitController::class)->only(['store', 'update', 'destroy'])
                 ->parameters(['stages' => 'stage', 'hazards' => 'hazard', 'limits' => 'criticalLimit'])->scoped();
             Route::put('products/{product}/plan-rows/{stageHazard}', [Admin\PlanRowController::class, 'update'])->name('products.plan-rows.update');
+        });
+    });
+});
+
+/*
+|--------------------------------------------------------------------------
+| Agents (guard: agent)
+|--------------------------------------------------------------------------
+| Agents add and follow their own clients (agent.client → 404 for anyone else's) and manage their
+| branches and users. Approving, rejecting and suspending clients stays in the admin console.
+*/
+
+// An agent's referral link: remembers the agent and opens the public registration form.
+Route::get('r/{referralCode}', ReferralController::class)->where('referralCode', '[A-Za-z0-9]+')->name('referral');
+
+Route::prefix('agent')->name('agent.')->group(function () {
+    Route::middleware('guest:agent')->group(function () {
+        Route::get('login', [AgentArea\Auth\SessionController::class, 'create'])->name('login');
+        Route::post('login', [AgentArea\Auth\SessionController::class, 'store'])->name('login.store');
+    });
+
+    Route::middleware(['auth:agent', 'agent.active', 'auth.session', 'password.change:agent'])->group(function () {
+        Route::post('logout', [AgentArea\Auth\SessionController::class, 'destroy'])->name('logout');
+
+        Route::get('/', AgentArea\DashboardController::class)->name('dashboard');
+
+        Route::get('profile', [AgentArea\ProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('profile', [AgentArea\ProfileController::class, 'update'])->name('profile.update');
+        Route::put('profile/password', [AgentArea\ProfileController::class, 'updatePassword'])->name('profile.password');
+
+        Route::get('clients', [AgentArea\ClientController::class, 'index'])->name('clients.index');
+        Route::get('clients/create', [AgentArea\ClientController::class, 'create'])->name('clients.create');
+        Route::post('clients', [AgentArea\ClientController::class, 'store'])->name('clients.store');
+
+        Route::middleware('agent.client')->scopeBindings()->group(function () {
+            Route::get('clients/{client}', [AgentArea\ClientController::class, 'show'])->name('clients.show');
+
+            Route::get('clients/{client}/branches/create', [AgentArea\ClientBranchController::class, 'create'])->name('clients.branches.create');
+            Route::post('clients/{client}/branches', [AgentArea\ClientBranchController::class, 'store'])->name('clients.branches.store');
+            Route::get('clients/{client}/branches/{branch}/edit', [AgentArea\ClientBranchController::class, 'edit'])->name('clients.branches.edit');
+            Route::put('clients/{client}/branches/{branch}', [AgentArea\ClientBranchController::class, 'update'])->name('clients.branches.update');
+            Route::patch('clients/{client}/branches/{branch}/status', [AgentArea\ClientBranchController::class, 'updateStatus'])->name('clients.branches.status');
+
+            Route::get('clients/{client}/users/create', [AgentArea\ClientUserController::class, 'create'])->name('clients.users.create');
+            Route::post('clients/{client}/users', [AgentArea\ClientUserController::class, 'store'])->name('clients.users.store');
+            Route::get('clients/{client}/users/{user}/edit', [AgentArea\ClientUserController::class, 'edit'])->name('clients.users.edit');
+            Route::put('clients/{client}/users/{user}', [AgentArea\ClientUserController::class, 'update'])->name('clients.users.update');
+            Route::patch('clients/{client}/users/{user}/status', [AgentArea\ClientUserController::class, 'updateStatus'])->name('clients.users.status');
+            Route::post('clients/{client}/users/{user}/password', [AgentArea\ClientUserController::class, 'resetPassword'])->name('clients.users.password');
         });
     });
 });

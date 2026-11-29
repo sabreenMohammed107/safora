@@ -22,7 +22,7 @@ class AuditLogController extends Controller
     {
         $search = $request->string('q')->trim()->value();
         $event = in_array($request->string('event')->value(), AuditLog::EVENTS, true) ? $request->string('event')->value() : null;
-        $area = in_array($request->string('area')->value(), [AuditLog::AREA_ADMIN, AuditLog::AREA_PORTAL, AuditLog::AREA_PUBLIC], true)
+        $area = in_array($request->string('area')->value(), [AuditLog::AREA_ADMIN, AuditLog::AREA_AGENT, AuditLog::AREA_PORTAL, AuditLog::AREA_PUBLIC], true)
             ? $request->string('area')->value() : null;
         $from = $this->date($request->string('from')->value());
         $to = $this->date($request->string('to')->value());

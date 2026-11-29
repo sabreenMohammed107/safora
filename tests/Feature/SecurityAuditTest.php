@@ -26,7 +26,7 @@ class SecurityAuditTest extends TestCase
      */
     private const array PUBLIC_ROUTES = [
         'admin.login', 'admin.login.store', 'portal.login', 'portal.login.store',
-        'portal.register', 'portal.register.store', 'locale.update',
+        'portal.register', 'portal.register.store', 'locale.update', 'agent.login', 'agent.login.store',
     ];
 
     /**
@@ -44,7 +44,7 @@ class SecurityAuditTest extends TestCase
     {
         return array_values(array_filter(
             RouteFacade::getRoutes()->getRoutes(),
-            fn (Route $route): bool => Str::startsWith($route->uri(), ['admin', 'portal']) && $route->getName() !== null,
+            fn (Route $route): bool => Str::startsWith($route->uri(), ['admin', 'portal', 'agent']) && $route->getName() !== null,
         ));
     }
 
@@ -110,6 +110,31 @@ class SecurityAuditTest extends TestCase
                 $this->assertTrue(collect($middleware)->contains(fn (string $item): bool => in_array($item, ['can:records.create', 'can:records.edit', 'can:records.delete', 'can:products.manage'], true)), "{$name} needs a write permission.");
             }
         }
+    }
+
+    public function test_every_agent_route_requires_an_active_agent_and_only_their_own_clients(): void
+    {
+        $checked = 0;
+
+        foreach ($this->appRoutes() as $route) {
+            $name = $route->getName();
+
+            if (! Str::startsWith($name, 'agent.') || in_array($name, self::PUBLIC_ROUTES, true)) {
+                continue;
+            }
+
+            $middleware = $route->gatherMiddleware();
+            $this->assertContains('auth:agent', $middleware, "{$name} must require an agent.");
+            $this->assertContains('agent.active', $middleware, "{$name} must require an active agent.");
+
+            if (in_array('client', $route->parameterNames(), true)) {
+                $this->assertContains('agent.client', $middleware, "{$name} must only open the agent's own clients.");
+            }
+
+            $checked++;
+        }
+
+        $this->assertGreaterThan(10, $checked);
     }
 
     public function test_sign_in_and_registration_are_rate_limited(): void

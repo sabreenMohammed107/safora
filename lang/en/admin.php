@@ -23,6 +23,8 @@ return [
         'categories' => 'Sector categories',
         'administration' => 'Administration',
         'staff' => 'Staff & roles',
+        'agents_section' => 'Agents',
+        'agents' => 'Agents',
         'audit_logs' => 'Activity log',
     ],
 

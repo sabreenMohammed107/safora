@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Requests\Admin;
 
 use App\Http\Requests\RegisterClientRequest;
+use App\Models\Agent;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 /**
@@ -26,7 +28,16 @@ class StoreClientRequest extends RegisterClientRequest
             ...parent::rules(),
             'password' => ['nullable', 'confirmed', Password::defaults()],
             'documents' => ['nullable', 'array', 'max:'.self::MAX_DOCUMENTS],
+            'agent_id' => ['nullable', Rule::exists('agents', 'id')->where('active', true)],
         ];
+    }
+
+    /**
+     * The agent the admin registers this client for (optional; the client then belongs to that agent).
+     */
+    public function agent(): ?Agent
+    {
+        return $this->filled('agent_id') ? Agent::query()->find($this->integer('agent_id')) : null;
     }
 
     public function newPassword(): ?string

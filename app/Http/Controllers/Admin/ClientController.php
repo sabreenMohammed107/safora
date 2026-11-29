@@ -9,6 +9,7 @@ use App\Enums\ClientSource;
 use App\Enums\ClientStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreClientRequest;
+use App\Models\Agent;
 use App\Models\Client;
 use App\Models\ClientUser;
 use App\Models\Plan;
@@ -34,15 +35,17 @@ class ClientController extends Controller
         $search = $request->string('q')->trim()->value();
         $categoryId = $request->integer('category') ?: null;
         $source = ClientSource::tryFrom($request->string('source')->value());
+        $agentId = $request->integer('agent') ?: null;
 
         $clients = Client::query()
-            ->with(['category', 'subscription.plan'])
+            ->with(['category', 'subscription.plan', 'agent:id,code,name'])
             ->withCount(['branches as active_branches_count' => fn (Builder $query) => $query->where('active', true)])
             ->withCount('documents')
             ->when($status, fn (Builder $query) => $query->withStatus($status))
             ->when($search !== '', fn (Builder $query) => $query->search($search))
             ->when($categoryId, fn (Builder $query) => $query->where('sector_category_id', $categoryId))
             ->when($source, fn (Builder $query) => $query->where('source', $source))
+            ->when($agentId, fn (Builder $query) => $query->where('agent_id', $agentId))
             ->orderByRaw('case status when ? then 0 when ? then 1 when ? then 2 else 3 end', [
                 ClientStatus::Pending->value, ClientStatus::Active->value, ClientStatus::Suspended->value,
             ])
@@ -56,6 +59,8 @@ class ClientController extends Controller
             'search' => $search,
             'categoryId' => $categoryId,
             'source' => $source,
+            'agentId' => $agentId,
+            'agents' => Agent::query()->orderBy('name')->get(['id', 'code', 'name']),
             'categories' => SectorCategory::query()->orderBy('code')->get(),
             'statusCounts' => Client::query()->toBase()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
             'pricing' => $this->pricing,
@@ -69,6 +74,7 @@ class ClientController extends Controller
     {
         return view('admin.clients.create', [
             'categories' => SectorCategory::query()->active()->orderBy('code')->get(),
+            'agents' => Agent::query()->active()->orderBy('name')->get(['id', 'code', 'name']),
         ]);
     }
 
@@ -85,6 +91,7 @@ class ClientController extends Controller
             $password,
             $request->user('admin'),
             $request->documents(),
+            $request->agent(),
         );
 
         return redirect()
@@ -103,6 +110,8 @@ class ClientController extends Controller
     {
         $client->load([
             'category.sectors',
+            'agent',
+            'requestedPlan',
             'extraSectors',
             'subscription.plan',
             'branches' => fn ($query) => $query->withCount(['users', 'products', 'productPlans'])->orderBy('code'),

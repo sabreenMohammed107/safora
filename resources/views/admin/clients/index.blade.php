@@ -21,7 +21,7 @@
                         $selected = $status === $tab;
                         $count = $tab ? $statusCounts->get($tab->value, 0) : $statusCounts->sum();
                     @endphp
-                    <a href="{{ route('admin.clients.index', array_filter(['status' => $tab?->value, 'q' => $search ?: null, 'category' => $categoryId, 'source' => $source?->value])) }}"
+                    <a href="{{ route('admin.clients.index', array_filter(['status' => $tab?->value, 'q' => $search ?: null, 'category' => $categoryId, 'source' => $source?->value, 'agent' => $agentId])) }}"
                        role="tab" aria-selected="{{ $selected ? 'true' : 'false' }}"
                        @class(['flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-bold transition', 'bg-white shadow-sm text-ink' => $selected, 'text-ink/65 hover:text-ink' => ! $selected])>
                         {{ $tab ? __('common.client_status.'.$tab->value) : __('common.all') }}
@@ -50,6 +50,14 @@
                     <option value="{{ $option->value }}" @selected($source === $option)>{{ $option->label() }}</option>
                 @endforeach
             </select>
+            @if ($agents->isNotEmpty())
+                <select name="agent" onchange="this.form.submit()" class="rounded-lg bg-canvas border border-black/5 px-3 py-2 text-sm font-semibold text-ink/80 outline-none" aria-label="{{ __('agents.columns.agent') }}">
+                    <option value="">{{ __('agents.all_agents') }}</option>
+                    @foreach ($agents as $option)
+                        <option value="{{ $option->id }}" @selected($agentId === $option->id)>{{ $option->name }} ({{ $option->code }})</option>
+                    @endforeach
+                </select>
+            @endif
             <button type="submit" class="btn-dark">{{ __('common.search') }}</button>
         </form>
 
@@ -93,6 +101,9 @@
                                     'bg-brand-soft text-brand-deep' => $client->source === \App\Enums\ClientSource::Admin,
                                     'bg-amber-soft text-amber-deep' => $client->source === \App\Enums\ClientSource::Agent,
                                 ])><i class="fa-solid {{ $client->source->icon() }} text-[9px]"></i> {{ $client->source->label() }}</span>
+                                @if ($client->agent)
+                                    <a href="{{ route('admin.clients.index', ['agent' => $client->agent_id]) }}" class="block mt-1 text-[11.5px] font-bold text-ink/70 hover:text-teal-deep">{{ $client->agent->name }}</a>
+                                @endif
                             </td>
                             <td class="px-4 py-3">
                                 @if ($subscription)

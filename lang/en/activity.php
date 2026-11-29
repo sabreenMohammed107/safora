@@ -2,6 +2,8 @@
 
 return [
     'registered' => 'Submitted a registration request',
+    'registered_via_agent' => "Registered through agent :agent's link (waiting for review)",
+    'created_by_agent' => 'Added by agent :name (waiting for review)',
     'created_by_admin' => 'Added by :name from the admin console (waiting for review)',
     'approved' => 'Account approved and subscribed to :plan (:cycle)',
     'rejected' => 'Request rejected: :reason',

@@ -20,6 +20,8 @@ enum AdminPermission: string
     case ClientsAccounts = 'clients.accounts';
     case ClientsSectors = 'clients.sectors';
 
+    case AgentsManage = 'agents.manage';
+
     case PlansManage = 'plans.manage';
     case CategoriesManage = 'categories.manage';
 
@@ -35,6 +37,7 @@ enum AdminPermission: string
         return match ($this) {
             self::ClientsView, self::ClientsCreate, self::ClientsApprove, self::ClientsSuspend, self::ClientsImpersonate,
             self::ClientsDocuments, self::ClientsAccounts, self::ClientsSectors => 'clients',
+            self::AgentsManage => 'agents',
             self::PlansManage, self::CategoriesManage => 'catalog',
             self::HaccpManage, self::IsoManage => 'content',
             self::StaffManage, self::RolesManage, self::AuditView => 'administration',

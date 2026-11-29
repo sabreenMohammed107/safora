@@ -111,6 +111,15 @@
                     @endif
                 </div>
 
+                @can('agents.manage')
+                    <div class="pt-3 mt-2 border-t border-ink-border">
+                        <p class="px-3 pb-1 text-[10.5px] font-bold text-white/40">{{ __('admin.nav.agents_section') }}</p>
+                        <a href="{{ route('admin.agents.index') }}" class="nav-link" @if (request()->routeIs('admin.agents.*')) aria-current="page" @endif>
+                            <i class="fa-solid fa-handshake w-5 text-brand"></i> {{ __('admin.nav.agents') }}
+                        </a>
+                    </div>
+                @endcan
+
                 @canany(['staff.manage', 'roles.manage', 'audit.view'])
                     <div class="pt-3 mt-2 border-t border-ink-border">
                         <p class="px-3 pb-1 text-[10.5px] font-bold text-white/40">{{ __('admin.nav.administration') }}</p>

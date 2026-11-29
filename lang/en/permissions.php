@@ -10,6 +10,7 @@ return [
         'catalog' => 'Plans & categories',
         'content' => 'HACCP & ISO content',
         'administration' => 'Administration',
+        'agents' => 'Agents',
     ],
 
     'admin' => [
@@ -23,6 +24,7 @@ return [
             'accounts' => 'Manage client branches, users and passwords',
             'sectors' => 'Grant and revoke client food sectors',
         ],
+        'agents' => ['manage' => 'Manage agents and their clients'],
         'plans' => ['manage' => 'Manage plans and pricing'],
         'categories' => ['manage' => 'Manage sector categories'],
         'haccp' => ['manage' => 'Manage HACCP libraries'],

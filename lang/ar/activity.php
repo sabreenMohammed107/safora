@@ -2,6 +2,8 @@
 
 return [
     'registered' => 'تقديم طلب التسجيل',
+    'registered_via_agent' => 'سجّل عن طريق لينك الوكيل :agent (بانتظار المراجعة)',
+    'created_by_agent' => 'أضافه الوكيل :name (بانتظار المراجعة)',
     'created_by_admin' => 'أضافه :name من لوحة الإدارة (بانتظار المراجعة)',
     'approved' => 'اعتماد الحساب وتفعيل الاشتراك في :plan (:cycle)',
     'rejected' => 'رفض الطلب: :reason',
