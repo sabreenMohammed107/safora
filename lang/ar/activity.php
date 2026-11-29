@@ -8,7 +8,7 @@ return [
     'suspended' => 'إيقاف الحساب: :reason',
     'reactivated' => 'إعادة تفعيل الحساب',
     'portal_login' => 'تسجيل دخول إلى بوابة العملاء (:email)',
-    'impersonated' => 'معاينة البوابة بواسطة مدير النظام',
+    'impersonated' => 'فتح بوابة العميل بواسطة أدمن SAFORA :name',
     'team_member_created' => 'إضافة المستخدم «:name»',
     'team_member_updated' => 'تعديل المستخدم «:name»',
     'team_member_activated' => 'تفعيل المستخدم «:name»',

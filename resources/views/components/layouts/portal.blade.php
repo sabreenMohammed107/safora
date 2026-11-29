@@ -4,7 +4,7 @@
 <x-layouts.base :title="$title" x-data="{ sidebarOpen: false }">
     @if ($portal->isImpersonated())
         <div class="bg-amber-soft border-b border-amber/30 px-5 py-2 flex flex-wrap items-center gap-2 text-[12.5px] font-bold text-amber-deep">
-            <i class="fa-solid fa-user-secret"></i> {{ __('portal.impersonation.banner') }}
+            <i class="fa-solid fa-user-shield"></i> {{ __('portal.impersonation.banner', ['name' => $portal->impersonator()?->name ?? $portal->user()->name, 'company' => $portal->user()->client->company]) }}
             <form method="POST" action="{{ route('portal.logout') }}" class="ms-auto">
                 @csrf
                 <button type="submit" class="px-3 py-1 rounded-lg bg-ink text-white text-[11.5px]">{{ __('portal.impersonation.leave') }}</button>

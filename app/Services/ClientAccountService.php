@@ -204,6 +204,7 @@ class ClientAccountService
     {
         return ClientUser::query()
             ->where('client_id', $user->client_id)
+            ->whereNull('admin_id')
             ->where('role', ClientUserRole::Owner)
             ->where('active', true)
             ->whereKeyNot($user->getKey());

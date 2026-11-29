@@ -139,7 +139,7 @@ return [
     ],
 
     'impersonation' => [
-        'banner' => 'You are viewing the client portal as a system administrator (impersonation).',
+        'banner' => 'You are signed in as SAFORA admin :name in the portal of :company. Everything you do here is recorded under your name.',
         'leave' => 'Back to admin console',
     ],
 

@@ -34,7 +34,7 @@ class AuditLog extends Model
 
     /** Events in the order the filter lists them. */
     public const array EVENTS = [
-        'login', 'logout', 'login_failed', 'impersonated', 'registered', 'created', 'updated', 'deleted', 'restored',
+        'login', 'logout', 'login_failed', 'impersonated', 'impersonation_ended', 'registered', 'created', 'updated', 'deleted', 'restored',
     ];
 
     protected static function booted(): void

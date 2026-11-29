@@ -175,7 +175,7 @@ class AdminClientManagementTest extends TestCase
         $admin->get(route('admin.clients.documents.show', [$other, $document]))->assertNotFound();
     }
 
-    public function test_impersonation_opens_portal_as_owner(): void
+    public function test_impersonation_opens_portal_as_the_admin_not_the_owner(): void
     {
         $client = Client::factory()->active()->create();
         $owner = ClientUser::factory()->for($client)->create();
@@ -186,10 +186,19 @@ class AdminClientManagementTest extends TestCase
             ->post(route('admin.clients.impersonate', $client))
             ->assertRedirect(route('portal.home'));
 
-        $this->assertAuthenticatedAs($owner, 'client');
+        $account = auth('client')->user();
+        $this->assertFalse($account->is($owner));
+        $this->assertTrue($account->isSupportAccount());
+        $this->assertSame($this->admin->id, $account->admin_id);
+        $this->assertSame($this->admin->name, $account->name);
         $this->assertSame($this->admin->id, session(PortalSession::IMPERSONATOR_KEY));
 
-        $this->get(route('portal.home'))->assertOk()->assertSee(__('portal.impersonation.banner'));
+        // Hidden from the company: not a user, not its owner, and it cannot sign in from the portal.
+        $this->assertFalse($client->users()->whereKey($account->id)->exists());
+        $this->assertTrue($client->fresh()->owner->is($owner));
+
+        $this->get(route('portal.home'))->assertOk()
+            ->assertSee(__('portal.impersonation.banner', ['name' => $this->admin->name, 'company' => $client->company]));
 
         $this->post(route('portal.logout'))->assertRedirect(route('admin.clients.show', $client));
         $this->assertGuest('client');

@@ -8,6 +8,7 @@ use App\Models\ActivityLog;
 use App\Models\Admin;
 use App\Models\AuditLog;
 use App\Models\Client;
+use App\Models\ClientUser;
 use BackedEnum;
 use DateTimeInterface;
 use Illuminate\Auth\Events\Failed;
@@ -76,6 +77,11 @@ class AuditLogger
             return;
         }
 
+        // An admin's hidden portal account is plumbing, not company data (its visits are logged as "impersonated").
+        if ($model instanceof ClientUser && $model->isSupportAccount()) {
+            return;
+        }
+
         $details = match ($event) {
             'created' => ['new' => $this->snapshot($model, $model->getAttributes())],
             'updated' => $this->diff($model),
@@ -97,9 +103,10 @@ class AuditLogger
             return;
         }
 
-        // An admin opening the portal as a client ("log in as client") signs the owner in on the client guard.
+        // An admin opening a company's portal signs in their own support account there on the client guard.
         if ($event->guard === 'client' && $this->area() === AuditLog::AREA_ADMIN) {
-            $this->record('impersonated', $event->user, actor: Auth::guard('admin')->user(), area: AuditLog::AREA_ADMIN);
+            $subject = $event->user instanceof ClientUser && $event->user->isSupportAccount() ? $event->user->client : $event->user;
+            $this->record('impersonated', $subject, actor: Auth::guard('admin')->user(), area: AuditLog::AREA_ADMIN);
 
             return;
         }
@@ -109,6 +116,12 @@ class AuditLogger
 
     public function logout(Logout $event): void
     {
+        if ($event->user instanceof ClientUser && $event->user->isSupportAccount()) {
+            $this->record('impersonation_ended', $event->user->client, area: AuditLog::AREA_PORTAL);
+
+            return;
+        }
+
         if ($event->user instanceof Model) {
             $this->record('logout', $event->user, area: $this->guardArea($event->guard));
         }
@@ -128,8 +141,8 @@ class AuditLogger
     }
 
     /**
-     * Writes one entry. Without an explicit actor, the signed-in user of the request's area is used
-     * (and, in the portal, the admin impersonating them).
+     * Writes one entry. Without an explicit actor, the signed-in user of the request's area is used.
+     * An admin's support account in a company's portal is written as that admin.
      *
      * @param  array<string, mixed>  $details
      */
@@ -152,6 +165,13 @@ class AuditLogger
             $impersonator = $this->currentImpersonator();
         }
 
+        $accountActor = $actor;
+        $actor = $this->asAdmin($actor);
+
+        if ($actor instanceof Admin) {
+            $impersonator = null;
+        }
+
         if ($this->isDeveloper($actor) || $this->isDeveloper($impersonator) || $this->isDeveloper($subject)) {
             return;
         }
@@ -169,7 +189,7 @@ class AuditLogger
             'subject_type' => $subject?->getMorphClass(),
             'subject_id' => is_int($subjectKey) || (is_string($subjectKey) && ctype_digit($subjectKey)) ? (int) $subjectKey : null,
             'subject_label' => $subject ? $this->label($subject) : null,
-            'client_id' => $this->clientId($subject, $actor),
+            'client_id' => $this->clientId($subject, $accountActor),
             'details' => $details ?: null,
             'ip_address' => $request?->ip(),
             'user_agent' => $request ? Str::limit((string) $request->userAgent(), 500, '') : null,
@@ -185,7 +205,19 @@ class AuditLogger
      */
     public function isDeveloperActing(?Model $actor = null): bool
     {
-        return $this->isDeveloper($actor ?? $this->currentActor()) || $this->isDeveloper($this->currentImpersonator());
+        return $this->isDeveloper($this->asAdmin($actor ?? $this->currentActor())) || $this->isDeveloper($this->currentImpersonator());
+    }
+
+    /**
+     * The admin behind a support account (the account itself for anyone else).
+     */
+    public function asAdmin(?Model $actor): ?Model
+    {
+        if (! $actor instanceof ClientUser || ! $actor->isSupportAccount()) {
+            return $actor;
+        }
+
+        return $this->impersonators[(int) $actor->admin_id] ??= Admin::query()->find($actor->admin_id);
     }
 
     private function isRecording(): bool

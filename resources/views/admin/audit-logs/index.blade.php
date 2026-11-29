@@ -87,6 +87,9 @@
                                 @if ($log->area)
                                     <span class="pill bg-canvas text-ink/60 ms-1">{{ __('audit.areas.'.$log->area) }}</span>
                                 @endif
+                                @if ($log->area === 'portal' && $log->actor_type === (new \App\Models\Admin)->getMorphClass())
+                                    <span class="block text-[11px] text-brand-deep font-bold"><i class="fa-solid fa-user-shield text-[10px]"></i> {{ __('audit.as_admin') }}</span>
+                                @endif
                                 @if ($log->impersonator_name)
                                     <span class="block text-[11px] text-amber-deep font-bold"><i class="fa-solid fa-user-secret text-[10px]"></i> {{ __('audit.via', ['name' => $log->impersonator_name]) }}</span>
                                 @endif

@@ -180,7 +180,7 @@ return [
         'review' => 'Review',
         'manage' => 'Manage',
         'empty' => 'No matching clients.',
-        'impersonate' => 'Log in as client',
+        'impersonate' => 'Open portal as admin',
         'review_heading' => 'Review registration request',
         'approve' => 'Approve',
         'reject' => 'Reject',

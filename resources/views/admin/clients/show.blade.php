@@ -17,7 +17,7 @@
     <x-slot:actions>
         <div class="flex flex-wrap items-center gap-2">
             <x-client-status-badge :status="$client->status" class="text-[12px] px-3 py-1" />
-            @if ($client->owner && auth('admin')->user()->can('clients.impersonate'))
+            @if (auth('admin')->user()->can('clients.impersonate'))
                 <form method="POST" action="{{ route('admin.clients.impersonate', $client) }}">
                     @csrf
                     <button type="submit" class="btn-ghost"><i class="fa-solid fa-user-secret"></i> {{ __('admin.clients.impersonate') }}</button>

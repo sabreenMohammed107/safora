@@ -180,7 +180,7 @@ return [
         'review' => 'مراجعة',
         'manage' => 'إدارة',
         'empty' => 'لا يوجد عملاء مطابقون.',
-        'impersonate' => 'دخول كعميل',
+        'impersonate' => 'دخول البوابة كأدمن',
         'review_heading' => 'مراجعة طلب التسجيل',
         'approve' => 'اعتماد',
         'reject' => 'رفض',

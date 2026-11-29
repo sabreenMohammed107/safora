@@ -54,7 +54,8 @@ class ActivityLog extends Model
      */
     public function description(?string $locale = null): string
     {
-        $properties = $this->properties ?? [];
+        // Older entries (e.g. "impersonated") were stored without a name; fall back to who did it.
+        $properties = ($this->properties ?? []) + ['name' => $this->actor_name];
 
         if (isset($properties['plan'])) {
             $plan = once(fn () => Plan::all()->keyBy('code'))->get($properties['plan']);

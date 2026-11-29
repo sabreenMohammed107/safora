@@ -106,6 +106,9 @@ class Client extends Model
             return null;
         }
 
+        // An admin working in the portal through their support account is shown as the admin.
+        $actor = app(AuditLogger::class)->asAdmin($actor);
+
         $log = new ActivityLog([
             'event' => $event,
             'properties' => $properties ?: null,
@@ -148,7 +151,17 @@ class Client extends Model
      */
     public function users(): HasMany
     {
-        return $this->hasMany(ClientUser::class);
+        return $this->hasMany(ClientUser::class)->whereNull('admin_id');
+    }
+
+    /**
+     * SAFORA admins' hidden accounts for opening this company's portal (not company users).
+     *
+     * @return HasMany<ClientUser, $this>
+     */
+    public function supportAccounts(): HasMany
+    {
+        return $this->hasMany(ClientUser::class)->whereNotNull('admin_id');
     }
 
     /**
@@ -166,7 +179,7 @@ class Client extends Model
      */
     public function owner(): HasOne
     {
-        return $this->hasOne(ClientUser::class)->where('role', ClientUserRole::Owner)->oldestOfMany();
+        return $this->hasOne(ClientUser::class)->whereNull('admin_id')->where('role', ClientUserRole::Owner)->oldestOfMany();
     }
 
     public function nextBranchCode(): string

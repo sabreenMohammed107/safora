@@ -11,10 +11,15 @@ use App\Models\Admin;
 use App\Models\AdminRole;
 use App\Models\AuditLog;
 use App\Models\Client;
+use App\Models\ClientBranch;
 use App\Models\ClientDocument;
+use App\Models\ClientRole;
 use App\Models\ClientUser;
+use App\Models\Plan;
 use App\Models\SectorCategory;
+use App\Models\Subscription;
 use App\Services\ClientRegistrationService;
+use Database\Seeders\PlanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
@@ -298,6 +303,67 @@ class AuditTrailTest extends TestCase
         $this->assertSame(0, AuditLog::query()->count());
         $this->assertSame(0, $client->activityLogs()->count());
         $this->assertSame(0, Client::query()->where('source', ClientSource::Admin)->sole()->activityLogs()->count());
+    }
+
+    // ───── Admin in a client's portal ─────
+
+    public function test_portal_work_by_an_admin_is_recorded_as_the_admin(): void
+    {
+        $this->seed(PlanSeeder::class);
+        $client = Client::factory()->active()->create();
+        $owner = ClientUser::factory()->for($client)->create(['name' => 'Yahia']);
+        ClientBranch::factory()->for($client)->create();
+        Subscription::factory()->for($client)->create(['plan_id' => Plan::where('code', Plan::HACCP)->value('id')]);
+        $admin = Admin::factory()->create(['name' => 'Mona Admin']);
+
+        $this->actingAs($admin, 'admin')->post(route('admin.clients.impersonate', $client));
+        $this->post(route('portal.team.roles.store'), ['name' => 'Auditor', 'permissions' => ['records.view']])
+            ->assertRedirect(route('portal.team.index'));
+        $this->post(route('portal.logout'))->assertRedirect(route('admin.clients.show', $client));
+
+        $entered = AuditLog::query()->where('event', 'impersonated')->sole();
+        $this->assertTrue($entered->actor->is($admin));
+        $this->assertSame($client->getMorphClass(), $entered->subject_type);
+
+        $created = AuditLog::query()->where('event', 'created')->where('subject_type', (new ClientRole)->getMorphClass())->sole();
+        $this->assertTrue($created->actor->is($admin));
+        $this->assertSame('Mona Admin', $created->actor_name);
+        $this->assertSame(AuditLog::AREA_PORTAL, $created->area);
+        $this->assertSame($client->id, $created->client_id);
+
+        $left = AuditLog::query()->where('event', 'impersonation_ended')->sole();
+        $this->assertTrue($left->actor->is($admin));
+
+        $this->assertSame(0, AuditLog::query()->where('actor_type', $owner->getMorphClass())->count());
+        $this->assertSame(0, AuditLog::query()->where('subject_type', $owner->getMorphClass())->count());
+
+        $timeline = $client->activityLogs()->where('event', 'role_created')->sole();
+        $this->assertTrue($timeline->actor->is($admin));
+        $this->assertSame('Mona Admin', $timeline->actor_name);
+    }
+
+    public function test_an_admin_can_open_a_client_without_users_and_reuses_one_account(): void
+    {
+        $client = Client::factory()->create();
+        $admin = Admin::factory()->create();
+
+        $this->actingAs($admin, 'admin')->post(route('admin.clients.impersonate', $client))->assertRedirect(route('portal.home'));
+        $this->post(route('portal.logout'));
+        $this->actingAs($admin, 'admin')->post(route('admin.clients.impersonate', $client));
+
+        $this->assertSame(1, $client->supportAccounts()->count());
+        $this->assertSame(0, $client->users()->count());
+    }
+
+    public function test_support_accounts_cannot_sign_in_from_the_portal(): void
+    {
+        $client = Client::factory()->active()->create();
+        $account = ClientUser::supportAccountFor($client, Admin::factory()->create());
+        $account->assignOwnPassword('Known12345')->save();
+
+        $this->post(route('portal.login.store'), ['email' => $account->email, 'password' => 'Known12345'])
+            ->assertSessionHasErrors('email');
+        $this->assertGuest('client');
     }
 
     public function test_the_developer_command_never_takes_over_a_staff_account(): void

@@ -9,6 +9,7 @@ use App\Enums\ClientStatus;
 use App\Enums\ClientUserRole;
 use App\Enums\PortalBlock;
 use App\Models\Concerns\ManagesPasswords;
+use App\Services\AuditLogger;
 use Database\Factories\ClientUserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -21,6 +22,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * A client company's portal account, authenticated through the "client" guard.
  * Owners have no branch_id and hold every permission their plan allows; members belong to
  * exactly one branch and hold the permissions of their client role (also bounded by the plan).
+ * Rows with `admin_id` are SAFORA admins' hidden support accounts (see supportAccountFor()); they are
+ * left out of Client::users(), so company lists, owner rules and plan limits never see them.
  */
 #[Fillable(['client_id', 'branch_id', 'client_role_id', 'name', 'email', 'role', 'password', 'locale', 'active'])]
 #[Hidden(['password', 'remember_token'])]
@@ -42,6 +45,7 @@ class ClientUser extends Authenticatable
             'must_change_password' => 'boolean',
             'active' => 'boolean',
             'last_login_at' => 'datetime',
+            'admin_id' => 'integer',
         ];
     }
 
@@ -67,6 +71,56 @@ class ClientUser extends Authenticatable
     public function clientRole(): BelongsTo
     {
         return $this->belongsTo(ClientRole::class);
+    }
+
+    /**
+     * The SAFORA admin this hidden support account belongs to (null for the company's own users).
+     *
+     * @return BelongsTo<Admin, $this>
+     */
+    public function admin(): BelongsTo
+    {
+        return $this->belongsTo(Admin::class);
+    }
+
+    /**
+     * An admin's own account inside the company, used when the admin opens the company's portal. It holds
+     * the owner's access, is hidden from the company's user lists and limits, and cannot sign in from the portal.
+     */
+    public function isSupportAccount(): bool
+    {
+        return $this->admin_id !== null;
+    }
+
+    /**
+     * The admin's support account in the company, created on first use and kept in step with the admin's
+     * name and language. Not audited itself: the "log in as client" entry already records the visit.
+     */
+    public static function supportAccountFor(Client $client, Admin $admin): self
+    {
+        $account = self::query()->where('client_id', $client->getKey())->where('admin_id', $admin->getKey())->first()
+            ?? new self(['client_id' => $client->getKey()]);
+
+        $account->fill([
+            'name' => $admin->name,
+            'email' => sprintf('support-%d-%d@safora.invalid', $admin->getKey(), $client->getKey()),
+            'role' => ClientUserRole::Owner,
+            'branch_id' => null,
+            'client_role_id' => null,
+            'locale' => $admin->locale ?? 'ar',
+            'active' => true,
+        ]);
+        $account->admin_id = $admin->getKey();
+
+        if (! $account->exists) {
+            $account->assignOwnPassword(self::generatePassword().self::generatePassword());
+        }
+
+        if ($account->isDirty()) {
+            app(AuditLogger::class)->withoutAuditing(fn (): bool => $account->save());
+        }
+
+        return $account;
     }
 
     public function isOwner(): bool

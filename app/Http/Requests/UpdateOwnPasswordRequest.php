@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Services\PortalSession;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
@@ -19,7 +20,8 @@ class UpdateOwnPasswordRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        // An admin in a client's portal has no password of their own there (checked before validation).
+        return ! ($this->routeIs('portal.*') && $this->session()->has(PortalSession::IMPERSONATOR_KEY));
     }
 
     /**
