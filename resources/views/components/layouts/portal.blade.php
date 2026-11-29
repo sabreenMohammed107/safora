@@ -1,6 +1,13 @@
 @props(['title'])
 
-{{-- Client portal shell (prototype: 11_ClientCenter.html#portal). Requires the portal.access middleware. --}}
+@php
+    $branches = $portal->branches();
+    $current = $portal->currentBranch();
+    $showStrip = $branches->count() > 1 || $portal->isAllBranches();
+@endphp
+
+{{-- Client portal shell (11_ClientCenter.html, CLIENT PORTAL): dark sidebar, no top bar; the branch strip
+     shows when the user works in more than one branch. Requires the portal.access middleware. --}}
 <x-layouts.base :title="$title" x-data="{ sidebarOpen: false }">
     @if ($portal->isImpersonated())
         <div class="bg-amber-soft border-b border-amber/30 px-5 py-2 flex flex-wrap items-center gap-2 text-[12.5px] font-bold text-amber-deep">
@@ -12,24 +19,45 @@
         </div>
     @endif
 
-    <div class="min-h-screen flex">
+    <div class="min-h-screen flex bg-canvas">
         <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false" class="fixed inset-0 z-30 bg-ink/50 lg:hidden"></div>
 
         <x-portal-sidebar :portal="$portal" />
 
-        <div class="flex-1 min-w-0 flex flex-col">
-            <header class="sticky top-0 z-20 flex items-center gap-3 bg-white/90 backdrop-blur border-b border-black/5 px-5 lg:px-7 py-3">
-                <button type="button" @click="sidebarOpen = true" class="lg:hidden w-9 h-9 rounded-lg border border-black/10 text-ink/70" aria-label="{{ __('common.menu') }}">
-                    <i class="fa-solid fa-bars"></i>
-                </button>
-                <p class="text-sm font-bold truncate">
-                    <i class="fa-solid fa-store text-ink/40 text-xs"></i>
-                    {{ $portal->currentBranch()?->name ?? __('portal.branches.all') }}
-                </p>
-                <div class="ms-auto"><x-locale-switcher /></div>
+        <div class="flex-1 min-w-0">
+            <header class="lg:hidden sticky top-0 z-20 bg-ink text-white px-4 py-3 flex items-center gap-2">
+                <button type="button" @click="sidebarOpen = true" class="w-9 h-9 rounded-lg bg-white/10" aria-label="{{ __('common.menu') }}"><i class="fa-solid fa-bars"></i></button>
+                <x-brand-mark class="w-7 h-7" />
+                <span class="font-bold text-sm truncate">{{ $portal->user()->client->company }}</span>
+                <span class="ms-auto text-[11.5px] font-bold text-white/70 truncate"><i class="fa-solid fa-store text-[10px]"></i> {{ $current?->name ?? __('portal.branches.all') }}</span>
             </header>
 
-            <main class="flex-1 p-5 lg:p-7 space-y-5">
+            <main class="p-5 lg:p-7 max-w-6xl mx-auto space-y-5">
+                @if ($showStrip)
+                    <div @class(['flex flex-wrap items-center gap-2 rounded-xl px-4 py-2.5 text-[12.5px] font-bold', 'bg-teal-soft text-teal-deep' => ! $current, 'bg-white border border-black/5 shadow-card' => $current])>
+                        <i @class(['fa-solid', 'fa-layer-group' => ! $current, 'fa-store text-brand-deep' => $current])></i>
+                        <span>{{ $current ? __('portal.branches.current', ['name' => $current->name.($current->city ? ' · '.$current->city : '')]) : __('portal.branches.all_notice') }}</span>
+                        <div class="ms-auto flex flex-wrap gap-1">
+                            @if ($portal->canSelectAllBranches())
+                                <form method="POST" action="{{ route('portal.branch.update') }}">
+                                    @csrf
+                                    @method('PUT')
+                                    <input type="hidden" name="branch" value="{{ \App\Services\PortalSession::ALL_BRANCHES }}">
+                                    <button type="submit" @class(['px-2.5 py-1 rounded-lg text-[11.5px]', 'bg-ink text-white' => ! $current, 'bg-canvas hover:bg-black/5' => $current])>{{ __('portal.branches.all_short') }}</button>
+                                </form>
+                            @endif
+                            @foreach ($branches as $branch)
+                                <form method="POST" action="{{ route('portal.branch.update') }}">
+                                    @csrf
+                                    @method('PUT')
+                                    <input type="hidden" name="branch" value="{{ $branch->id }}">
+                                    <button type="submit" @class(['px-2.5 py-1 rounded-lg text-[11.5px]', 'bg-ink text-white' => $current?->is($branch), 'bg-canvas hover:bg-black/5' => ! $current?->is($branch)])>{{ $branch->name }}</button>
+                                </form>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
                 <x-flash />
                 <x-credentials-card />
                 {{ $slot }}

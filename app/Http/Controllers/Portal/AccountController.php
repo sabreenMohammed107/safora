@@ -14,14 +14,32 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * "My account": the signed-in portal user's name, language and password (02_CLIENT_PORTAL.md).
- * An impersonating admin may view it but never change the client's details or password.
+ * "My account": the company's details, branches, users and subscription, and the signed-in user's
+ * name, language and password. An impersonating admin may view it but never change the client's
+ * details or password.
  */
 class AccountController extends Controller
 {
-    public function edit(Request $request): View
+    /**
+     * "My account" (11_ClientCenter.html, account): the company, the signed-in user, the branches, the
+     * users, the subscription and the attached documents. Branch and user changes open their own screens.
+     */
+    public function edit(Request $request, PortalSession $portal): View
     {
-        return view('portal.account.edit', ['user' => $request->user('client')]);
+        $user = $request->user('client');
+        $client = $user->client->load(['category', 'subscription.plan', 'documents']);
+        $branches = $user->can('branches.manage')
+            ? $client->branches()->withCount(['users', 'products'])->orderBy('id')->get()
+            : $portal->branches()->loadCount(['users', 'products']);
+
+        return view('portal.account.edit', [
+            'user' => $user,
+            'client' => $client,
+            'branches' => $branches,
+            'mainBranchId' => $client->branches()->orderBy('id')->value('id'),
+            'users' => $user->can('users.manage') ? $client->users()->with(['branch:id,name', 'clientRole'])->orderBy('id')->get() : collect(),
+            'plan' => $client->subscription?->plan,
+        ]);
     }
 
     public function update(Request $request, PortalSession $portal): RedirectResponse

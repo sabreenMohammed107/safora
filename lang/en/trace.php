@@ -103,6 +103,7 @@ return [
         'all_sectors' => 'All sectors',
         'count' => '{1} 1 file|[2,*] :count files',
         'forms_count' => ':count traceability & recall forms',
+        'records' => 'Records',
         'open' => 'Open trace file',
         'custom' => ':branch copy',
         'from_safora' => 'SAFORA file',

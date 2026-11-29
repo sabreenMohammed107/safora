@@ -97,7 +97,8 @@ SAFORA is a bilingual (Arabic RTL default, English LTR), multi-tenant SaaS for f
 ## 7. Frontend conventions
 
 - Layouts are anonymous components in `resources/views/components/layouts/`: `base` (sets `<html lang dir>`), `admin` (dark sidebar nav, `@can` gating, `eyebrow`/`heading`/`intro` props, `actions` slot), `portal` (impersonation banner + `<x-portal-sidebar>`), `auth`.
-- Portal nav is built in `app/View/Components/PortalSidebar.php` (top / groups / bottom, with locked and *soon* states). Admin nav lives in `components/layouts/admin.blade.php`.
+- Portal nav is built in `app/View/Components/PortalSidebar.php` and follows mockup 11 exactly: home, products, HACCP pack (PRPs, plans, hazards, limits, trace), ISO pack (procedures + 8 ISO items, locked / *soon*), then product requests and «حسابي». Branches, team and subscription have no menu item: «حسابي» (`portal/account`) lists them and links to their screens. Badges come from `App\Services\PortalCounts` (scoped; also feeds the home page). The portal shell has no top bar (branch strip only when 2+ branches). Admin nav lives in `components/layouts/admin.blade.php`.
+- Blade: don't mix inline `@php(...)` with `@php … @endphp` blocks in one view (the compiler mis-pairs them); use blocks.
 - Shared Blade: `resources/views/components/*` (`flash`, `credentials-card`, `locale-switcher`, `permission-matrix`, …) and `resources/views/partials/*` (branch fields, user fields, login fields, password form, status toggle).
 - Styling: Tailwind v4 `@theme` tokens in `resources/css/app.css` (`ink`, `canvas`, `brand` #fd8118, emerald/rose/amber/teal + deep/soft, `shadow-card`) and component classes `.card .lbl .fld .fld-error .btn-primary .btn-dark .btn-ghost .btn-danger .nav-link .pill`. Reuse them; don't invent new palettes.
 - RTL: use logical utilities (`ms-`, `me-`, `ps-`, `start-`, `border-s`) and `rtl:` / `ltr:` variants (e.g. `rtl:rotate-180` on arrows). Never hard-code left/right.

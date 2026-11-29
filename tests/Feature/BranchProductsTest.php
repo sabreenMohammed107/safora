@@ -191,4 +191,23 @@ class BranchProductsTest extends TestCase
         $staff = Admin::factory()->withRole()->create();
         $this->actingAs($staff, 'admin')->get(route('admin.requests.index'))->assertForbidden();
     }
+
+    public function test_product_can_be_removed_from_the_open_branch_only(): void
+    {
+        $milk = Product::factory()->for($this->dairy)->create();
+        $this->branchA->products()->attach($milk);
+        $this->branchB->products()->attach($milk);
+
+        $this->asOwnerIn($this->branchA)->get(route('portal.products.index'))
+            ->assertOk()
+            ->assertSee(route('portal.products.destroy', $milk->code))
+            ->assertSee(__('products.source.granted'));
+
+        $this->delete(route('portal.products.destroy', $milk->code))->assertRedirect();
+
+        $this->assertFalse($this->branchA->products()->whereKey($milk->id)->exists());
+        $this->assertTrue($this->branchB->products()->whereKey($milk->id)->exists());
+
+        $this->actingAs($this->branchUser, 'client')->delete(route('portal.products.destroy', $milk->code))->assertForbidden();
+    }
 }

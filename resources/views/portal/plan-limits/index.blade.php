@@ -1,75 +1,176 @@
+{{-- Critical limits & temperature (11_ClientCenter.html, limits): sector panel, filters, limit cards per product. --}}
 @php
     use App\Enums\StageHazardClass;
     use App\Services\Haccp\PlanSlice;
 
     $scope = $branch?->name ?? __('product_plans.all_branches');
+    $link = fn (array $changes): string => route('portal.plan-limits.index', array_filter(array_merge($filters, $changes), fn ($value): bool => $value !== null && $value !== '' && $value !== false));
+    $chip = fn (bool $active, string $on = 'bg-ink text-white border-ink'): string => 'px-3 py-1.5 rounded-full text-[11px] font-bold border transition '.($active ? $on : 'border-black/10 text-ink/60 hover:border-black/20');
 @endphp
 
 <x-layouts.portal :title="__('product_plans.plan_limits.title')">
-    <div class="flex flex-wrap items-end justify-between gap-3">
-        <div>
-            <p class="font-mono text-[11px] text-teal-deep font-semibold tracking-widest" dir="ltr">{{ __('product_plans.plan_limits.eyebrow') }}</p>
-            <h1 class="text-2xl font-extrabold mt-1"><i class="fa-solid fa-temperature-half text-brand-deep"></i> {{ __('product_plans.plan_limits.title') }}</h1>
-            <p class="text-sm text-ink/65 mt-1 max-w-3xl">{{ __('product_plans.plan_limits.intro', ['branch' => $scope]) }}</p>
-        </div>
-        <span class="pill bg-canvas text-ink/70 px-3! py-1.5!"><span class="font-mono">{{ $total }}</span> · <span class="font-mono">{{ $withValue }}</span> {{ __('product_plans.plan_limits.with_value') }}</span>
+    <div>
+        <p class="font-mono text-[11px] text-teal font-semibold tracking-widest" dir="ltr">CRITICAL LIMITS · {{ $scope }} · {{ $productCount }} PRODUCTS</p>
+        <h1 class="text-xl font-extrabold mt-1">{{ __('product_plans.plan_limits.title') }}</h1>
+        <p class="text-[12.5px] text-ink/65 mt-0.5 max-w-3xl">{{ __('product_plans.plan_limits.lead', ['branch' => $scope, 'count' => $productCount]) }}@if ($canEdit) {{ __('product_plans.plan_limits.lead_edit') }}@endif</p>
     </div>
 
-    <form method="GET" class="card p-3 flex flex-wrap items-center gap-2">
-        <input type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="{{ __('common.search') }}" class="fld mt-0! w-full sm:w-64" aria-label="{{ __('common.search') }}">
-        <select name="sector" class="fld mt-0! w-52" aria-label="{{ __('reference.fields.sector') }}" onchange="this.form.submit()">
-            <option value="">{{ __('product_plans.all_sectors') }}</option>
-            @foreach ($sectors as $sector)<option value="{{ $sector->key }}" @selected(($filters['sector'] ?? '') === $sector->key)>{{ $sector->name }}</option>@endforeach
-        </select>
-        <select name="class" class="fld mt-0! w-40" aria-label="{{ __('reference.fields.plan_class') }}" onchange="this.form.submit()">
-            <option value="">{{ __('product_plans.plan_limits.all_classes') }}</option>
-            @foreach (StageHazardClass::cases() as $class)<option value="{{ $class->value }}" @selected(($filters['class'] ?? '') === $class->value)>{{ $class->label() }}</option>@endforeach
-        </select>
-        <label class="inline-flex items-center gap-2 text-[12.5px] font-bold px-2"><input type="checkbox" name="temperature" value="1" @checked($filters['temperature'] ?? false) onchange="this.form.submit()" class="accent-brand"> {{ __('product_plans.plan_limits.temperature_only') }}</label>
-        <label class="inline-flex items-center gap-2 text-[12.5px] font-bold px-2"><input type="checkbox" name="defaults" value="1" @checked($filters['defaults'] ?? false) onchange="this.form.submit()" class="accent-brand"> {{ __('product_plans.plan_limits.defaults_only') }}</label>
-        <button type="submit" class="btn-dark ms-auto">{{ __('common.search') }}</button>
-    </form>
-
-    <div class="space-y-3">
-        @foreach ($rows as $row)
-            @php
-                $limit = $row['limit'];
-                $check = PlanSlice::standardAndDeviation($limit);
-            @endphp
-            <article class="card p-4 grid gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)_minmax(0,2fr)_auto] lg:items-center">
-                <div class="min-w-0">
-                    <p class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                        <span class="font-mono font-bold text-ink/55" dir="ltr">{{ $limit['code'] }}</span>
-                        @if ($row['cls'])<span class="pill {{ StageHazardClass::from($row['cls'])->badgeClasses() }}">{{ $row['cls'] }}</span>@endif
-                        @if ($limit['def'])<span class="pill bg-emerald-soft text-emerald-deep">{{ __('reference.limits.default') }}</span>@endif
-                        @if ($row['options'] > 1)<span class="pill bg-canvas text-ink/60">{{ __('product_plans.plan_limits.option', ['index' => $row['option'], 'count' => $row['options']]) }}</span>@endif
-                    </p>
-                    <h2 class="font-extrabold text-[14px] mt-1 leading-snug">{{ $row['hazardName'] }} <span class="font-mono text-[11px] text-ink/45" dir="ltr">{{ $row['hazardCode'] }}</span></h2>
-                    <p class="text-[12px] text-ink/60 mt-0.5">
-                        <span class="font-bold">{{ $row['stage']['seq'] }}. {{ PlanSlice::text($row['stage']['name']) }}</span> ·
-                        <a href="{{ route('portal.product-plans.show', $row['product']->code) }}" class="hover:underline hover:text-brand-deep">{{ $row['product']->name }}</a>
-                        <span class="font-mono text-[10.5px] text-ink/40" dir="ltr">{{ $row['product']->code }}</span>
-                    </p>
-                    @if (PlanSlice::text($limit['label']))<p class="text-[12px] font-bold text-teal-deep mt-1">{{ PlanSlice::text($limit['label']) }}</p>@endif
-                </div>
-                <div class="rounded-xl bg-emerald-soft/60 px-3 py-2">
-                    <p class="text-[10.5px] font-extrabold text-emerald-deep">{{ __('product_plans.plan_limits.standard') }}</p>
-                    <p @class(['text-[13px]', 'font-mono font-extrabold' => PlanSlice::hasValue($limit), 'text-ink/55' => ! PlanSlice::hasValue($limit)]) dir="auto">{{ $check['standard'] }}</p>
-                </div>
-                <div class="rounded-xl bg-rose-soft/60 px-3 py-2">
-                    <p class="text-[10.5px] font-extrabold text-rose-deep">{{ __('product_plans.plan_limits.deviation') }}</p>
-                    <p class="text-[13px] font-mono font-bold" dir="auto">{{ $check['deviation'] }}</p>
-                    @if (PlanSlice::text($limit['mon']))<p class="text-[11px] text-ink/60 mt-0.5">{{ PlanSlice::text($limit['mon']) }}</p>@endif
-                </div>
-                <a href="{{ route('portal.product-plans.show', $row['product']->code).'#stage-'.$row['stage']['code'] }}" class="btn-ghost justify-center"><i class="fa-solid fa-diagram-project"></i> {{ __('product_plans.plan_limits.edit_in_plan') }}</a>
-            </article>
-        @endforeach
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="card px-4 py-3"><p class="text-[11px] font-bold text-ink/55">{{ __('product_plans.plan_limits.shown') }}</p><p class="font-mono text-2xl font-bold mt-0.5">{{ $stats['shown'] }}</p></div>
+        <div class="card px-4 py-3"><p class="text-[11px] font-bold text-ink/55">{{ __('product_plans.plan_limits.ccp') }}</p><p class="font-mono text-2xl font-bold mt-0.5 text-rose">{{ $stats['ccp'] }}</p></div>
+        <div class="card px-4 py-3"><p class="text-[11px] font-bold text-ink/55">{{ __('product_plans.plan_limits.temperature') }}</p><p class="font-mono text-2xl font-bold mt-0.5 text-amber">{{ $stats['temperature'] }}</p></div>
     </div>
 
-    @if ($rows === [])
-        <div class="card border-dashed! p-10 text-center text-[13px] text-ink/65 space-y-2">
-            <p>{{ $total === 0 && $sectors->isEmpty() ? __('product_plans.overview.no_products') : __('product_plans.plan_limits.empty') }}</p>
-            @if ($sectors->isEmpty())<a href="{{ route('portal.products.index') }}" class="font-bold text-brand-deep underline">{{ __('product_plans.choose_products') }}</a>@endif
+    <div class="grid grid-cols-1 xl:grid-cols-[230px_1fr] gap-5 items-start">
+        <nav class="card p-3 space-y-1 xl:sticky xl:top-4" aria-label="{{ __('reference.fields.sector') }}">
+            <div class="flex items-center justify-between px-1 pb-1">
+                <p class="text-xs font-extrabold text-ink/60">{{ __('product_plans.plan_limits.sector_summary', ['sectors' => $sectors->count(), 'count' => $sectorTotal['count']]) }}</p>
+                <span class="text-[10px] font-bold text-amber"><i class="fa-solid fa-temperature-half"></i> {{ __('product_plans.plan_limits.temp_short') }}</span>
+            </div>
+            @foreach ([['key' => null, 'name' => __('product_plans.all_sectors'), 'count' => $sectorTotal['count'], 'temperature' => $sectorTotal['temperature']], ...$sectors] as $sector)
+                @php
+                    $active = ($filters['sector'] ?? null) === $sector['key'];
+                @endphp
+                <a href="{{ $link(['sector' => $sector['key']]) }}" @class(['w-full flex items-center justify-between gap-2 p-2.5 rounded-xl border transition', 'bg-ink text-white border-ink' => $active, 'border-transparent hover:border-black/10' => ! $active])>
+                    <span class="min-w-0">
+                        <span class="block text-xs font-bold leading-snug truncate">{{ $sector['name'] }}</span>
+                        @if ($sector['key'])<span @class(['block font-mono text-[10px] truncate', 'text-white/50' => $active, 'text-ink/40' => ! $active]) dir="ltr" style="text-align: start">{{ $sector['key'] }}</span>@endif
+                    </span>
+                    <span class="shrink-0 flex items-center gap-2 font-mono text-[11px]">
+                        @if ($sector['temperature'] > 0)<span class="text-amber font-bold"><i class="fa-solid fa-temperature-half text-[9px]"></i> {{ $sector['temperature'] }}</span>@endif
+                        <span @class(['text-white/60' => $active, 'text-ink/45' => ! $active])>{{ $sector['count'] }}</span>
+                    </span>
+                </a>
+            @endforeach
+        </nav>
+
+        <div class="space-y-4 min-w-0">
+            <div class="card p-3 flex flex-wrap items-center gap-2">
+                <form method="GET" class="w-full sm:w-72">
+                    @foreach (array_filter($filters, fn ($value, $key) => $key !== 'q' && $value, ARRAY_FILTER_USE_BOTH) as $key => $value)
+                        <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                    @endforeach
+                    <label class="flex items-center gap-2 rounded-lg bg-canvas border border-black/5 px-3 py-2">
+                        <i class="fa-solid fa-magnifying-glass text-ink/40 text-xs"></i>
+                        <input type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="{{ __('product_plans.plan_limits.search') }}" class="bg-transparent outline-none text-sm w-full placeholder:text-ink/40" aria-label="{{ __('common.search') }}">
+                    </label>
+                </form>
+                <a href="{{ $link(['class' => null]) }}" class="{{ $chip(blank($filters['class'] ?? null)) }}">{{ __('product_plans.plan_controls.all') }}</a>
+                <a href="{{ $link(['class' => 'CCP']) }}" class="{{ $chip(($filters['class'] ?? null) === 'CCP') }}">CCP</a>
+                <a href="{{ $link(['class' => 'OPRP']) }}" class="{{ $chip(($filters['class'] ?? null) === 'OPRP') }}">OPRP</a>
+                <a href="{{ $link(['temperature' => ($filters['temperature'] ?? false) ? null : 1]) }}" class="{{ $chip((bool) ($filters['temperature'] ?? false), 'bg-amber-soft text-amber-deep border-amber/40') }}"><i class="fa-solid fa-temperature-half"></i> {{ __('product_plans.plan_limits.temperature_only') }}</a>
+                <a href="{{ $link(['blank' => ($filters['blank'] ?? false) ? null : 1]) }}" class="{{ $chip((bool) ($filters['blank'] ?? false), 'bg-teal-soft text-teal-deep border-teal/40') }}"><i class="fa-regular fa-square-minus"></i> {{ __('product_plans.plan_limits.blank') }} <span class="font-mono">{{ $blankCount }}</span></a>
+            </div>
+
+            @if ($groups->isEmpty())
+                <div class="card border-dashed! p-10 text-center">
+                    <i class="fa-solid fa-layer-group text-2xl text-ink/20"></i>
+                    <p class="font-bold mt-3">{{ $productCount ? __('product_plans.plan_limits.empty') : __('product_plans.plan_limits.no_products') }}</p>
+                    <div class="mt-4 flex flex-wrap justify-center gap-2">
+                        @if ($productCount)
+                            <a href="{{ route('portal.plan-limits.index') }}" class="px-4 py-2 rounded-lg bg-canvas border border-black/10 text-xs font-bold hover:bg-white">{{ __('product_plans.plan_limits.clear') }}</a>
+                            @if (! ($filters['blank'] ?? false) && $blankCount > 0)
+                                <a href="{{ $link(['blank' => 1]) }}" class="px-4 py-2 rounded-lg bg-canvas border border-black/10 text-xs font-bold hover:bg-white">{{ __('product_plans.plan_limits.show_blank') }}</a>
+                            @endif
+                        @else
+                            <a href="{{ route('portal.products.index') }}" class="px-4 py-2 rounded-lg bg-brand text-ink text-xs font-bold">{{ __('product_plans.choose_products') }}</a>
+                        @endif
+                    </div>
+                </div>
+            @endif
+
+            @foreach ($groups as $code => $items)
+                @php
+                    $product = $items->first()['product'];
+                    $stageCount = $items->pluck('stage.code')->unique()->count();
+                @endphp
+                <section class="card p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div class="min-w-0">
+                            <h2 class="text-lg font-extrabold">{{ $product->name }}</h2>
+                            <p class="text-xs text-ink/50 mt-0.5"><span class="font-mono font-bold text-ink/60" dir="ltr">{{ $code }}</span>@if (app()->getLocale() !== 'en' && $product->getTranslation('name', 'en', false)) · <span class="font-mono" dir="ltr">{{ $product->getTranslation('name', 'en', false) }}</span>@endif @if (blank($filters['sector'] ?? null) && $product->sector) — {{ $product->sector->name }}@endif</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-full bg-canvas text-[11px] font-bold text-ink/60">{{ __('product_plans.plan_limits.product_counts', ['limits' => $items->count(), 'stages' => $stageCount]) }}</span>
+                            <a href="{{ route('portal.product-plans.show', $code) }}" class="px-3 py-1.5 rounded-lg border border-black/10 text-ink/60 hover:bg-canvas text-[11px] font-bold transition"><i class="fa-regular fa-file-lines"></i> {{ __('product_plans.plan_limits.product_plan') }}</a>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        @foreach ($items as $row)
+                            @php
+                                $limit = $row['limit'];
+                                $check = PlanSlice::standardAndDeviation($limit);
+                                $hasValue = PlanSlice::hasValue($limit);
+                                $label = PlanSlice::text($limit['label']);
+                                $stageName = PlanSlice::text($row['stage']['name']);
+                            @endphp
+                            <article @class(['flex flex-col rounded-xl border bg-white p-4', 'border-rose/30 shadow-card' => $row['cls'] === 'CCP', 'border-black/5 shadow-card' => $row['cls'] !== 'CCP'])>
+                                <header class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <h3 class="text-[15px] font-extrabold leading-snug">{{ $label ?: $stageName }}</h3>
+                                        <p class="text-[11px] text-ink/50 mt-0.5 truncate"><span class="font-mono" dir="ltr">{{ $row['stage']['code'] }}</span>@if ($label) · {{ $stageName }}@endif @if ($limit['unit'] === '°C') · {{ __('product_plans.plan_limits.temp_short') }}@endif</p>
+                                    </div>
+                                    <div class="shrink-0 flex items-center gap-1">
+                                        @if ($row['cls'])<span class="px-2 py-0.5 rounded-md text-[11px] font-bold {{ StageHazardClass::from($row['cls'])->badgeClasses() }}">{{ $row['cls'] }}</span>@endif
+                                        @if ($canEdit)
+                                            <a href="{{ route('portal.product-plans.show', $code).'#stage-'.$row['stage']['code'] }}" class="w-7 h-7 rounded-md text-ink/40 hover:text-teal-deep hover:bg-teal-soft transition flex items-center justify-center" aria-label="{{ __('product_plans.plan_limits.edit_in_plan') }}" title="{{ __('product_plans.plan_limits.edit_in_plan') }}"><i class="fa-solid fa-pen text-[11px]"></i></a>
+                                        @endif
+                                    </div>
+                                </header>
+
+                                <dl class="grid grid-cols-2 gap-2.5 mt-4">
+                                    <div @class(['rounded-lg px-3 py-2.5', 'bg-emerald-soft' => $hasValue, 'bg-canvas' => ! $hasValue])>
+                                        <dt @class(['text-[11px] font-bold', 'text-emerald-deep' => $hasValue, 'text-ink/55' => ! $hasValue])>{{ __('product_plans.plan_limits.standard') }}</dt>
+                                        <dd @class(['text-sm font-bold mt-1 break-words', 'font-mono' => $hasValue]) dir="auto">{{ $check['standard'] }}</dd>
+                                    </div>
+                                    <div @class(['rounded-lg px-3 py-2.5', 'bg-rose-soft' => $hasValue, 'bg-canvas' => ! $hasValue])>
+                                        <dt @class(['text-[11px] font-bold', 'text-rose-deep' => $hasValue, 'text-ink/55' => ! $hasValue])>{{ __('product_plans.plan_limits.deviation') }}</dt>
+                                        <dd class="text-sm font-bold mt-1 break-words font-mono" dir="auto">{{ $check['deviation'] }}</dd>
+                                    </div>
+                                </dl>
+
+                                @if ($row['options'] > 1)
+                                    <div class="flex flex-wrap gap-2 mt-3 text-[11px] font-bold">
+                                        <span class="px-2 py-1 rounded-md bg-teal-soft text-teal-deep">{{ __('product_plans.plan_limits.option', ['index' => $row['option'], 'count' => $row['options']]) }}@if ($limit['def']) · {{ __('reference.limits.default') }}@endif</span>
+                                    </div>
+                                @endif
+
+                                @if (PlanSlice::text($limit['text']))
+                                    <p class="text-[13px] text-ink/70 leading-relaxed mt-3">{{ PlanSlice::text($limit['text']) }}</p>
+                                @endif
+
+                                @php
+                                    $facts = array_filter([
+                                        __('product_plans.plan_limits.facts.monitoring') => PlanSlice::text($limit['mon']),
+                                        __('product_plans.plan_limits.facts.responsible') => PlanSlice::text($limit['resp']),
+                                        __('product_plans.plan_limits.facts.correction') => PlanSlice::text($limit['corr']),
+                                        __('product_plans.plan_limits.facts.verification') => PlanSlice::text($limit['ver']),
+                                    ]);
+                                @endphp
+                                @if ($facts)
+                                    <details class="mt-2 text-xs">
+                                        <summary class="cursor-pointer py-1 font-bold text-teal-deep">{{ __('product_plans.plan_limits.details') }}</summary>
+                                        <dl class="mt-2 rounded-lg bg-canvas p-3 space-y-1.5">
+                                            @foreach ($facts as $key => $value)
+                                                <div class="grid grid-cols-[96px_1fr] gap-2"><dt class="text-[11px] font-bold text-ink/50">{{ $key }}</dt><dd class="text-[12px] text-ink/80 break-words" dir="auto">{{ $value }}</dd></div>
+                                            @endforeach
+                                        </dl>
+                                    </details>
+                                @endif
+
+                                <footer class="mt-auto pt-3 border-t border-black/5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink/50" style="margin-top: 12px">
+                                    <span class="font-mono font-bold text-ink/80" dir="ltr">{{ $limit['code'] }}</span>
+                                    @if ($row['group'])<span class="px-1.5 rounded bg-canvas font-mono font-bold">{{ is_object($row['group']) ? $row['group']->value : $row['group'] }}</span>@endif
+                                    <span class="font-mono" dir="ltr">{{ $row['hazardCode'] }}</span>
+                                    <span class="truncate max-w-[180px]" title="{{ $row['hazardName'] }}">{{ $row['hazardName'] }}</span>
+                                    @if (($row['hazard']['s'] ?? null) && ($row['hazard']['l'] ?? null))<span class="font-mono">S×L {{ $row['hazard']['s'] * $row['hazard']['l'] }}</span>@endif
+                                </footer>
+                            </article>
+                        @endforeach
+                    </div>
+                </section>
+            @endforeach
         </div>
-    @endif
+    </div>
 </x-layouts.portal>

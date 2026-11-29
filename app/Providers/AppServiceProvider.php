@@ -21,6 +21,7 @@ use App\Models\ProcessFlow;
 use App\Models\Product;
 use App\Models\RawMaterial;
 use App\Services\AuditLogger;
+use App\Services\PortalCounts;
 use App\Services\PortalSession;
 use App\Services\PricingService;
 use Illuminate\Auth\Events\Failed;
@@ -49,6 +50,7 @@ class AppServiceProvider extends ServiceProvider
         ));
 
         $this->app->scoped(PortalSession::class);
+        $this->app->scoped(PortalCounts::class);
         $this->app->scoped(AuditLogger::class);
     }
 

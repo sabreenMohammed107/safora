@@ -74,7 +74,17 @@ class PortalProductTraceTest extends TestCase
             ->assertDontSee(route('portal.haccp-plans.index'))
             ->assertDontSee(route('portal.process-flows.index'))
             ->assertDontSee(route('portal.hazard-analysis.index'))
-            ->assertDontSee(route('portal.raw-materials.index'));
+            ->assertDontSee(route('portal.raw-materials.index'))
+            ->assertDontSee(route('portal.branches.index'))
+            ->assertDontSee(route('portal.team.index'))
+            ->assertSee(__('portal.nav.iso_policy'))
+            ->assertSee(__('portal.home.modules_heading'));
+
+        $this->asOwnerIn($this->riyadh)->get(route('portal.account.edit'))
+            ->assertOk()
+            ->assertSee(route('portal.branches.create'))
+            ->assertSee(route('portal.subscription'))
+            ->assertSee('Riyadh');
     }
 
     public function test_list_shows_a_trace_file_per_branch_product(): void

@@ -103,6 +103,7 @@ return [
         'all_sectors' => 'كل القطاعات',
         'count' => '{1} ملف واحد|[2,*] :count ملف',
         'forms_count' => ':count نموذج تتبع واستدعاء',
+        'records' => 'السجلات',
         'open' => 'فتح ملف التتبع',
         'custom' => 'نسخة :branch',
         'from_safora' => 'ملف SAFORA',

@@ -40,14 +40,19 @@
         @endforeach
 
         @foreach ($groups as $group)
-            <div class="pt-2" x-data="{ open: true }">
+            @php
+                $groupLocked = collect($group['items'])->every(fn (array $item): bool => $item['locked']);
+                $groupActive = collect($group['items'])->contains(fn (array $item): bool => $item['route'] && request()->routeIs($item['route'], str_replace('.index', '.*', $item['route']), ...$item['also']));
+            @endphp
+            <div class="pt-2" x-data="{ open: {{ $groupLocked && ! $groupActive ? 'false' : 'true' }} }">
                 <button type="button" @click="open = !open" :aria-expanded="open.toString()"
-                        class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-extrabold text-white/90 hover:bg-white/[0.05]">
-                    <i class="fa-solid {{ $group['icon'] }} w-5 text-center text-white/55"></i>
+                        @class(['w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-extrabold transition hover:bg-white/[0.05]', 'text-white' => $groupActive, 'text-white/45' => $groupLocked && ! $groupActive, 'text-white/90' => ! $groupLocked && ! $groupActive])>
+                    <i @class(['fa-solid w-5 text-center', $group['icon'], 'text-brand' => $groupActive, 'text-white/55' => ! $groupActive])></i>
                     <span class="flex flex-col items-start leading-tight"><span>{{ $group['label'] }}</span><span class="text-[10px] font-semibold text-white/40" dir="ltr">{{ $group['sub'] }}</span></span>
+                    @if ($groupLocked)<i class="fa-solid fa-lock text-[10px] text-white/40"></i>@endif
                     <i class="fa-solid fa-chevron-down ms-auto text-[10px] text-white/50 transition-transform" :class="open && 'rotate-180'"></i>
                 </button>
-                <div x-show="open" class="mt-0.5 ms-4 ps-1 border-s border-white/10 space-y-0.5">
+                <div x-show="open" @if ($groupLocked && ! $groupActive) x-cloak @endif class="mt-0.5 ms-4 ps-1 border-s border-white/10 space-y-0.5">
                     @foreach ($group['items'] as $item)
                         <x-portal-nav-item :item="$item" small />
                     @endforeach
@@ -63,12 +68,13 @@
     </nav>
 
     <div class="p-4 border-t border-white/10 flex items-center gap-2">
-        <span class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-[12px] font-bold">{{ mb_substr($user->name, 0, 1) }}</span>
+        <span class="w-8 h-8 shrink-0 rounded-full bg-white/10 flex items-center justify-center text-[12px] font-bold">{{ mb_substr($user->name, 0, 1) }}</span>
         <span class="text-[12px] text-white/75 truncate flex-1">{{ $user->name }}</span>
+        <x-locale-switcher dark />
         <form method="POST" action="{{ route('portal.logout') }}">
             @csrf
             <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] font-bold">
-                <i class="fa-solid fa-arrow-right-from-bracket rtl:rotate-180"></i> {{ __('common.sign_out') }}
+                <i class="fa-solid fa-arrow-right-from-bracket rtl:rotate-180"></i> {{ __('portal.nav.sign_out') }}
             </button>
         </form>
     </div>

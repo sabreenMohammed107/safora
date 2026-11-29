@@ -3,6 +3,11 @@
 return [
     'title' => 'PRP programs',
     'intro' => 'The prerequisite programs of your HACCP system and their forms. Records are kept per branch.',
+    'eyebrow' => 'HACCP pack · the base before hazard analysis',
+    'heading' => 'Prerequisite programmes (PRPs)',
+    'lead' => ':count programmes from the SAFORA library. Each has acceptance criteria, controls, steps, evidence, a deviation response, a HACCP link and forms to fill.',
+    'groups' => 'Programme group',
+    'all_groups' => 'All',
     'search' => 'Search a program or form — name, code (PRP-02, PRP-02-F01) or EIB code (P13-F05)…',
     'matching_forms' => 'Matching forms',
     'no_match' => 'No program or form matches your search.',
@@ -18,6 +23,8 @@ return [
         'customized' => 'Facility version',
         'reviewed' => 'Internally reviewed',
         'template' => 'SAFORA template',
+        'version' => 'Your version · v:version',
+        'counts' => ':forms forms · :records records',
     ],
     'program' => [
         'content' => 'Program content',

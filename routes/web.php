@@ -303,6 +303,7 @@ Route::prefix('portal')->name('portal.')->group(function () {
 
             Route::get('products', [Portal\ProductController::class, 'index'])->name('products.index');
             Route::put('products', [Portal\ProductController::class, 'update'])->middleware('can:products.manage')->name('products.update');
+            Route::delete('products/{planProduct}', [Portal\ProductController::class, 'destroy'])->middleware('can:products.manage')->name('products.destroy');
 
             // Product HACCP plans (11_ClientCenter): one plan per branch product, read from SAFORA's plan until
             // the branch's first change copies it; hazards, control points and limits are drawn from those plans.

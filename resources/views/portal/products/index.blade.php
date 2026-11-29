@@ -1,107 +1,127 @@
+{{-- Branch products (11_ClientCenter.html, products): sector tabs, the sector's products to tick, and the branch's chosen products. --}}
 @php
-    $canViewPlans = auth('client')->user()->can('haccp.plans.view');
+    $user = auth('client')->user();
+    $canViewPlans = $user->can('haccp.plans.view');
+    $canManage = $branch !== null && $user->can('products.manage');
+    $total = $branchProducts->flatten()->count();
 @endphp
 
 <x-layouts.portal :title="__('products.title')">
-    <div class="flex flex-wrap items-end justify-between gap-3">
-        <div>
-            <p class="font-mono text-[11px] text-teal-deep font-semibold tracking-widest">PRODUCTS</p>
-            <h1 class="text-2xl font-extrabold mt-1">{{ __('products.title') }}</h1>
-            <p class="text-sm text-ink/65 mt-1 max-w-2xl">
-                {{ $branch ? __('products.intro', ['branch' => $branch->name]) : __('products.intro_all') }}
-            </p>
+    <section class="card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <h1 class="font-extrabold">{{ __('products.heading') }} @if ($branch)<span class="text-brand-deep">— {{ $branch->name }}</span>@endif</h1>
+                <p class="text-[12px] text-ink/65 mt-0.5">{{ __('products.card_intro') }}</p>
+            </div>
+            @can('product_requests.create')
+                <a href="{{ route('portal.product-requests.index') }}#new" class="px-3 py-2 rounded-lg border border-brand/40 text-brand-deep hover:bg-brand-soft text-[12px] font-bold"><i class="fa-solid fa-plus text-[10px]"></i> {{ __('products.request_new') }}</a>
+            @endcan
         </div>
-        @can('product_requests.create')
-            <a href="{{ route('portal.product-requests.index') }}#new" class="btn-ghost"><i class="fa-solid fa-inbox"></i> {{ __('products.request_missing') }}</a>
-        @endcan
-    </div>
 
-    @if ($sectors->isEmpty())
-        <p class="card p-8 text-center text-ink/60">{{ __('products.no_sectors') }}</p>
-    @else
-        <div class="grid lg:grid-cols-[260px_1fr] gap-5 items-start">
-            {{-- Allowed sectors --}}
-            <nav class="card p-2 space-y-0.5" aria-label="{{ __('products.sectors') }}">
-                <p class="px-3 pt-1 pb-2 text-[11px] font-bold text-ink/55">{{ __('products.sectors') }}</p>
+        @unless ($branch)
+            <p class="mt-3 rounded-lg bg-teal-soft px-3 py-2 text-[12.5px] font-bold text-teal-deep"><i class="fa-solid fa-layer-group"></i> {{ __('products.all_notice') }}</p>
+        @endunless
+
+        @if ($sectors->isEmpty())
+            <p class="mt-4 text-center text-ink/60 py-6">{{ __('products.no_sectors') }}</p>
+        @else
+            <nav class="mt-3 flex gap-1.5 overflow-x-auto pb-1" aria-label="{{ __('products.sectors') }}">
                 @foreach ($sectors as $item)
-                    <a href="{{ route('portal.products.index', ['sector' => $item->key]) }}" @if ($sector?->is($item)) aria-current="page" @endif
-                       @class(['flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-[13px]', 'bg-ink text-white' => $sector?->is($item), 'hover:bg-canvas' => ! $sector?->is($item)])>
-                        <span class="truncate">{{ $item->name }}</span>
-                        <span class="font-mono text-[11px] opacity-70 shrink-0">{{ $sectorCounts[$item->id] ?? 0 }}/{{ $item->products_count }}</span>
+                    @php
+                        $active = $sector?->is($item);
+                    @endphp
+                    <a href="{{ route('portal.products.index', ['sector' => $item->key]) }}" @if ($active) aria-current="page" @endif
+                       @class(['shrink-0 px-3 py-2 rounded-xl border text-[12.5px] font-bold transition', 'bg-ink text-white border-ink' => $active, 'border-black/10 hover:border-black/25' => ! $active])>
+                        {{ $item->name }}
+                        <span @class(['font-mono text-[10.5px] ms-1', 'text-white/60' => $active, 'text-ink/55' => ! $active])>{{ $sectorCounts[$item->id] ?? 0 }}/{{ $item->products_count }}</span>
+                        @if (isset($sectorSources[$item->id]))
+                            <span @class(['ms-1 px-1 rounded text-[9.5px]', 'bg-white/15' => $active, 'bg-teal-soft text-teal-deep' => ! $active])>{{ __('products.source.'.$sectorSources[$item->id]) }}</span>
+                        @endif
                     </a>
                 @endforeach
             </nav>
 
-            <section class="card">
-                <header class="px-5 py-3 border-b border-black/5 flex flex-wrap items-center gap-3">
-                    <h2 class="font-extrabold flex-1">{{ $sector?->name }}</h2>
-                    <form method="GET" class="flex gap-2">
-                        <input type="hidden" name="sector" value="{{ $sector?->key }}">
-                        <input type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="{{ __('common.search') }}" class="fld mt-0! w-56" aria-label="{{ __('common.search') }}">
-                    </form>
-                </header>
+            <div class="mt-4 grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-4 items-start">
+                <form method="POST" action="{{ route('portal.products.update') }}" x-data="{ dirty: false, q: @js($filters['q'] ?? '') }" @change="dirty = true">
+                    @csrf
+                    @method('PUT')
+                    <input type="hidden" name="sector" value="{{ $sector?->key }}">
+                    @foreach ($hiddenChosen as $productId)
+                        <input type="hidden" name="products[]" value="{{ $productId }}">
+                    @endforeach
 
-                @if ($branch)
-                    @php($canManage = auth('client')->user()->can('products.manage'))
-                    <form method="POST" action="{{ route('portal.products.update') }}" x-data="{ dirty: false }" @change="dirty = true">
-                        @csrf
-                        @method('PUT')
-                        <input type="hidden" name="sector" value="{{ $sector?->key }}">
-                        {{-- Products hidden by the search stay chosen: they are re-posted as hidden inputs. --}}
-                        @foreach ($hiddenChosen as $productId)
-                            <input type="hidden" name="products[]" value="{{ $productId }}">
-                        @endforeach
-                        <ul class="grid sm:grid-cols-2 xl:grid-cols-3 gap-2 p-4">
-                            @forelse ($products as $product)
-                                <li>
-                                    <label @class(['flex items-start gap-2.5 rounded-xl border px-3 py-2.5 text-[13px] h-full', 'cursor-pointer has-checked:bg-teal-soft has-checked:border-teal/40' => $canManage, 'border-black/10'])>
-                                        <input type="checkbox" name="products[]" value="{{ $product->id }}" @checked($chosen->has($product->id)) @disabled(! $canManage) class="mt-0.5 accent-teal-deep">
-                                        <span class="min-w-0">
-                                            <span class="font-bold block">{{ $product->name }}</span>
-                                            <span class="font-mono text-[10.5px] text-ink/50">{{ $product->code }}</span>
-                                            @if ($product->client_id)<span class="pill bg-brand-soft text-brand-deep ms-1">{{ __('products.private') }}</span>@endif
-                                            @if ($canViewPlans && $chosen->has($product->id))
-                                                <a href="{{ route('portal.product-plans.show', $product->code) }}" class="ms-1 text-[11px] font-bold text-ink/45 hover:text-brand-deep" title="{{ __('products.open_plan', ['name' => $product->name]) }}">
-                                                    <i class="fa-solid fa-diagram-project text-[10px]"></i> {{ __('products.plan') }}
-                                                </a>
-                                            @endif
-                                        </span>
-                                    </label>
-                                </li>
-                            @empty
-                                <li class="sm:col-span-2 xl:col-span-3 py-8 text-center text-ink/55">{{ __('library.common.empty') }}</li>
-                            @endforelse
-                        </ul>
-                        @if ($canManage && $products->isNotEmpty())
-                            <div class="px-4 py-3 border-t border-black/5 flex items-center justify-end gap-3">
-                                <span x-show="dirty" x-cloak class="text-[12px] text-amber-deep font-bold">{{ __('library.common.unsaved') }}</span>
-                                <button type="submit" class="btn-primary"><i class="fa-solid fa-floppy-disk"></i> {{ __('products.save', ['branch' => $branch->name]) }}</button>
-                            </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="flex items-center gap-2 rounded-lg bg-canvas border border-black/5 px-3 py-2 flex-1 min-w-[200px]">
+                            <i class="fa-solid fa-magnifying-glass text-ink/50 text-xs"></i>
+                            <input type="search" x-model="q" placeholder="{{ __('products.search_in', ['sector' => $sector?->name]) }}" class="bg-transparent outline-none text-sm w-full placeholder:text-ink/45" aria-label="{{ __('common.search') }}">
+                        </label>
+                        @if ($canManage)
+                            <button type="button" @click="$root.querySelectorAll('[data-product]').forEach(box => { if (box.closest('label').offsetParent) box.checked = true }); dirty = true" class="px-2.5 py-2 rounded-lg hover:bg-canvas text-[12px] font-bold text-ink/70">{{ __('products.select_all') }}</button>
+                            <button type="button" @click="$root.querySelectorAll('[data-product]').forEach(box => { if (box.closest('label').offsetParent) box.checked = false }); dirty = true" class="px-2.5 py-2 rounded-lg hover:bg-canvas text-[12px] font-bold text-ink/70">{{ __('products.select_none') }}</button>
                         @endif
-                    </form>
-                @else
-                    {{-- All branches: union, read-only, with the branches that chose each product --}}
-                    <ul class="divide-y divide-black/5">
-                        @forelse ($products->filter(fn ($product) => $chosen->has($product->id)) as $product)
-                            <li class="px-5 py-2.5 flex flex-wrap items-center gap-3 text-[13px]">
-                                <span class="font-mono text-[11px] text-ink/50 w-20">{{ $product->code }}</span>
-                                <span class="font-bold flex-1 min-w-0">{{ $product->name }}</span>
-                                @if ($canViewPlans)
-                                    <a href="{{ route('portal.product-plans.show', $product->code) }}" class="text-ink/45 hover:text-brand-deep" title="{{ __('products.open_plan', ['name' => $product->name]) }}" aria-label="{{ __('products.open_plan', ['name' => $product->name]) }}"><i class="fa-solid fa-diagram-project text-[12px]"></i></a>
-                                @endif
-                                <span class="flex flex-wrap gap-1">
-                                    @foreach ($chosen[$product->id] as $branchId)
-                                        <span class="pill bg-canvas text-ink/70">{{ $branches[$branchId]?->name }}</span>
-                                    @endforeach
+                    </div>
+
+                    <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-[420px] overflow-y-auto pe-1">
+                        @foreach ($products as $product)
+                            @php
+                                $search = mb_strtolower(implode(' ', [$product->code, ...array_values($product->getTranslations('name'))]));
+                            @endphp
+                            <label x-show="!q || @js($search).includes(q.toLowerCase())"
+                                   @class(['flex items-center gap-2.5 rounded-lg border px-3 py-2 transition', 'cursor-pointer' => $canManage, 'border-black/10 hover:bg-canvas has-checked:border-emerald/40 has-checked:bg-emerald-soft/60'])>
+                                <input type="checkbox" @if ($canManage) name="products[]" @endif value="{{ $product->id }}" data-product @checked($chosen->has($product->id)) @disabled(! $canManage) class="w-4 h-4 accent-emerald-600 shrink-0">
+                                <span class="min-w-0 flex-1">
+                                    <span class="block text-[13px] font-bold truncate">{{ $product->getTranslation('name', 'ar', false) ?: $product->name }}</span>
+                                    @if ($english = $product->getTranslation('name', 'en', false))
+                                        <span class="block text-[11px] text-ink/60 truncate" dir="ltr" style="text-align: start">{{ $english }}</span>
+                                    @endif
                                 </span>
-                            </li>
-                        @empty
-                            <li class="px-5 py-8 text-center text-ink/55">{{ __('products.none_chosen') }}</li>
-                        @endforelse
-                    </ul>
-                    <p class="px-5 py-3 border-t border-black/5 text-[12px] text-ink/60"><i class="fa-solid fa-circle-info"></i> {{ __('products.choose_branch') }}</p>
-                @endif
-            </section>
-        </div>
-    @endif
+                                @if ($product->client_id)<span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand-soft text-brand-deep">{{ __('products.private') }}</span>@endif
+                            </label>
+                        @endforeach
+                    </div>
+                    @if ($products->isEmpty())
+                        <p class="text-sm text-ink/60 py-6 text-center">{{ __('products.no_match') }}</p>
+                    @endif
+
+                    @if ($canManage && $products->isNotEmpty())
+                        <div class="mt-3 flex items-center justify-end gap-3">
+                            <span x-show="dirty" x-cloak class="text-[12px] text-amber-deep font-bold">{{ __('library.common.unsaved') }}</span>
+                            <button type="submit" class="btn-primary"><i class="fa-solid fa-floppy-disk"></i> {{ __('products.save', ['branch' => $branch->name]) }}</button>
+                        </div>
+                    @endif
+                </form>
+
+                <aside class="rounded-xl border border-black/10 p-3 lg:sticky lg:top-4">
+                    <p class="font-extrabold text-[14px]">{{ $branch ? __('products.branch_list') : __('products.all_list') }} <span class="font-mono text-[12px] text-ink/55">({{ $total }})</span></p>
+                    @if ($total === 0)
+                        <p class="text-[12px] text-ink/60 mt-2">{{ __('products.none_yet') }}</p>
+                    @endif
+                    <div class="mt-2 space-y-2 max-h-[420px] overflow-y-auto">
+                        @foreach ($branchProducts as $sectorName => $items)
+                            <div>
+                                <p class="text-[11px] font-extrabold text-ink/60">{{ $sectorName ?: '—' }}</p>
+                                <ul class="mt-1 space-y-0.5">
+                                    @foreach ($items as $product)
+                                        <li class="flex items-center justify-between gap-2 text-[12.5px] rounded-md bg-canvas px-2 py-1">
+                                            <span class="truncate flex-1">{{ $product->name }}</span>
+                                            @if ($canViewPlans)
+                                                <a href="{{ route('portal.product-plans.show', $product->code) }}" class="text-ink/45 hover:text-brand-deep shrink-0" title="{{ __('products.open_plan', ['name' => $product->name]) }}" aria-label="{{ __('products.open_plan', ['name' => $product->name]) }}"><i class="fa-solid fa-diagram-project text-[11px]"></i></a>
+                                            @endif
+                                            @if ($canManage)
+                                                <form method="POST" action="{{ route('portal.products.destroy', $product->code) }}" class="shrink-0">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="text-ink/45 hover:text-rose" aria-label="{{ __('products.remove', ['name' => $product->name]) }}"><i class="fa-solid fa-xmark text-[11px]"></i></button>
+                                                </form>
+                                            @endif
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endforeach
+                    </div>
+                </aside>
+            </div>
+        @endif
+    </section>
 </x-layouts.portal>

@@ -25,6 +25,8 @@ return [
     ],
 
     'portal' => [
+        'lead' => 'For a product you can’t find in the catalogue: send a request and it is added to your products once the SAFORA team approves it.',
+        'new_button' => 'Request a new product',
         'title' => 'Product requests',
         'intro' => 'Ask for a product that is not in the catalog. The request is recorded for the open branch; once SAFORA approves it the product is added to that branch.',
         'list' => 'Requests',

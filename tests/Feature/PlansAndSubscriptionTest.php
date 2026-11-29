@@ -133,7 +133,7 @@ class PlansAndSubscriptionTest extends TestCase
             ->assertOk()
             ->assertSee('172.50')
             ->assertSee('345.00')
-            ->assertSee(route('portal.subscription'));
+            ->assertSee(route('portal.account.edit'));
     }
 
     public function test_subscription_page_needs_subscription_permission(): void

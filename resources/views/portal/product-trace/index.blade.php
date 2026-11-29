@@ -29,19 +29,17 @@
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         @foreach ($products as $product)
             <article class="card p-4 flex flex-col" x-data="{ open: false }">
-                <p class="font-mono text-[11px] font-bold text-brand-deep" dir="ltr">TR-{{ $product->code }} @if ($product->batch_code)<span class="text-ink/40">· {{ $product->batch_code }}</span>@endif</p>
-                <h2 class="text-[15px] font-extrabold"><a href="{{ route('portal.product-trace.show', $product->code) }}" class="hover:underline hover:text-brand-deep">{{ $product->name }}</a></h2>
-                <div class="mt-2 flex flex-wrap gap-1.5">
-                    @if ($product->sector)<span class="pill bg-teal-soft text-teal-deep">{{ $product->sector->name }}</span>@endif
-                    @if ($copies->has($product->id))
-                        <span class="pill bg-brand-soft text-brand-deep"><i class="fa-solid fa-code-branch text-[9px]"></i> {{ __('trace.portal.custom', ['branch' => $branch->name]) }}</span>
-                    @else
-                        <span class="pill bg-canvas text-ink/60">{{ __('trace.portal.from_safora') }}</span>
-                    @endif
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="font-mono text-[11px] font-bold text-brand-deep" dir="ltr">TR-{{ $product->code }} @if ($product->batch_code)<span class="text-ink/40">· {{ $product->batch_code }}</span>@endif</p>
+                        <h2 class="text-[15px] font-extrabold"><a href="{{ route('portal.product-trace.show', $product->code) }}" class="hover:underline hover:text-brand-deep">{{ $product->name }}</a></h2>
+                        <div class="mt-1 flex flex-wrap gap-1">
+                            @if ($product->sector)<span class="inline-block px-2 py-0.5 rounded-md bg-teal-soft text-teal-deep text-[11px] font-bold">{{ $product->sector->name }}</span>@endif
+                            @if ($copies->has($product->id))<span class="inline-block px-2 py-0.5 rounded-md bg-brand-soft text-brand-deep text-[11px] font-bold"><i class="fa-solid fa-code-branch text-[9px]"></i> {{ __('trace.portal.custom', ['branch' => $branch->name]) }}</span>@endif
+                        </div>
+                    </div>
+                    <a href="{{ route('portal.product-trace.show', $product->code) }}" class="shrink-0 px-3 py-1.5 rounded-lg bg-ink text-white hover:bg-ink-elev text-[12px] font-bold"><i class="fa-solid fa-table-cells text-[10px]"></i> {{ __('trace.portal.records') }}</a>
                 </div>
-                <a href="{{ route('portal.product-trace.show', $product->code) }}" class="mt-3 w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-brand-soft text-brand-deep hover:bg-brand hover:text-ink text-[12.5px] font-extrabold transition">
-                    <i class="fa-solid fa-route"></i> {{ __('trace.portal.open') }}
-                </a>
                 <button type="button" @click="open = !open" :aria-expanded="open.toString()" class="mt-3 text-start text-[12px] font-bold text-teal-deep">
                     <i class="fa-solid fa-chevron-down text-[9px] transition" :class="open && 'rotate-180'"></i> {{ __('trace.portal.forms_count', ['count' => $forms->count()]) }}
                 </button>

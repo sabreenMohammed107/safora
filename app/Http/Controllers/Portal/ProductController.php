@@ -9,6 +9,7 @@ use App\Http\Controllers\Portal\Concerns\RequiresBranch;
 use App\Models\ClientBranch;
 use App\Models\Product;
 use App\Models\Sector;
+use App\Services\PortalCounts;
 use App\Services\PortalSession;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -28,7 +29,7 @@ class ProductController extends Controller
 
     public function __construct(private readonly PortalSession $portal) {}
 
-    public function index(Request $request): View
+    public function index(Request $request, PortalCounts $counts): View
     {
         $client = $this->portal->user()->client;
         $branch = $this->portal->currentBranch();
@@ -77,6 +78,8 @@ class ProductController extends Controller
             'hiddenChosen' => $sectorProducts->pluck('id')->filter(fn (int $id): bool => $chosen->has($id))->diff($products->pluck('id'))->values(),
             'filters' => $filters,
             'sectorCounts' => $this->countsBySector($branchIds),
+            'sectorSources' => $client->extraSectors()->get()->mapWithKeys(fn (Sector $extra): array => [$extra->id => $extra->pivot->source instanceof \BackedEnum ? $extra->pivot->source->value : (string) $extra->pivot->source])->all(),
+            'branchProducts' => $counts->products()->groupBy(fn (Product $product): string => (string) $product->sector?->name)->sortKeys(),
         ]);
     }
 
@@ -100,6 +103,17 @@ class ProductController extends Controller
 
         return redirect()->route('portal.products.index', ['sector' => $sector->key])
             ->with('status', __('products.flash.saved', ['branch' => $branch->name]));
+    }
+
+    /**
+     * Removes one product from the open branch (the ✕ in the branch product list).
+     */
+    public function destroy(Product $product): RedirectResponse
+    {
+        $branch = $this->requireBranch($this->portal);
+        $branch->products()->detach($product->id);
+
+        return back()->with('status', __('products.flash.removed', ['name' => $product->name, 'branch' => $branch->name]));
     }
 
     /**

@@ -2,10 +2,10 @@
 
 @php
     $params = $item['params'] ?? [];
-    $active = $item['route'] && request()->routeIs($item['route'], str_replace('.index', '.*', $item['route']))
+    $active = $item['route'] && request()->routeIs($item['route'], str_replace('.index', '.*', $item['route']), ...($item['also'] ?? []))
         && collect($params)->every(fn ($value, $key) => (($current = request()->route($key)) instanceof \BackedEnum ? $current->value : $current) === $value);
     $disabled = $item['locked'] || ! $item['route'];
-    $classes = 'nav-link'.($small ? ' py-2 text-[13px]' : '');
+    $classes = 'nav-link relative'.($small ? ' py-2 text-[13px]' : '');
 @endphp
 
 @if ($disabled)
@@ -13,12 +13,15 @@
 @else
     <a href="{{ route($item['route'], $params) }}" class="{{ $classes }}" @if ($active) aria-current="page" @endif>
 @endif
-        <i @class(['fa-solid w-5 text-center', $item['icon'], 'text-brand' => $active])></i>
-        <span>{{ $item['label'] }}</span>
+        @if ($active)<span class="absolute start-0 top-2 bottom-2 w-[3px] rounded-full bg-brand"></span>@endif
+        <i @class(['fa-solid w-5 text-center shrink-0', $item['icon'], 'text-[12px]' => $small, 'text-brand' => $active])></i>
+        <span class="text-start leading-snug">{{ $item['label'] }}</span>
         @if ($item['locked'])
             <i class="fa-solid fa-lock ms-auto text-[10px]"></i>
         @elseif (! $item['route'])
             <span class="ms-auto rounded bg-white/10 px-1.5 text-[9.5px] text-white/45">{{ __('common.soon') }}</span>
+        @elseif ($item['badge'] ?? null)
+            <span class="ms-auto font-mono text-[10.5px] px-1.5 rounded bg-white/10">{{ $item['badge'] }}</span>
         @endif
 @if ($disabled)
     </span>

@@ -97,7 +97,7 @@ class PortalAccessTest extends TestCase
         $this->get(route('portal.home'))
             ->assertOk()
             ->assertSee($client->company)
-            ->assertSee(__('portal.home.welcome', ['name' => $owner->name]));
+            ->assertSee(__('portal.home.hello', ['name' => $owner->name]));
 
         $this->assertSame('portal_login', $client->activityLogs()->first()->event);
     }
@@ -150,7 +150,8 @@ class PortalAccessTest extends TestCase
         $this->put(route('portal.branch.update'), ['branch' => (string) $jeddah->id])->assertRedirect();
         $this->assertSame($jeddah->id, session(PortalSession::BRANCH_KEY));
 
-        $this->get(route('portal.home'))->assertOk()->assertDontSee(__('portal.home.compare_heading'));
+        // As in the mockup, owners with two or more branches keep the comparison in every branch.
+        $this->get(route('portal.home'))->assertOk()->assertSee(__('portal.home.compare_heading'));
     }
 
     public function test_branch_user_is_confined_to_own_branch(): void

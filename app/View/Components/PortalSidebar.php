@@ -8,6 +8,8 @@ use App\Enums\ClientPermission;
 use App\Enums\HaccpModule;
 use App\Enums\PlanModule;
 use App\Models\Plan;
+use App\Services\Haccp\PlanSlice;
+use App\Services\PortalCounts;
 use App\Services\PortalSession;
 use Closure;
 use Illuminate\Contracts\View\View;
@@ -15,79 +17,88 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\View\Component;
 
 /**
- * Client portal navigation (docs/sprints/02_CLIENT_PORTAL.md). Items outside the client's plan
- * show a lock; items whose screens arrive in later sprints are listed but disabled.
+ * Client portal navigation, as in 11_ClientCenter.html (portalMenu): home and products, the HACCP pack,
+ * the ISO pack, then product requests and "my account" (which holds branches, users and the
+ * subscription). Items outside the client's plan show a lock; items not built yet are disabled; the
+ * others show their count.
  */
 class PortalSidebar extends Component
 {
+    /** ISO 22000 pack screens of the mockup (ISO_PACK), not built yet. */
+    public const array ISO_PACK = [
+        'iso_policy' => 'fa-bullseye',
+        'iso_docs' => 'fa-folder-open',
+        'iso_training' => 'fa-user-graduate',
+        'iso_suppliers' => 'fa-truck-field',
+        'iso_audit' => 'fa-clipboard-check',
+        'iso_mgmt' => 'fa-people-group',
+        'iso_nc' => 'fa-circle-exclamation',
+        'iso_emergency' => 'fa-shield-halved',
+    ];
+
     /**
-     * @var list<array{key: string, icon: string, label: string, sub?: string, items: list<array{key: string, icon: string, label: string, route: ?string, locked: bool}>}>
+     * @var list<array{key: string, icon: string, label: string, sub?: string, items: list<array<string, mixed>>}>
      */
     public array $groups;
 
     /**
-     * @var list<array{key: string, icon: string, label: string, route: ?string, locked: bool}>
+     * @var list<array<string, mixed>>
      */
     public array $top;
 
     /**
-     * @var list<array{key: string, icon: string, label: string, route: ?string, locked: bool}>
+     * @var list<array<string, mixed>>
      */
     public array $bottom;
 
-    public function __construct(public PortalSession $portal)
+    public function __construct(public PortalSession $portal, PortalCounts $counts)
     {
         $plan = $portal->user()->client->subscription?->plan;
+        $gate = Gate::forUser($portal->user());
+        $plans = $gate->allows('haccp.plans.view');
+        $trace = $gate->allows(ClientPermission::TraceabilityManage->value);
 
-        $item = fn (string $key, string $icon, ?PlanModule $module = null, ?string $route = null): array => [
+        $item = fn (string $key, string $icon, ?PlanModule $module = null, ?string $route = null, int|string|null $badge = null, array $also = []): array => [
             'key' => $key,
             'icon' => $icon,
             'label' => __('portal.nav.'.$key),
             'route' => $route,
             'locked' => $module !== null && ! $this->planHas($plan, $module),
+            'badge' => $badge ?: null,
+            'also' => $also,
         ];
 
-        $gate = Gate::forUser($portal->user());
-        $plans = $gate->allows('haccp.plans.view');
+        $products = $counts->products()->count();
+        $rows = $plans ? $counts->planRows() : null;
 
         $this->top = [
             $item('home', 'fa-house', route: 'portal.home'),
-            $item('products', 'fa-boxes-stacked', route: 'portal.products.index'),
+            $item('products', 'fa-boxes-stacked', route: 'portal.products.index', badge: $products),
         ];
 
         $this->groups = [
             [
                 'key' => 'haccp', 'icon' => 'fa-shield-heart', 'label' => __('portal.nav.haccp_pack'), 'sub' => 'HACCP',
                 'items' => [
-                    $item('prp', 'fa-layer-group', PlanModule::Prp, $gate->allows(ClientPermission::PrpAccess->value) ? 'portal.prp.index' : null),
-                    // Drawn from the branch products' HACCP plans (11_ClientCenter): plans, hazards, limits.
-                    $item('haccp_plans', 'fa-diagram-project', PlanModule::Haccp, $plans ? 'portal.product-plans.index' : null),
-                    $item('plan_hazards', 'fa-triangle-exclamation', PlanModule::Haccp, $plans ? 'portal.plan-hazards.index' : null),
-                    $item('critical_limits', 'fa-temperature-half', PlanModule::Haccp, $plans ? 'portal.plan-limits.index' : null),
-                    $item('traceability', HaccpModule::Trace->icon(), PlanModule::Trace, $gate->allows(ClientPermission::TraceabilityManage->value) ? 'portal.product-trace.index' : null),
+                    $item('prp', 'fa-layer-group', PlanModule::Prp, $gate->allows(ClientPermission::PrpAccess->value) ? 'portal.prp.index' : null, $counts->programs()),
+                    $item('haccp_plans', 'fa-diagram-project', PlanModule::Haccp, $plans ? 'portal.product-plans.index' : null, $plans ? $products : null, ['portal.plan-controls.*']),
+                    $item('plan_hazards', 'fa-triangle-exclamation', PlanModule::Haccp, $plans ? 'portal.plan-hazards.index' : null, $rows['hazards'] ?? null),
+                    $item('critical_limits', 'fa-temperature-half', PlanModule::Limits, $plans ? 'portal.plan-limits.index' : null, $rows ? count(array_filter($rows['limits'], fn (array $row): bool => PlanSlice::hasValue($row['limit']))) : null),
+                    $item('traceability', HaccpModule::Trace->icon(), PlanModule::Trace, $trace ? 'portal.product-trace.index' : null, $trace ? $products : null),
                 ],
             ],
             [
                 'key' => 'iso', 'icon' => 'fa-award', 'label' => __('portal.nav.iso_pack'), 'sub' => 'ISO 22000',
                 'items' => [
-                    $item('iso_procedures', 'fa-file-signature', PlanModule::Iso),
-                    $item('iso_items', 'fa-list-check', PlanModule::Iso),
+                    $item('iso_procedures', 'fa-folder-tree', $this->planHas($plan, PlanModule::Sops) ? null : PlanModule::Forms),
+                    ...array_map(fn (string $key, string $icon): array => $item($key, $icon, PlanModule::Iso), array_keys(self::ISO_PACK), self::ISO_PACK),
                 ],
             ],
         ];
 
         $this->bottom = [
-            $item('product_requests', 'fa-inbox', route: 'portal.product-requests.index'),
-            ...($gate->allows(ClientPermission::BranchesManage->value)
-                ? [$item('branches', 'fa-store', route: 'portal.branches.index')]
-                : []),
-            ...($gate->any([ClientPermission::UsersManage->value, ClientPermission::RolesManage->value])
-                ? [$item('team', 'fa-users-gear', route: 'portal.team.index')]
-                : []),
-            ...($gate->allows(ClientPermission::SubscriptionView->value)
-                ? [$item('subscription', 'fa-receipt', route: 'portal.subscription')]
-                : []),
-            $item('account', 'fa-user-gear', route: 'portal.account.edit'),
+            $item('product_requests', 'fa-inbox', route: 'portal.product-requests.index', badge: $counts->pendingRequests()),
+            $item('account', 'fa-id-card', route: 'portal.account.edit', also: ['portal.branches.*', 'portal.team.*', 'portal.subscription']),
         ];
     }
 

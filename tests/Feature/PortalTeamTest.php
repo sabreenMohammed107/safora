@@ -88,11 +88,11 @@ class PortalTeamTest extends TestCase
 
     public function test_owner_sees_team_page_and_members_without_permission_do_not(): void
     {
-        $this->actingAs($this->owner, 'client')->get(route('portal.home'))->assertSee(route('portal.team.index'));
+        $this->actingAs($this->owner, 'client')->get(route('portal.account.edit'))->assertSee(route('portal.team.members.create'));
         $this->get(route('portal.team.index'))->assertOk()->assertSee(__('portal.default_roles.branch_manager'));
 
         $member = $this->member($this->defaults['branch_manager']);
-        $this->actingAs($member, 'client')->get(route('portal.home'))->assertDontSee(route('portal.team.index'));
+        $this->actingAs($member, 'client')->get(route('portal.account.edit'))->assertDontSee(route('portal.team.members.create'));
         $this->get(route('portal.team.index'))->assertForbidden();
         $this->get(route('portal.team.roles.create'))->assertForbidden();
     }
