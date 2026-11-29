@@ -46,7 +46,7 @@ class ProductTraceController extends Controller
             'storageTypes' => $this->documents->storageTypes(),
             'trace' => $this->traces->build($product),
             'edited' => $this->traces->editedCodes(),
-            'tabs' => LibrarySchema::traceTabs(),
+            'tabs' => $this->traces->formSchema(),
         ]);
     }
 

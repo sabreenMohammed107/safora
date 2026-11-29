@@ -31,4 +31,6 @@ return [
     'product_request_rejected' => 'رفض طلب المنتج «:name»: :note',
     'plan_copied' => 'نسخ خطة هاسب :code للفرع :branch لتخصيصها',
     'plan_restored' => 'استعادة خطة SAFORA للمنتج :code في :branch',
+    'trace_copied' => 'نسخ ملف التتبع والاستدعاء :code للفرع :branch لتخصيصه',
+    'trace_restored' => 'استعادة ملف تتبع SAFORA للمنتج :code في :branch',
 ];

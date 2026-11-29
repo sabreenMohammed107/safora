@@ -331,6 +331,14 @@ Route::prefix('portal')->name('portal.')->group(function () {
                     });
             });
 
+            // Traceability & recall (11_ClientCenter): a trace file per branch product, SAFORA's until the branch saves its own copy.
+            Route::middleware('can:traceability.manage')->group(function () {
+                Route::get('product-trace', [Portal\ProductTraceController::class, 'index'])->name('product-trace.index');
+                Route::get('product-trace/{planProduct}', [Portal\ProductTraceController::class, 'show'])->name('product-trace.show');
+                Route::put('product-trace/{planProduct}', [Portal\ProductTraceController::class, 'update'])->name('product-trace.update');
+                Route::delete('product-trace/{planProduct}', [Portal\ProductTraceController::class, 'destroy'])->name('product-trace.destroy');
+            });
+
             Route::get('product-requests', [Portal\ProductRequestController::class, 'index'])->name('product-requests.index');
             Route::post('product-requests', [Portal\ProductRequestController::class, 'store'])->middleware('can:product_requests.create')->name('product-requests.store');
 

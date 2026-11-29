@@ -55,11 +55,6 @@ class PortalSidebar extends Component
             $item('products', 'fa-boxes-stacked', route: 'portal.products.index'),
         ];
 
-        $module = fn (string $key, HaccpModule $haccpModule): array => [
-            ...$item($key, $haccpModule->icon(), $haccpModule->planModule(), $gate->allows('haccp.module', $haccpModule) ? 'portal.haccp.index' : null),
-            'params' => ['module' => $haccpModule->value],
-        ];
-
         $this->groups = [
             [
                 'key' => 'haccp', 'icon' => 'fa-shield-heart', 'label' => __('portal.nav.haccp_pack'), 'sub' => 'HACCP',
@@ -69,14 +64,7 @@ class PortalSidebar extends Component
                     $item('haccp_plans', 'fa-diagram-project', PlanModule::Haccp, $plans ? 'portal.product-plans.index' : null),
                     $item('plan_hazards', 'fa-triangle-exclamation', PlanModule::Haccp, $plans ? 'portal.plan-hazards.index' : null),
                     $item('critical_limits', 'fa-temperature-half', PlanModule::Haccp, $plans ? 'portal.plan-limits.index' : null),
-                    $module('traceability', HaccpModule::Trace),
-                    $item('plan_builder', 'fa-wand-magic-sparkles', PlanModule::Haccp, $gate->allows(ClientPermission::HaccpPlansManage->value) ? 'portal.haccp-plans.index' : null),
-                    $item('haccp_team', 'fa-people-group', PlanModule::Haccp, $gate->allows(ClientPermission::HaccpPlansManage->value) ? 'portal.haccp-team.index' : null),
-                    $item('process_flows', 'fa-diagram-project', PlanModule::Haccp, $gate->allows(ClientPermission::HaccpPlansManage->value) ? 'portal.process-flows.index' : null),
-                    $item('product_descriptions', 'fa-box-open', PlanModule::Haccp, $gate->allows(ClientPermission::HaccpPlansManage->value) ? 'portal.product-descriptions.index' : null),
-                    $item('raw_materials', 'fa-wheat-awn', PlanModule::Haccp, $gate->allows(ClientPermission::HaccpPlansManage->value) ? 'portal.raw-materials.index' : null),
-                    $item('packaging_materials', 'fa-box', PlanModule::Haccp, $gate->allows(ClientPermission::HaccpPlansManage->value) ? 'portal.packaging-materials.index' : null),
-                    $item('hazard_analysis', 'fa-biohazard', PlanModule::Haccp, $gate->allows(ClientPermission::HaccpPlansManage->value) ? 'portal.hazard-analysis.index' : null),
+                    $item('traceability', HaccpModule::Trace->icon(), PlanModule::Trace, $gate->allows(ClientPermission::TraceabilityManage->value) ? 'portal.product-trace.index' : null),
                 ],
             ],
             [

@@ -31,4 +31,6 @@ return [
     'product_request_rejected' => 'Rejected product request “:name”: :note',
     'plan_copied' => 'Copied HACCP plan :code to branch :branch to customise it',
     'plan_restored' => 'Restored the SAFORA plan of :code in :branch',
+    'trace_copied' => 'Copied the trace & recall file of :code to branch :branch to customise it',
+    'trace_restored' => 'Restored the SAFORA trace file of :code in :branch',
 ];

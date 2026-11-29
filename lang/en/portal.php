@@ -141,6 +141,8 @@ return [
     'impersonation' => [
         'banner' => 'You are signed in as SAFORA admin :name in the portal of :company. Everything you do here is recorded under your name.',
         'leave' => 'Back to admin console',
+        'account' => 'This is an internal support account in your name for :company; your details and password are managed in the admin console, not here.',
+        'account_link' => 'My admin account',
     ],
 
     'home' => [

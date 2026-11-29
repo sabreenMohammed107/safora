@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace App\Services\Haccp;
 
+use App\Models\BranchTraceFile;
+use App\Models\ClientBranch;
+use App\Models\ClientUser;
 use App\Models\Product;
 use App\Models\ProductTraceFile;
+use Illuminate\Support\Collection;
 
 /**
  * A product's traceability & recall file (6_TraceabilityRecall.html): the eleven forms TR-F01 … TR-F11.
  * Without a saved file it is generated from one template filled with the product's batch code, recall
  * example, storage type and recipe; a saved file replaces it until it is reset to the template.
+ * A client branch reads that file until its first save keeps its own copy (BranchTraceFile).
  */
 final class ProductTraceDocument
 {
@@ -40,11 +45,12 @@ final class ProductTraceDocument
     public function __construct(private readonly RawMaterialLibrary $raw) {}
 
     /**
-     * The trace file of one product: the saved one, or the template filled from the product's data.
+     * The trace file of one product: the branch's copy when given, else SAFORA's saved file, else the
+     * template filled from the product's data.
      *
      * @return array<string, mixed>
      */
-    public function build(Product $product): array
+    public function build(Product $product, ?BranchTraceFile $branchFile = null): array
     {
         $product->loadMissing(['sector', 'storageType', 'planDetail', 'traceFile']);
         $storage = (string) $product->storageType?->code;
@@ -76,11 +82,45 @@ final class ProductTraceDocument
             'cold' => $values['cold'],
             'materials' => $materials['list'],
             'materialsEdited' => $materials['edited'],
-            'notes' => $saved ? (string) $saved->notes : __('trace.default_notes'),
-            'records' => $saved ? $this->complete($saved->records) : $this->template($values),
+            'notes' => match (true) {
+                $branchFile !== null => (string) $branchFile->notes,
+                $saved !== null => (string) $saved->notes,
+                default => __('trace.default_notes'),
+            },
+            'records' => match (true) {
+                $branchFile !== null => $this->complete($branchFile->records),
+                $saved !== null => $this->complete($saved->records),
+                default => $this->template($values),
+            },
             'edited' => $saved !== null,
-            'savedAt' => $saved?->updated_at?->toIso8601String(),
+            'branchCopy' => $branchFile !== null,
+            'savedAt' => ($branchFile ?? $saved)?->updated_at?->toIso8601String(),
         ];
+    }
+
+    /**
+     * The eleven forms as the trace screens draw them: code, layout, icon, labels and fields (select options translated).
+     *
+     * @return array<string, array{code: string, mode: string, icon: string, label: string, desc: string, preview: bool, fields: list<array<string, mixed>>}>
+     */
+    public function formSchema(): array
+    {
+        return collect(LibrarySchema::traceTabs())->map(fn (array $tab, string $key): array => [
+            'code' => $tab['code'],
+            'mode' => $tab['mode'],
+            'icon' => $tab['icon'],
+            'label' => __('library.trace.tabs.'.$key),
+            'desc' => __('trace.tabs.'.$key),
+            'preview' => $key === 'tr10',
+            'fields' => array_map(fn (array $field): array => [
+                'key' => $field['key'],
+                'type' => $field['type'],
+                'label' => __('library.columns.'.$field['key']),
+                'full' => $field['type'] === 'textarea',
+                'options' => collect($field['options'] ?? [])->mapWithKeys(fn (string $option): array => [$option => __('library.options.'.$option)])->all(),
+                'hint' => ['date' => 'DD/MM/YYYY', 'datetime' => 'DD/MM/YYYY – HH:MM', 'time' => 'HH:MM'][$field['type']] ?? '',
+            ], $tab['fields']),
+        ])->all();
     }
 
     /**
@@ -89,6 +129,70 @@ final class ProductTraceDocument
      * @param  array<string, list<array<string, mixed>>>  $records
      */
     public function save(Product $product, ?string $notes, array $records): ProductTraceFile
+    {
+        $file = ProductTraceFile::query()->updateOrCreate(['product_id' => $product->id], ['notes' => $notes, 'records' => $this->clean($records)]);
+        $file->touch();
+
+        return $file;
+    }
+
+    /**
+     * The branch's own copies, keyed by product id.
+     *
+     * @return Collection<int, BranchTraceFile>
+     */
+    public function branchFiles(ClientBranch $branch): Collection
+    {
+        return BranchTraceFile::query()->where('branch_id', $branch->id)->get()->keyBy('product_id');
+    }
+
+    public function branchFile(ClientBranch $branch, Product $product): ?BranchTraceFile
+    {
+        return BranchTraceFile::query()->where('branch_id', $branch->id)->where('product_id', $product->id)->first();
+    }
+
+    /**
+     * Saves the branch's own copy of the file (the first save creates it and is logged on the client timeline).
+     *
+     * @param  array<string, list<array<string, mixed>>>  $records
+     */
+    public function saveForBranch(ClientBranch $branch, Product $product, ?string $notes, array $records, ClientUser $user): BranchTraceFile
+    {
+        $file = BranchTraceFile::query()->firstOrNew(['branch_id' => $branch->id, 'product_id' => $product->id]);
+        $created = ! $file->exists;
+
+        $file->fill(['client_id' => $branch->client_id, 'notes' => $notes, 'records' => $this->clean($records), 'updated_by' => $user->id]);
+        $file->save();
+        $file->touch();
+
+        if ($created) {
+            $branch->client->logActivity('trace_copied', ['code' => $product->code, 'branch' => $branch->name], $user);
+        }
+
+        return $file;
+    }
+
+    /**
+     * Drops the branch's copy so it reads SAFORA's file again.
+     */
+    public function restoreForBranch(ClientBranch $branch, Product $product, ClientUser $user): bool
+    {
+        $deleted = BranchTraceFile::query()->where('branch_id', $branch->id)->where('product_id', $product->id)->delete() > 0;
+
+        if ($deleted) {
+            $branch->client->logActivity('trace_restored', ['code' => $product->code, 'branch' => $branch->name], $user);
+        }
+
+        return $deleted;
+    }
+
+    /**
+     * Only the known fields of each form, as trimmed strings.
+     *
+     * @param  array<string, list<array<string, mixed>>>  $records
+     * @return array<string, list<array<string, string>>>
+     */
+    private function clean(array $records): array
     {
         $clean = [];
 
@@ -100,10 +204,7 @@ final class ProductTraceDocument
             ), array_values($records[$tab] ?? []));
         }
 
-        $file = ProductTraceFile::query()->updateOrCreate(['product_id' => $product->id], ['notes' => $notes, 'records' => $clean]);
-        $file->touch();
-
-        return $file;
+        return $clean;
     }
 
     /**

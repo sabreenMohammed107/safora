@@ -5,6 +5,13 @@
     </div>
 
     <div class="max-w-3xl space-y-5">
+        @if ($portal->isImpersonated())
+            <section class="card p-5 flex flex-wrap items-center gap-3">
+                <i class="fa-solid fa-user-shield text-amber-deep"></i>
+                <p class="text-sm text-ink/75 flex-1">{{ __('portal.impersonation.account', ['company' => $user->client->company]) }}</p>
+                <a href="{{ route('admin.profile.edit') }}" class="btn-ghost text-xs">{{ __('portal.impersonation.account_link') }}</a>
+            </section>
+        @else
         <section class="card">
             <header class="px-5 py-4 border-b border-black/5"><h2 class="font-extrabold">{{ __('accounts.profile.details') }}</h2></header>
             <form method="POST" action="{{ route('portal.account.update') }}" class="p-5 grid sm:grid-cols-2 gap-4">
@@ -37,8 +44,7 @@
             </form>
         </section>
 
-        @unless ($portal->isImpersonated())
             @include('partials.own-password-form', ['action' => route('portal.account.password'), 'mustChange' => $user->must_change_password])
-        @endunless
+        @endif
     </div>
 </x-layouts.portal>
