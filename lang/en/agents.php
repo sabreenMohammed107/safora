@@ -77,6 +77,12 @@ return [
         'how_3' => '3. You keep managing your clients’ branches and users from “My clients”.',
     ],
 
+    'portal' => [
+        'open' => 'Open client portal',
+        'hint' => 'You enter as the agent; everything you change in the portal is recorded under your name.',
+        'not_active' => 'The client portal opens once SAFORA approves the client.',
+    ],
+
     'clients' => [
         'intro' => 'Clients you added or who registered through your link.',
         'create_intro' => 'The same details as the registration form, plus the plan you recommend. The client waits for SAFORA approval.',

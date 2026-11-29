@@ -10,6 +10,7 @@ return [
     'suspended' => 'Account suspended: :reason',
     'reactivated' => 'Account reactivated',
     'portal_login' => 'Signed in to the client portal (:email)',
+    'agent_opened_portal' => 'Portal opened by agent :name',
     'impersonated' => 'Portal opened by SAFORA admin :name',
     'team_member_created' => 'Added user “:name”',
     'team_member_updated' => 'Updated user “:name”',

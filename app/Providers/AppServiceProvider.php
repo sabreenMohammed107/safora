@@ -131,6 +131,7 @@ class AppServiceProvider extends ServiceProvider
         Route::bind('teamMember', fn (string $value): ClientUser => ClientUser::query()
             ->where('client_id', $tenantClientId())
             ->whereNull('admin_id')
+            ->whereNull('agent_id')
             ->findOrFail($value));
 
         Route::bind('companyBranch', fn (string $value): ClientBranch => ClientBranch::query()

@@ -19,8 +19,13 @@
     @if ($impersonated)
         <section class="card p-5 flex flex-wrap items-center gap-3 text-[13px]">
             <span class="w-10 h-10 rounded-xl bg-amber-soft text-amber-deep flex items-center justify-center"><i class="fa-solid fa-user-shield"></i></span>
-            <p class="text-ink/75 flex-1">{{ __('portal.impersonation.account', ['company' => $client->company]) }}</p>
-            <a href="{{ route('admin.profile.edit') }}" class="btn-ghost text-xs">{{ __('portal.impersonation.account_link') }}</a>
+            @if ($portal->isAgentVisit())
+                <p class="text-ink/75 flex-1">{{ __('portal.impersonation.account_agent', ['company' => $client->company]) }}</p>
+                <a href="{{ route('agent.profile.edit') }}" class="btn-ghost text-xs">{{ __('portal.impersonation.account_link_agent') }}</a>
+            @else
+                <p class="text-ink/75 flex-1">{{ __('portal.impersonation.account', ['company' => $client->company]) }}</p>
+                <a href="{{ route('admin.profile.edit') }}" class="btn-ghost text-xs">{{ __('portal.impersonation.account_link') }}</a>
+            @endif
         </section>
     @else
         <section class="card" x-data="{ open: {{ $errors->any() || $user->must_change_password ? 'true' : 'false' }} }">

@@ -153,6 +153,10 @@ return [
     'impersonation' => [
         'banner' => 'You are signed in as SAFORA admin :name in the portal of :company. Everything you do here is recorded under your name.',
         'leave' => 'Back to admin console',
+        'banner_agent' => 'You are signed in as agent :name in the portal of :company. Everything you do here is recorded under your name.',
+        'leave_agent' => 'Back to agent portal',
+        'account_agent' => 'This is an internal account in your name as the agent of :company; your details and password are managed in the agent portal, not here.',
+        'account_link_agent' => 'My agent account',
         'account' => 'This is an internal support account in your name for :company; your details and password are managed in the admin console, not here.',
         'account_link' => 'My admin account',
     ],

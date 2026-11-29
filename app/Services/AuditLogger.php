@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Models\ActivityLog;
 use App\Models\Admin;
+use App\Models\Agent;
 use App\Models\AuditLog;
 use App\Models\Client;
 use App\Models\ClientUser;
@@ -45,6 +46,9 @@ class AuditLogger
 
     /** @var array<int, Admin|null> */
     private array $impersonators = [];
+
+    /** @var array<int, Agent|null> */
+    private array $agents = [];
 
     private bool $paused = false;
 
@@ -103,10 +107,11 @@ class AuditLogger
             return;
         }
 
-        // An admin opening a company's portal signs in their own support account there on the client guard.
-        if ($event->guard === 'client' && $this->area() === AuditLog::AREA_ADMIN) {
+        // An admin or agent opening a company's portal signs in their own support account there on the client guard.
+        if ($event->guard === 'client' && in_array($this->area(), [AuditLog::AREA_ADMIN, AuditLog::AREA_AGENT], true)) {
             $subject = $event->user instanceof ClientUser && $event->user->isSupportAccount() ? $event->user->client : $event->user;
-            $this->record('impersonated', $subject, actor: Auth::guard('admin')->user(), area: AuditLog::AREA_ADMIN);
+            $area = $this->area();
+            $this->record('impersonated', $subject, actor: Auth::guard($area === AuditLog::AREA_AGENT ? 'agent' : 'admin')->user(), area: $area);
 
             return;
         }
@@ -168,7 +173,7 @@ class AuditLogger
         $accountActor = $actor;
         $actor = $this->asAdmin($actor);
 
-        if ($actor instanceof Admin) {
+        if ($actor instanceof Admin || $actor instanceof Agent) {
             $impersonator = null;
         }
 
@@ -209,12 +214,16 @@ class AuditLogger
     }
 
     /**
-     * The admin behind a support account (the account itself for anyone else).
+     * The admin or agent behind a support account (the account itself for anyone else).
      */
     public function asAdmin(?Model $actor): ?Model
     {
         if (! $actor instanceof ClientUser || ! $actor->isSupportAccount()) {
             return $actor;
+        }
+
+        if ($actor->agent_id !== null) {
+            return $this->agents[(int) $actor->agent_id] ??= Agent::query()->find($actor->agent_id);
         }
 
         return $this->impersonators[(int) $actor->admin_id] ??= Admin::query()->find($actor->admin_id);
@@ -276,9 +285,9 @@ class AuditLogger
     }
 
     /**
-     * The admin who opened the portal as this client, when the request is in the portal.
+     * The admin or agent who opened the portal as this client, when the request is in the portal.
      */
-    private function currentImpersonator(): ?Admin
+    private function currentImpersonator(): Admin|Agent|null
     {
         $request = $this->request();
 
@@ -286,13 +295,17 @@ class AuditLogger
             return null;
         }
 
-        $adminId = $request->session()->get(PortalSession::IMPERSONATOR_KEY);
+        $personId = $request->session()->get(PortalSession::IMPERSONATOR_KEY);
 
-        if (! is_numeric($adminId)) {
+        if (! is_numeric($personId)) {
             return null;
         }
 
-        return $this->impersonators[(int) $adminId] ??= Admin::query()->find((int) $adminId);
+        if ($request->session()->get(PortalSession::IMPERSONATOR_TYPE_KEY) === 'agent') {
+            return $this->agents[(int) $personId] ??= Agent::query()->find((int) $personId);
+        }
+
+        return $this->impersonators[(int) $personId] ??= Admin::query()->find((int) $personId);
     }
 
     /**

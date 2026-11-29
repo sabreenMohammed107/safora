@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\Admin;
+use App\Models\Agent;
 use App\Models\ClientBranch;
 use App\Models\ClientUser;
 use Illuminate\Contracts\Session\Session;
@@ -21,6 +22,9 @@ class PortalSession
     public const string BRANCH_KEY = 'portal.branch';
 
     public const string IMPERSONATOR_KEY = 'portal.impersonator_id';
+
+    /** Set to 'agent' when a sales agent (not an admin) opened the portal. */
+    public const string IMPERSONATOR_TYPE_KEY = 'portal.impersonator_type';
 
     public const string ALL_BRANCHES = 'all';
 
@@ -98,14 +102,41 @@ class PortalSession
         return $this->session->has(self::IMPERSONATOR_KEY);
     }
 
-    public function impersonator(): ?Admin
+    /**
+     * The SAFORA admin or sales agent who opened this portal (null for a company user's own session).
+     */
+    public function impersonator(): Admin|Agent|null
     {
-        return Admin::find($this->session->get(self::IMPERSONATOR_KEY));
+        if (! $this->isImpersonated()) {
+            return null;
+        }
+
+        return $this->isAgentVisit()
+            ? Agent::find($this->session->get(self::IMPERSONATOR_KEY))
+            : Admin::find($this->session->get(self::IMPERSONATOR_KEY));
+    }
+
+    public function isAgentVisit(): bool
+    {
+        return $this->session->get(self::IMPERSONATOR_TYPE_KEY) === 'agent';
+    }
+
+    /**
+     * Marks the session as opened by an admin or an agent (after their support account has signed in).
+     */
+    public static function startVisit(Session $session, Admin|Agent $person): void
+    {
+        self::forget($session);
+        $session->put(self::IMPERSONATOR_KEY, $person->getKey());
+
+        if ($person instanceof Agent) {
+            $session->put(self::IMPERSONATOR_TYPE_KEY, 'agent');
+        }
     }
 
     public static function forget(Session $session): void
     {
-        $session->forget([self::BRANCH_KEY, self::IMPERSONATOR_KEY]);
+        $session->forget([self::BRANCH_KEY, self::IMPERSONATOR_KEY, self::IMPERSONATOR_TYPE_KEY]);
     }
 
     private function isValidSelection(mixed $selection): bool

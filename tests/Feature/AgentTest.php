@@ -17,7 +17,9 @@ use App\Models\ClientBranch;
 use App\Models\ClientUser;
 use App\Models\Plan;
 use App\Models\SectorCategory;
+use App\Models\Subscription;
 use App\Services\ClientRegistrationService;
+use App\Services\PortalSession;
 use Database\Seeders\PlanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -285,5 +287,106 @@ class AgentTest extends TestCase
         $this->get(route('referral', $inactive->referral_code))->assertRedirect(route('portal.register'));
 
         $this->assertNull(session(ReferralController::SESSION_KEY));
+    }
+
+    // ───── Agent opens a client's portal ─────
+
+    /**
+     * @return array{0: Agent, 1: Client, 2: ClientBranch}
+     */
+    private function agentWithActiveClient(): array
+    {
+        $agent = Agent::factory()->create(['name' => 'Khaled Agent']);
+        $client = Client::factory()->active()->create(['source' => ClientSource::Agent, 'agent_id' => $agent->id]);
+        $branch = ClientBranch::factory()->for($client)->create(['name' => 'Riyadh']);
+        ClientUser::factory()->for($client)->create(['name' => 'Real Owner']);
+        Subscription::factory()->for($client)->create(['plan_id' => Plan::where('code', Plan::HACCP)->value('id')]);
+
+        return [$agent, $client, $branch];
+    }
+
+    public function test_agent_opens_their_active_clients_portal_as_themselves(): void
+    {
+        [$agent, $client] = $this->agentWithActiveClient();
+
+        $this->actingAs($agent, 'agent')->get(route('agent.clients.show', $client))
+            ->assertOk()->assertSee(route('agent.clients.portal', $client));
+
+        $this->actingAs($agent, 'agent')->post(route('agent.clients.portal', $client))->assertRedirect(route('portal.home'));
+
+        $support = ClientUser::query()->where('agent_id', $agent->id)->sole();
+        $this->assertSame($client->id, $support->client_id);
+        $this->assertTrue($support->isSupportAccount());
+        $this->assertTrue($support->supportPerson()->is($agent));
+        $this->assertAuthenticatedAs($support, 'client');
+        $this->assertAuthenticatedAs($agent, 'agent');
+        $this->assertSame('agent', session(PortalSession::IMPERSONATOR_TYPE_KEY));
+
+        // Hidden from the company's users and limits.
+        $this->assertFalse($client->users()->whereKey($support->id)->exists());
+        $this->assertSame('Real Owner', $client->owner->name);
+
+        $this->get(route('portal.home'))->assertOk()
+            ->assertSee(__('portal.impersonation.banner_agent', ['name' => 'Khaled Agent', 'company' => $client->company]))
+            ->assertSee(__('portal.impersonation.leave_agent'));
+        $this->get(route('portal.account.edit'))->assertOk()->assertSee(route('agent.profile.edit'))->assertDontSee($support->email);
+
+        $this->assertSame('agent_opened_portal', $client->activityLogs()->latest('id')->first()->event);
+        $entry = AuditLog::query()->where('event', 'impersonated')->sole();
+        $this->assertSame(AuditLog::AREA_AGENT, $entry->area);
+        $this->assertSame('Khaled Agent', $entry->actor_name);
+    }
+
+    public function test_portal_changes_by_an_agent_are_recorded_under_the_agent(): void
+    {
+        [$agent, $client, $branch] = $this->agentWithActiveClient();
+
+        $this->actingAs($agent, 'agent')->post(route('agent.clients.portal', $client));
+        $this->put(route('portal.branches.update', $branch), ['name' => 'Riyadh North', 'city' => 'Riyadh', 'active' => '1'])->assertRedirect();
+
+        $this->assertSame('Riyadh North', $branch->fresh()->name);
+        $change = AuditLog::query()->where('event', 'updated')->where('subject_type', $branch->getMorphClass())->sole();
+        $this->assertSame($agent->getMorphClass(), $change->actor_type);
+        $this->assertSame($agent->id, $change->actor_id);
+        $this->assertSame(AuditLog::AREA_PORTAL, $change->area);
+
+        // Leaving goes back to the agent's client page; the agent stays signed in.
+        $this->post(route('portal.logout'))->assertRedirect(route('agent.clients.show', $client));
+        $this->assertGuest('client');
+        $this->assertAuthenticatedAs($agent, 'agent');
+    }
+
+    public function test_agents_cannot_open_other_agents_or_pending_clients(): void
+    {
+        [$agent] = $this->agentWithActiveClient();
+        [, $othersClient] = $this->agentWithActiveClient();
+        $pending = Client::factory()->create(['source' => ClientSource::Agent, 'agent_id' => $agent->id]);
+
+        $this->actingAs($agent, 'agent')->post(route('agent.clients.portal', $othersClient))->assertNotFound();
+        $this->actingAs($agent, 'agent')->from(route('agent.clients.show', $pending))->post(route('agent.clients.portal', $pending))
+            ->assertRedirect(route('agent.clients.show', $pending))->assertSessionHas('error');
+        $this->assertGuest('client');
+        $this->assertSame(0, ClientUser::query()->whereNotNull('agent_id')->count());
+    }
+
+    public function test_agent_visit_ends_when_the_client_moves_or_the_agent_is_deactivated(): void
+    {
+        [$agent, $client] = $this->agentWithActiveClient();
+
+        $this->actingAs($agent, 'agent')->post(route('agent.clients.portal', $client));
+        $client->update(['agent_id' => Agent::factory()->create()->id]);
+
+        $this->get(route('portal.home'))->assertRedirect(route('agent.login'));
+        $this->assertGuest('client');
+    }
+
+    public function test_agent_support_accounts_cannot_sign_in_to_the_portal(): void
+    {
+        [$agent, $client] = $this->agentWithActiveClient();
+        $support = ClientUser::supportAccountFor($client, $agent);
+        $support->assignOwnPassword('Known-Pass-123')->save();
+
+        $this->post(route('portal.login.store'), ['email' => $support->email, 'password' => 'Known-Pass-123'])->assertSessionHasErrors();
+        $this->assertGuest('client');
     }
 }

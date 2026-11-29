@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Models\Agent;
+use App\Models\Client;
+use App\Models\ClientUser;
 use App\Services\PortalSession;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -27,6 +31,13 @@ class EnsurePortalAccess
     {
         $user = $request->user('client');
 
+        if ($user->agent_id !== null && ! $this->agentMayStay($user)) {
+            Auth::guard('client')->logout();
+            PortalSession::forget($request->session());
+
+            return redirect()->route('agent.login');
+        }
+
         if ($user->portalBlock($this->portal->isImpersonated()) !== null) {
             return redirect()->route('portal.blocked');
         }
@@ -36,5 +47,16 @@ class EnsurePortalAccess
         View::share('portal', $this->portal);
 
         return $next($request);
+    }
+
+    /**
+     * An agent's support account works only while that agent is signed in, active and still has the client.
+     */
+    private function agentMayStay(ClientUser $user): bool
+    {
+        $agent = Auth::guard('agent')->user();
+
+        return $agent instanceof Agent && $agent->getKey() === $user->agent_id && $agent->active
+            && Client::query()->whereKey($user->client_id)->value('agent_id') === $agent->getKey();
     }
 }

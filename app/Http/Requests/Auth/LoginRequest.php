@@ -54,7 +54,7 @@ class LoginRequest extends FormRequest
 
         // Admins' hidden support accounts open a company's portal only through "log in as client".
         if ($guard === 'client') {
-            $credentials['support_account'] = fn (Builder $query) => $query->whereNull('admin_id');
+            $credentials['support_account'] = fn (Builder $query) => $query->whereNull('admin_id')->whereNull('agent_id');
         }
 
         if (! Auth::guard($guard)->attempt($credentials, $this->boolean('remember'))) {

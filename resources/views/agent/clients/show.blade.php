@@ -14,7 +14,15 @@
         <span class="font-bold text-ink truncate">{{ $client->company }}</span>
     </x-slot:breadcrumbs>
     <x-slot:actions>
-        <x-client-status-badge :status="$client->status" class="text-[12px] px-3 py-1" />
+        <div class="flex flex-wrap items-center gap-2">
+            <x-client-status-badge :status="$client->status" class="text-[12px] px-3 py-1" />
+            @if ($client->status === ClientStatus::Active)
+                <form method="POST" action="{{ route('agent.clients.portal', $client) }}">
+                    @csrf
+                    <button type="submit" class="btn-primary" title="{{ __('agents.portal.hint') }}"><i class="fa-solid fa-right-to-bracket rtl:rotate-180"></i> {{ __('agents.portal.open') }}</button>
+                </form>
+            @endif
+        </div>
     </x-slot:actions>
 
     @if ($client->status === ClientStatus::Pending)

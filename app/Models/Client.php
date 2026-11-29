@@ -173,7 +173,7 @@ class Client extends Model
      */
     public function users(): HasMany
     {
-        return $this->hasMany(ClientUser::class)->whereNull('admin_id');
+        return $this->hasMany(ClientUser::class)->whereNull('admin_id')->whereNull('agent_id');
     }
 
     /**
@@ -183,7 +183,7 @@ class Client extends Model
      */
     public function supportAccounts(): HasMany
     {
-        return $this->hasMany(ClientUser::class)->whereNotNull('admin_id');
+        return $this->hasMany(ClientUser::class)->where(fn ($query) => $query->whereNotNull('admin_id')->orWhereNotNull('agent_id'));
     }
 
     /**
@@ -201,7 +201,7 @@ class Client extends Model
      */
     public function owner(): HasOne
     {
-        return $this->hasOne(ClientUser::class)->whereNull('admin_id')->where('role', ClientUserRole::Owner)->oldestOfMany();
+        return $this->hasOne(ClientUser::class)->whereNull('admin_id')->whereNull('agent_id')->where('role', ClientUserRole::Owner)->oldestOfMany();
     }
 
     public function nextBranchCode(): string

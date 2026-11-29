@@ -25,8 +25,7 @@ class ImpersonationController extends Controller
 
         Auth::guard('client')->login(ClientUser::supportAccountFor($client, $admin));
 
-        PortalSession::forget($request->session());
-        $request->session()->put(PortalSession::IMPERSONATOR_KEY, $admin->getKey());
+        PortalSession::startVisit($request->session(), $admin);
 
         $client->logActivity('impersonated', ['name' => $admin->name], $admin);
 

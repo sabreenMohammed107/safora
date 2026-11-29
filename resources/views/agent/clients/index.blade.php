@@ -63,7 +63,17 @@
                             </td>
                             <td class="px-4 py-3"><x-client-status-badge :status="$client->status" /></td>
                             <td class="px-4 py-3 text-[12.5px] font-mono whitespace-nowrap">{{ $client->subscription?->end_date->toDateString() ?? '—' }}</td>
-                            <td class="px-4 py-3 text-end"><a href="{{ route('agent.clients.show', $client) }}" class="btn-ghost">{{ __('admin.clients.manage') }}</a></td>
+                            <td class="px-4 py-3 text-end">
+                                <div class="inline-flex items-center gap-1.5">
+                                    @if ($client->status === \App\Enums\ClientStatus::Active)
+                                        <form method="POST" action="{{ route('agent.clients.portal', $client) }}">
+                                            @csrf
+                                            <button type="submit" class="btn-ghost text-teal-deep!" title="{{ __('agents.portal.hint') }}"><i class="fa-solid fa-right-to-bracket rtl:rotate-180"></i> {{ __('agents.portal.open') }}</button>
+                                        </form>
+                                    @endif
+                                    <a href="{{ route('agent.clients.show', $client) }}" class="btn-ghost">{{ __('admin.clients.manage') }}</a>
+                                </div>
+                            </td>
                         </tr>
                     @empty
                         <tr>

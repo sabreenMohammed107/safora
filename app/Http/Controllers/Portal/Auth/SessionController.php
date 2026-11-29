@@ -37,19 +37,22 @@ class SessionController extends Controller
     }
 
     /**
-     * Signs the client user out. During impersonation the admin session is kept
-     * and the admin returns to the client's profile.
+     * Signs the client user out. When an admin or agent opened the portal, their own session is kept and
+     * they return to the client's page in their area.
      */
     public function destroy(Request $request, PortalSession $portal): RedirectResponse
     {
         $impersonated = $portal->isImpersonated();
+        $byAgent = $portal->isAgentVisit();
         $clientId = $request->user('client')?->client_id;
 
         Auth::guard('client')->logout();
         PortalSession::forget($request->session());
 
         if ($impersonated && $clientId !== null) {
-            return redirect()->route('admin.clients.show', $clientId);
+            return $byAgent
+                ? redirect()->route('agent.clients.show', $clientId)
+                : redirect()->route('admin.clients.show', $clientId);
         }
 
         $request->session()->invalidate();

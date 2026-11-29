@@ -217,6 +217,7 @@ Route::prefix('agent')->name('agent.')->group(function () {
 
         Route::middleware('agent.client')->scopeBindings()->group(function () {
             Route::get('clients/{client}', [AgentArea\ClientController::class, 'show'])->name('clients.show');
+            Route::post('clients/{client}/portal', [AgentArea\ClientPortalController::class, 'store'])->name('clients.portal');
 
             Route::get('clients/{client}/branches/create', [AgentArea\ClientBranchController::class, 'create'])->name('clients.branches.create');
             Route::post('clients/{client}/branches', [AgentArea\ClientBranchController::class, 'store'])->name('clients.branches.store');

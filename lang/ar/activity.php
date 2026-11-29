@@ -10,6 +10,7 @@ return [
     'suspended' => 'إيقاف الحساب: :reason',
     'reactivated' => 'إعادة تفعيل الحساب',
     'portal_login' => 'تسجيل دخول إلى بوابة العملاء (:email)',
+    'agent_opened_portal' => 'فتح بوابة العميل بواسطة الوكيل :name',
     'impersonated' => 'فتح بوابة العميل بواسطة أدمن SAFORA :name',
     'team_member_created' => 'إضافة المستخدم «:name»',
     'team_member_updated' => 'تعديل المستخدم «:name»',

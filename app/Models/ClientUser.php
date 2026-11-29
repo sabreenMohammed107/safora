@@ -13,6 +13,8 @@ use App\Services\AuditLogger;
 use Database\Factories\ClientUserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -22,8 +24,9 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * A client company's portal account, authenticated through the "client" guard.
  * Owners have no branch_id and hold every permission their plan allows; members belong to
  * exactly one branch and hold the permissions of their client role (also bounded by the plan).
- * Rows with `admin_id` are SAFORA admins' hidden support accounts (see supportAccountFor()); they are
- * left out of Client::users(), so company lists, owner rules and plan limits never see them.
+ * Rows with `admin_id` (a SAFORA admin) or `agent_id` (the company's sales agent) are hidden support
+ * accounts (see supportAccountFor()); they are left out of Client::users() (scope companyUsers()), so
+ * company lists, owner rules and plan limits never see them.
  */
 #[Fillable(['client_id', 'branch_id', 'client_role_id', 'name', 'email', 'role', 'password', 'locale', 'active'])]
 #[Hidden(['password', 'remember_token'])]
@@ -46,6 +49,7 @@ class ClientUser extends Authenticatable
             'active' => 'boolean',
             'last_login_at' => 'datetime',
             'admin_id' => 'integer',
+            'agent_id' => 'integer',
         ];
     }
 
@@ -84,33 +88,70 @@ class ClientUser extends Authenticatable
     }
 
     /**
-     * An admin's own account inside the company, used when the admin opens the company's portal. It holds
-     * the owner's access, is hidden from the company's user lists and limits, and cannot sign in from the portal.
+     * The sales agent this hidden support account belongs to (null for the company's own users).
+     *
+     * @return BelongsTo<Agent, $this>
      */
-    public function isSupportAccount(): bool
+    public function agent(): BelongsTo
     {
-        return $this->admin_id !== null;
+        return $this->belongsTo(Agent::class);
     }
 
     /**
-     * The admin's support account in the company, created on first use and kept in step with the admin's
-     * name and language. Not audited itself: the "log in as client" entry already records the visit.
+     * The company's own users: no admin or agent support accounts.
+     *
+     * @param  Builder<self>  $query
      */
-    public static function supportAccountFor(Client $client, Admin $admin): self
+    #[Scope]
+    protected function companyUsers(Builder $query): void
     {
-        $account = self::query()->where('client_id', $client->getKey())->where('admin_id', $admin->getKey())->first()
+        $query->whereNull('admin_id')->whereNull('agent_id');
+    }
+
+    /**
+     * An admin's or agent's own account inside the company, used when they open the company's portal. It
+     * holds the owner's access, is hidden from the company's user lists and limits, and cannot sign in
+     * from the portal.
+     */
+    public function isSupportAccount(): bool
+    {
+        return $this->admin_id !== null || $this->agent_id !== null;
+    }
+
+    /**
+     * The admin or agent behind this support account (null for the company's own users).
+     */
+    public function supportPerson(): Admin|Agent|null
+    {
+        return match (true) {
+            $this->admin_id !== null => $this->admin,
+            $this->agent_id !== null => $this->agent,
+            default => null,
+        };
+    }
+
+    /**
+     * The admin's or agent's support account in the company, created on first use and kept in step with
+     * their name and language. Not audited itself: the "opened the portal" entry already records the visit.
+     */
+    public static function supportAccountFor(Client $client, Admin|Agent $person): self
+    {
+        $column = $person instanceof Agent ? 'agent_id' : 'admin_id';
+        $account = self::query()->where('client_id', $client->getKey())->where($column, $person->getKey())->first()
             ?? new self(['client_id' => $client->getKey()]);
 
         $account->fill([
-            'name' => $admin->name,
-            'email' => sprintf('support-%d-%d@safora.invalid', $admin->getKey(), $client->getKey()),
+            'name' => $person->name,
+            'email' => $person instanceof Agent
+                ? sprintf('support-agent-%d-%d@safora.invalid', $person->getKey(), $client->getKey())
+                : sprintf('support-%d-%d@safora.invalid', $person->getKey(), $client->getKey()),
             'role' => ClientUserRole::Owner,
             'branch_id' => null,
             'client_role_id' => null,
-            'locale' => $admin->locale ?? 'ar',
+            'locale' => $person->locale ?? 'ar',
             'active' => true,
         ]);
-        $account->admin_id = $admin->getKey();
+        $account->{$column} = $person->getKey();
 
         if (! $account->exists) {
             $account->assignOwnPassword(self::generatePassword().self::generatePassword());
