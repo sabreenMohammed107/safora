@@ -9,6 +9,7 @@ use App\Http\Controllers\Portal\Concerns\RequiresBranch;
 use App\Models\ClientBranch;
 use App\Models\Product;
 use App\Models\Sector;
+use App\Services\ClientSectorService;
 use App\Services\PortalCounts;
 use App\Services\PortalSession;
 use Illuminate\Database\Eloquent\Builder;
@@ -29,7 +30,7 @@ class ProductController extends Controller
 
     public function __construct(private readonly PortalSession $portal) {}
 
-    public function index(Request $request, PortalCounts $counts): View
+    public function index(Request $request, PortalCounts $counts, ClientSectorService $sectorService): View
     {
         $client = $this->portal->user()->client;
         $branch = $this->portal->currentBranch();
@@ -78,6 +79,7 @@ class ProductController extends Controller
             'hiddenChosen' => $sectorProducts->pluck('id')->filter(fn (int $id): bool => $chosen->has($id))->diff($products->pluck('id'))->values(),
             'filters' => $filters,
             'sectorCounts' => $this->countsBySector($branchIds),
+            'addableSectors' => $this->portal->user()->isOwner() && $branch !== null ? $sectorService->grantable($client) : collect(),
             'sectorSources' => $client->extraSectors()->get()->mapWithKeys(fn (Sector $extra): array => [$extra->id => $extra->pivot->source instanceof \BackedEnum ? $extra->pivot->source->value : (string) $extra->pivot->source])->all(),
             'branchProducts' => $counts->products()->groupBy(fn (Product $product): string => (string) $product->sector?->name)->sortKeys(),
         ]);

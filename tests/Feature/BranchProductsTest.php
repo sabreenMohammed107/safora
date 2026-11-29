@@ -210,4 +210,47 @@ class BranchProductsTest extends TestCase
 
         $this->actingAs($this->branchUser, 'client')->delete(route('portal.products.destroy', $milk->code))->assertForbidden();
     }
+
+    public function test_owner_adds_a_sector_without_a_request_and_can_remove_it(): void
+    {
+        $bread = Product::factory()->for($this->bakery)->create();
+
+        $this->asOwnerIn($this->branchA)->get(route('portal.products.index'))
+            ->assertOk()->assertSee(__('products.add_sector'))->assertSee('مخبوزات');
+
+        $this->post(route('portal.sectors.store'), ['sectors' => ['Bakery/Pasta']])
+            ->assertRedirect(route('portal.products.index', ['sector' => 'Bakery/Pasta']));
+
+        $this->assertTrue($this->client->allowedSectors()->whereKey($this->bakery->id)->exists());
+        $this->assertDatabaseHas('client_sectors', ['client_id' => $this->client->id, 'sector_id' => $this->bakery->id, 'source' => SectorSource::Added->value]);
+        $this->assertSame('sectors_added', $this->client->activityLogs()->latest('id')->first()->event);
+
+        // Its products can be chosen right away.
+        $this->put(route('portal.products.update'), ['sector' => 'Bakery/Pasta', 'products' => [$bread->id]])->assertRedirect();
+        $this->assertTrue($this->branchA->products()->whereKey($bread->id)->exists());
+
+        // Already allowed sectors cannot be added again.
+        $this->post(route('portal.sectors.store'), ['sectors' => ['Dairy']])->assertSessionHasErrors('sectors.0');
+
+        // Removing the added sector takes its products out of the branches.
+        $this->asOwnerIn($this->branchA)->get(route('portal.products.index', ['sector' => 'Bakery/Pasta']))->assertSee(__('products.remove_sector'));
+        $this->delete(route('portal.sectors.destroy'), ['sector' => 'Bakery/Pasta'])->assertRedirect(route('portal.products.index'));
+        $this->assertFalse($this->client->allowedSectors()->whereKey($this->bakery->id)->exists());
+        $this->assertFalse($this->branchA->products()->whereKey($bread->id)->exists());
+
+        // A sector granted by SAFORA cannot be removed from the portal.
+        $this->delete(route('portal.sectors.destroy'), ['sector' => 'Dairy'])->assertNotFound();
+        $this->assertTrue($this->client->allowedSectors()->whereKey($this->dairy->id)->exists());
+    }
+
+    public function test_only_owners_add_or_remove_sectors(): void
+    {
+        Product::factory()->for($this->bakery)->create();
+
+        $this->actingAs($this->branchManager, 'client')->get(route('portal.products.index'))->assertOk()->assertDontSee(__('products.add_sector'));
+        $this->actingAs($this->branchManager, 'client')->post(route('portal.sectors.store'), ['sectors' => ['Bakery/Pasta']])->assertForbidden();
+        $this->actingAs($this->branchUser, 'client')->post(route('portal.sectors.store'), ['sectors' => ['Bakery/Pasta']])->assertForbidden();
+
+        $this->assertFalse($this->client->allowedSectors()->whereKey($this->bakery->id)->exists());
+    }
 }

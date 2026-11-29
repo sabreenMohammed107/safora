@@ -4,6 +4,7 @@
     $canViewPlans = $user->can('haccp.plans.view');
     $canManage = $branch !== null && $user->can('products.manage');
     $total = $branchProducts->flatten()->count();
+    $canAddSectors = $canManage && $user->isOwner();
 @endphp
 
 <x-layouts.portal :title="__('products.title')">
@@ -22,9 +23,7 @@
             <p class="mt-3 rounded-lg bg-teal-soft px-3 py-2 text-[12.5px] font-bold text-teal-deep"><i class="fa-solid fa-layer-group"></i> {{ __('products.all_notice') }}</p>
         @endunless
 
-        @if ($sectors->isEmpty())
-            <p class="mt-4 text-center text-ink/60 py-6">{{ __('products.no_sectors') }}</p>
-        @else
+        <div x-data="{ addOpen: {{ $errors->has('sectors') || $errors->has('sectors.*') ? 'true' : 'false' }} }">
             <nav class="mt-3 flex gap-1.5 overflow-x-auto pb-1" aria-label="{{ __('products.sectors') }}">
                 @foreach ($sectors as $item)
                     @php
@@ -39,8 +38,61 @@
                         @endif
                     </a>
                 @endforeach
+                @if ($canAddSectors)
+                    <button type="button" @click="addOpen = true" class="shrink-0 px-3 py-2 rounded-xl border-2 border-dashed border-black/20 text-[12.5px] font-bold text-ink/70 hover:border-brand hover:text-brand-deep"><i class="fa-solid fa-plus text-[10px]"></i> {{ __('products.add_sector') }}</button>
+                @endif
             </nav>
 
+            @if ($canAddSectors && $sector && ($sectorSources[$sector->id] ?? null) === 'added')
+                <form method="POST" action="{{ route('portal.sectors.destroy') }}" class="mt-2 text-[12px] text-ink/65" onsubmit="return confirm(@js(__('products.remove_sector_confirm', ['name' => $sector->name])))">
+                    @csrf
+                    @method('DELETE')
+                    <input type="hidden" name="sector" value="{{ $sector->key }}">
+                    {{ __('products.added_by_you') }}
+                    <button type="submit" class="font-bold text-rose-deep underline">{{ __('products.remove_sector') }}</button>
+                </form>
+            @endif
+
+            @if ($canAddSectors)
+                {{-- Add sectors (11_ClientCenter "إضافة قطاعات لحسابك"): instant, no approval. --}}
+                <div x-show="addOpen" x-cloak class="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/50" @keydown.escape.window="addOpen = false">
+                    <form method="POST" action="{{ route('portal.sectors.store') }}" @click.outside="addOpen = false" x-data="{ picked: [] }"
+                          class="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+                        @csrf
+                        <div class="px-5 pt-5 pb-3 border-b border-black/5">
+                            <p class="font-extrabold text-lg">{{ __('products.add_sectors_title') }}</p>
+                            <p class="text-[12.5px] text-ink/65">{{ __('products.add_sectors_intro') }}</p>
+                            @error('sectors')<p class="fld-error">{{ $message }}</p>@enderror
+                            @error('sectors.*')<p class="fld-error">{{ $message }}</p>@enderror
+                        </div>
+                        <div class="overflow-y-auto px-5 py-4">
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                @foreach ($addableSectors as $candidate)
+                                    <label class="text-start rounded-xl border p-3 transition cursor-pointer"
+                                           :class="picked.includes(@js($candidate->key)) ? 'border-ink bg-ink text-white' : 'border-black/10 hover:border-black/25'">
+                                        <input type="checkbox" name="sectors[]" value="{{ $candidate->key }}" x-model="picked" class="sr-only">
+                                        <span class="text-[13px] font-bold flex items-center gap-1.5"><i class="fa-solid text-[11px]" :class="picked.includes(@js($candidate->key)) ? 'fa-square-check text-brand' : 'fa-square text-ink/25'"></i>{{ $candidate->name }}</span>
+                                        <span class="block text-[11px]" :class="picked.includes(@js($candidate->key)) ? 'text-white/60' : 'text-ink/60'">{{ trans_choice('products.product_count', $candidate->products_count, ['count' => $candidate->products_count]) }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                            @if ($addableSectors->isEmpty())
+                                <p class="text-[13px] text-ink/65 text-center py-6">{{ __('products.all_sectors_added') }}</p>
+                            @endif
+                        </div>
+                        <div class="px-5 py-3 border-t border-black/5 flex gap-2">
+                            <button type="button" @click="addOpen = false" class="flex-1 py-2.5 rounded-lg border border-black/10 text-sm font-bold">{{ __('common.cancel') }}</button>
+                            <button type="submit" :disabled="!picked.length" class="flex-1 py-2.5 rounded-lg bg-brand text-ink hover:bg-brand-deep hover:text-white text-sm font-bold disabled:opacity-40"
+                                    x-text="picked.length ? @js(__('products.add_n_sectors')).replace(':count', picked.length) : @js(__('products.pick_sector'))">{{ __('products.pick_sector') }}</button>
+                        </div>
+                    </form>
+                </div>
+            @endif
+        </div>
+
+        @if ($sectors->isEmpty())
+            <p class="mt-4 text-center text-ink/60 py-6">{{ __('products.no_sectors') }}</p>
+        @else
             <div class="mt-4 grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-4 items-start">
                 <form method="POST" action="{{ route('portal.products.update') }}" x-data="{ dirty: false, q: @js($filters['q'] ?? '') }" @change="dirty = true">
                     @csrf
