@@ -2,6 +2,7 @@
 
 return [
     'registered' => 'تقديم طلب التسجيل',
+    'created_by_admin' => 'أضافه :name من لوحة الإدارة (بانتظار المراجعة)',
     'approved' => 'اعتماد الحساب وتفعيل الاشتراك في :plan (:cycle)',
     'rejected' => 'رفض الطلب: :reason',
     'suspended' => 'إيقاف الحساب: :reason',

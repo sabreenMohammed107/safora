@@ -23,7 +23,7 @@ class StaffController extends Controller
         Gate::authorize('viewAny', Admin::class);
 
         return view('admin.staff.index', [
-            'staff' => Admin::query()->with('role')->orderByDesc('is_super_admin')->orderBy('name')->get(),
+            'staff' => Admin::query()->visible()->with('role')->orderByDesc('is_super_admin')->orderBy('name')->get(),
             'roles' => AdminRole::query()->withCount('admins')->orderBy('name')->get(),
         ]);
     }

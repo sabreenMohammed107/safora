@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\ClientSource;
 use App\Enums\ClientStatus;
 use App\Enums\ClientUserRole;
+use App\Services\AuditLogger;
 use Database\Factories\ClientFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -19,7 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable([
     'company', 'cr_number', 'contact_name', 'email', 'phone', 'sector_category_id',
-    'status', 'status_reason', 'registered_at', 'approved_at',
+    'status', 'source', 'status_reason', 'registered_at', 'approved_at',
 ])]
 class Client extends Model
 {
@@ -29,6 +31,7 @@ class Client extends Model
     /** @var array<string, mixed> */
     protected $attributes = [
         'status' => 'pending',
+        'source' => 'website',
     ];
 
     /**
@@ -52,6 +55,7 @@ class Client extends Model
     {
         return [
             'status' => ClientStatus::class,
+            'source' => ClientSource::class,
             'registered_at' => 'datetime',
             'approved_at' => 'datetime',
         ];
@@ -95,8 +99,13 @@ class Client extends Model
     /**
      * @param  array<string, scalar|null>  $properties
      */
-    public function logActivity(string $event, array $properties = [], ?Model $actor = null, ?string $actorName = null): ActivityLog
+    public function logActivity(string $event, array $properties = [], ?Model $actor = null, ?string $actorName = null): ?ActivityLog
     {
+        // Nothing the developer account does shows up anywhere, including clients' timelines.
+        if (app(AuditLogger::class)->isDeveloperActing($actor)) {
+            return null;
+        }
+
         $log = new ActivityLog([
             'event' => $event,
             'properties' => $properties ?: null,

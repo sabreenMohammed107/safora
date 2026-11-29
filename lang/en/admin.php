@@ -23,6 +23,7 @@ return [
         'categories' => 'Sector categories',
         'administration' => 'Administration',
         'staff' => 'Staff & roles',
+        'audit_logs' => 'Activity log',
     ],
 
     'staff' => [
@@ -146,6 +147,18 @@ return [
         'status_filter' => 'Client status',
         'search' => 'Search by name, CR or email',
         'all_categories' => 'All categories',
+        'all_sources' => 'All sources',
+        'source' => 'Source',
+        'new' => 'New client',
+        'create' => [
+            'title' => 'New client',
+            'heading' => 'Add a new client',
+            'intro' => 'The same data as the registration form. The client is added as “pending” and goes through the usual review before activation.',
+            'password_hint' => 'Leave empty to generate a password. The company manager must change it at first sign-in; it is shown once after saving.',
+            'documents_hint' => 'Optional. Up to :max files (PDF, JPG, PNG), :size MB each.',
+            'submit' => 'Add client (pending review)',
+        ],
+        'approve_hint_admin' => 'The company manager signs in with :email and the temporary password issued when the client was added.',
         'columns' => [
             'company' => 'Facility',
             'contact' => 'Contact',
@@ -233,6 +246,7 @@ return [
             'total' => 'Total',
         ],
         'flash' => [
+            'created' => '“:company” (:code) added and waiting for review.',
             'approved' => '“:company” approved and its subscription activated.',
             'rejected' => '“:company” request rejected.',
             'suspended' => '“:company” suspended.',

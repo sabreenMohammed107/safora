@@ -15,7 +15,7 @@ SAFORA is a bilingual (Arabic RTL default, English LTR), multi-tenant SaaS for f
 - **Plans:** exactly two, seeded by `database/seeders/PlanSeeder.php` (`Plan::HACCP`, `Plan::ISO`). ISO includes HACCP via `Plan::includedPlan`. Each plan has `PlanModule` rows (enum `App\Enums\PlanModule`). Admin can edit plans but not add/delete them.
 - **Pricing:** `App\Services\PricingService` → `PriceQuote`. Plan price + extra branches − discount %, + VAT (`config/safora.php` `vat_rate`, 15%), SAR, computed in integer halalas.
 - **Sectors:** a `SectorCategory` grants a set of `Sector`s (resolved live); a client may get extra sectors (`client_sectors`, `SectorSource` granted/added). Products belong to sectors; a product with `client_id` is private to that client.
-- **Client lifecycle:** public registration → pending → approve/reject → suspend/reactivate (`ClientApprovalService`, `ClientStatus`, throws `InvalidClientStatusTransition`). Admin can impersonate the owner.
+- **Client lifecycle:** public registration or admin "new client" (`ClientRegistrationService::register()` / `createByAdmin()`, admin owner password is temporary) → pending → approve/reject → suspend/reactivate (`ClientApprovalService`, `ClientStatus`, throws `InvalidClientStatusTransition`). `clients.source` = `ClientSource` website/admin/agent (agent not built yet). Admin can impersonate the owner.
 
 ## 2. Stack & commands
 
@@ -33,7 +33,7 @@ SAFORA is a bilingual (Arabic RTL default, English LTR), multi-tenant SaaS for f
 - `Client` (code `CL-1001`, status, category, extraSectors, `subscription`, branches, users, roles, `owner`, materials, documents, activityLogs).
 - `ClientBranch` (users, `products` via `branch_products`, haccpLinks) — deactivated, never deleted.
 - `ClientUser` (`hasPermission()`, `accessibleBranches()`, `portalBlock()`, concern `ManagesPasswords`), `ClientRole` (`DEFAULTS` branch_manager/branch_user, `isWithinPermissionsOf()`).
-- `ClientDocument` (private disk), `ClientRequest` (product requests, code CPR-0001), `ActivityLog` (rendered via `lang/*/activity.php`), `Admin`, `AdminRole`.
+- `ClientDocument` (private disk), `ClientRequest` (product requests, code CPR-0001), `ActivityLog` (per-client business timeline, rendered via `lang/*/activity.php`), `AuditLog` (system-wide, append-only audit trail), `Admin`, `AdminRole`.
 
 **HACCP admin libraries**
 - `HaccpProgramGroup` (7) → `HaccpProgram` (PRP-01…PRP-22, route key `code`, `ProgramStatus`) → `HaccpForm` (e.g. `PRP-05-F09`, `layout_type` = `FormLayout` (10 layouts), `config` JSON, soft deletes).
@@ -71,6 +71,8 @@ SAFORA is a bilingual (Arabic RTL default, English LTR), multi-tenant SaaS for f
 - Controllers additionally check that records belong to the **open branch**. `Portal/Concerns/RequiresBranch.php`: "all branches" mode is read-only.
 - `App\Services\PortalSession` (scoped singleton): selected branch, all-branches mode, impersonator.
 - Policies: `AdminPolicy`, `AdminRolePolicy`, `ClientRolePolicy`, `ClientUserPolicy` — no privilege escalation (can't grant more than you have; only owners manage owners; only super admins touch super admins).
+- **Audit trail:** `App\Services\AuditLogger` (hooked in `AppServiceProvider::registerAuditTrail()`) records every Eloquent created/updated/deleted/restored plus login/logout/failed login/impersonation/registration, HTTP requests only (not console/seeders). Passwords and hidden attributes are masked; bookkeeping-only updates (timestamps, `last_login_at`, remember token) are skipped. Read-only page `admin/audit-logs` (`can:audit.view`); `AuditLog` throws on update/delete.
+- **Developer account:** `admins.is_developer`, set only by `php artisan safora:developer {email}`. Holds every permission, is excluded by `Admin::visible()` (staff list, `activeSuperAdmins`, `{staff}` binding → 404), never audited, and kept out of client timelines and `reviewed_by`. Any new admin listing must use `->visible()`.
 - Middleware (`bootstrap/app.php`): `SetLocale` + `SecurityHeaders` on web; aliases `portal.access` (→ blocked page or start session), `admin.active`, `password.change:{guard}`.
 - `ClientAccountService`: branch/user rules under a row lock (last branch, last owner, `max_sites` / `max_users`).
 - `HaccpModule` enum (plan/ctrl/limit/trace) maps each portal module to its permission, plan module, and library model.

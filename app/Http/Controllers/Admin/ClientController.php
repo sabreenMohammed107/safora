@@ -5,14 +5,19 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\BillingCycle;
+use App\Enums\ClientSource;
 use App\Enums\ClientStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreClientRequest;
 use App\Models\Client;
+use App\Models\ClientUser;
 use App\Models\Plan;
 use App\Models\SectorCategory;
+use App\Services\ClientRegistrationService;
 use App\Services\ClientSectorService;
 use App\Services\PricingService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -28,6 +33,7 @@ class ClientController extends Controller
         $status = ClientStatus::tryFrom($request->string('status')->value());
         $search = $request->string('q')->trim()->value();
         $categoryId = $request->integer('category') ?: null;
+        $source = ClientSource::tryFrom($request->string('source')->value());
 
         $clients = Client::query()
             ->with(['category', 'subscription.plan'])
@@ -36,6 +42,7 @@ class ClientController extends Controller
             ->when($status, fn (Builder $query) => $query->withStatus($status))
             ->when($search !== '', fn (Builder $query) => $query->search($search))
             ->when($categoryId, fn (Builder $query) => $query->where('sector_category_id', $categoryId))
+            ->when($source, fn (Builder $query) => $query->where('source', $source))
             ->orderByRaw('case status when ? then 0 when ? then 1 when ? then 2 else 3 end', [
                 ClientStatus::Pending->value, ClientStatus::Active->value, ClientStatus::Suspended->value,
             ])
@@ -48,10 +55,48 @@ class ClientController extends Controller
             'status' => $status,
             'search' => $search,
             'categoryId' => $categoryId,
+            'source' => $source,
             'categories' => SectorCategory::query()->orderBy('code')->get(),
             'statusCounts' => Client::query()->toBase()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
             'pricing' => $this->pricing,
         ]);
+    }
+
+    /**
+     * The registration form, filled in by an admin on the client's behalf.
+     */
+    public function create(): View
+    {
+        return view('admin.clients.create', [
+            'categories' => SectorCategory::query()->active()->orderBy('code')->get(),
+        ]);
+    }
+
+    /**
+     * Adds the client as "pending" (source: admin) so it goes through the usual review. When no password
+     * is typed one is generated; either way the owner must change it at first sign-in and it is shown once.
+     */
+    public function store(StoreClientRequest $request, ClientRegistrationService $registration): RedirectResponse
+    {
+        $password = $request->newPassword() ?? ClientUser::generatePassword();
+
+        $client = $registration->createByAdmin(
+            $request->companyData(),
+            $password,
+            $request->user('admin'),
+            $request->documents(),
+        );
+
+        return redirect()
+            ->route('admin.clients.show', $client)
+            ->with('status', __('admin.clients.flash.created', ['company' => $client->company, 'code' => $client->code]))
+            ->with('credentials', [
+                'name' => $client->contact_name,
+                'company' => $client->company,
+                'email' => $client->email,
+                'password' => $password,
+                'login_url' => route('portal.login'),
+            ]);
     }
 
     public function show(Client $client): View

@@ -111,12 +111,19 @@
                     @endif
                 </div>
 
-                @canany(['staff.manage', 'roles.manage'])
+                @canany(['staff.manage', 'roles.manage', 'audit.view'])
                     <div class="pt-3 mt-2 border-t border-ink-border">
                         <p class="px-3 pb-1 text-[10.5px] font-bold text-white/40">{{ __('admin.nav.administration') }}</p>
-                        <a href="{{ route('admin.staff.index') }}" class="nav-link" @if (request()->routeIs('admin.staff.*', 'admin.roles.*')) aria-current="page" @endif>
-                            <i class="fa-solid fa-user-shield w-5 text-brand"></i> {{ __('admin.nav.staff') }}
-                        </a>
+                        @canany(['staff.manage', 'roles.manage'])
+                            <a href="{{ route('admin.staff.index') }}" class="nav-link" @if (request()->routeIs('admin.staff.*', 'admin.roles.*')) aria-current="page" @endif>
+                                <i class="fa-solid fa-user-shield w-5 text-brand"></i> {{ __('admin.nav.staff') }}
+                            </a>
+                        @endcanany
+                        @can('audit.view')
+                            <a href="{{ route('admin.audit-logs.index') }}" class="nav-link" @if (request()->routeIs('admin.audit-logs.*')) aria-current="page" @endif>
+                                <i class="fa-solid fa-clock-rotate-left w-5 text-brand"></i> {{ __('admin.nav.audit_logs') }}
+                            </a>
+                        @endcan
                     </div>
                 @endcanany
             </nav>

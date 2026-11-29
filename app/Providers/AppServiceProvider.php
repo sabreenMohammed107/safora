@@ -20,12 +20,17 @@ use App\Models\PackagingMaterial;
 use App\Models\ProcessFlow;
 use App\Models\Product;
 use App\Models\RawMaterial;
+use App\Services\AuditLogger;
 use App\Services\PortalSession;
 use App\Services\PricingService;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Routing\Route as IlluminateRoute;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -44,6 +49,7 @@ class AppServiceProvider extends ServiceProvider
         ));
 
         $this->app->scoped(PortalSession::class);
+        $this->app->scoped(AuditLogger::class);
     }
 
     /**
@@ -55,6 +61,26 @@ class AppServiceProvider extends ServiceProvider
 
         $this->registerPermissionGates();
         $this->registerTenantBindings();
+        $this->registerAuditTrail();
+    }
+
+    /**
+     * Every model insert, update, delete and restore, and every sign-in, sign-out and failed sign-in,
+     * goes to the audit trail (App\Services\AuditLogger decides what is recorded).
+     */
+    private function registerAuditTrail(): void
+    {
+        foreach (['created', 'updated', 'deleted', 'restored'] as $modelEvent) {
+            Event::listen("eloquent.{$modelEvent}: *", function (string $eventName, array $payload) use ($modelEvent): void {
+                if (($payload[0] ?? null) instanceof Model) {
+                    $this->app->make(AuditLogger::class)->modelEvent($modelEvent, $payload[0]);
+                }
+            });
+        }
+
+        Event::listen(Login::class, fn (Login $event) => $this->app->make(AuditLogger::class)->login($event));
+        Event::listen(Logout::class, fn (Logout $event) => $this->app->make(AuditLogger::class)->logout($event));
+        Event::listen(Failed::class, fn (Failed $event) => $this->app->make(AuditLogger::class)->failed($event));
     }
 
     /**
@@ -92,6 +118,9 @@ class AppServiceProvider extends ServiceProvider
     private function registerTenantBindings(): void
     {
         $tenantClientId = fn (): ?int => Auth::guard('client')->user()?->client_id;
+
+        // The developer account does not exist as far as the staff screens are concerned (404, not 403).
+        Route::bind('staff', fn (string $value): Admin => Admin::query()->visible()->findOrFail($value));
 
         Route::bind('teamRole', fn (string $value): ClientRole => ClientRole::query()
             ->where('client_id', $tenantClientId())

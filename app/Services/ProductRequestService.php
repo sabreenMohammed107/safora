@@ -73,7 +73,7 @@ class ProductRequestService
 
             $request->update([
                 'status' => RequestStatus::Approved,
-                'reviewed_by' => $admin->id,
+                'reviewed_by' => $admin->is_developer ? null : $admin->id,
                 'reviewed_at' => now(),
                 'review_note' => $decision['note'] ?: null,
                 'product_id' => $product->id,
@@ -99,7 +99,7 @@ class ProductRequestService
 
             $request->update([
                 'status' => RequestStatus::Rejected,
-                'reviewed_by' => $admin->id,
+                'reviewed_by' => $admin->is_developer ? null : $admin->id,
                 'reviewed_at' => now(),
                 'review_note' => $note,
             ]);

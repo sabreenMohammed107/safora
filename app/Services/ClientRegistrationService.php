@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Enums\ClientSource;
 use App\Enums\ClientStatus;
 use App\Enums\ClientUserRole;
+use App\Models\Admin;
 use App\Models\Client;
 use App\Models\ClientDocument;
 use App\Models\ClientRole;
@@ -16,27 +18,59 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Creates a pending client from the public registration form with its main branch and
- * owner (company manager) login, stores its documents on the private disk and records
- * the registration in the client's activity log.
+ * Creates a pending client with its main branch and owner (company manager) login, stores its
+ * documents on the private disk and records it in the client's activity log. Clients come from
+ * the public registration form or from an admin; both wait for the same review.
  */
 class ClientRegistrationService
 {
     public const string DOCUMENT_DISK = 'local';
 
+    public function __construct(private readonly AuditLogger $audit) {}
+
     /**
+     * Self-registration from the public website: the owner chose their own password.
+     *
      * @param  array{company: string, sector_category_id: int|string, contact_name: string, phone: string, email: string, cr_number: string}  $data
      * @param  list<UploadedFile>  $documents
      */
     public function register(array $data, string $password, array $documents = []): Client
     {
+        return $this->create($data, $password, $documents, ClientSource::Website, temporaryPassword: false, afterCreate: function (Client $client): void {
+            $client->logActivity('registered', actorName: $client->contact_name);
+            $this->audit->record('registered', $client, actorName: $client->contact_name);
+        });
+    }
+
+    /**
+     * A client added by an admin from the client center. It lands as pending like a website registration;
+     * the owner's password is temporary and must be changed at first sign-in.
+     *
+     * @param  array{company: string, sector_category_id: int|string, contact_name: string, phone: string, email: string, cr_number: string}  $data
+     * @param  list<UploadedFile>  $documents
+     */
+    public function createByAdmin(array $data, string $password, Admin $admin, array $documents = []): Client
+    {
+        return $this->create($data, $password, $documents, ClientSource::Admin, temporaryPassword: true, afterCreate: function (Client $client) use ($admin): void {
+            $client->logActivity('created_by_admin', ['name' => $admin->name], $admin);
+        });
+    }
+
+    /**
+     * @param  array{company: string, sector_category_id: int|string, contact_name: string, phone: string, email: string, cr_number: string}  $data
+     * @param  list<UploadedFile>  $documents
+     * @param  callable(Client): void  $afterCreate
+     */
+    private function create(array $data, string $password, array $documents, ClientSource $source, bool $temporaryPassword, callable $afterCreate): Client
+    {
         $storedPaths = [];
 
         try {
-            return DB::transaction(function () use ($data, $password, $documents, &$storedPaths): Client {
+            return DB::transaction(function () use ($data, $password, $documents, $source, $temporaryPassword, $afterCreate, &$storedPaths): Client {
                 $client = Client::create([
                     ...$data,
                     'status' => ClientStatus::Pending,
+                    'source' => $source,
                     'registered_at' => now(),
                 ]);
 
@@ -50,14 +84,15 @@ class ClientRegistrationService
 
                 ClientRole::createDefaultsFor($client);
 
-                $client->users()->create([
+                $owner = $client->users()->make([
                     'name' => $client->contact_name,
                     'email' => $client->email,
                     'role' => ClientUserRole::Owner,
-                    'password' => $password,
                     'locale' => app()->getLocale(),
                     'active' => true,
                 ]);
+                $temporaryPassword ? $owner->assignTemporaryPassword($password) : $owner->assignOwnPassword($password);
+                $owner->save();
 
                 foreach ($documents as $file) {
                     $storedPaths[] = $path = $this->storeDocument($client, $file);
@@ -71,7 +106,7 @@ class ClientRegistrationService
                     ]);
                 }
 
-                $client->logActivity('registered', actorName: $client->contact_name);
+                $afterCreate($client);
 
                 return $client;
             });

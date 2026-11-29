@@ -2,6 +2,7 @@
 
 return [
     'registered' => 'Submitted a registration request',
+    'created_by_admin' => 'Added by :name from the admin console (waiting for review)',
     'approved' => 'Account approved and subscribed to :plan (:cycle)',
     'rejected' => 'Request rejected: :reason',
     'suspended' => 'Account suspended: :reason',

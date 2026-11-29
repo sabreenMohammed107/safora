@@ -7,11 +7,12 @@ namespace App\Enums;
 /**
  * Permissions a SAFORA staff role can grant. Each value is also a Gate ability,
  * so routes use `can:clients.approve` and views use `@can('clients.approve')`.
- * Super admins hold every permission.
+ * Super admins (and the hidden developer account) hold every permission.
  */
 enum AdminPermission: string
 {
     case ClientsView = 'clients.view';
+    case ClientsCreate = 'clients.create';
     case ClientsApprove = 'clients.approve';
     case ClientsSuspend = 'clients.suspend';
     case ClientsImpersonate = 'clients.impersonate';
@@ -27,15 +28,16 @@ enum AdminPermission: string
 
     case StaffManage = 'staff.manage';
     case RolesManage = 'roles.manage';
+    case AuditView = 'audit.view';
 
     public function group(): string
     {
         return match ($this) {
-            self::ClientsView, self::ClientsApprove, self::ClientsSuspend, self::ClientsImpersonate,
+            self::ClientsView, self::ClientsCreate, self::ClientsApprove, self::ClientsSuspend, self::ClientsImpersonate,
             self::ClientsDocuments, self::ClientsAccounts, self::ClientsSectors => 'clients',
             self::PlansManage, self::CategoriesManage => 'catalog',
             self::HaccpManage, self::IsoManage => 'content',
-            self::StaffManage, self::RolesManage => 'administration',
+            self::StaffManage, self::RolesManage, self::AuditView => 'administration',
         };
     }
 

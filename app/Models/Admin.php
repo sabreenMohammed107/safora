@@ -19,6 +19,10 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * SAFORA staff account, authenticated through the "admin" guard. A super admin holds every
  * permission; other staff hold the permissions of their admin role. `is_super_admin`, `password`
  * flags and `must_change_password` are changed explicitly, never mass assigned from a form.
+ *
+ * The developer account (`is_developer`, set only by `php artisan safora:developer`) holds every
+ * permission, is left out of every staff list and count, cannot be opened or changed by other staff,
+ * and nothing it does is written to the audit trail or to clients' activity timelines.
  */
 #[Fillable(['name', 'title', 'email', 'password', 'locale', 'admin_role_id', 'active'])]
 #[Hidden(['password', 'remember_token'])]
@@ -38,6 +42,7 @@ class Admin extends Authenticatable
             'password' => 'hashed',
             'last_login_at' => 'datetime',
             'is_super_admin' => 'boolean',
+            'is_developer' => 'boolean',
             'active' => 'boolean',
             'must_change_password' => 'boolean',
         ];
@@ -57,12 +62,21 @@ class Admin extends Authenticatable
             return false;
         }
 
-        return $this->is_super_admin || ($this->role?->grants($permission) ?? false);
+        return $this->is_developer || $this->is_super_admin || ($this->role?->grants($permission) ?? false);
+    }
+
+    /**
+     * Staff accounts other people may see: everyone but the developer account.
+     */
+    #[Scope]
+    protected function visible(Builder $query): Builder
+    {
+        return $query->where('is_developer', false);
     }
 
     #[Scope]
     protected function activeSuperAdmins(Builder $query): Builder
     {
-        return $query->where('is_super_admin', true)->where('active', true);
+        return $query->visible()->where('is_super_admin', true)->where('active', true);
     }
 }

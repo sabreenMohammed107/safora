@@ -71,7 +71,7 @@
                             @error('discount')<p class="fld-error">{{ $message }}</p>@enderror
                         </label>
                         <div class="sm:col-span-2 flex items-center justify-between gap-3">
-                            <p class="text-[12px] text-ink/60">{{ __('admin.clients.approve_hint', ['email' => $client->owner?->email ?? $client->email]) }}</p>
+                            <p class="text-[12px] text-ink/60">{{ __($client->source === \App\Enums\ClientSource::Admin ? 'admin.clients.approve_hint_admin' : 'admin.clients.approve_hint', ['email' => $client->owner?->email ?? $client->email]) }}</p>
                             <button type="submit" class="btn-primary"><i class="fa-solid fa-circle-check"></i> {{ __('admin.clients.approve_submit') }}</button>
                         </div>
                     </form>
@@ -132,6 +132,10 @@
                             <dd @class(['mt-1 font-bold', 'font-mono' => $mono]) @if ($mono) dir="ltr" @endif>{{ $value }}</dd>
                         </div>
                     @endforeach
+                    <div>
+                        <dt class="lbl">{{ __('admin.clients.source') }}</dt>
+                        <dd class="mt-1 font-bold"><i class="fa-solid {{ $client->source->icon() }} text-ink/45 text-[11px]"></i> {{ $client->source->label() }}</dd>
+                    </div>
                 </dl>
             </section>
 

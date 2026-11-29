@@ -14,6 +14,7 @@ return [
 
     'admin' => [
         'clients' => [
+            'create' => 'Add new clients',
             'view' => 'View clients and their profiles',
             'approve' => 'Approve and reject registrations',
             'suspend' => 'Suspend and reactivate clients',
@@ -28,6 +29,7 @@ return [
         'iso' => ['manage' => 'Manage ISO procedures and forms'],
         'staff' => ['manage' => 'Manage staff'],
         'roles' => ['manage' => 'Manage roles and permissions'],
+        'audit' => ['view' => 'View the activity log'],
     ],
 
     'client_groups' => [

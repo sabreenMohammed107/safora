@@ -4,7 +4,14 @@
         <span class="text-ink/30">/</span>
         <span class="font-bold text-ink">{{ __('admin.nav.clients') }}</span>
     </x-slot:breadcrumbs>
-    <x-slot:actions><x-client-center-tabs active="clients" /></x-slot:actions>
+    <x-slot:actions>
+        <div class="flex flex-wrap items-center gap-2">
+            <x-client-center-tabs active="clients" />
+            @can('clients.create')
+                <a href="{{ route('admin.clients.create') }}" class="btn-primary"><i class="fa-solid fa-plus"></i> {{ __('admin.clients.new') }}</a>
+            @endcan
+        </div>
+    </x-slot:actions>
 
     <section class="card">
         <form method="GET" action="{{ route('admin.clients.index') }}" class="p-3 border-b border-black/5 flex flex-wrap items-center gap-2">
@@ -14,7 +21,7 @@
                         $selected = $status === $tab;
                         $count = $tab ? $statusCounts->get($tab->value, 0) : $statusCounts->sum();
                     @endphp
-                    <a href="{{ route('admin.clients.index', array_filter(['status' => $tab?->value, 'q' => $search ?: null, 'category' => $categoryId])) }}"
+                    <a href="{{ route('admin.clients.index', array_filter(['status' => $tab?->value, 'q' => $search ?: null, 'category' => $categoryId, 'source' => $source?->value])) }}"
                        role="tab" aria-selected="{{ $selected ? 'true' : 'false' }}"
                        @class(['flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-bold transition', 'bg-white shadow-sm text-ink' => $selected, 'text-ink/65 hover:text-ink' => ! $selected])>
                         {{ $tab ? __('common.client_status.'.$tab->value) : __('common.all') }}
@@ -35,6 +42,12 @@
                 <option value="">{{ __('admin.clients.all_categories') }}</option>
                 @foreach ($categories as $category)
                     <option value="{{ $category->id }}" @selected($categoryId === $category->id)>{{ $category->name }}</option>
+                @endforeach
+            </select>
+            <select name="source" onchange="this.form.submit()" class="rounded-lg bg-canvas border border-black/5 px-3 py-2 text-sm font-semibold text-ink/80 outline-none" aria-label="{{ __('admin.clients.source') }}">
+                <option value="">{{ __('admin.clients.all_sources') }}</option>
+                @foreach (\App\Enums\ClientSource::cases() as $option)
+                    <option value="{{ $option->value }}" @selected($source === $option)>{{ $option->label() }}</option>
                 @endforeach
             </select>
             <button type="submit" class="btn-dark">{{ __('common.search') }}</button>
@@ -60,6 +73,7 @@
                             <td class="px-4 py-3">
                                 <a href="{{ route('admin.clients.show', $client) }}" class="font-extrabold hover:text-teal-deep">{{ $client->company }}</a>
                                 <p class="font-mono text-[11px] text-ink/60 whitespace-nowrap">{{ $client->code }} · {{ $client->cr_number }}</p>
+                                <p class="text-[11px] font-bold text-ink/55 mt-0.5" title="{{ __('admin.clients.source') }}"><i class="fa-solid {{ $client->source->icon() }} text-[10px]"></i> {{ $client->source->label() }}</p>
                                 @if ($client->documents_count)
                                     <p class="text-[11px] font-bold text-teal-deep mt-0.5"><i class="fa-solid fa-paperclip text-[10px]"></i> {{ trans_choice('admin.clients.documents_count', $client->documents_count, ['count' => $client->documents_count]) }}</p>
                                 @endif

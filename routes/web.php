@@ -30,6 +30,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('profile', [Admin\ProfileController::class, 'update'])->name('profile.update');
         Route::put('profile/password', [Admin\ProfileController::class, 'updatePassword'])->name('profile.password');
 
+        // Before clients/{client}, so "create" is not read as a client id.
+        Route::middleware('can:clients.create')->group(function () {
+            Route::get('clients/create', [Admin\ClientController::class, 'create'])->name('clients.create');
+            Route::post('clients', [Admin\ClientController::class, 'store'])->name('clients.store');
+        });
+
         Route::middleware('can:clients.view')->group(function () {
             Route::get('clients', [Admin\ClientController::class, 'index'])->name('clients.index');
             Route::get('clients/{client}', [Admin\ClientController::class, 'show'])->name('clients.show');
@@ -93,6 +99,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('staff', Admin\StaffController::class)->except(['show', 'destroy'])->parameters(['staff' => 'staff']);
         Route::post('staff/{staff}/password', [Admin\StaffController::class, 'resetPassword'])->name('staff.password');
         Route::resource('roles', Admin\RoleController::class)->except(['index', 'show']);
+
+        // The audit trail is read-only: there are no routes that change or delete entries.
+        Route::get('audit-logs', [Admin\AuditLogController::class, 'index'])->middleware('can:audit.view')->name('audit-logs.index');
 
         Route::middleware('can:haccp.manage')->prefix('haccp')->name('haccp.')->group(function () {
             Route::get('programs', [Admin\HaccpProgramController::class, 'index'])->name('programs.index');
