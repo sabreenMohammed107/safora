@@ -44,4 +44,22 @@ class ClientDocument extends Model
     {
         return $this->morphTo();
     }
+
+    /**
+     * The file size for display ("240 KB", "1.4 MB"). Computed by hand because Number::fileSize()
+     * needs the intl PHP extension, which the hosting server does not have.
+     */
+    public function readableSize(): string
+    {
+        $size = (float) $this->size;
+        $units = ['B', 'KB', 'MB', 'GB'];
+        $unit = 0;
+
+        while ($size >= 1024 && $unit < count($units) - 1) {
+            $size /= 1024;
+            $unit++;
+        }
+
+        return ($unit === 0 ? (string) (int) $size : rtrim(rtrim(number_format($size, 1, '.', ''), '0'), '.')).' '.$units[$unit];
+    }
 }

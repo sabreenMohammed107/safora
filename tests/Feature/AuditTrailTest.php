@@ -11,6 +11,7 @@ use App\Models\Admin;
 use App\Models\AdminRole;
 use App\Models\AuditLog;
 use App\Models\Client;
+use App\Models\ClientDocument;
 use App\Models\ClientUser;
 use App\Models\SectorCategory;
 use App\Services\ClientRegistrationService;
@@ -130,6 +131,27 @@ class AuditTrailTest extends TestCase
         $this->assertSame(AuditLog::AREA_PUBLIC, $entry->area);
         $this->assertSame('Huda', $entry->actor_name);
         $this->assertSame($client->id, $entry->client_id);
+    }
+
+    public function test_client_page_shows_document_sizes_without_the_intl_extension(): void
+    {
+        $client = Client::factory()->create();
+        $client->documents()->create([
+            'type' => ClientDocument::TYPE_REGISTRATION,
+            'original_name' => 'cr.pdf',
+            'file_path' => 'clients/1/documents/cr.pdf',
+            'mime_type' => 'application/pdf',
+            'size' => 1468006,
+        ]);
+
+        $this->actingAs(Admin::factory()->create(), 'admin')
+            ->get(route('admin.clients.show', $client))
+            ->assertOk()
+            ->assertSee('1.4 MB')
+            ->assertSee(__('clients.sources.website'));
+
+        $this->assertSame('512 B', (new ClientDocument(['size' => 512]))->readableSize());
+        $this->assertSame('2 KB', (new ClientDocument(['size' => 2048]))->readableSize());
     }
 
     public function test_clients_can_be_filtered_by_source(): void

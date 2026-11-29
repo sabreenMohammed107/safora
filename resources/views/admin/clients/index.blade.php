@@ -54,12 +54,13 @@
         </form>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-sm min-w-[860px]">
+            <table class="w-full text-sm min-w-[960px]">
                 <thead>
                     <tr class="text-[11px] font-extrabold text-ink/65 bg-canvas/60 text-start">
                         <th class="px-4 py-2.5 text-start">{{ __('admin.clients.columns.company') }}</th>
                         <th class="px-4 py-2.5 text-start">{{ __('admin.clients.columns.contact') }}</th>
                         <th class="px-4 py-2.5 text-start">{{ __('common.fields.category') }}</th>
+                        <th class="px-4 py-2.5 text-start">{{ __('admin.clients.source') }}</th>
                         <th class="px-4 py-2.5 text-start">{{ __('admin.clients.columns.plan') }}</th>
                         <th class="px-4 py-2.5 text-start">{{ __('admin.clients.columns.status') }}</th>
                         <th class="px-4 py-2.5 text-start">{{ __('admin.clients.columns.expiry') }}</th>
@@ -73,7 +74,6 @@
                             <td class="px-4 py-3">
                                 <a href="{{ route('admin.clients.show', $client) }}" class="font-extrabold hover:text-teal-deep">{{ $client->company }}</a>
                                 <p class="font-mono text-[11px] text-ink/60 whitespace-nowrap">{{ $client->code }} · {{ $client->cr_number }}</p>
-                                <p class="text-[11px] font-bold text-ink/55 mt-0.5" title="{{ __('admin.clients.source') }}"><i class="fa-solid {{ $client->source->icon() }} text-[10px]"></i> {{ $client->source->label() }}</p>
                                 @if ($client->documents_count)
                                     <p class="text-[11px] font-bold text-teal-deep mt-0.5"><i class="fa-solid fa-paperclip text-[10px]"></i> {{ trans_choice('admin.clients.documents_count', $client->documents_count, ['count' => $client->documents_count]) }}</p>
                                 @endif
@@ -85,6 +85,14 @@
                             </td>
                             <td class="px-4 py-3 text-[12.5px]">
                                 <i class="fa-solid {{ $client->category?->icon }} text-ink/40 text-[11px]"></i> {{ $client->category?->name ?? '—' }}
+                            </td>
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                <span @class([
+                                    'pill',
+                                    'bg-teal-soft text-teal-deep' => $client->source === \App\Enums\ClientSource::Website,
+                                    'bg-brand-soft text-brand-deep' => $client->source === \App\Enums\ClientSource::Admin,
+                                    'bg-amber-soft text-amber-deep' => $client->source === \App\Enums\ClientSource::Agent,
+                                ])><i class="fa-solid {{ $client->source->icon() }} text-[9px]"></i> {{ $client->source->label() }}</span>
                             </td>
                             <td class="px-4 py-3">
                                 @if ($subscription)
@@ -116,7 +124,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-4 py-12 text-center text-sm text-ink/55">
+                            <td colspan="8" class="px-4 py-12 text-center text-sm text-ink/55">
                                 <i class="fa-solid fa-building-circle-xmark text-2xl text-ink/25 block mb-2"></i>{{ __('admin.clients.empty') }}
                             </td>
                         </tr>

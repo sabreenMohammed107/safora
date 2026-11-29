@@ -263,7 +263,7 @@
                             <i @class(['fa-solid text-lg', 'fa-file-pdf text-rose' => $document->mime_type === 'application/pdf', 'fa-file-image text-teal' => $document->mime_type !== 'application/pdf'])></i>
                             <span class="flex-1 min-w-0">
                                 <span class="block font-bold truncate">{{ $document->original_name }}</span>
-                                <span class="block text-[11px] text-ink/55 font-mono">{{ \Illuminate\Support\Number::fileSize($document->size) }} · {{ $document->created_at->toDateString() }}</span>
+                                <span class="block text-[11px] text-ink/55 font-mono">{{ $document->readableSize() }} · {{ $document->created_at->toDateString() }}</span>
                             </span>
                             @can('clients.documents')
                                 <a href="{{ route('admin.clients.documents.show', [$client, $document]) }}" class="btn-ghost"><i class="fa-solid fa-download"></i> {{ __('common.download') }}</a>
