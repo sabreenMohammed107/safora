@@ -69,6 +69,24 @@ class CriticalLimitBoardTest extends TestCase
             ->assertDontSeeText('مياه شرب');
     }
 
+    public function test_limits_are_grouped_once_per_stage_with_full_sector_names(): void
+    {
+        StageCriticalLimit::factory()->create([
+            'stage_hazard_id' => $this->pasteurise->id, 'card' => '011-LC-0045', 'code' => '011-LC-0045-2', 'option_no' => 2, 'is_default' => false,
+            'option_label' => ['ar' => 'البسترة بالدفعات'],
+        ]);
+        Sector::factory()->create(['key' => 'SEC-10', 'name' => ['ar' => 'الصلصات والمعلبات والمخللات']]);
+
+        $html = $this->get(route('admin.haccp.critical-limits.index', ['sector' => $this->dairy->id]))->assertOk()
+            ->assertSeeInOrder(['P011-S03', __('critical_limits.stage.counts', ['limits' => 2, 'hazards' => 1]), 'البسترة HTST', 'البسترة بالدفعات', 'P011-S05', 'التبريد'])
+            ->assertSee(route('admin.reference.products.show', Product::where('code', 'PRD-0011')->sole()).'#row-'.$this->pasteurise->id)
+            ->assertSee('الصلصات والمعلبات والمخللات')
+            ->getContent();
+
+        $this->assertSame(1, substr_count($html, 'id="limits-P011-S03"'));
+        $this->assertSame(1, substr_count($html, 'id="limits-P011-S05"'));
+    }
+
     public function test_filters_narrow_by_class_temperature_search_and_blank_stages(): void
     {
         $url = fn (array $query): string => route('admin.haccp.critical-limits.index', ['sector' => $this->dairy->id, ...$query]);

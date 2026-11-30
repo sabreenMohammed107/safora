@@ -36,6 +36,11 @@ return [
         'blank' => 'Change the search or pick another class, or add a new limit.',
         'valued' => 'The products of this sector have no numeric limits. Show the stages without a number or add a new limit.',
     ],
+    'stage' => [
+        'counts' => ':limits limits · :hazards hazards',
+        'open' => 'Open the stage in the product plan',
+        'open_row' => 'Open the hazard row in the product plan table',
+    ],
     'product' => [
         'counts' => '{1} :count limit|[2,*] :count limits',
         'stages' => '{1} :count stage|[2,*] :count stages',

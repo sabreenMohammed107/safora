@@ -105,21 +105,22 @@
 
             <div class="grid grid-cols-1 lg:grid-cols-[290px_1fr] gap-5 items-start">
                 {{-- Sectors --}}
-                <nav class="card p-3 space-y-1 lg:sticky lg:top-20 max-h-[calc(100vh-110px)] overflow-y-auto" aria-label="{{ __('critical_limits.form.sector') }}">
+                <nav class="card p-3 space-y-1 lg:sticky lg:top-20 max-h-[calc(100vh-110px)] overflow-y-auto" aria-label="{{ __('critical_limits.form.sector') }}" x-data="listSearch()">
                     <div class="flex items-center justify-between px-1 pb-1">
                         <p class="text-xs font-extrabold text-ink/60">{{ __('critical_limits.sectors_summary', ['sectors' => $sectorCount, 'count' => $sectors[0]['count']]) }}</p>
                         <span class="text-[10px] font-bold text-amber"><i class="fa-solid fa-temperature-half"></i> {{ __('critical_limits.temp') }}</span>
                     </div>
+                    <x-search-input :placeholder="__('product_plans.plan_limits.sector_search')" class="mb-1 py-1.5!" />
                     @foreach ($sectors as $sector)
                         @php
                             $active = $filters['sector'] === $sector['key'];
                         @endphp
-                        <a href="{{ $url(['sector' => $sector['key']]) }}" @if ($active) aria-current="page" @endif
-                           @class(['w-full flex items-center justify-between gap-2 p-2.5 rounded-xl border transition', 'bg-ink border-ink' => $active, 'border-transparent hover:border-black/10' => ! $active])>
-                            <span class="min-w-0">
-                                <span @class(['block text-xs font-bold leading-snug truncate', 'text-white' => $active])>{{ $sector['name'] }}</span>
+                        <a href="{{ $url(['sector' => $sector['key']]) }}" @if ($active) aria-current="page" @endif data-search="{{ implode(' ', [$sector['code'], $sector['name_ar'], $sector['name_en']]) }}"
+                           @class(['w-full flex items-start justify-between gap-2 p-2.5 rounded-xl border transition', 'bg-ink border-ink' => $active, 'border-transparent hover:border-black/10' => ! $active])>
+                            <span class="min-w-0 flex-1">
+                                <span @class(['block text-xs font-bold leading-snug whitespace-normal break-words', 'text-white' => $active])>{{ $sector['name'] }}</span>
                                 @if ($sector['code'])
-                                    <span @class(['block font-mono text-[10px] truncate', 'text-white/40' => $active, 'text-ink/35' => ! $active])>{{ $sector['code'] }}@if ($sector['name_en']) · <span dir="ltr">{{ $sector['name_en'] }}</span>@endif</span>
+                                    <span @class(['block font-mono text-[10px] leading-snug whitespace-normal break-words', 'text-white/40' => $active, 'text-ink/35' => ! $active])>{{ $sector['code'] }}@if ($sector['name_en']) · <span dir="ltr">{{ $sector['name_en'] }}</span>@endif</span>
                                 @endif
                             </span>
                             <span class="shrink-0 flex items-center gap-2 font-mono text-[11px]">
@@ -130,6 +131,7 @@
                             </span>
                         </a>
                     @endforeach
+                    <x-search-empty class="py-3" />
                 </nav>
 
                 <div class="space-y-4 min-w-0">
@@ -192,8 +194,35 @@
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4">
-                                @foreach ($entry['limits'] as $limit)
+                            <div class="space-y-4">
+                            @foreach ($entry['limits']->groupBy(fn ($item): int => $item->stageHazard->stage_id) as $stageLimits)
+                                @php
+                                    $groupStage = $stageLimits->first()->stageHazard->stage;
+                                    $groupClasses = $stageLimits->map(fn ($item): ?string => $item->control_class?->value ?? $item->stageHazard->plan_class?->value)
+                                        ->filter()->unique()->sortBy(fn (string $class): int|false => array_search($class, ['CCP', 'OPRP', 'PRP'], true))->values();
+                                    $groupTemperature = $stageLimits->contains(fn ($item): bool => $item->unit === '°C');
+                                    $groupHazards = $stageLimits->pluck('stage_hazard_id')->unique()->count();
+                                @endphp
+                                <div id="limits-{{ $groupStage->code }}" class="rounded-2xl border border-black/10 bg-canvas/50 scroll-mt-24">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-black/5">
+                                        <div class="min-w-0 flex items-center gap-2.5">
+                                            <span class="w-8 h-8 shrink-0 rounded-lg bg-white border border-black/10 flex items-center justify-center font-mono text-[11px] font-bold text-ink/60">{{ $groupStage->sequence }}</span>
+                                            <div class="min-w-0">
+                                                <h3 class="text-[14px] font-extrabold leading-snug">
+                                                    <a href="{{ route('admin.reference.products.show', $product) }}#stage-card-{{ $groupStage->id }}" class="hover:text-brand-deep hover:underline underline-offset-4" title="{{ __('critical_limits.stage.open') }}"><span class="font-mono text-ink/55" dir="ltr">{{ $groupStage->code }}</span> · {{ $groupStage->name }}</a>@if ($groupTemperature) · <span class="text-amber"><i class="fa-solid fa-temperature-half text-[11px]"></i> {{ __('critical_limits.card.temp') }}</span>@endif
+                                                </h3>
+                                                <p class="text-[11px] text-ink/55 mt-0.5">{{ __('critical_limits.stage.counts', ['limits' => $stageLimits->count(), 'hazards' => $groupHazards]) }}</p>
+                                            </div>
+                                        </div>
+                                        <div class="shrink-0 flex items-center gap-1">
+                                            @foreach ($groupClasses as $groupClass)
+                                                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold {{ $classMeta($groupClass) }}">{{ $groupClass }}</span>
+                                            @endforeach
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3 gap-3 p-3">
+                                @foreach ($stageLimits as $limit)
                                     @php
                                         $display = new LimitDisplay($limit);
                                         $stageHazard = $limit->stageHazard;
@@ -246,9 +275,11 @@
                                     <article @class(['flex flex-col rounded-xl border border-black/5 bg-white p-4', 'shadow-card' => $class !== 'CCP']) @if ($class === 'CCP') style="box-shadow: inset -3px 0 0 #E11D48, 0 1px 2px rgba(7,26,42,.06), 0 8px 24px -12px rgba(7,26,42,.12)" @endif>
                                         <header class="flex items-start justify-between gap-3">
                                             <div class="min-w-0">
-                                                <h3 class="text-[15px] font-extrabold leading-snug">{{ $title }}</h3>
-                                                <p class="text-[11px] text-ink/40 mt-0.5 truncate">
-                                                    <span class="font-mono" dir="ltr">{{ $stage->code }}</span>@if ($ar($limit, 'option_label') && $ar($limit, 'option_label') !== $stage->name) · {{ $stage->name }}@endif @if ($dual) · {{ __('critical_limits.card.temp') }}@endif
+                                                <h3 class="text-[15px] font-extrabold leading-snug">
+                                                    <a href="{{ route('admin.reference.products.show', $product) }}#row-{{ $stageHazard->id }}" class="hover:text-brand-deep hover:underline underline-offset-4" title="{{ __('critical_limits.stage.open_row') }}">{{ $title }}</a>
+                                                </h3>
+                                                <p class="text-[11px] text-ink/45 mt-0.5 leading-snug">
+                                                    <span class="font-mono" dir="ltr">{{ $hazard->code }}</span> · {{ $hazard->name }}@if ($dual) · {{ __('critical_limits.card.temp') }}@endif
                                                 </p>
                                             </div>
                                             <div class="shrink-0 flex items-center gap-1">
@@ -335,6 +366,9 @@
                                         </footer>
                                     </article>
                                 @endforeach
+                                    </div>
+                                </div>
+                            @endforeach
                             </div>
                         </section>
                     @endforeach
