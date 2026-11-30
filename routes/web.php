@@ -304,6 +304,8 @@ Route::prefix('portal')->name('portal.')->group(function () {
 
             Route::get('products', [Portal\ProductController::class, 'index'])->name('products.index');
             Route::put('products', [Portal\ProductController::class, 'update'])->middleware('can:products.manage')->name('products.update');
+            Route::get('products/catalog', [Portal\ProductController::class, 'catalog'])->name('products.catalog');
+            Route::post('products/adopt', [Portal\ProductController::class, 'adopt'])->middleware('can:products.manage')->name('products.adopt');
             Route::post('sectors', [Portal\ClientSectorController::class, 'store'])->middleware('can:products.manage')->name('sectors.store');
             Route::delete('sectors', [Portal\ClientSectorController::class, 'destroy'])->middleware('can:products.manage')->name('sectors.destroy');
             Route::delete('products/{planProduct}', [Portal\ProductController::class, 'destroy'])->middleware('can:products.manage')->name('products.destroy');

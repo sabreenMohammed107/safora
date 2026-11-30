@@ -22,19 +22,21 @@ use Illuminate\Support\Facades\DB;
 class ClientSectorService
 {
     /**
-     * Sectors the admin can still grant: active, not already allowed, and with at least one product.
+     * Sectors that can still be granted or added: active, not already allowed, and with at least one product
+     * the client may see (catalogue products or its own; another client's private products don't count).
      *
      * @return Collection<int, Sector>
      */
     public function grantable(Client $client): Collection
     {
         $allowedIds = $client->allowedSectors()->pluck('id');
+        $visible = fn (Builder $query) => $query->active()->visibleTo($client);
 
         return Sector::query()
             ->where('active', true)
             ->whereNotIn('id', $allowedIds)
-            ->whereHas('products', fn (Builder $query) => $query->where('active', true))
-            ->withCount(['products' => fn (Builder $query) => $query->where('active', true)])
+            ->whereHas('products', $visible)
+            ->withCount(['products' => $visible])
             ->get()
             ->sortBy(fn (Sector $sector): string => $sector->name)
             ->values();

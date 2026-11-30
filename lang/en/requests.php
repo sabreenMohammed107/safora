@@ -36,6 +36,15 @@ return [
         'choose_branch' => 'Choose a branch first — a request is recorded for one branch.',
         'submit' => 'Send request',
         'added' => 'Added as :code to :branch.',
+        'catalog_title' => 'This product is already in the SAFORA catalogue!',
+        'catalog_intro' => 'No need to wait for approval — use the matching product right away:',
+        'catalog_pick' => 'Choose it for the branch',
+        'catalog_add_sector' => 'Add the sector and choose it',
+        'catalog_view' => 'View in products',
+        'catalog_ask_owner' => 'Its sector isn’t on your account — the company manager can add it.',
+        'catalog_continue' => 'Really need a different product? Fill in the fields and send the request.',
+        'catalog_checking' => 'Searching the catalogue…',
+        'catalog_status' => ['in_branch' => 'Chosen in your branch', 'allowed' => 'In your sectors', 'addable' => 'Sector not on your account'],
     ],
 
     'admin' => [

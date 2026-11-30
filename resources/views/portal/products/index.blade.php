@@ -1,10 +1,11 @@
-{{-- Branch products (11_ClientCenter.html, products): sector tabs, the sector's products to tick, and the branch's chosen products. --}}
+{{-- Branch products (11_ClientCenter.html, products): «كل قطاعاتي» + sector tabs, the products to tick, and the branch's chosen products. --}}
 @php
     $user = auth('client')->user();
     $canViewPlans = $user->can('haccp.plans.view');
     $canManage = $branch !== null && $user->can('products.manage');
     $total = $branchProducts->flatten()->count();
     $canAddSectors = $canManage && $user->isOwner();
+    $allMode = $sector === null;
 @endphp
 
 <x-layouts.portal :title="__('products.title')">
@@ -25,6 +26,14 @@
 
         <div x-data="{ addOpen: {{ $errors->has('sectors') || $errors->has('sectors.*') ? 'true' : 'false' }} }">
             <nav class="mt-3 flex gap-1.5 overflow-x-auto pb-1" aria-label="{{ __('products.sectors') }}">
+                @if ($sectors->isNotEmpty())
+                    <a href="{{ route('portal.products.index') }}" @if ($allMode) aria-current="page" @endif
+                       @class(['shrink-0 px-3 py-2 rounded-xl border text-[12.5px] font-bold transition', 'bg-ink text-white border-ink' => $allMode, 'border-black/10 hover:border-black/25' => ! $allMode])>
+                        <i class="fa-solid fa-layer-group text-[11px] {{ $allMode ? 'text-brand' : 'text-ink/45' }}"></i>
+                        {{ __('products.all_sectors') }}
+                        <span @class(['font-mono text-[10.5px] ms-1', 'text-white/60' => $allMode, 'text-ink/55' => ! $allMode])>{{ $allCounts['chosen'] }}/{{ $allCounts['total'] }}</span>
+                    </a>
+                @endif
                 @foreach ($sectors as $item)
                     @php
                         $active = $sector?->is($item);
@@ -54,9 +63,10 @@
             @endif
 
             @if ($canAddSectors)
-                {{-- Add sectors (11_ClientCenter "إضافة قطاعات لحسابك"): instant, no approval. --}}
+                {{-- Add sectors (11_ClientCenter "إضافة قطاعات لحسابك"): instant, no approval. The search also matches the
+                     sectors' product names through the catalogue search, and says which products matched. --}}
                 <div x-show="addOpen" x-cloak class="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/50" @keydown.escape.window="addOpen = false">
-                    <form method="POST" action="{{ route('portal.sectors.store') }}" @click.outside="addOpen = false" x-data="{ picked: [], ...listSearch() }"
+                    <form method="POST" action="{{ route('portal.sectors.store') }}" @click.outside="addOpen = false" x-data="sectorPicker(@js(route('portal.products.catalog')))"
                           class="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
                         @csrf
                         <div class="px-5 pt-5 pb-3 border-b border-black/5">
@@ -64,18 +74,22 @@
                             <p class="text-[12.5px] text-ink/65">{{ __('products.add_sectors_intro') }}</p>
                             @error('sectors')<p class="fld-error">{{ $message }}</p>@enderror
                             @error('sectors.*')<p class="fld-error">{{ $message }}</p>@enderror
-                            @if ($addableSectors->count() > 1)
+                            @if ($addableSectors->isNotEmpty())
                                 <x-search-input :placeholder="__('products.search_sectors')" class="mt-3" />
+                                <p x-show="loading" x-cloak class="mt-1.5 text-[11.5px] text-ink/55"><i class="fa-solid fa-spinner fa-spin"></i> {{ __('products.searching') }}</p>
                             @endif
                         </div>
                         <div class="overflow-y-auto px-5 py-4">
                             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                 @foreach ($addableSectors as $candidate)
-                                    <label class="text-start rounded-xl border p-3 transition cursor-pointer" data-search="{{ implode(' ', [$candidate->key, ...array_values($candidate->getTranslations('name'))]) }}"
-                                           :class="picked.includes(@js($candidate->key)) ? 'border-ink bg-ink text-white' : 'border-black/10 hover:border-black/25'">
+                                    <label class="text-start rounded-xl border p-3 transition cursor-pointer" data-sector="{{ $candidate->key }}" data-search="{{ implode(' ', [$candidate->key, ...array_values($candidate->getTranslations('name'))]) }}"
+                                           :style="hits[@js($candidate->key)] ? 'order: -1' : ''"
+                                           :class="picked.includes(@js($candidate->key)) ? 'border-ink bg-ink text-white' : (hits[@js($candidate->key)] ? 'border-emerald/50 bg-emerald-soft/50 hover:border-emerald' : 'border-black/10 hover:border-black/25')">
                                         <input type="checkbox" name="sectors[]" value="{{ $candidate->key }}" x-model="picked" class="sr-only">
                                         <span class="text-[13px] font-bold flex items-center gap-1.5"><i class="fa-solid text-[11px]" :class="picked.includes(@js($candidate->key)) ? 'fa-square-check text-brand' : 'fa-square text-ink/25'"></i>{{ $candidate->name }}</span>
                                         <span class="block text-[11px]" :class="picked.includes(@js($candidate->key)) ? 'text-white/60' : 'text-ink/60'">{{ trans_choice('products.product_count', $candidate->products_count, ['count' => $candidate->products_count]) }}</span>
+                                        <span x-show="hits[@js($candidate->key)]" x-cloak class="mt-1 block text-[11px] leading-snug font-bold"
+                                              :class="picked.includes(@js($candidate->key)) ? 'text-brand' : 'text-emerald-deep'" x-text="matchText(@js($candidate->key))"></span>
                                     </label>
                                 @endforeach
                             </div>
@@ -91,6 +105,82 @@
                         </div>
                     </form>
                 </div>
+
+                @once
+                    <script>
+                        /**
+                         * The add-sector dialog: a sector shows when the query is in its name, or when the catalogue search
+                         * (portal.products.catalog) finds products of it; those sectors come first with «يطابق: …».
+                         */
+                        window.sectorPicker = (catalogUrl) => ({
+                            picked: [],
+                            q: '',
+                            hits: {},
+                            loading: false,
+                            noMatch: false,
+                            timer: null,
+                            seq: 0,
+                            matchLabel: @js(__('products.matches')),
+
+                            init() {
+                                this.$watch('q', () => { this.filter(); this.lookup(); });
+                            },
+
+                            filter() {
+                                const needle = window.normalizeSearch(this.q);
+                                let shown = 0;
+
+                                this.$root.querySelectorAll('[data-sector]').forEach((card) => {
+                                    card.searchText ??= window.normalizeSearch(card.dataset.search);
+                                    const key = card.dataset.sector;
+                                    const match = needle === '' || card.searchText.includes(needle) || key in this.hits || this.picked.includes(key);
+                                    card.hidden = !match;
+                                    shown += match ? 1 : 0;
+                                });
+
+                                this.noMatch = needle !== '' && shown === 0 && !this.loading;
+                            },
+
+                            lookup() {
+                                clearTimeout(this.timer);
+                                const query = this.q.trim();
+                                const id = ++this.seq;
+
+                                if (window.normalizeSearch(query).length < 2) {
+                                    this.hits = {};
+                                    this.loading = false;
+                                    this.filter();
+                                    return;
+                                }
+
+                                this.loading = true;
+                                this.timer = setTimeout(async () => {
+                                    let hits = {};
+
+                                    try {
+                                        const response = await fetch(catalogUrl + '?' + new URLSearchParams({ q: query, limit: 60 }), { headers: { Accept: 'application/json' } });
+                                        const data = response.ok ? await response.json() : { results: [] };
+                                        data.results.filter((item) => item.status === 'addable').forEach((item) => (hits[item.sector.key] ??= []).push(item.name));
+                                    } catch (error) {
+                                        hits = {};
+                                    }
+
+                                    if (id === this.seq) {
+                                        this.hits = hits;
+                                        this.loading = false;
+                                        this.filter();
+                                    }
+                                }, 250);
+                            },
+
+                            matchText(key) {
+                                const names = this.hits[key] ?? [];
+
+                                return names.length ? this.matchLabel + ' ' + names.slice(0, 3).join('، ') + (names.length > 3 ? ' +' + (names.length - 3) : '') : '';
+                            },
+                        });
+                    </script>
+                @endonce
             @endif
         </div>
 
@@ -101,7 +191,7 @@
                 <form method="POST" action="{{ route('portal.products.update') }}" x-data="{ dirty: false, ...listSearch(@js($filters['q'] ?? '')) }" @change="dirty = true">
                     @csrf
                     @method('PUT')
-                    <input type="hidden" name="sector" value="{{ $sector?->key }}">
+                    <input type="hidden" name="sector" value="{{ $sector?->key ?? \App\Http\Controllers\Portal\ProductController::ALL_SECTORS }}">
                     @foreach ($hiddenChosen as $productId)
                         <input type="hidden" name="products[]" value="{{ $productId }}">
                     @endforeach
@@ -109,7 +199,7 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <label class="flex items-center gap-2 rounded-lg bg-canvas border border-black/5 px-3 py-2 flex-1 min-w-[200px]">
                             <i class="fa-solid fa-magnifying-glass text-ink/50 text-xs"></i>
-                            <input type="search" x-model="q" placeholder="{{ __('products.search_in', ['sector' => $sector?->name]) }}" class="bg-transparent outline-none text-sm w-full placeholder:text-ink/45" aria-label="{{ __('common.search') }}">
+                            <input type="search" x-model="q" placeholder="{{ $allMode ? __('products.search_all') : __('products.search_in', ['sector' => $sector->name]) }}" class="bg-transparent outline-none text-sm w-full placeholder:text-ink/45" aria-label="{{ __('common.search') }}">
                         </label>
                         @if ($canManage)
                             <button type="button" @click="$root.querySelectorAll('[data-product]').forEach(box => { if (box.closest('label').offsetParent) box.checked = true }); dirty = true" class="px-2.5 py-2 rounded-lg hover:bg-canvas text-[12px] font-bold text-ink/70">{{ __('products.select_all') }}</button>
@@ -120,7 +210,7 @@
                     <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-[420px] overflow-y-auto pe-1">
                         @foreach ($products as $product)
                             @php
-                                $search = mb_strtolower(implode(' ', [$product->code, ...array_values($product->getTranslations('name'))]));
+                                $search = implode(' ', [$product->code, ...array_values($product->getTranslations('name')), ...($allMode ? array_values($product->sector->getTranslations('name')) : [])]);
                             @endphp
                             <label data-search="{{ $search }}"
                                    @class(['flex items-center gap-2.5 rounded-lg border px-3 py-2 transition', 'cursor-pointer' => $canManage, 'border-black/10 hover:bg-canvas has-checked:border-emerald/40 has-checked:bg-emerald-soft/60'])>
@@ -129,6 +219,9 @@
                                     <span class="block text-[13px] font-bold truncate">{{ $product->getTranslation('name', 'ar', false) ?: $product->name }}</span>
                                     @if ($english = $product->getTranslation('name', 'en', false))
                                         <span class="block text-[11px] text-ink/60 truncate" dir="ltr" style="text-align: start">{{ $english }}</span>
+                                    @endif
+                                    @if ($allMode)
+                                        <span class="mt-0.5 inline-block max-w-full truncate px-1.5 rounded bg-canvas border border-black/5 text-[10px] font-bold text-ink/60">{{ $product->sector->name }}</span>
                                     @endif
                                 </span>
                                 @if ($product->client_id)<span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand-soft text-brand-deep">{{ __('products.private') }}</span>@endif

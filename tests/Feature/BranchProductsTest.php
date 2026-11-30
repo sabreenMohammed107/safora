@@ -253,4 +253,106 @@ class BranchProductsTest extends TestCase
 
         $this->assertFalse($this->client->allowedSectors()->whereKey($this->bakery->id)->exists());
     }
+
+    public function test_all_my_sectors_is_the_default_tab_and_saves_across_sectors(): void
+    {
+        $juices = Sector::factory()->create(['key' => 'Juices', 'name' => ['ar' => 'عصائر', 'en' => 'Juices']]);
+        $this->client->extraSectors()->attach($juices, ['source' => SectorSource::Added]);
+        $milk = Product::factory()->for($this->dairy)->create(['name' => ['ar' => 'حليب طازج']]);
+        $juice = Product::factory()->for($juices)->create(['name' => ['ar' => 'عصير برتقال']]);
+        $bread = Product::factory()->for($this->bakery)->create(['name' => ['ar' => 'خبز عربي']]);
+        $this->branchA->products()->attach($milk);
+
+        $this->asOwnerIn($this->branchA)->get(route('portal.products.index'))
+            ->assertOk()
+            ->assertSeeInOrder([__('products.all_sectors'), '1/2', 'ألبان', 'عصائر'])
+            ->assertSee($milk->name)->assertSee($juice->name)->assertDontSee($bread->name)
+            ->assertSee(__('products.search_all'))
+            ->assertSee('name="sector" value="all"', false);
+
+        // One save covers every allowed sector.
+        $this->put(route('portal.products.update'), ['sector' => 'all', 'products' => [$juice->id]])
+            ->assertRedirect(route('portal.products.index'));
+        $this->assertEqualsCanonicalizing([$juice->id], $this->branchA->products()->pluck('products.id')->all());
+
+        // Products outside the allowed sectors are still refused.
+        $this->put(route('portal.products.update'), ['sector' => 'all', 'products' => [$juice->id, $bread->id]])->assertSessionHasErrors('products.1');
+
+        // A single sector tab still works and keeps the other sectors' products.
+        $this->asOwnerIn($this->branchA)->get(route('portal.products.index', ['sector' => 'Dairy']))->assertOk()->assertDontSee($juice->name);
+        $this->put(route('portal.products.update'), ['sector' => 'Dairy', 'products' => [$milk->id]]);
+        $this->assertEqualsCanonicalizing([$milk->id, $juice->id], $this->branchA->products()->pluck('products.id')->all());
+    }
+
+    public function test_catalog_search_covers_sectors_not_added_and_never_other_clients_private_products(): void
+    {
+        $cheese = Product::factory()->for($this->dairy)->create(['name' => ['ar' => 'جبنة شيدر', 'en' => 'Cheddar cheese']]);
+        $bread = Product::factory()->for($this->bakery)->create(['name' => ['ar' => 'خبز عربي', 'en' => 'Arabic bread']]);
+        $chosen = Product::factory()->for($this->dairy)->create(['name' => ['ar' => 'جبنة موزاريلا', 'en' => 'Mozzarella']]);
+        $this->branchA->products()->attach($chosen);
+        $otherClient = Client::factory()->create();
+        Product::factory()->for($this->bakery)->create(['name' => ['ar' => 'خبز سري', 'en' => 'Secret bread'], 'client_id' => $otherClient->id]);
+        $own = Product::factory()->for($this->dairy)->create(['name' => ['ar' => 'جبنة خاصة'], 'client_id' => $this->client->id]);
+        // A sector whose only product belongs to another client is not offered at all.
+        $hidden = Sector::factory()->create(['key' => 'Hidden', 'name' => ['ar' => 'قطاع مخفي', 'en' => 'Hidden']]);
+        Product::factory()->for($hidden)->create(['name' => ['ar' => 'خبز مخفي'], 'client_id' => $otherClient->id]);
+
+        $this->asOwnerIn($this->branchA);
+
+        // «الخبز» finds «خبز» (leading «ال» and the hamza/ة folding of the live search), in a sector not added yet.
+        $results = $this->getJson(route('portal.products.catalog', ['q' => 'الخبز']))->assertOk()->json('results');
+        $this->assertSame([$bread->code], array_column($results, 'code'));
+        $this->assertSame(['status' => 'addable', 'sector' => 'Bakery/Pasta'], ['status' => $results[0]['status'], 'sector' => $results[0]['sector']['key']]);
+
+        $results = collect($this->getJson(route('portal.products.catalog', ['q' => 'جبنه']))->json('results'))->keyBy('code');
+        $this->assertEqualsCanonicalizing([$cheese->code, $chosen->code, $own->code], $results->keys()->all());
+        $this->assertSame('allowed', $results[$cheese->code]['status']);
+        $this->assertSame('in_branch', $results[$chosen->code]['status']);
+
+        // Light stemming: «الجبنة» also finds «جبن …».
+        $plain = Product::factory()->for($this->bakery)->create(['name' => ['ar' => 'فطيرة جبن', 'en' => 'Cheese pie']]);
+        $this->assertContains($plain->code, array_column($this->getJson(route('portal.products.catalog', ['q' => 'الجبنة', 'limit' => 20]))->json('results'), 'code'));
+
+        // English names match too; the best match comes first.
+        $this->assertSame($cheese->code, $this->getJson(route('portal.products.catalog', ['q' => 'cheddar cheese']))->json('results.0.code'));
+
+        $this->getJson(route('portal.products.catalog', ['q' => 'سري']))->assertOk()->assertExactJson(['results' => []]);
+        $this->getJson(route('portal.products.catalog', ['q' => 'مخفي']))->assertOk()->assertExactJson(['results' => []]);
+        $this->getJson(route('portal.products.catalog'))->assertUnprocessable();
+
+        $this->get(route('portal.products.index'))->assertOk()->assertSee('مخبوزات')->assertDontSee('قطاع مخفي')
+            ->assertSee(__('products.search_sectors'));
+    }
+
+    public function test_a_catalog_product_is_taken_into_the_branch_adding_its_sector_for_owners(): void
+    {
+        $bread = Product::factory()->for($this->bakery)->create(['name' => ['ar' => 'خبز عربي']]);
+        $milk = Product::factory()->for($this->dairy)->create();
+        $private = Product::factory()->for($this->bakery)->create(['client_id' => Client::factory()->create()->id]);
+
+        // The request form offers the catalogue check.
+        $this->asOwnerIn($this->branchA)->get(route('portal.product-requests.index'))
+            ->assertOk()->assertSee(__('requests.portal.catalog_title'))->assertSee(route('portal.products.adopt'));
+
+        // A branch manager may choose a product of an allowed sector, but not add a sector.
+        $this->actingAs($this->branchManager, 'client')->post(route('portal.products.adopt'), ['product' => $bread->code])->assertForbidden();
+        $this->post(route('portal.products.adopt'), ['product' => $milk->code])
+            ->assertRedirect(route('portal.products.index', ['sector' => 'Dairy']))->assertSessionHas('status');
+        $this->assertTrue($this->branchA->products()->whereKey($milk->id)->exists());
+        $this->actingAs($this->branchUser, 'client')->post(route('portal.products.adopt'), ['product' => $bread->code])->assertForbidden();
+
+        // The owner adds the sector and the product in one step.
+        $this->asOwnerIn($this->branchA)->post(route('portal.products.adopt'), ['product' => $bread->code])
+            ->assertRedirect(route('portal.products.index', ['sector' => 'Bakery/Pasta']))
+            ->assertSessionHas('status', __('products.flash.adopted_with_sector', ['name' => $bread->name, 'sector' => $this->bakery->name, 'branch' => 'Riyadh']));
+        $this->assertDatabaseHas('client_sectors', ['client_id' => $this->client->id, 'sector_id' => $this->bakery->id, 'source' => SectorSource::Added->value]);
+        $this->assertSame('sectors_added', $this->client->activityLogs()->latest('id')->first()->event);
+        $this->assertTrue($this->branchA->products()->whereKey($bread->id)->exists());
+        $this->assertFalse($this->branchB->products()->whereKey($bread->id)->exists());
+
+        // Another client's private product can't be taken; all-branches mode is read-only.
+        $this->post(route('portal.products.adopt'), ['product' => $private->code])->assertNotFound();
+        $this->assertFalse($this->branchA->products()->whereKey($private->id)->exists());
+        $this->asOwnerIn(PortalSession::ALL_BRANCHES)->post(route('portal.products.adopt'), ['product' => $milk->code])->assertRedirect(route('portal.prp.index'));
+    }
 }
