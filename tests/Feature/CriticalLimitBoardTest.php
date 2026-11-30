@@ -104,6 +104,35 @@ class CriticalLimitBoardTest extends TestCase
             ->assertDontSee('011-LC-0045-1')->assertDontSee('<html', false)->assertDontSee(__('critical_limits.show_more'));
     }
 
+    public function test_a_page_stops_at_the_card_budget_and_cards_load_their_edit_data_on_demand(): void
+    {
+        // PRD-0011 has 2 limits; PRD-0030 has 59, so together they pass the 60-card budget.
+        $big = Product::factory()->create(['code' => 'PRD-0030', 'sector_id' => $this->dairy->id, 'name' => ['ar' => 'لبن رائب']]);
+        $stage = ProductStage::factory()->create(['product_id' => $big->id, 'code' => 'P030-S01', 'sequence' => 1]);
+        $hazard = StageHazard::factory()->create(['stage_id' => $stage->id, 'plan_class' => StageHazardClass::Ccp]);
+        foreach (range(1, 59) as $option) {
+            StageCriticalLimit::factory()->create(['stage_hazard_id' => $hazard->id, 'card' => '030-LC-0001', 'code' => '030-LC-0001-'.$option, 'option_no' => $option]);
+        }
+
+        $page = $this->get(route('admin.haccp.critical-limits.index', ['sector' => $this->dairy->id]))->assertOk()
+            ->assertSee('id="product-PRD-0011"', false)->assertDontSee('id="product-PRD-0030"', false)
+            ->assertSee(__('critical_limits.remaining', ['count' => 1]))
+            ->assertSee('openEditFrom(', false);
+        $this->assertStringNotContainsString('"keep"', $page->getContent(), 'Cards no longer carry the edit payload.');
+
+        // A product larger than the budget still comes alone.
+        $this->get(route('admin.haccp.critical-limits.index', ['sector' => $this->dairy->id, 'offset' => 1, 'partial' => 1]))->assertOk()
+            ->assertSee('id="product-PRD-0030"', false)->assertSee('030-LC-0001-59');
+
+        $limit = StageCriticalLimit::query()->where('code', '011-LC-0045-1')->sole();
+        $this->getJson(route('admin.haccp.critical-limits.show', $limit))->assertOk()
+            ->assertJson([
+                'code' => '011-LC-0045-1', 'label' => 'البسترة HTST', 'productLabel' => 'PRD-0011 · حليب مبستر',
+                'action' => route('admin.haccp.critical-limits.update', $limit), 'delete' => route('admin.haccp.critical-limits.destroy', $limit),
+            ])
+            ->assertJsonStructure(['keep' => ['parameter[ar]', 'option_label[en]', 'deviation_rule']]);
+    }
+
     public function test_filters_narrow_by_class_temperature_search_and_blank_stages(): void
     {
         $url = fn (array $query): string => route('admin.haccp.critical-limits.index', ['sector' => $this->dairy->id, ...$query]);

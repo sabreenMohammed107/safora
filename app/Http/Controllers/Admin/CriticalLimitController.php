@@ -28,6 +28,8 @@ class CriticalLimitController extends Controller
 {
     private const int PAGE_SIZE = 12;
 
+    private const int CARD_BUDGET = 60;
+
     public function __construct(
         private readonly CriticalLimitBoard $board,
         private readonly StageLimits $limits,
@@ -57,24 +59,44 @@ class CriticalLimitController extends Controller
             'temp' => (bool) ($input['temp'] ?? false),
             'blank' => (bool) ($input['blank'] ?? false),
         ];
-        $limit = (int) ($input['limit'] ?? self::PAGE_SIZE);
         $offset = (int) ($input['offset'] ?? 0);
-
-        $page = view('admin.haccp.critical-limits.index', [
+        // A page holds up to PAGE_SIZE products but stops at CARD_BUDGET limit cards, so a sector with long
+        // plans doesn't render hundreds of cards at once. An explicit ?limit= (the no-JavaScript link) is kept as is.
+        $products = isset($input['limit'])
+            ? $this->board->products($filters, (int) $input['limit'], $offset)
+            : $this->board->products($filters, self::PAGE_SIZE, $offset, self::CARD_BUDGET);
+        $list = [
             'filters' => $filters,
-            'visibleProducts' => $offset + $limit,
+            'products' => $products,
+            'visibleProducts' => $offset + $products->count(),
             'pageSize' => self::PAGE_SIZE,
+        ];
+
+        // «عرض المزيد» (AJAX): only the next products and the next button — none of the page's counters.
+        if ($input['partial'] ?? false) {
+            return response(view('admin.haccp.critical-limits.partials.products', [...$list, 'productTotal' => $this->board->productTotal($filters)]));
+        }
+
+        $stats = $this->board->stats($filters);
+
+        return view('admin.haccp.critical-limits.index', [
+            ...$list,
+            'productTotal' => $stats['products'],
             'view' => $input['view'] ?? 'limits',
-            'stats' => $this->board->stats($filters),
+            'stats' => $stats,
             'totals' => $this->board->totals(),
             'sectors' => $this->board->sectors($filters),
-            'products' => $this->board->products($filters, $limit, $offset),
             'productCount' => Product::query()->whereNull('client_id')->count(),
             'sectorOptions' => Sector::query()->orderBy('key')->get(),
         ]);
+    }
 
-        // «عرض المزيد» (AJAX): only the next products and the next button.
-        return ($input['partial'] ?? false) ? response($page->fragment('products')) : $page;
+    /**
+     * The edit dialog's data for one limit (✏️ loads it, so the cards don't carry it).
+     */
+    public function show(StageCriticalLimit $criticalLimit): JsonResponse
+    {
+        return response()->json($this->board->editPayload($criticalLimit));
     }
 
     /**

@@ -145,6 +145,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             // Critical limits & temperatures (9_CriticalLimits.html): the limits of every product's plan.
             Route::get('critical-limits', [Admin\CriticalLimitController::class, 'index'])->name('critical-limits.index');
             Route::get('critical-limits/options', [Admin\CriticalLimitController::class, 'options'])->name('critical-limits.options');
+            Route::get('critical-limits/{criticalLimit}', [Admin\CriticalLimitController::class, 'show'])->whereNumber('criticalLimit')->name('critical-limits.show');
             Route::post('critical-limits', [Admin\CriticalLimitController::class, 'store'])->name('critical-limits.store');
             Route::put('critical-limits/{criticalLimit}', [Admin\CriticalLimitController::class, 'update'])->name('critical-limits.update');
             Route::delete('critical-limits/{criticalLimit}', [Admin\CriticalLimitController::class, 'destroy'])->name('critical-limits.destroy');

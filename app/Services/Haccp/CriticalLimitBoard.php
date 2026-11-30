@@ -110,16 +110,36 @@ final class CriticalLimitBoard
     }
 
     /**
-     * $limit products matching the filters (after the first $offset), each with its matching limits in stage order.
+     * How many products match the filters (the «عرض المزيد» remainder, without the page's other counters).
+     *
+     * @param  Filters  $filters
+     */
+    public function productTotal(array $filters): int
+    {
+        return (int) $this->query($filters)->toBase()->selectRaw('count(distinct p.id) as total')->value('total');
+    }
+
+    /**
+     * Up to $limit products matching the filters (after the first $offset), each with its matching limits in
+     * stage order. With a $cardBudget, products stop being added once their limits would pass it (at least one).
      *
      * @param  Filters  $filters
      * @return Collection<int, array{product: Product, limits: EloquentCollection<int, StageCriticalLimit>, stages: int}>
      */
-    public function products(array $filters, int $limit, int $offset = 0): Collection
+    public function products(array $filters, int $limit, int $offset = 0, ?int $cardBudget = null): Collection
     {
-        $productIds = $this->query($filters)->toBase()
-            ->select('p.id', 'p.code')->distinct()->orderBy('p.code')->offset($offset)->limit($limit)
-            ->pluck('p.id');
+        $rows = $this->query($filters)->toBase()
+            ->selectRaw('p.id as id, p.code as code, count(*) as total')
+            ->groupBy('p.id', 'p.code')->orderBy('p.code')->offset($offset)->limit($limit)
+            ->get();
+
+        $cards = 0;
+        $productIds = $rows->takeWhile(function (object $row) use (&$cards, $cardBudget): bool {
+            $fits = $cardBudget === null || $cards === 0 || $cards + (int) $row->total <= $cardBudget;
+            $cards += (int) $row->total;
+
+            return $fits;
+        })->pluck('id');
 
         if ($productIds->isEmpty()) {
             return collect();
@@ -158,6 +178,49 @@ final class CriticalLimitBoard
                 'stages' => $limits->map(fn (StageCriticalLimit $item): int => $item->stageHazard->stage_id)->unique()->count(),
             ];
         });
+    }
+
+    /**
+     * What the edit dialog needs for one limit: its labels, values and texts, plus the English and
+     * technical fields it posts back untouched ("keep").
+     *
+     * @return array<string, mixed>
+     */
+    public function editPayload(StageCriticalLimit $limit): array
+    {
+        $limit->loadMissing(['stageHazard.stage.product', 'stageHazard.generalHazard']);
+        $stageHazard = $limit->stageHazard;
+        $stage = $stageHazard->stage;
+        $product = $stage->product;
+        $hazard = $stageHazard->generalHazard;
+        $ar = fn (string $field): string => (string) $limit->getTranslation($field, 'ar', false);
+        $en = fn (string $field): string => (string) $limit->getTranslation($field, 'en', false);
+        $num = fn (?float $value): string => $value === null ? '' : LimitDisplay::number($value);
+
+        return [
+            'action' => route('admin.haccp.critical-limits.update', $limit),
+            'code' => $limit->code,
+            'productLabel' => $product->code.' · '.$product->name,
+            'stageLabel' => $stage->sequence.'. '.$stage->name.' ('.$stage->code.')',
+            'hazardLabel' => $hazard->code.' · '.$hazard->name,
+            'cls' => $limit->control_class?->value ?? $stageHazard->plan_class?->value,
+            'op' => (string) $limit->operator,
+            'v1' => $num($limit->target_value), 'v2' => $num($limit->value2), 'unit' => (string) $limit->unit,
+            'top' => (string) $limit->time_operator, 'tv' => $num($limit->time_value), 'tu' => $limit->time_unit ?: 's',
+            'label' => $ar('option_label'), 'text' => $ar('limit_text'),
+            'mon' => $ar('monitoring'), 'resp' => $ar('responsible'), 'corr' => $ar('correction'), 'ver' => $ar('verification'),
+            'def' => $limit->is_default,
+            'keep' => [
+                'parameter[ar]' => $ar('parameter'), 'parameter[en]' => $en('parameter'),
+                'option_label[en]' => $en('option_label'), 'limit_text[en]' => $en('limit_text'),
+                'monitoring[en]' => $en('monitoring'), 'responsible[en]' => $en('responsible'),
+                'correction[en]' => $en('correction'), 'verification[en]' => $en('verification'),
+                'deviation_rule' => (string) $limit->deviation_rule, 'ref_code' => (string) $limit->ref_code,
+            ],
+            'delete' => route('admin.haccp.critical-limits.destroy', $limit),
+            'name' => $ar('option_label') ?: $stage->name,
+            'product' => $product->name,
+        ];
     }
 
     /**
