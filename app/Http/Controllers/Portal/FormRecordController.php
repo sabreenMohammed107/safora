@@ -9,8 +9,10 @@ use App\Http\Controllers\Portal\Concerns\RequiresBranch;
 use App\Models\ClientBranch;
 use App\Models\HaccpForm;
 use App\Models\HaccpRecord;
+use App\Services\Forms\RecordGrid;
 use App\Services\Forms\RecordValidator;
 use App\Services\PortalSession;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -19,6 +21,9 @@ use Illuminate\View\View;
  * Records of one form in the open branch (Sprint 7): add (optionally from the last record), edit,
  * delete. Values are validated against the form's record fields; empty required fields keep the record
  * "incomplete" (draft). Route permissions: records.create / records.edit / records.delete.
+ *
+ * The workspace grid (one row saved with Enter) sends the same requests as JSON and gets the saved row
+ * back; validation errors come back as the usual 422 JSON keyed `data.<field>`.
  */
 class FormRecordController extends Controller
 {
@@ -27,6 +32,7 @@ class FormRecordController extends Controller
     public function __construct(
         private readonly PortalSession $portal,
         private readonly RecordValidator $validator,
+        private readonly RecordGrid $grid,
     ) {}
 
     public function create(Request $request, HaccpForm $prpForm): View
@@ -42,12 +48,12 @@ class FormRecordController extends Controller
         return $this->form($prpForm, new HaccpRecord(['data' => ['date' => today()->toDateString(), ...$values]]));
     }
 
-    public function store(Request $request, HaccpForm $prpForm): RedirectResponse
+    public function store(Request $request, HaccpForm $prpForm): RedirectResponse|JsonResponse
     {
         $branch = $this->requireBranch($this->portal);
         $outcome = $this->validator->validate($prpForm->fields(), $request->input('data'));
 
-        HaccpRecord::create([
+        $record = HaccpRecord::create([
             ...$outcome,
             'client_id' => $branch->client_id,
             'branch_id' => $branch->id,
@@ -56,9 +62,13 @@ class FormRecordController extends Controller
             'created_by' => $this->portal->user()->id,
             'updated_by' => $this->portal->user()->id,
         ]);
+        $message = __($outcome['status'] === RecordValidator::DRAFT ? 'prp.record.flash.created_draft' : 'prp.record.flash.created');
 
-        return redirect()->route('portal.prp.forms.show', $prpForm)
-            ->with('status', __($outcome['status'] === RecordValidator::DRAFT ? 'prp.record.flash.created_draft' : 'prp.record.flash.created'));
+        if ($request->expectsJson()) {
+            return response()->json(['record' => $this->grid->row($prpForm, $record->load('author:id,name')), 'message' => $message], 201);
+        }
+
+        return redirect()->route('portal.prp.forms.show', $prpForm)->with('status', $message);
     }
 
     public function edit(HaccpForm $prpForm, HaccpRecord $prpRecord): View
@@ -68,7 +78,7 @@ class FormRecordController extends Controller
         return $this->form($prpForm, $prpRecord);
     }
 
-    public function update(Request $request, HaccpForm $prpForm, HaccpRecord $prpRecord): RedirectResponse
+    public function update(Request $request, HaccpForm $prpForm, HaccpRecord $prpRecord): RedirectResponse|JsonResponse
     {
         $this->ensureInBranch($prpForm, $prpRecord);
 
@@ -77,14 +87,22 @@ class FormRecordController extends Controller
             'updated_by' => $this->portal->user()->id,
         ]);
 
+        if ($request->expectsJson()) {
+            return response()->json(['record' => $this->grid->row($prpForm, $prpRecord->load('author:id,name')), 'message' => __('prp.record.flash.updated')]);
+        }
+
         return redirect()->route('portal.prp.forms.show', $prpForm)->with('status', __('prp.record.flash.updated'));
     }
 
-    public function destroy(HaccpForm $prpForm, HaccpRecord $prpRecord): RedirectResponse
+    public function destroy(Request $request, HaccpForm $prpForm, HaccpRecord $prpRecord): RedirectResponse|JsonResponse
     {
         $this->ensureInBranch($prpForm, $prpRecord);
 
         $prpRecord->delete();
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => __('prp.record.flash.deleted')]);
+        }
 
         return redirect()->route('portal.prp.forms.show', $prpForm)->with('status', __('prp.record.flash.deleted'));
     }

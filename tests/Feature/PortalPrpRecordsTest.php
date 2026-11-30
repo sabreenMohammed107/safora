@@ -174,6 +174,62 @@ class PortalPrpRecordsTest extends TestCase
         $this->assertSoftDeleted($record);
     }
 
+    public function test_the_grid_saves_a_row_as_json_through_the_same_validation(): void
+    {
+        $this->actingAs($this->branchUser, 'client');
+
+        $this->get(route('portal.prp.forms.show', $this->form))
+            ->assertOk()
+            ->assertSee('prpGrid(', false)
+            ->assertSee(__('prp.grid.add_row'))
+            ->assertSee(__('prp.grid.keys.ctrl_d'));
+
+        $created = $this->postJson(route('portal.prp.records.store', $this->form), $this->record(['c1' => '']))
+            ->assertCreated()
+            ->assertJsonPath('record.status', 'draft')
+            ->assertJsonPath('record.data.c1', null)
+            ->assertJsonPath('message', __('prp.record.flash.created_draft'));
+        $record = HaccpRecord::findOrFail($created->json('record.id'));
+        $this->assertSame($this->branchA->id, $record->branch_id);
+        $created->assertJsonPath('record.update_url', route('portal.prp.records.update', [$this->form, $record]));
+
+        $this->putJson(route('portal.prp.records.update', [$this->form, $record]), $this->record(['c1' => 'T-09', 'result' => 'fail']))
+            ->assertOk()
+            ->assertJsonPath('record.status', 'submitted')
+            ->assertJsonPath('record.nonconforming', true)
+            ->assertJsonPath('record.data.c1', 'T-09');
+
+        $this->putJson(route('portal.prp.records.update', [$this->form, $record]), $this->record(['result' => 'excellent', 'date' => '01/11/2026']))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['data.result', 'data.date']);
+        $this->assertSame('T-09', $record->fresh()->data['c1']);
+    }
+
+    public function test_grid_rows_keep_permissions_branch_and_all_branches_rules(): void
+    {
+        $this->actingAs($this->branchUser, 'client')->postJson(route('portal.prp.records.store', $this->form), $this->record())->assertCreated();
+        $record = HaccpRecord::firstOrFail();
+
+        $this->deleteJson(route('portal.prp.records.destroy', [$this->form, $record]))->assertForbidden();
+        $this->actingAs($this->branchManager, 'client')->deleteJson(route('portal.prp.records.destroy', [$this->form, $record]))
+            ->assertOk()
+            ->assertJsonPath('message', __('prp.record.flash.deleted'));
+        $this->assertSoftDeleted($record);
+
+        // The owner's "all branches" view is read-only: no row is saved without an open branch.
+        $this->flushSession();
+        $this->actingAs($this->owner, 'client')->postJson(route('portal.prp.records.store', $this->form), $this->record())
+            ->assertStatus(409)
+            ->assertJsonPath('message', __('prp.choose_branch'));
+        $this->assertSame(0, HaccpRecord::count());
+
+        $other = HaccpRecord::create([
+            'client_id' => $this->client->id, 'branch_id' => $this->branchB->id, 'form_id' => $this->form->id, 'form_code' => $this->form->code,
+            'data' => ['c1' => 'JEDDAH-TRAP'], 'status' => 'submitted',
+        ]);
+        $this->actingAs($this->branchManager, 'client')->putJson(route('portal.prp.records.update', [$this->form, $other]), $this->record())->assertNotFound();
+    }
+
     public function test_copy_last_record_header_and_print(): void
     {
         $this->actingAs($this->branchUser, 'client')->post(route('portal.prp.records.store', $this->form), $this->record(['c1' => 'TRAP-42']));

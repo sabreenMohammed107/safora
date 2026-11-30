@@ -200,4 +200,209 @@
     .pill {
         @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-extrabold;
     }
+
+    /* PRP records grid (11_ClientCenter.html, ws.formCode): an Excel-like sheet — value (fx) bar, column
+       letters, the active cell framed in Excel green, and status tints per cell. */
+    .seg {
+        @apply inline-flex gap-0.5 rounded-[10px] bg-[#eef2f6] p-[3px];
+    }
+
+    .seg > :is(button, a) {
+        @apply rounded-lg px-3 py-1.5 text-xs font-bold whitespace-nowrap text-[#4a5b6e] transition;
+    }
+
+    .seg > :is(button, a):is([aria-selected='true'], [aria-pressed='true']) {
+        @apply bg-white text-ink shadow-[0_1px_2px_rgba(7,26,42,0.12)];
+    }
+
+    .xl-wrap {
+        --xl-green: #107c41;
+        @apply overflow-hidden rounded-[14px] border border-[#e3e8ef] bg-white shadow-card;
+    }
+
+    .xl-fbar {
+        @apply flex items-center gap-2 border-b border-[#dadfe5] bg-[#fbfbfc] px-2 py-1.5;
+    }
+
+    .xl-namebox {
+        @apply min-w-[58px] rounded-md border border-[#d5dbe2] bg-white px-2 py-[5px] text-center font-mono text-[11.5px] font-bold text-[var(--xl-green)];
+    }
+
+    .xl-fx {
+        @apply px-0.5 font-serif text-[13px] text-[#7a8796] italic;
+    }
+
+    .xl-flabel {
+        @apply max-w-[180px] truncate rounded-md bg-[#eef2f6] px-2 py-1 text-[11px] font-extrabold text-[#465a6f];
+    }
+
+    .xl-finput {
+        @apply h-[30px] min-w-0 flex-1 rounded-md border border-[#d5dbe2] bg-white px-2.5 text-[12.5px] outline-none;
+    }
+
+    .xl-finput:focus {
+        border-color: var(--xl-green);
+        box-shadow: 0 0 0 3px rgb(16 124 65 / 0.12);
+    }
+
+    .xl-finput:is(:disabled, [readonly]) {
+        @apply bg-[#f6f8fa] text-[#5d6e80];
+    }
+
+    .xl-grid {
+        @apply border-separate border-spacing-0 text-[12.5px];
+        table-layout: fixed;
+    }
+
+    .xl-grid :is(th, td) {
+        @apply border-b border-b-[#e1e5ea] p-0;
+        border-inline-end: 1px solid #e6eaee;
+    }
+
+    .xl-grid thead th {
+        @apply h-11 bg-[#f5f7fa] px-2.5 py-1.5 text-start align-middle text-[11px] leading-[1.35] font-extrabold text-[#465a6f];
+        box-shadow: inset 0 -2px 0 #e1e7ee;
+    }
+
+    .xl-grid thead tr.xl-letters th {
+        @apply h-[22px] bg-[#eef1f4] p-0 text-center font-mono text-[10.5px] font-semibold text-[#7a8796];
+        box-shadow: none;
+        border-bottom: 1px solid #dadfe5;
+    }
+
+    .xl-grid thead tr.xl-letters th.is-on {
+        @apply bg-[#d3ebdd] text-[var(--xl-green)];
+        box-shadow: inset 0 -2px 0 var(--xl-green);
+    }
+
+    .xl-grid thead tr.xl-letters th.xl-corner {
+        @apply bg-[#e4e8ec];
+    }
+
+    .xl-grid tbody td {
+        @apply bg-white transition-colors;
+    }
+
+    .xl-grid tbody tr:nth-child(even) td {
+        @apply bg-[#fafbfd];
+    }
+
+    .xl-grid tbody tr:hover td {
+        @apply bg-[#f3f7fb];
+    }
+
+    .xl-grid tbody tr.is-active td {
+        @apply bg-[#f3faf6];
+    }
+
+    .xl-grid tbody tr.is-editing td {
+        @apply bg-[#fffaf3];
+    }
+
+    .xl-grid tbody tr.is-del td {
+        @apply bg-rose-soft;
+    }
+
+    .xl-grid tbody tr.is-new td {
+        @apply bg-[#f2fbf7];
+    }
+
+    .xl-grid tbody tr.is-new.is-active td {
+        @apply bg-[#e6f7ef];
+    }
+
+    .xl-grid tbody tr.is-flash td {
+        animation: xl-flash 1.6s ease-out;
+    }
+
+    .xl-grid td.xl-num {
+        @apply bg-[#f5f7fa] text-center font-mono text-[10.5px] text-[#8c9bad];
+    }
+
+    .xl-grid tbody tr:nth-child(even) td.xl-num {
+        @apply bg-[#f5f7fa];
+    }
+
+    .xl-grid tbody tr.is-active td.xl-num {
+        @apply bg-[#d3ebdd] text-[var(--xl-green)];
+        box-shadow: inset -3px 0 0 var(--xl-green);
+    }
+
+    .xl-grid tbody tr.is-new td.xl-num {
+        @apply bg-emerald-soft text-emerald-deep;
+    }
+
+    .xl-grid td.c-pass {
+        @apply bg-[#eef9f3]!;
+    }
+
+    .xl-grid td.c-pass .cell {
+        @apply font-bold text-emerald-deep;
+    }
+
+    .xl-grid td.c-fail,
+    .xl-grid td.c-error {
+        @apply bg-[#fdeef1]!;
+    }
+
+    .xl-grid td.c-fail .cell {
+        @apply font-bold text-rose-deep;
+    }
+
+    .xl-grid td.c-error {
+        box-shadow: inset 0 0 0 2px var(--color-rose);
+    }
+
+    .xl-grid td.c-missing {
+        background: repeating-linear-gradient(135deg, #fff, #fff 6px, #fff1f3 6px, #fff1f3 12px) !important;
+    }
+
+    .xl-grid td:focus-within {
+        @apply relative;
+    }
+
+    .xl-grid td:focus-within::after {
+        content: '';
+        @apply absolute -bottom-[3px] z-[2] size-1.5 border border-white bg-[var(--xl-green)];
+        inset-inline-end: -3px;
+    }
+
+    .cell {
+        @apply h-[38px] w-full rounded-none border-0 bg-transparent px-2.5 text-[12.5px] text-ink outline-none;
+    }
+
+    .cell::placeholder {
+        @apply text-[#a9b6c4];
+    }
+
+    .cell[readonly] {
+        @apply cursor-default truncate;
+    }
+
+    .cell:focus {
+        @apply relative z-[1] bg-white;
+        box-shadow: inset 0 0 0 2px var(--xl-green);
+    }
+
+    select.cell {
+        @apply cursor-pointer appearance-none;
+        padding-inline-end: 26px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 20 20'%3E%3Cpath fill='%2390A0B2' d='M5 7l5 6 5-6z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: left 9px center;
+    }
+
+    [dir='ltr'] select.cell {
+        background-position: right 9px center;
+    }
+
+    input.cell:is([type='date'], [type='time'], [type='datetime-local'])::-webkit-calendar-picker-indicator {
+        @apply cursor-pointer opacity-45;
+    }
+}
+
+@keyframes xl-flash {
+    0% {
+        background: #ffe2c4;
+    }
 }

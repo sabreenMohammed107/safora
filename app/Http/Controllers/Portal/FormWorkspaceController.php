@@ -12,7 +12,7 @@ use App\Models\HaccpForm;
 use App\Models\HaccpFormHeader;
 use App\Models\HaccpRecord;
 use App\Services\Forms\LayoutConverter;
-use App\Services\Forms\RecordValidator;
+use App\Services\Forms\RecordGrid;
 use App\Services\Forms\TrendChart;
 use App\Services\PortalSession;
 use Illuminate\Database\Eloquent\Builder;
@@ -41,6 +41,7 @@ class FormWorkspaceController extends Controller
         private readonly PortalSession $portal,
         private readonly LayoutConverter $converter,
         private readonly TrendChart $trendChart,
+        private readonly RecordGrid $grid,
     ) {}
 
     public function show(Request $request, HaccpForm $prpForm): View
@@ -51,23 +52,25 @@ class FormWorkspaceController extends Controller
             'q' => ['nullable', 'string', 'max:100'],
         ]);
 
+        // The grid filters and searches in the browser: load the latest records, oldest first (Excel-like,
+        // the new row sits at the bottom).
         $records = $this->records($branch, $prpForm)
             ->with('author:id,name')
-            ->when(($filters['filter'] ?? 'all') === 'today', fn ($query) => $query->whereDate('record_date', today()))
-            ->when(($filters['filter'] ?? 'all') === 'incomplete', fn ($query) => $query->where('status', RecordValidator::DRAFT))
-            ->when(($filters['filter'] ?? 'all') === 'nonconforming', fn ($query) => $query->where('nonconforming', true))
-            ->when($filters['q'] ?? null, fn ($query, string $search) => $query->where('data', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%'))
             ->orderByDesc('record_date')
             ->orderByDesc('id')
-            ->paginate(50)
-            ->withQueryString();
+            ->limit(RecordGrid::LIMIT)
+            ->get()
+            ->reverse()
+            ->values();
 
         return view('portal.prp.workspace', [
             'form' => $prpForm->load('program'),
             'siblings' => $prpForm->program->forms()->active()->get(['id', 'code', 'title', 'eib_code']),
             'fields' => $prpForm->fields(),
+            'columns' => $this->grid->columns($prpForm->fields()),
             'seedRows' => $this->converter->seedRows($prpForm->layout_type, $prpForm->config),
-            'records' => $records,
+            'rows' => $records->map(fn (HaccpRecord $record): array => $this->grid->row($prpForm, $record))->all(),
+            'totalRecords' => $records->count() < RecordGrid::LIMIT ? $records->count() : $this->records($branch, $prpForm)->count(),
             'filters' => $filters,
             'header' => $this->header($branch, $prpForm),
             'branch' => $branch,
