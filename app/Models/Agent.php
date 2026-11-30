@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 
 /**
@@ -27,7 +28,7 @@ use Illuminate\Support\Str;
 class Agent extends Authenticatable
 {
     /** @use HasFactory<AgentFactory> */
-    use HasFactory, ManagesPasswords;
+    use HasFactory, ManagesPasswords, Notifiable;
 
     /** @var array<string, mixed> */
     protected $attributes = [

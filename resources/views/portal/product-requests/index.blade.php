@@ -9,7 +9,7 @@
                 <p class="text-[12px] text-ink/65 mt-0.5">{{ __('requests.portal.lead') }}</p>
             </div>
             @can('product_requests.create')
-                <button type="button" @click="open = !open" class="px-4 py-2 rounded-lg bg-brand text-ink hover:bg-brand-deep hover:text-white text-xs font-bold"><i class="fa-solid fa-plus"></i> {{ __('requests.portal.new_button') }}</button>
+                <button type="button" @click="open = !open" class="px-4 py-2 rounded-lg btn-primary text-xs font-bold"><i class="fa-solid fa-plus"></i> {{ __('requests.portal.new_button') }}</button>
             @endcan
         </div>
 
@@ -82,7 +82,7 @@
                                         </template>
                                         <template x-if="item.status === 'addable'">
                                             @if ($canPick && $viewer->isOwner())
-                                                <button type="button" @click="adopt(item)" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-brand text-ink text-[11.5px] font-bold hover:bg-brand-deep hover:text-white"><i class="fa-solid fa-plus"></i> {{ __('requests.portal.catalog_add_sector') }}</button>
+                                                <button type="button" @click="adopt(item)" class="shrink-0 px-2.5 py-1.5 rounded-lg btn-primary text-[11.5px] font-bold"><i class="fa-solid fa-plus"></i> {{ __('requests.portal.catalog_add_sector') }}</button>
                                             @else
                                                 <span class="shrink-0 text-[11px] text-ink/60">{{ __('requests.portal.catalog_ask_owner') }}</span>
                                             @endif

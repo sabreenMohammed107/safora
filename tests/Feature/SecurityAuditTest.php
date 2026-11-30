@@ -35,7 +35,7 @@ class SecurityAuditTest extends TestCase
      *
      * @var list<string>
      */
-    private const array ADMIN_POLICY_ROUTES = ['admin.dashboard', 'admin.logout', 'admin.profile.', 'admin.staff.', 'admin.roles.'];
+    private const array ADMIN_POLICY_ROUTES = ['admin.dashboard', 'admin.logout', 'admin.profile.', 'admin.notifications.', 'admin.staff.', 'admin.roles.'];
 
     /**
      * @return list<Route>

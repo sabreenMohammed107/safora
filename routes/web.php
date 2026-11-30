@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Agent as AgentArea;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Portal;
 use App\Http\Controllers\ReferralController;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +32,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('profile', [Admin\ProfileController::class, 'edit'])->name('profile.edit');
         Route::put('profile', [Admin\ProfileController::class, 'update'])->name('profile.update');
         Route::put('profile/password', [Admin\ProfileController::class, 'updatePassword'])->name('profile.password');
+
+        Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+        Route::get('notifications/{notification}', [NotificationController::class, 'open'])->whereUuid('notification')->name('notifications.open');
 
         // Before clients/{client}, so "create" is not read as a client id.
         Route::middleware('can:clients.create')->group(function () {
@@ -212,6 +217,10 @@ Route::prefix('agent')->name('agent.')->group(function () {
         Route::put('profile', [AgentArea\ProfileController::class, 'update'])->name('profile.update');
         Route::put('profile/password', [AgentArea\ProfileController::class, 'updatePassword'])->name('profile.password');
 
+        Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+        Route::get('notifications/{notification}', [NotificationController::class, 'open'])->whereUuid('notification')->name('notifications.open');
+
         Route::get('clients', [AgentArea\ClientController::class, 'index'])->name('clients.index');
         Route::get('clients/create', [AgentArea\ClientController::class, 'create'])->name('clients.create');
         Route::post('clients', [AgentArea\ClientController::class, 'store'])->name('clients.store');
@@ -263,6 +272,10 @@ Route::prefix('portal')->name('portal.')->group(function () {
             Route::get('account', [Portal\AccountController::class, 'edit'])->name('account.edit');
             Route::put('account', [Portal\AccountController::class, 'update'])->name('account.update');
             Route::put('account/password', [Portal\AccountController::class, 'updatePassword'])->name('account.password');
+
+            Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+            Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+            Route::get('notifications/{notification}', [NotificationController::class, 'open'])->whereUuid('notification')->name('notifications.open');
 
             Route::middleware('can:branches.manage')->group(function () {
                 Route::get('branches', [Portal\CompanyBranchController::class, 'index'])->name('branches.index');

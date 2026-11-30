@@ -8,7 +8,7 @@
         @csrf
         @include('partials.login-fields')
 
-        <button type="submit" class="w-full py-3.5 rounded-xl bg-brand text-ink hover:bg-brand-deep hover:text-white font-extrabold text-[15px] transition">
+        <button type="submit" class="w-full py-3.5 rounded-xl btn-primary font-extrabold text-[15px] transition">
             {{ __('common.sign_in') }}
         </button>
     </form>

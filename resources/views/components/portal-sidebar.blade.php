@@ -111,15 +111,4 @@
         </div>
     </nav>
 
-    <div class="p-4 lg:collapsed:px-2 border-t border-white/10 flex items-center gap-2 lg:collapsed:flex-col">
-        <span class="w-8 h-8 shrink-0 rounded-full bg-white/10 flex items-center justify-center text-[12px] font-bold" title="{{ $user->name }}">{{ mb_substr($user->name, 0, 1) }}</span>
-        <span class="text-[12px] text-white/75 truncate flex-1 lg:collapsed:hidden">{{ $user->name }}</span>
-        <x-locale-switcher dark class="lg:collapsed:flex-col" />
-        <form method="POST" action="{{ route('portal.logout') }}">
-            @csrf
-            <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] font-bold" title="{{ __('portal.nav.sign_out') }}">
-                <i class="fa-solid fa-arrow-right-from-bracket rtl:rotate-180"></i> <span class="lg:collapsed:hidden">{{ __('portal.nav.sign_out') }}</span>
-            </button>
-        </form>
-    </div>
 </aside>

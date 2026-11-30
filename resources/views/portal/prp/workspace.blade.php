@@ -139,7 +139,7 @@
             </button>
             @if ($canCreate)
                 <button type="button" @click="addRow()" class="px-3 py-1.5 rounded-lg border border-black/10 bg-white hover:bg-canvas text-[12px] font-bold"><i class="fa-solid fa-table-cells text-[10px]"></i> {{ __('prp.grid.add_row') }}</button>
-                <a href="{{ route('portal.prp.records.create', $form) }}" class="px-3 py-1.5 rounded-lg bg-brand text-ink hover:bg-brand-deep hover:text-white text-[12px] font-bold"><i class="fa-regular fa-file-lines text-[11px]"></i> {{ __('prp.grid.add_form') }}</a>
+                <a href="{{ route('portal.prp.records.create', $form) }}" class="px-3 py-1.5 rounded-lg btn-primary text-[12px] font-bold"><i class="fa-regular fa-file-lines text-[11px]"></i> {{ __('prp.grid.add_form') }}</a>
                 @if ($form->layout_type !== FormLayout::ReferenceTable)
                     <button type="button" x-show="savedCount" @click="copyLast()" class="px-3 py-1.5 rounded-lg border border-black/10 bg-white hover:bg-canvas text-[12px] font-bold"><i class="fa-regular fa-copy text-[10px]"></i> {{ __('prp.workspace.copy_last') }}</button>
                 @endif

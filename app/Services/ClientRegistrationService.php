@@ -29,7 +29,10 @@ class ClientRegistrationService
 {
     public const string DOCUMENT_DISK = 'local';
 
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly Notifier $notifier,
+    ) {}
 
     /**
      * Self-registration from the public website: the owner chose their own password.
@@ -54,6 +57,7 @@ class ClientRegistrationService
                     ? $client->logActivity('registered_via_agent', ['agent' => $referredBy->name], actorName: $client->contact_name)
                     : $client->logActivity('registered', actorName: $client->contact_name);
                 $this->audit->record('registered', $client, $referredBy ? ['agent' => $referredBy->code] : [], actorName: $client->contact_name);
+                $this->notifier->clientRegistered($client);
             },
         );
     }
@@ -102,6 +106,7 @@ class ClientRegistrationService
             ],
             afterCreate: function (Client $client) use ($agent): void {
                 $client->logActivity('created_by_agent', ['name' => $agent->name], $agent);
+                $this->notifier->clientRegistered($client);
             },
         );
     }

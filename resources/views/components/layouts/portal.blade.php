@@ -6,8 +6,9 @@
     $showStrip = $branches->count() > 1 || $portal->isAllBranches();
 @endphp
 
-{{-- Client portal shell (11_ClientCenter.html, CLIENT PORTAL): dark sidebar, no top bar; the branch strip
-     shows when the user works in more than one branch. Requires the portal.access middleware. --}}
+{{-- Client portal shell (11_ClientCenter.html, CLIENT PORTAL): dark sidebar and a top bar with the company,
+     the open branch, language, notifications and the user's menu; the branch strip shows when the user works
+     in more than one branch. Requires the portal.access middleware. --}}
 <x-layouts.base :title="$title" x-data="portalShell">
     <x-slot:head>
         {{-- Apply the saved desktop sidebar state before the first paint (no expand-then-collapse flash). --}}
@@ -30,11 +31,18 @@
         <x-portal-sidebar :portal="$portal" />
 
         <div class="flex-1 min-w-0">
-            <header class="lg:hidden sticky top-0 z-20 bg-ink text-white px-4 py-3 flex items-center gap-2">
-                <button type="button" @click="sidebarOpen = true" class="w-9 h-9 rounded-lg bg-white/10" aria-label="{{ __('common.menu') }}"><i class="fa-solid fa-bars"></i></button>
-                <x-brand-mark class="w-7 h-7" />
-                <span class="font-bold text-sm truncate">{{ $portal->user()->client->company }}</span>
-                <span class="ms-auto text-[11.5px] font-bold text-white/70 truncate"><i class="fa-solid fa-store text-[10px]"></i> {{ $current?->name ?? __('portal.branches.all') }}</span>
+            <header class="sticky top-0 z-20 flex items-center gap-3 bg-white/90 backdrop-blur border-b border-black/5 px-4 lg:px-7 py-2.5">
+                <button type="button" @click="sidebarOpen = true" class="lg:hidden topbar-btn w-9 justify-center px-0!" aria-label="{{ __('common.menu') }}"><i class="fa-solid fa-bars"></i></button>
+                <x-brand-mark class="w-7 h-7 lg:hidden" />
+                <div class="min-w-0 leading-tight">
+                    <p class="font-extrabold text-[13.5px] truncate">{{ $portal->user()->client->company }}</p>
+                    <p class="text-[11.5px] font-bold text-ink/50 truncate"><i class="fa-solid {{ $current ? 'fa-store' : 'fa-layer-group' }} text-[10px] text-brand-deep"></i> {{ $current?->name ?? __('portal.branches.all') }}</p>
+                </div>
+                <div class="ms-auto">
+                    <x-topbar-actions area="portal" :user="$portal->user()"
+                                      :subtitle="$portal->isImpersonated() ? __('portal.impersonation.support') : $portal->user()->roleLabel()" :show-email="! $portal->isImpersonated()"
+                                      :profile-url="route('portal.account.edit').'#me'" :logout-url="route('portal.logout')" />
+                </div>
             </header>
 
             <main class="p-5 lg:p-7 max-w-6xl lg:collapsed:max-w-7xl mx-auto space-y-5 transition-[max-width] duration-300">

@@ -68,7 +68,7 @@ return [
         'iso_pack' => 'ISO pack',
         'prp' => 'Prerequisite programmes (PRPs)',
         'haccp_plans' => 'HACCP plans',
-        'plan_hazards' => 'Hazards',
+        'plan_hazards' => 'Hazard library',
         'hazard_analysis' => 'Hazard analysis',
         'plan_builder' => 'HACCP plan builder',
         'haccp_team' => 'HACCP team',
@@ -160,6 +160,7 @@ return [
 
     'impersonation' => [
         'banner' => 'You are signed in as SAFORA admin :name in the portal of :company. Everything you do here is recorded under your name.',
+        'support' => 'SAFORA support account',
         'leave' => 'Back to admin console',
         'banner_agent' => 'You are signed in as agent :name in the portal of :company. Everything you do here is recorded under your name.',
         'leave_agent' => 'Back to agent portal',

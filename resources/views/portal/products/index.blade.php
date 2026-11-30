@@ -100,7 +100,7 @@
                         </div>
                         <div class="px-5 py-3 border-t border-black/5 flex gap-2">
                             <button type="button" @click="addOpen = false" class="flex-1 py-2.5 rounded-lg border border-black/10 text-sm font-bold">{{ __('common.cancel') }}</button>
-                            <button type="submit" :disabled="!picked.length" class="flex-1 py-2.5 rounded-lg bg-brand text-ink hover:bg-brand-deep hover:text-white text-sm font-bold disabled:opacity-40"
+                            <button type="submit" :disabled="!picked.length" class="flex-1 py-2.5 rounded-lg btn-primary text-sm font-bold disabled:opacity-40"
                                     x-text="picked.length ? @js(__('products.add_n_sectors')).replace(':count', picked.length) : @js(__('products.pick_sector'))">{{ __('products.pick_sector') }}</button>
                         </div>
                     </form>

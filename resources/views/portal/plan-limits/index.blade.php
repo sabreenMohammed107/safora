@@ -78,7 +78,7 @@
                                 <a href="{{ $link(['blank' => 1]) }}" class="px-4 py-2 rounded-lg bg-canvas border border-black/10 text-xs font-bold hover:bg-white">{{ __('product_plans.plan_limits.show_blank') }}</a>
                             @endif
                         @else
-                            <a href="{{ route('portal.products.index') }}" class="px-4 py-2 rounded-lg bg-brand text-ink text-xs font-bold">{{ __('product_plans.choose_products') }}</a>
+                            <a href="{{ route('portal.products.index') }}" class="btn-primary">{{ __('product_plans.choose_products') }}</a>
                         @endif
                     </div>
                 </div>

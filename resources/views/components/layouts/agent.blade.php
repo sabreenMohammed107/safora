@@ -34,21 +34,6 @@
                 </a>
             </nav>
 
-            <div class="p-4 border-t border-ink-border flex items-center gap-3">
-                <a href="{{ route('agent.profile.edit') }}" class="flex items-center gap-3 min-w-0 flex-1 rounded-lg hover:bg-white/[0.06] -m-1 p-1" title="{{ __('accounts.profile.title') }}">
-                    <span class="w-9 h-9 shrink-0 rounded-full bg-white/10 flex items-center justify-center text-sm font-bold">{{ mb_substr($agent->name, 0, 1) }}</span>
-                    <span class="min-w-0">
-                        <span class="block text-[13px] font-bold truncate">{{ $agent->name }}</span>
-                        <span class="block text-[11px] text-ink-mist truncate">{{ __('agents.area.role') }} · {{ $agent->code }}</span>
-                    </span>
-                </a>
-                <form method="POST" action="{{ route('agent.logout') }}">
-                    @csrf
-                    <button type="submit" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/15 text-white/80" title="{{ __('common.sign_out') }}" aria-label="{{ __('common.sign_out') }}">
-                        <i class="fa-solid fa-arrow-right-from-bracket rtl:rotate-180"></i>
-                    </button>
-                </form>
-            </div>
         </aside>
 
         <div class="flex-1 min-w-0 flex flex-col">
@@ -59,8 +44,9 @@
                 @isset($breadcrumbs)
                     <nav class="flex items-center gap-2 text-sm text-ink/60 min-w-0" aria-label="{{ __('common.breadcrumbs') }}">{{ $breadcrumbs }}</nav>
                 @endisset
-                <div class="ms-auto flex items-center gap-2">
-                    <x-locale-switcher />
+                <div class="ms-auto">
+                    <x-topbar-actions area="agent" :user="$agent" :subtitle="__('agents.area.role').' · '.$agent->code"
+                                      :profile-url="route('agent.profile.edit')" :logout-url="route('agent.logout')" />
                 </div>
             </header>
 

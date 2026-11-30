@@ -22,6 +22,8 @@ use InvalidArgumentException;
  */
 class ClientApprovalService
 {
+    public function __construct(private readonly Notifier $notifier) {}
+
     public function approve(
         Client $client,
         Plan $plan,
@@ -38,7 +40,7 @@ class ClientApprovalService
             throw new InvalidArgumentException('Discount must be between 0 and 100 percent.');
         }
 
-        return DB::transaction(function () use ($client, $plan, $cycle, $startDate, $discountPercent, $actor): Subscription {
+        $subscription = DB::transaction(function () use ($client, $plan, $cycle, $startDate, $discountPercent, $actor): Subscription {
             $this->lockAndGuard($client, ClientStatus::Active);
 
             $start = CarbonImmutable::instance($startDate ?? now())->startOfDay();
@@ -61,6 +63,10 @@ class ClientApprovalService
 
             return $subscription;
         });
+
+        $this->notifier->clientDecided($client->refresh(), 'approved');
+
+        return $subscription;
     }
 
     public function reject(Client $client, string $reason, ?Model $actor = null): void
@@ -87,6 +93,8 @@ class ClientApprovalService
 
             $client->logActivity($event, array_filter(['reason' => $reason]), $actor);
         });
+
+        $this->notifier->clientDecided($client->refresh(), $event);
     }
 
     /**

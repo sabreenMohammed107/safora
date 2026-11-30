@@ -72,7 +72,7 @@ return [
 
     'plan_hazards' => [
         'eyebrow' => 'HAZARDS · BRANCH PLANS',
-        'title' => 'Hazards',
+        'title' => 'Hazard library',
         'intro' => 'The general hazards (LH) in the HACCP plan stages of the products of :branch: for each, its specific hazards in the Saudi register (HZ), the stages and products where it appears, its severity, likelihood and class.',
         'all_groups' => 'All types',
         'badge' => ':products products · :hazards hazards',

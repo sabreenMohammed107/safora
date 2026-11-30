@@ -26,7 +26,10 @@ class ProductRequestService
 
     public const string SCOPE_CATALOG = 'catalog';
 
-    public function __construct(private readonly ClientSectorService $sectors) {}
+    public function __construct(
+        private readonly ClientSectorService $sectors,
+        private readonly Notifier $notifier,
+    ) {}
 
     /**
      * @param  array{name: string, sector_id: int, description: string, reason: string}  $payload
@@ -42,6 +45,7 @@ class ProductRequestService
         ]);
 
         $user->client->logActivity('product_requested', ['name' => $payload['name'], 'branch' => $branch->name], $user);
+        $this->notifier->productRequested($request);
 
         return $request;
     }
@@ -53,7 +57,7 @@ class ProductRequestService
      */
     public function approve(ClientRequest $request, Admin $admin, array $decision): Product
     {
-        return DB::transaction(function () use ($request, $admin, $decision): Product {
+        $product = DB::transaction(function () use ($request, $admin, $decision): Product {
             $request = $this->lockPending($request);
             $client = $request->client;
             $sector = Sector::query()->findOrFail($decision['sector_id']);
@@ -87,6 +91,10 @@ class ProductRequestService
 
             return $product;
         });
+
+        $this->notifier->productRequestDecided($request->refresh(), approved: true);
+
+        return $product;
     }
 
     /**
@@ -106,6 +114,8 @@ class ProductRequestService
 
             $request->client->logActivity('product_request_rejected', ['name' => $request->payload['name'], 'note' => $note], $admin);
         });
+
+        $this->notifier->productRequestDecided($request->refresh(), approved: false);
     }
 
     /**

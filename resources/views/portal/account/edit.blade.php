@@ -28,7 +28,7 @@
             @endif
         </section>
     @else
-        <section class="card" x-data="{ open: {{ $errors->any() || $user->must_change_password ? 'true' : 'false' }} }">
+        <section id="me" class="card scroll-mt-24" x-data="{ open: {{ $errors->any() || $user->must_change_password ? 'true' : 'false' }} || location.hash === '#me' }">
             <div class="p-5 flex flex-wrap items-center gap-3 text-[13px]">
                 <span class="w-10 h-10 rounded-xl bg-ink text-white flex items-center justify-center"><i class="fa-solid fa-user"></i></span>
                 <div class="flex-1 min-w-0">
@@ -67,7 +67,7 @@
         <div class="px-5 py-4 border-b border-black/5 flex flex-wrap items-center gap-2">
             <h2 class="font-extrabold">{{ __('portal.nav.branches') }} <span class="font-mono text-[12px] text-ink/55">({{ __('portal.account.active_count', ['count' => $activeBranches]) }})</span></h2>
             @can('branches.manage')
-                <a href="{{ route('portal.branches.create') }}" class="ms-auto px-3 py-1.5 rounded-lg bg-brand text-ink hover:bg-brand-deep hover:text-white text-[12px] font-bold"><i class="fa-solid fa-plus text-[10px]"></i> {{ __('accounts.branch.new') }}</a>
+                <a href="{{ route('portal.branches.create') }}" class="ms-auto px-3 py-1.5 rounded-lg btn-primary text-[12px] font-bold"><i class="fa-solid fa-plus text-[10px]"></i> {{ __('accounts.branch.new') }}</a>
             @endcan
         </div>
         @if ($plan)

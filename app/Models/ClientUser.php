@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 
 /**
  * A client company's portal account, authenticated through the "client" guard.
@@ -33,7 +34,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 class ClientUser extends Authenticatable
 {
     /** @use HasFactory<ClientUserFactory> */
-    use HasFactory, ManagesPasswords;
+    use HasFactory, ManagesPasswords, Notifiable;
 
     /**
      * Get the attributes that should be cast.

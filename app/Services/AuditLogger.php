@@ -17,6 +17,7 @@ use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -36,7 +37,7 @@ class AuditLogger
     private const array IGNORED_ATTRIBUTES = ['created_at', 'updated_at', 'deleted_at', 'last_login_at', 'remember_token'];
 
     /** Models that are logs themselves. */
-    private const array UNAUDITED_MODELS = [AuditLog::class, ActivityLog::class];
+    private const array UNAUDITED_MODELS = [AuditLog::class, ActivityLog::class, DatabaseNotification::class];
 
     private const string MASK = '••••••';
 
