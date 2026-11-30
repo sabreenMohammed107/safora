@@ -30,7 +30,12 @@
         </section>
     @endif
 
-    <section class="card">
+    <section class="card" x-data="listSearch()">
+        @if ($branches->count() > 1)
+            <div class="px-5 py-3 border-b border-black/5">
+                <x-search-input :placeholder="__('portal.branches.search')" class="w-full sm:w-72 py-1.5!" />
+            </div>
+        @endif
         <div class="overflow-x-auto">
             <table class="w-full text-[13px] min-w-[640px]">
                 <thead><tr class="text-[11px] font-extrabold text-ink/60 bg-canvas/60">
@@ -43,7 +48,7 @@
                 </tr></thead>
                 <tbody>
                     @foreach ($branches as $branch)
-                        <tr class="border-t border-black/5">
+                        <tr class="border-t border-black/5" data-search="{{ $branch->code }} {{ $branch->name }} {{ $branch->city }} {{ $branch->manager }}">
                             <td class="px-4 py-2.5 font-mono text-[12px]">{{ $branch->code }}</td>
                             <td class="px-4 py-2.5 font-bold">{{ $branch->name }}<span class="block text-[11px] font-normal text-ink/55">{{ $branch->city }}</span></td>
                             <td class="px-4 py-2.5">{{ $branch->manager ?? '—' }}</td>
@@ -62,5 +67,6 @@
                 </tbody>
             </table>
         </div>
+        <x-search-empty />
     </section>
 </x-layouts.portal>

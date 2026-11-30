@@ -1,5 +1,85 @@
 import Alpine from 'alpinejs';
 
+/**
+ * Folds text for live search: lower case, no Latin accents, no Arabic harakat or tatweel, one alef for
+ * أ/إ/آ/ٱ, ي for ى/ئ, و for ؤ, ه for ة, and Western digits for Arabic-Indic ones.
+ */
+const normalizeSearch = (value) =>
+    String(value ?? '')
+        .toLowerCase()
+        .normalize('NFKD')
+        .replace(/[̀-ًͯ-ٰٟـ]/g, '')
+        .replace(/[أإآٱ]/g, 'ا')
+        .replace(/[ىئ]/g, 'ي')
+        .replace(/ؤ/g, 'و')
+        .replace(/ة/g, 'ه')
+        .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+        .replace(/\s+/g, ' ')
+        .trim();
+
+/**
+ * Live list filter. Inside the component, every `[data-search="…"]` element is hidden when its text
+ * doesn't contain the query, a `[data-search-group]` is hidden when none of its items is left, and
+ * `noMatch` turns true when nothing matches. Spread it into a bigger component with
+ * `x-data="{ picked: [], ...listSearch() }"`, or use it alone as `x-data="listSearch()"`.
+ */
+const listSearch = (initial = '') => ({
+    q: initial,
+    noMatch: false,
+
+    init() {
+        this.$watch('q', () => this.filterList());
+        this.filterList();
+    },
+
+    filterList() {
+        const needle = normalizeSearch(this.q);
+        let shown = 0;
+
+        this.$root.querySelectorAll('[data-search]').forEach((item) => {
+            item.searchText ??= normalizeSearch(item.dataset.search);
+            const match = needle === '' || item.searchText.includes(needle);
+            item.hidden = !match;
+            shown += match ? 1 : 0;
+        });
+
+        this.$root.querySelectorAll('[data-search-group]').forEach((group) => {
+            group.hidden = needle !== '' && group.querySelector('[data-search]:not([hidden])') === null;
+        });
+
+        this.noMatch = needle !== '' && shown === 0;
+    },
+});
+
+/** Desktop portal sidebar: icons only or full, kept in localStorage (applied early in the portal layout's head). */
+const SIDEBAR_KEY = 'safora_portal_sidebar_collapsed';
+
+const portalShell = () => ({
+    sidebarOpen: false,
+    sidebarCollapsed: document.documentElement.dataset.sidebar === 'collapsed',
+
+    toggleSidebar() {
+        this.sidebarCollapsed = !this.sidebarCollapsed;
+
+        if (this.sidebarCollapsed) {
+            document.documentElement.dataset.sidebar = 'collapsed';
+        } else {
+            delete document.documentElement.dataset.sidebar;
+        }
+
+        try {
+            localStorage.setItem(SIDEBAR_KEY, this.sidebarCollapsed ? '1' : '0');
+        } catch {
+            // Storage blocked (private mode): the choice lasts for this page only.
+        }
+    },
+});
+
 window.Alpine = Alpine;
+window.normalizeSearch = normalizeSearch;
+window.listSearch = listSearch;
+
+Alpine.data('listSearch', listSearch);
+Alpine.data('portalShell', portalShell);
 
 Alpine.start();

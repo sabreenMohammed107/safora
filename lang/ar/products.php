@@ -22,6 +22,8 @@ return [
     'select_all' => 'تحديد الكل',
     'select_none' => 'إلغاء التحديد',
     'source' => ['granted' => 'ممنوح', 'added' => 'مضاف'],
+    'search_branch_list' => 'ابحث في منتجات الفرع',
+    'search_sectors' => 'ابحث عن قطاع',
     'branch_list' => 'منتجات الفرع',
     'all_list' => 'منتجات كل الفروع',
     'none_yet' => 'لم تحدد منتجات بعد.',

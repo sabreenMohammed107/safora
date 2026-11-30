@@ -14,6 +14,7 @@ return [
     'choose' => 'اختر…',
     'all' => 'الكل',
     'search' => 'بحث',
+    'no_results' => 'لا توجد نتائج مطابقة',
     'view_all' => 'عرض الكل',
     'apply' => 'تطبيق',
     'download' => 'تنزيل',

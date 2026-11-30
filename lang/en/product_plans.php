@@ -112,6 +112,8 @@ return [
         'show_blank' => 'Show stages without a number',
         'clear' => 'Clear filters',
         'product_counts' => ':limits limits · :stages stages',
+        'stage_counts' => ':limits limits · :hazards hazards',
+        'sector_search' => 'Search sectors',
         'product_plan' => 'Product plan',
         'details' => 'Details',
         'facts' => ['monitoring' => 'Monitoring', 'responsible' => 'Responsible', 'correction' => 'Correction', 'verification' => 'Verification'],

@@ -56,7 +56,7 @@
             @if ($canAddSectors)
                 {{-- Add sectors (11_ClientCenter "إضافة قطاعات لحسابك"): instant, no approval. --}}
                 <div x-show="addOpen" x-cloak class="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/50" @keydown.escape.window="addOpen = false">
-                    <form method="POST" action="{{ route('portal.sectors.store') }}" @click.outside="addOpen = false" x-data="{ picked: [] }"
+                    <form method="POST" action="{{ route('portal.sectors.store') }}" @click.outside="addOpen = false" x-data="{ picked: [], ...listSearch() }"
                           class="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
                         @csrf
                         <div class="px-5 pt-5 pb-3 border-b border-black/5">
@@ -64,11 +64,14 @@
                             <p class="text-[12.5px] text-ink/65">{{ __('products.add_sectors_intro') }}</p>
                             @error('sectors')<p class="fld-error">{{ $message }}</p>@enderror
                             @error('sectors.*')<p class="fld-error">{{ $message }}</p>@enderror
+                            @if ($addableSectors->count() > 1)
+                                <x-search-input :placeholder="__('products.search_sectors')" class="mt-3" />
+                            @endif
                         </div>
                         <div class="overflow-y-auto px-5 py-4">
                             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                 @foreach ($addableSectors as $candidate)
-                                    <label class="text-start rounded-xl border p-3 transition cursor-pointer"
+                                    <label class="text-start rounded-xl border p-3 transition cursor-pointer" data-search="{{ implode(' ', [$candidate->key, ...array_values($candidate->getTranslations('name'))]) }}"
                                            :class="picked.includes(@js($candidate->key)) ? 'border-ink bg-ink text-white' : 'border-black/10 hover:border-black/25'">
                                         <input type="checkbox" name="sectors[]" value="{{ $candidate->key }}" x-model="picked" class="sr-only">
                                         <span class="text-[13px] font-bold flex items-center gap-1.5"><i class="fa-solid text-[11px]" :class="picked.includes(@js($candidate->key)) ? 'fa-square-check text-brand' : 'fa-square text-ink/25'"></i>{{ $candidate->name }}</span>
@@ -76,6 +79,7 @@
                                     </label>
                                 @endforeach
                             </div>
+                            <x-search-empty />
                             @if ($addableSectors->isEmpty())
                                 <p class="text-[13px] text-ink/65 text-center py-6">{{ __('products.all_sectors_added') }}</p>
                             @endif
@@ -94,7 +98,7 @@
             <p class="mt-4 text-center text-ink/60 py-6">{{ __('products.no_sectors') }}</p>
         @else
             <div class="mt-4 grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-4 items-start">
-                <form method="POST" action="{{ route('portal.products.update') }}" x-data="{ dirty: false, q: @js($filters['q'] ?? '') }" @change="dirty = true">
+                <form method="POST" action="{{ route('portal.products.update') }}" x-data="{ dirty: false, ...listSearch(@js($filters['q'] ?? '')) }" @change="dirty = true">
                     @csrf
                     @method('PUT')
                     <input type="hidden" name="sector" value="{{ $sector?->key }}">
@@ -118,7 +122,7 @@
                             @php
                                 $search = mb_strtolower(implode(' ', [$product->code, ...array_values($product->getTranslations('name'))]));
                             @endphp
-                            <label x-show="!q || @js($search).includes(q.toLowerCase())"
+                            <label data-search="{{ $search }}"
                                    @class(['flex items-center gap-2.5 rounded-lg border px-3 py-2 transition', 'cursor-pointer' => $canManage, 'border-black/10 hover:bg-canvas has-checked:border-emerald/40 has-checked:bg-emerald-soft/60'])>
                                 <input type="checkbox" @if ($canManage) name="products[]" @endif value="{{ $product->id }}" data-product @checked($chosen->has($product->id)) @disabled(! $canManage) class="w-4 h-4 accent-emerald-600 shrink-0">
                                 <span class="min-w-0 flex-1">
@@ -131,6 +135,7 @@
                             </label>
                         @endforeach
                     </div>
+                    <x-search-empty />
                     @if ($products->isEmpty())
                         <p class="text-sm text-ink/60 py-6 text-center">{{ __('products.no_match') }}</p>
                     @endif
@@ -143,18 +148,20 @@
                     @endif
                 </form>
 
-                <aside class="rounded-xl border border-black/10 p-3 lg:sticky lg:top-4">
+                <aside class="rounded-xl border border-black/10 p-3 lg:sticky lg:top-4" x-data="listSearch()">
                     <p class="font-extrabold text-[14px]">{{ $branch ? __('products.branch_list') : __('products.all_list') }} <span class="font-mono text-[12px] text-ink/55">({{ $total }})</span></p>
                     @if ($total === 0)
                         <p class="text-[12px] text-ink/60 mt-2">{{ __('products.none_yet') }}</p>
+                    @elseif ($total > 1)
+                        <x-search-input :placeholder="__('products.search_branch_list')" class="mt-2 py-1.5!" />
                     @endif
-                    <div class="mt-2 space-y-2 max-h-[420px] overflow-y-auto">
+                    <div class="mt-2 space-y-2 max-h-[420px] overflow-y-auto pe-1">
                         @foreach ($branchProducts as $sectorName => $items)
-                            <div>
+                            <div data-search-group>
                                 <p class="text-[11px] font-extrabold text-ink/60">{{ $sectorName ?: '—' }}</p>
                                 <ul class="mt-1 space-y-0.5">
                                     @foreach ($items as $product)
-                                        <li class="flex items-center justify-between gap-2 text-[12.5px] rounded-md bg-canvas px-2 py-1">
+                                        <li class="flex items-center justify-between gap-2 text-[12.5px] rounded-md bg-canvas px-2 py-1" data-search="{{ implode(' ', [$product->code, $sectorName, ...array_values($product->getTranslations('name'))]) }}">
                                             <span class="truncate flex-1">{{ $product->name }}</span>
                                             @if ($canViewPlans)
                                                 <a href="{{ route('portal.product-plans.show', $product->code) }}" class="text-ink/45 hover:text-brand-deep shrink-0" title="{{ __('products.open_plan', ['name' => $product->name]) }}" aria-label="{{ __('products.open_plan', ['name' => $product->name]) }}"><i class="fa-solid fa-diagram-project text-[11px]"></i></a>
@@ -171,6 +178,7 @@
                                 </ul>
                             </div>
                         @endforeach
+                        <x-search-empty class="py-3" />
                     </div>
                 </aside>
             </div>

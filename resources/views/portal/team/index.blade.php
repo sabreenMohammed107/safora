@@ -20,8 +20,13 @@
     </div>
 
     @can('users.manage')
-        <section class="card">
-            <header class="px-5 py-4 border-b border-black/5"><h2 class="font-extrabold">{{ __('portal.team.members') }} <span class="font-mono text-xs text-ink/50">{{ $members->count() }}</span></h2></header>
+        <section class="card" x-data="listSearch()">
+            <header class="px-5 py-4 border-b border-black/5 flex flex-wrap items-center gap-3">
+                <h2 class="font-extrabold">{{ __('portal.team.members') }} <span class="font-mono text-xs text-ink/50">{{ $members->count() }}</span></h2>
+                @if ($members->count() > 1)
+                    <x-search-input :placeholder="__('portal.team.search_members')" class="ms-auto w-full sm:w-72 py-1.5!" />
+                @endif
+            </header>
             <div class="overflow-x-auto">
                 <table class="w-full text-[13px] min-w-[720px]">
                     <thead><tr class="text-[11px] font-extrabold text-ink/60 bg-canvas/60">
@@ -34,7 +39,7 @@
                     </tr></thead>
                     <tbody>
                         @foreach ($members as $member)
-                            <tr class="border-t border-black/5">
+                            <tr class="border-t border-black/5" data-search="{{ $member->name }} {{ $member->email }} {{ $member->roleLabel() }} {{ $member->branch?->name ?? __('portal.branches.all') }}">
                                 <td class="px-4 py-2.5">
                                     <span class="font-bold">{{ $member->name }}</span>
                                     @if ($member->is($portal->user()))<span class="pill bg-teal-soft text-teal-deep ms-1">{{ __('common.you') }}</span>@endif
@@ -74,19 +79,25 @@
                     </tbody>
                 </table>
             </div>
+            <x-search-empty />
         </section>
     @endcan
 
     @can('roles.manage')
-        <section class="card">
-            <header class="px-5 py-4 border-b border-black/5">
-                <h2 class="font-extrabold">{{ __('portal.team.roles') }} <span class="font-mono text-xs text-ink/50">{{ $roles->count() }}</span></h2>
-                <p class="text-[12px] text-ink/60 mt-0.5">{{ __('portal.team.roles_hint') }}</p>
+        <section class="card" x-data="listSearch()">
+            <header class="px-5 py-4 border-b border-black/5 flex flex-wrap items-center gap-3">
+                <div>
+                    <h2 class="font-extrabold">{{ __('portal.team.roles') }} <span class="font-mono text-xs text-ink/50">{{ $roles->count() }}</span></h2>
+                    <p class="text-[12px] text-ink/60 mt-0.5">{{ __('portal.team.roles_hint') }}</p>
+                </div>
+                @if ($roles->count() > 1)
+                    <x-search-input :placeholder="__('portal.team.search_roles')" class="ms-auto w-full sm:w-60 py-1.5!" />
+                @endif
             </header>
             <ul class="divide-y divide-black/5">
                 @foreach ($roles as $role)
                     @php($effective = $role->permissions->filter(fn ($permission) => $permission->isAvailableOn($plan))->count())
-                    <li class="px-5 py-3 flex flex-wrap items-center gap-3">
+                    <li class="px-5 py-3 flex flex-wrap items-center gap-3" data-search="{{ $role->displayName() }} {{ $role->description }}">
                         <span class="w-9 h-9 rounded-xl bg-teal-soft text-teal-deep flex items-center justify-center"><i class="fa-solid fa-shield-halved"></i></span>
                         <span class="flex-1 min-w-0">
                             <span class="block font-extrabold">{{ $role->displayName() }}
@@ -111,6 +122,7 @@
                     </li>
                 @endforeach
             </ul>
+            <x-search-empty />
         </section>
     @endcan
 </x-layouts.portal>

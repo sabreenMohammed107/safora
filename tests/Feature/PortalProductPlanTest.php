@@ -293,6 +293,17 @@ class PortalProductPlanTest extends TestCase
         $this->asOwnerIn($this->riyadh)->get(route('portal.plan-limits.index'))->assertDontSee('001-LC-0001-1');
     }
 
+    public function test_limits_are_grouped_once_per_stage_with_its_counts(): void
+    {
+        StageCriticalLimit::factory()->for($this->cookingHazard)->create(['code' => '001-LC-0001-2', 'card' => '001-LC-0001', 'option_no' => 2]);
+
+        $page = $this->asOwnerIn($this->riyadh)->get(route('portal.plan-limits.index'))->assertOk();
+
+        $page->assertSeeInOrder(['id="limits-P001-S02"', '001-LC-0001-1', '001-LC-0001-2'], false)
+            ->assertSee(__('product_plans.plan_limits.stage_counts', ['limits' => 2, 'hazards' => 1]));
+        $this->assertSame(1, substr_count($page->getContent(), 'id="limits-P001-S02"'), 'Both alternatives sit under one stage block.');
+    }
+
     public function test_the_sidebar_lists_the_product_plan_screens(): void
     {
         $this->asOwnerIn($this->riyadh)->get(route('portal.home'))

@@ -22,6 +22,8 @@ return [
     'select_all' => 'Select all',
     'select_none' => 'Clear selection',
     'source' => ['granted' => 'Granted', 'added' => 'Added'],
+    'search_branch_list' => 'Search branch products',
+    'search_sectors' => 'Search sectors',
     'branch_list' => 'Branch products',
     'all_list' => 'All branches’ products',
     'none_yet' => 'No products chosen yet.',

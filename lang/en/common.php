@@ -14,6 +14,7 @@ return [
     'choose' => 'Choose…',
     'all' => 'All',
     'search' => 'Search',
+    'no_results' => 'No matching results',
     'view_all' => 'View all',
     'apply' => 'Apply',
     'download' => 'Download',

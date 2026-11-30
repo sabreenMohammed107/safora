@@ -112,6 +112,8 @@ return [
         'show_blank' => 'عرض المراحل بلا رقم',
         'clear' => 'مسح الفلاتر',
         'product_counts' => ':limits حدود · :stages مراحل',
+        'stage_counts' => ':limits حدود · :hazards مخاطر',
+        'sector_search' => 'ابحث عن قطاع',
         'product_plan' => 'خطة المنتج',
         'details' => 'التفاصيل',
         'facts' => ['monitoring' => 'المراقبة', 'responsible' => 'المسؤول', 'correction' => 'التصحيح', 'verification' => 'التحقق'],

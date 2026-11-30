@@ -14,6 +14,8 @@ return [
     ],
 
     'team' => [
+        'search_members' => 'Search by name, email or branch',
+        'search_roles' => 'Search roles',
         'title' => 'Team & roles',
         'heading' => 'Team & roles',
         'intro' => 'Add your facility’s employees and give each a branch and a role. Available permissions follow your subscription plan.',
@@ -57,6 +59,8 @@ return [
 
     'nav' => [
         'label' => 'Client portal menu',
+        'collapse' => 'Collapse menu',
+        'expand' => 'Expand menu',
         'locked' => 'Not included in your current plan',
         'home' => 'Home',
         'products' => 'Products',
@@ -99,6 +103,7 @@ return [
         'all_compare' => 'All branches (view & compare)',
         'current' => 'Current branch: :name',
         'all_notice' => 'You are viewing all branches together — choose a branch to fill records',
+        'search' => 'Search branches',
         'all_short' => 'All',
     ],
 

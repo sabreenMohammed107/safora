@@ -5,6 +5,9 @@
 @source '../../storage/framework/views/*.php';
 @source '../../app/Enums/*.php';
 
+/* Portal sidebar collapsed to icons (html[data-sidebar=collapsed], set by portalShell in resources/js/app.js). */
+@custom-variant collapsed (&:where([data-sidebar='collapsed'] *));
+
 /* SAFORA design tokens, taken from the prototype's tailwind.config (docs/html-assets). */
 @theme {
     --font-sans: var(--font-cairo), 'Cairo', ui-sans-serif, system-ui, sans-serif;
@@ -61,25 +64,31 @@
         outline-offset: 2px;
     }
 
-    /* Slim light scrollbars (prototype). WebKit/Blink use the pseudo-elements; Firefox the standard properties. */
+    /* Slim scrollbars with a thumb that stands out from the canvas (slate on a light track). WebKit/Blink use
+       the pseudo-elements; Firefox the standard properties (setting them in Chrome would turn the
+       pseudo-elements off, hence the @supports guard). */
     ::-webkit-scrollbar {
-        width: 8px;
-        height: 8px;
+        width: 10px;
+        height: 10px;
     }
 
     ::-webkit-scrollbar-track {
-        background: transparent;
+        background: rgb(7 26 42 / 0.04);
     }
 
     ::-webkit-scrollbar-thumb {
-        background: #d3dae3;
+        background-color: #8a9aab;
         border-radius: 999px;
         border: 2px solid transparent;
         background-clip: padding-box;
     }
 
     ::-webkit-scrollbar-thumb:hover {
-        background-color: #b5c0cc;
+        background-color: #5b6d80;
+    }
+
+    ::-webkit-scrollbar-thumb:active {
+        background-color: var(--color-ink-soft);
     }
 
     ::-webkit-scrollbar-button,
@@ -91,7 +100,7 @@
     @supports not selector(::-webkit-scrollbar) {
         * {
             scrollbar-width: thin;
-            scrollbar-color: #d3dae3 transparent;
+            scrollbar-color: #8a9aab rgb(7 26 42 / 0.04);
         }
     }
 }
@@ -151,32 +160,40 @@
         @apply cursor-not-allowed text-white/35 hover:bg-transparent hover:text-white/35;
     }
 
-    /* Dark-sidebar scrollbar: hairline, hidden until the menu is hovered or focused. */
+    /* Dark-sidebar scrollbar: a light thumb that reads clearly on ink, brighter on hover, brand while dragged. */
     .scrollbar-dark::-webkit-scrollbar {
-        width: 6px;
+        width: 8px;
+    }
+
+    .scrollbar-dark::-webkit-scrollbar-track {
+        background: rgb(255 255 255 / 0.05);
     }
 
     .scrollbar-dark::-webkit-scrollbar-thumb {
-        background-color: transparent;
-        border: 0;
-        transition: background-color 0.2s;
+        background-color: rgb(255 255 255 / 0.32);
+        border: 2px solid transparent;
+        background-clip: padding-box;
     }
 
     .scrollbar-dark:is(:hover, :focus-within)::-webkit-scrollbar-thumb {
-        background-color: rgb(255 255 255 / 0.16);
+        background-color: rgb(255 255 255 / 0.45);
     }
 
     .scrollbar-dark::-webkit-scrollbar-thumb:hover {
-        background-color: rgb(255 255 255 / 0.3);
+        background-color: rgb(255 255 255 / 0.65);
+    }
+
+    .scrollbar-dark::-webkit-scrollbar-thumb:active {
+        background-color: var(--color-brand);
     }
 
     @supports not selector(::-webkit-scrollbar) {
         .scrollbar-dark {
-            scrollbar-color: transparent transparent;
+            scrollbar-color: rgb(255 255 255 / 0.35) rgb(255 255 255 / 0.05);
         }
 
         .scrollbar-dark:is(:hover, :focus-within) {
-            scrollbar-color: rgb(255 255 255 / 0.2) transparent;
+            scrollbar-color: rgb(255 255 255 / 0.55) rgb(255 255 255 / 0.05);
         }
     }
 

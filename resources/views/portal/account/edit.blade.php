@@ -63,7 +63,7 @@
         </section>
     @endif
 
-    <section id="branches" class="card">
+    <section id="branches" class="card" x-data="listSearch()">
         <div class="px-5 py-4 border-b border-black/5 flex flex-wrap items-center gap-2">
             <h2 class="font-extrabold">{{ __('portal.nav.branches') }} <span class="font-mono text-[12px] text-ink/55">({{ __('portal.account.active_count', ['count' => $activeBranches]) }})</span></h2>
             @can('branches.manage')
@@ -73,9 +73,12 @@
         @if ($plan)
             <p class="px-5 pt-3 text-[12px] text-ink/65"><i class="fa-solid fa-circle-info text-teal"></i> {{ __('portal.account.branch_cost', ['included' => $plan->included_branches ?: 1, 'price' => $extraPrice]) }}</p>
         @endif
+        @if ($branches->count() > 1)
+            <div class="px-5 pt-3"><x-search-input :placeholder="__('portal.branches.search')" class="w-full sm:w-72 py-1.5!" /></div>
+        @endif
         <ul class="divide-y divide-black/5">
             @foreach ($branches as $branch)
-                <li @class(['px-5 py-3 flex flex-wrap items-center gap-3', 'opacity-60' => ! $branch->active])>
+                <li @class(['px-5 py-3 flex flex-wrap items-center gap-3', 'opacity-60' => ! $branch->active]) data-search="{{ $branch->name }} {{ $branch->city }} {{ $branch->address }} {{ $branch->manager }}">
                     <span @class(['w-9 h-9 rounded-xl flex items-center justify-center shrink-0', 'bg-brand-soft text-brand-deep' => $branch->id === $mainBranchId, 'bg-canvas text-ink/60' => $branch->id !== $mainBranchId])><i class="fa-solid fa-store"></i></span>
                     <div class="min-w-0 flex-1">
                         <p class="font-bold text-[13.5px]">{{ $branch->name }}
@@ -94,10 +97,11 @@
                 </li>
             @endforeach
         </ul>
+        <x-search-empty />
     </section>
 
     @can('users.manage')
-        <section id="users" class="card">
+        <section id="users" class="card" x-data="listSearch()">
             <div class="px-5 py-4 border-b border-black/5 flex flex-wrap items-center gap-2">
                 <h2 class="font-extrabold">{{ __('portal.account.users') }} <span class="font-mono text-[12px] text-ink/55">({{ $users->count() }})</span></h2>
                 <div class="ms-auto flex gap-2">
@@ -108,11 +112,14 @@
                 </div>
             </div>
             <p class="px-5 pt-3 text-[11.5px] text-ink/60">{!! __('portal.account.roles_hint') !!}</p>
+            @if ($users->count() > 1)
+                <div class="px-5 pt-3"><x-search-input :placeholder="__('portal.team.search_members')" class="w-full sm:w-72 py-1.5!" /></div>
+            @endif
             <div class="overflow-x-auto">
                 <table class="w-full text-[13px] min-w-[560px]">
                     <tbody>
                         @foreach ($users as $member)
-                            <tr @class(['border-t border-black/5', 'opacity-60' => ! $member->active])>
+                            <tr @class(['border-t border-black/5', 'opacity-60' => ! $member->active]) data-search="{{ $member->name }} {{ $member->email }} {{ $member->roleLabel() }} {{ $member->branch?->name }}">
                                 <td class="px-5 py-2.5"><p class="font-bold">{{ $member->name }}</p><p class="text-[11.5px] text-ink/55 font-mono">{{ $member->email }}</p></td>
                                 <td class="px-3 py-2.5"><span @class(['px-2 py-0.5 rounded-md text-[11px] font-bold', 'bg-brand-soft text-brand-deep' => $member->isOwner(), 'bg-teal-soft text-teal-deep' => ! $member->isOwner()])>{{ $member->roleLabel() }}</span></td>
                                 <td class="px-3 py-2.5 text-[12px] text-ink/70">{{ $member->isOwner() || ! $member->branch ? __('portal.branches.all') : $member->branch->name }}</td>
@@ -132,6 +139,7 @@
                     </tbody>
                 </table>
             </div>
+            <x-search-empty />
         </section>
     @endcan
 
