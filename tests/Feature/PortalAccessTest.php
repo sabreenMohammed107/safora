@@ -202,4 +202,13 @@ class PortalAccessTest extends TestCase
 
         $this->assertGuest('client');
     }
+
+    public function test_portal_sign_in_links_to_the_staff_and_agent_sign_in_pages(): void
+    {
+        $this->get(route('portal.login'))
+            ->assertOk()
+            ->assertSee(route('admin.login'))
+            ->assertSee(__('portal.auth.staff_login'))
+            ->assertSee(route('agent.login'));
+    }
 }

@@ -27,4 +27,11 @@
         {{ __('portal.auth.new_company') }}
         <a href="{{ route('portal.register') }}" class="font-extrabold text-brand-deep hover:underline">{{ __('portal.auth.register_now') }}</a>
     </p>
+
+    {{-- SAFORA staff and sales agents have their own sign-in pages; their accounts don't work here. --}}
+    <p class="mt-3 pt-3 border-t border-black/5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[12px] text-ink/55">
+        <span>{{ __('portal.auth.not_client') }}</span>
+        <a href="{{ route('admin.login') }}" class="font-bold text-teal-deep hover:underline"><i class="fa-solid fa-user-shield text-[10px]"></i> {{ __('portal.auth.staff_login') }}</a>
+        <a href="{{ route('agent.login') }}" class="font-bold text-teal-deep hover:underline"><i class="fa-solid fa-handshake text-[10px]"></i> {{ __('portal.auth.agent_login') }}</a>
+    </p>
 </x-layouts.auth>
