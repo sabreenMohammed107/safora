@@ -99,6 +99,7 @@ return [
         'deviation' => 'Deviation',
         'option' => 'Option :index of :count',
         'edit_in_plan' => 'Edit in plan',
+        'open_in_plan' => 'View in the product plan table',
         'lead' => 'The limits of every stage in the HACCP plans of the :branch products (:count products) by sector. Each card is a limit for a hazard at a stage; cards on the same stage and hazard are alternatives.',
         'lead_edit' => 'Changes are saved to the branch copy of the product plan.',
         'shown' => 'Limits shown',

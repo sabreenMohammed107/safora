@@ -80,7 +80,7 @@
                     @forelse ($hazards as $hazard)
                         @php($limit = $plan->defaultLimit($stage['code'], $hazard['hazard']))
                         @php($score = $hazard['s'] !== null && $hazard['l'] !== null ? $hazard['s'] * $hazard['l'] : null)
-                        <tr id="row-{{ $stage['code'] }}-{{ $hazard['hazard'] }}" @class(['align-top scroll-mt-24', 'border-t-2 border-black/10' => $loop->first, 'border-t border-black/5' => ! $loop->first])>
+                        <tr id="row-{{ $stage['code'] }}-{{ $hazard['hazard'] }}" @class(['align-top scroll-mt-24 target:bg-brand-soft target:outline-2 target:outline-brand/50 target:-outline-offset-2', 'border-t-2 border-black/10' => $loop->first, 'border-t border-black/5' => ! $loop->first])>
                             @if ($loop->first)
                                 <td rowspan="{{ count($hazards) }}" class="px-3 py-2.5 bg-canvas/40">
                                     <span class="inline-flex w-7 h-7 rounded-lg bg-ink text-white items-center justify-center font-mono font-extrabold text-[12px]">{{ $stage['seq'] }}</span>

@@ -137,7 +137,10 @@
                                         <article @class(['flex flex-col rounded-xl border bg-white p-4', 'border-rose/30 shadow-card' => $row['cls'] === 'CCP', 'border-black/5 shadow-card' => $row['cls'] !== 'CCP'])>
                                             <header class="flex items-start justify-between gap-3">
                                                 <div class="min-w-0">
-                                                    <h4 class="text-[14px] font-extrabold leading-snug">{{ $label ?: ($row['hazardName'] ?: $stageName) }}</h4>
+                                                    <h4 class="text-[14px] font-extrabold leading-snug">
+                                                        <a href="{{ route('portal.product-plans.show', $code).'#row-'.$stageCode.'-'.$row['hazardCode'] }}" title="{{ __('product_plans.plan_limits.open_in_plan') }}"
+                                                           class="hover:text-teal-deep hover:underline decoration-teal/40 underline-offset-4 transition">{{ $label ?: ($row['hazardName'] ?: $stageName) }}</a>
+                                                    </h4>
                                                     <p class="text-[11px] text-ink/50 mt-0.5"><span class="font-mono" dir="ltr">{{ $row['hazardCode'] }}</span>@if ($label && $row['hazardName']) · {{ $row['hazardName'] }}@endif @if ($limit['unit'] === '°C') · {{ __('product_plans.plan_limits.temp_short') }}@endif</p>
                                                 </div>
                                                 <div class="shrink-0 flex items-center gap-1">
