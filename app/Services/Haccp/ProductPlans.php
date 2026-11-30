@@ -221,7 +221,7 @@ class ProductPlans
     {
         $this->forgetOtherRequests();
 
-        return $this->generalHazards ??= GeneralHazard::query()->with('saudiHazards:id,code')->orderBy('code')->get()->keyBy('code');
+        return $this->generalHazards ??= GeneralHazard::query()->with('saudiHazards:id,code,name,group')->orderBy('code')->get()->keyBy('code');
     }
 
     /**

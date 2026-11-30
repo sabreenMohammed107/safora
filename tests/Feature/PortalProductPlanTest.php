@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Enums\HazardGroup;
 use App\Enums\StageHazardClass;
 use App\Models\BranchProductPlan;
 use App\Models\Client;
@@ -11,6 +12,7 @@ use App\Models\ClientBranch;
 use App\Models\ClientRole;
 use App\Models\ClientUser;
 use App\Models\GeneralHazard;
+use App\Models\Hazard;
 use App\Models\Plan;
 use App\Models\Product;
 use App\Models\ProductStage;
@@ -288,6 +290,21 @@ class PortalProductPlanTest extends TestCase
         // Unknown stage / hazard / limit codes.
         $this->asOwnerIn($this->riyadh)->put(route('portal.product-plans.stages.update', [$this->product->code, 'P001-S99']), ['name' => ['ar' => 'x']])->assertNotFound();
         $this->asOwnerIn($this->riyadh)->delete(route('portal.product-plans.limits.destroy', [$this->product->code, 'NOPE-1']))->assertNotFound();
+    }
+
+    public function test_hazard_cards_follow_the_mockup_with_saudi_hazard_names_and_linked_products(): void
+    {
+        $salmonella = Hazard::factory()->create(['code' => 'HZ-B-001', 'group' => HazardGroup::Biological, 'name' => ['ar' => 'السالمونيلا', 'en' => 'Salmonella']]);
+        $this->pathogens->saudiHazards()->attach($salmonella);
+
+        $this->asOwnerIn($this->riyadh)->get(route('portal.plan-hazards.index'))->assertOk()
+            ->assertSeeInOrder(['LH-01', HazardGroup::Biological->label(), 'ممرضات', 'Pathogens'])
+            ->assertSee(__('product_plans.plan_hazards.legend'))
+            ->assertSee('data-search="LH-01', false)
+            ->assertSeeInOrder([__('product_plans.plan_hazards.saudi'), '(1)', 'السالمونيلا', 'HZ-B-001'])
+            ->assertSee('CCP 1')->assertSee('OPRP 0')->assertSee('PRP 1')
+            ->assertSee(__('product_plans.plan_hazards.show_links', ['stages' => 2, 'products' => 1]))
+            ->assertSee(route('portal.product-plans.show', $this->product->code).'#stage-P001-S02');
     }
 
     public function test_hazards_control_points_and_limits_are_drawn_from_the_branch_plans(): void
