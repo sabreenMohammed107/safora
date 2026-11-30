@@ -48,6 +48,7 @@ return [
         'add' => 'Limit for this product',
     ],
     'show_more' => 'Show more',
+    'load_failed' => 'Couldn’t load more — try again.',
     'remaining' => '(:count products left)',
     'card' => [
         'standard' => 'Standard range',

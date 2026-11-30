@@ -44,6 +44,7 @@ return [
         'delete_confirm' => 'Delete “:name” from plan :code in :branch? The SAFORA plan is not affected.',
         'add_after' => 'Added after',
         'save' => 'Save stage',
+        'save_failed' => 'Couldn’t save — try again.',
     ],
 
     'hazards' => [

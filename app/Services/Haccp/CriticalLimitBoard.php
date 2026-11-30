@@ -110,15 +110,15 @@ final class CriticalLimitBoard
     }
 
     /**
-     * The first $limit products matching the filters, each with its matching limits in stage order.
+     * $limit products matching the filters (after the first $offset), each with its matching limits in stage order.
      *
      * @param  Filters  $filters
      * @return Collection<int, array{product: Product, limits: EloquentCollection<int, StageCriticalLimit>, stages: int}>
      */
-    public function products(array $filters, int $limit): Collection
+    public function products(array $filters, int $limit, int $offset = 0): Collection
     {
         $productIds = $this->query($filters)->toBase()
-            ->select('p.id', 'p.code')->distinct()->orderBy('p.code')->limit($limit)
+            ->select('p.id', 'p.code')->distinct()->orderBy('p.code')->offset($offset)->limit($limit)
             ->pluck('p.id');
 
         if ($productIds->isEmpty()) {

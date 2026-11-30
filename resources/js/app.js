@@ -75,11 +75,85 @@ const portalShell = () => ({
     },
 });
 
+/**
+ * Re-reads the current page and swaps every `[data-live="key"]` element for its fresh copy, so a save
+ * made over AJAX shows everywhere (tables, diagrams, headers) without reloading. Alpine starts the new nodes.
+ */
+const refreshLiveRegions = async () => {
+    const response = await fetch(window.location.pathname + window.location.search, { headers: { Accept: 'text/html' } });
+
+    if (!response.ok) {
+        return;
+    }
+
+    const fresh = new DOMParser().parseFromString(await response.text(), 'text/html');
+
+    document.querySelectorAll('[data-live]').forEach((region) => {
+        const replacement = fresh.querySelector(`[data-live="${CSS.escape(region.dataset.live)}"]`);
+
+        if (replacement) {
+            region.replaceWith(document.importNode(replacement, true));
+        }
+    });
+};
+
+/**
+ * A form saved over AJAX: `<form x-data="liveForm({ failed: '…' })" @submit.prevent="submit()">`. Sends the
+ * form as JSON-accepting POST (method spoofing and CSRF come from the form's own fields), keeps the
+ * server's validation errors in `errors` (keyed like `name.ar`), shows `message`, then refreshes the
+ * page's `[data-live]` regions.
+ */
+const liveForm = (options = {}) => ({
+    saving: false,
+    ok: false,
+    message: '',
+    errors: {},
+
+    async submit() {
+        if (this.saving) {
+            return;
+        }
+
+        this.saving = true;
+        this.errors = {};
+        this.message = '';
+
+        try {
+            const response = await fetch(this.$root.action, {
+                method: 'POST',
+                body: new FormData(this.$root),
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            });
+            const data = await response.json().catch(() => ({}));
+
+            this.ok = response.ok;
+            this.errors = response.status === 422 ? (data.errors ?? {}) : {};
+            this.message = data.message ?? (response.ok ? '' : options.failed ?? '');
+
+            if (response.ok) {
+                await refreshLiveRegions();
+            }
+        } catch {
+            this.ok = false;
+            this.message = options.failed ?? '';
+        } finally {
+            this.saving = false;
+        }
+    },
+
+    error(field) {
+        return (this.errors[field] ?? [])[0] ?? '';
+    },
+});
+
 window.Alpine = Alpine;
 window.normalizeSearch = normalizeSearch;
 window.listSearch = listSearch;
+window.liveForm = liveForm;
+window.refreshLiveRegions = refreshLiveRegions;
 
 Alpine.data('listSearch', listSearch);
 Alpine.data('portalShell', portalShell);
+Alpine.data('liveForm', liveForm);
 
 Alpine.start();

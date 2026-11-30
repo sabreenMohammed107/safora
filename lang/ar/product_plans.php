@@ -44,6 +44,7 @@ return [
         'delete_confirm' => 'حذف «:name» من خطة :code في :branch؟ خطة SAFORA لا تتأثر.',
         'add_after' => 'تضاف بعد',
         'save' => 'حفظ المرحلة',
+        'save_failed' => 'تعذّر الحفظ — حاول مرة أخرى.',
     ],
 
     'hazards' => [

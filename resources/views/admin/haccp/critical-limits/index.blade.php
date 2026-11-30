@@ -173,6 +173,8 @@
                         </div>
                     @endif
 
+                    {{-- «عرض المزيد» fetches only this fragment for the next products (?offset=…&partial=1) and swaps it in. --}}
+                    @fragment('products')
                     @foreach ($products as $entry)
                         @php
                             $product = $entry['product'];
@@ -374,13 +376,17 @@
                     @endforeach
 
                     @if ($stats['products'] > $visibleProducts)
-                        <div class="flex justify-center">
-                            <a href="{{ $url(['limit' => $visibleProducts + $pageSize]) }}#product-{{ $products->last()['product']->code }}" class="px-5 py-2.5 rounded-xl bg-white border border-black/10 shadow-card text-sm font-bold hover:bg-canvas transition">
-                                <i class="fa-solid fa-chevron-down text-[11px]"></i> {{ __('critical_limits.show_more') }}
+                        <div class="flex flex-col items-center gap-2" data-more x-data="{ loading: false, failed: false }">
+                            <a href="{{ $url(['limit' => $visibleProducts + $pageSize]) }}#product-{{ $products->last()['product']->code }}"
+                               @click.prevent="if (! loading) { loading = true; failed = ! await window.loadMoreLimits($el, @js($url(['offset' => $visibleProducts, 'limit' => $pageSize, 'partial' => 1]))); loading = false }"
+                               :aria-busy="loading.toString()" class="px-5 py-2.5 rounded-xl bg-white border border-black/10 shadow-card text-sm font-bold hover:bg-canvas transition">
+                                <i class="fa-solid text-[11px]" :class="loading ? 'fa-spinner fa-spin' : 'fa-chevron-down'"></i> {{ __('critical_limits.show_more') }}
                                 <span class="text-ink/45 font-semibold">{{ __('critical_limits.remaining', ['count' => $stats['products'] - $visibleProducts]) }}</span>
                             </a>
+                            <p x-show="failed" x-cloak class="text-[12px] font-bold text-rose-deep" role="alert">{{ __('critical_limits.load_failed') }}</p>
                         </div>
                     @endif
+                    @endfragment
                 </div>
             </div>
         </div>
@@ -617,6 +623,25 @@
     @once
         <script>
             /* Critical-limits board: °C/°F, the add/edit dialog (cascading choices, preview, generated text). Mirrors App\Services\Haccp\LimitDisplay. */
+            /** «عرض المزيد»: loads the next products' fragment and puts it where the button was (Alpine starts the new cards). */
+            window.loadMoreLimits = async (link, url) => {
+                try {
+                    const response = await fetch(url, { headers: { Accept: 'text/html', 'X-Requested-With': 'XMLHttpRequest' } });
+
+                    if (! response.ok) {
+                        return false;
+                    }
+
+                    const template = document.createElement('template');
+                    template.innerHTML = await response.text();
+                    link.closest('[data-more]').replaceWith(template.content);
+
+                    return true;
+                } catch (error) {
+                    return false;
+                }
+            };
+
             window.criticalLimitsPage = (config) => ({
                 view: config.view, mode: 'C', formOpen: false, draft: {}, draftAuto: '', formError: '', deleting: null,
                 productOptions: [], stageOptions: [], form: config.form, classes: config.classes,

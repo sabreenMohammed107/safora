@@ -9,6 +9,8 @@
 
 <x-layouts.portal :title="$product->code.' · '.$product->name">
     <div id="plan-top" class="space-y-4 scroll-mt-4">
+        {{-- [data-live] regions are re-read after an AJAX save (window.refreshLiveRegions in resources/js/app.js). --}}
+        <div data-live="plan-state" class="space-y-4">
         {{-- Header: product, document number, copy state --}}
         <div class="card p-4 flex flex-wrap items-center gap-3">
             <a href="{{ route('portal.product-plans.index') }}" class="w-9 h-9 rounded-lg border border-black/10 text-ink/60 hover:bg-canvas flex items-center justify-center" aria-label="{{ __('product_plans.back') }}">
@@ -63,6 +65,7 @@
         @if ($branch && ! $canEdit)
             <p class="text-[12px] text-ink/55 px-1"><i class="fa-solid fa-lock text-[10px]"></i> {{ __('product_plans.show.read_only') }}</p>
         @endif
+        </div>
 
         {{-- Product details --}}
         <section class="card p-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-[13px]">
@@ -90,7 +93,9 @@
         </section>
 
         {{-- The plan as one table, a row per hazard at a stage (✏️ edits the branch copy) --}}
-        @include('portal.product-plans.partials.plan-table')
+        <div data-live="plan-table">
+            @include('portal.product-plans.partials.plan-table')
+        </div>
 
         <div class="grid gap-5 items-start xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             {{-- Flow diagram from the stages --}}
@@ -100,7 +105,9 @@
                     @if ($canEdit)<a href="#stages" class="ms-auto text-[12px] font-bold text-ink/55 hover:text-brand-deep"><i class="fa-solid fa-pen"></i> {{ __('reference.stages.title') }}</a>@endif
                 </div>
                 <p class="text-[12.5px] text-ink/60 mt-1 mb-4">{{ __('reference.products.flow_intro') }}</p>
-                @include('portal.product-plans.partials.flow-diagram')
+                <div data-live="flow-diagram">
+                    @include('portal.product-plans.partials.flow-diagram')
+                </div>
             </section>
 
             {{-- Stages with their hazards and critical-limit alternatives --}}
@@ -115,7 +122,7 @@
                     @php($stageForm = 'stage-'.$stage['code'])
                     @php($stageName = PlanSlice::text($stage['name']))
                     <details id="stage-{{ $stage['code'] }}" class="card group scroll-mt-24" @if (str_starts_with($openForm, $stageForm)) open @endif>
-                        <summary class="flex items-center gap-3 p-4 cursor-pointer list-none">
+                        <summary class="flex items-center gap-3 p-4 cursor-pointer list-none" data-live="stage-summary-{{ $stage['code'] }}">
                             <span class="shrink-0 w-9 h-9 rounded-xl bg-ink text-white flex items-center justify-center font-mono font-extrabold text-[13px]">{{ $stage['seq'] }}</span>
                             <span class="flex-1 min-w-0">
                                 <span class="block font-extrabold leading-snug">{{ $stageName }}</span>
@@ -146,7 +153,9 @@
                         <div class="border-t border-black/5 p-4 space-y-5">
                             @if ($canEdit)
                                 @php($useOld = $openForm === $stageForm)
-                                <form method="POST" action="{{ route('portal.product-plans.stages.update', [$product->code, $stage['code']]) }}" class="space-y-3">
+                                {{-- Saved over AJAX (liveForm): the stage name updates in the table, diagram and header without a reload. --}}
+                                <form method="POST" action="{{ route('portal.product-plans.stages.update', [$product->code, $stage['code']]) }}" class="space-y-3"
+                                      x-data="liveForm({ failed: @js(__('product_plans.stages.save_failed')) })" @submit.prevent="submit()">
                                     @csrf
                                     @method('PUT')
                                     <input type="hidden" name="_form" value="{{ $stageForm }}">
@@ -161,6 +170,7 @@
                                             @endforeach
                                         </div>
                                         @if ($useOld)@error('name.ar')<p class="fld-error">{{ $message }}</p>@enderror @endif
+                                        <p x-show="error('name.ar') || error('name.en')" x-cloak class="fld-error" x-text="error('name.ar') || error('name.en')"></p>
                                     </div>
                                     <div class="flex flex-wrap items-center gap-3">
                                         <label class="inline-flex items-center gap-2 text-[13px] font-bold cursor-pointer select-none">
@@ -168,7 +178,12 @@
                                             <input type="checkbox" name="is_conditional" value="1" class="w-4 h-4 accent-brand" @checked($useOld ? old('is_conditional') : $stage['cond'])>
                                             {{ __('reference.fields.conditional') }}
                                         </label>
-                                        <button type="submit" class="btn-primary ms-auto"><i class="fa-solid fa-floppy-disk"></i> {{ __('product_plans.stages.save') }}</button>
+                                        <span x-show="message" x-cloak role="status" class="ms-auto text-[12px] font-bold" :class="ok ? 'text-emerald-deep' : 'text-rose-deep'">
+                                            <i class="fa-solid" :class="ok ? 'fa-circle-check' : 'fa-circle-exclamation'"></i> <span x-text="message"></span>
+                                        </span>
+                                        <button type="submit" class="btn-primary ms-auto" :disabled="saving" :aria-busy="saving.toString()">
+                                            <i class="fa-solid" :class="saving ? 'fa-spinner fa-spin' : 'fa-floppy-disk'"></i> {{ __('product_plans.stages.save') }}
+                                        </button>
                                     </div>
                                 </form>
                                 <form method="POST" action="{{ route('portal.product-plans.stages.destroy', [$product->code, $stage['code']]) }}" class="flex justify-end -mt-3"

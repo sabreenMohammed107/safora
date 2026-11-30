@@ -11,6 +11,7 @@ use App\Models\Product;
 use App\Services\Haccp\PlanSlice;
 use App\Services\Haccp\ProductPlans;
 use App\Services\PortalSession;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -39,12 +40,19 @@ class ProductPlanStageController extends Controller
         return $this->backToPlan($planProduct, $branch, 'stage-'.$code);
     }
 
-    public function update(ProductPlanStageRequest $request, Product $planProduct, string $stage): RedirectResponse
+    /**
+     * Renames a stage or flags it conditional. The plan page saves it over AJAX (JSON); a plain form post redirects.
+     */
+    public function update(ProductPlanStageRequest $request, Product $planProduct, string $stage): RedirectResponse|JsonResponse
     {
         $branch = $this->editableBranch($planProduct);
         abort_if($this->editablePlan($branch, $planProduct)->stage($stage) === null, 404);
 
         $this->plans->edit($branch, $planProduct, $this->portal->user(), fn (PlanSlice $plan) => $plan->updateStage($stage, $request->name(), $request->boolean('is_conditional')));
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => __('product_plans.flash.saved', ['branch' => $branch->name, 'code' => $planProduct->code])]);
+        }
 
         return $this->backToPlan($planProduct, $branch, 'stage-'.$stage);
     }

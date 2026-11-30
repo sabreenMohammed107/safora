@@ -16,6 +16,7 @@ use App\Services\Haccp\StageLimits;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -32,7 +33,7 @@ class CriticalLimitController extends Controller
         private readonly StageLimits $limits,
     ) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|Response
     {
         $input = $request->validate([
             'sector' => ['nullable', 'string', 'max:16'],
@@ -41,6 +42,8 @@ class CriticalLimitController extends Controller
             'temp' => ['nullable', 'boolean'],
             'blank' => ['nullable', 'boolean'],
             'limit' => ['nullable', 'integer', 'min:1', 'max:400'],
+            'offset' => ['nullable', 'integer', 'min:0', 'max:400'],
+            'partial' => ['nullable', 'boolean'],
             'view' => ['nullable', Rule::in(['limits', 'flow'])],
         ]);
 
@@ -55,19 +58,23 @@ class CriticalLimitController extends Controller
             'blank' => (bool) ($input['blank'] ?? false),
         ];
         $limit = (int) ($input['limit'] ?? self::PAGE_SIZE);
+        $offset = (int) ($input['offset'] ?? 0);
 
-        return view('admin.haccp.critical-limits.index', [
+        $page = view('admin.haccp.critical-limits.index', [
             'filters' => $filters,
-            'visibleProducts' => $limit,
+            'visibleProducts' => $offset + $limit,
             'pageSize' => self::PAGE_SIZE,
             'view' => $input['view'] ?? 'limits',
             'stats' => $this->board->stats($filters),
             'totals' => $this->board->totals(),
             'sectors' => $this->board->sectors($filters),
-            'products' => $this->board->products($filters, $limit),
+            'products' => $this->board->products($filters, $limit, $offset),
             'productCount' => Product::query()->whereNull('client_id')->count(),
             'sectorOptions' => Sector::query()->orderBy('key')->get(),
         ]);
+
+        // «عرض المزيد» (AJAX): only the next products and the next button.
+        return ($input['partial'] ?? false) ? response($page->fragment('products')) : $page;
     }
 
     /**

@@ -87,6 +87,23 @@ class CriticalLimitBoardTest extends TestCase
         $this->assertSame(1, substr_count($html, 'id="limits-P011-S05"'));
     }
 
+    public function test_show_more_loads_only_the_next_products_as_a_fragment(): void
+    {
+        $cheese = Product::factory()->create(['code' => 'PRD-0020', 'sector_id' => $this->dairy->id, 'name' => ['ar' => 'جبن أبيض']]);
+        $stage = ProductStage::factory()->create(['product_id' => $cheese->id, 'code' => 'P020-S02', 'sequence' => 2, 'name' => ['ar' => 'التجبين']]);
+        $hazard = StageHazard::factory()->create(['stage_id' => $stage->id, 'plan_class' => StageHazardClass::Ccp]);
+        StageCriticalLimit::factory()->create(['stage_hazard_id' => $hazard->id, 'card' => '020-LC-0100', 'code' => '020-LC-0100-1']);
+
+        $this->get(route('admin.haccp.critical-limits.index', ['sector' => $this->dairy->id, 'limit' => 1]))->assertOk()
+            ->assertSee('011-LC-0045-1')->assertDontSee('020-LC-0100-1')
+            ->assertSee(__('critical_limits.remaining', ['count' => 1]))
+            ->assertSee('loadMoreLimits', false);
+
+        $fragment = $this->get(route('admin.haccp.critical-limits.index', ['sector' => $this->dairy->id, 'offset' => 1, 'limit' => 1, 'partial' => 1]))->assertOk();
+        $fragment->assertSee('id="product-PRD-0020"', false)->assertSee('020-LC-0100-1')
+            ->assertDontSee('011-LC-0045-1')->assertDontSee('<html', false)->assertDontSee(__('critical_limits.show_more'));
+    }
+
     public function test_filters_narrow_by_class_temperature_search_and_blank_stages(): void
     {
         $url = fn (array $query): string => route('admin.haccp.critical-limits.index', ['sector' => $this->dairy->id, ...$query]);

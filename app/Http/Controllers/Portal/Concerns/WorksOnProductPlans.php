@@ -66,8 +66,9 @@ trait WorksOnProductPlans
     protected function editableBranch(Product $product): ClientBranch
     {
         // "All branches" is read-only: back to the plan, asking for a branch (11_ClientCenter needBranch()).
-        $branch = $this->portal->currentBranch() ?? throw new HttpResponseException(
-            redirect()->route('portal.product-plans.show', $product->code)->with('error', __('product_plans.choose_branch')),
+        $branch = $this->portal->currentBranch() ?? throw new HttpResponseException(request()->expectsJson()
+            ? response()->json(['message' => __('product_plans.choose_branch')], 409)
+            : redirect()->route('portal.product-plans.show', $product->code)->with('error', __('product_plans.choose_branch')),
         );
         abort_unless($branch->products()->whereKey($product->id)->exists(), 404);
 

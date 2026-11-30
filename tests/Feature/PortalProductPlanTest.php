@@ -171,6 +171,29 @@ class PortalProductPlanTest extends TestCase
         $this->assertSame(2, ProductStage::query()->where('product_id', $this->product->id)->count());
     }
 
+    public function test_a_stage_is_saved_over_ajax_as_json(): void
+    {
+        $show = route('portal.product-plans.show', $this->product->code);
+        $url = route('portal.product-plans.stages.update', [$this->product->code, 'P001-S01']);
+
+        // The page marks the regions the AJAX save refreshes, and the stage form is a liveForm.
+        $this->asOwnerIn($this->riyadh)->get($show)->assertOk()
+            ->assertSee('data-live="plan-table"', false)->assertSee('data-live="flow-diagram"', false)
+            ->assertSee('data-live="stage-summary-P001-S01"', false)->assertSee('liveForm(', false);
+
+        $this->asOwnerIn($this->riyadh)->putJson($url, ['name' => ['ar' => 'استلام الحليب الخام'], 'is_conditional' => '1'])
+            ->assertOk()->assertExactJson(['message' => __('product_plans.flash.saved', ['branch' => $this->riyadh->name, 'code' => $this->product->code])]);
+
+        $stage = collect($this->copy()->data['stages'])->firstWhere('code', 'P001-S01');
+        $this->assertSame('استلام الحليب الخام', $stage['name']['ar']);
+        $this->assertTrue($stage['cond']);
+        $this->asOwnerIn($this->riyadh)->get($show)->assertSee('استلام الحليب الخام');
+
+        // Validation errors come back per field; all-branches mode answers 409, not a redirect.
+        $this->asOwnerIn($this->riyadh)->putJson($url, ['name' => ['ar' => '']])->assertUnprocessable()->assertJsonValidationErrors('name.ar');
+        $this->asOwnerIn(null)->putJson($url, ['name' => ['ar' => 'مرحلة']])->assertStatus(409)->assertJson(['message' => __('product_plans.choose_branch')]);
+    }
+
     public function test_hazards_and_limit_alternatives_are_edited_in_the_copy(): void
     {
         $owner = $this->asOwnerIn($this->riyadh);
