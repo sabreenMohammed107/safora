@@ -29,10 +29,10 @@ class RiskClassRuleController extends Controller
     public function update(RiskClassRuleRequest $request, RiskClassifier $classifier): RedirectResponse
     {
         $reclassify = $request->boolean('reclassify');
-        $changed = $classifier->replaceRules($request->bands(), $reclassify);
+        $result = $classifier->replaceRules($request->bands(), $reclassify);
 
         $message = $reclassify
-            ? __('reference.risk_classes.saved_reclassified', ['count' => $changed])
+            ? __('reference.risk_classes.saved_reclassified', ['count' => $result['reclassified'], 'cards' => $result['cards']])
             : __('reference.risk_classes.saved');
 
         return redirect()->route('admin.reference.risk-classes.index')->with('status', $message);

@@ -71,11 +71,25 @@ class StageCriticalLimit extends Model
      */
     public static function nextCard(Product $product): string
     {
-        $highest = static::query()->pluck('card')
+        return static::cardCode($product->code, static::highestCardNumber() + 1);
+    }
+
+    /**
+     * The highest card number in use (the 6476 of 001-LC-6476).
+     */
+    public static function highestCardNumber(): int
+    {
+        return static::query()->pluck('card')
             ->map(fn (string $card): int => (int) substr((string) strrchr($card, '-'), 1))
             ->max() ?? 0;
+    }
 
-        return sprintf('%03d-LC-%04d', (int) substr($product->code, 4), $highest + 1);
+    /**
+     * A card code for a product code and card number: PRD-0001, 6476 → 001-LC-6476.
+     */
+    public static function cardCode(string $productCode, int $number): string
+    {
+        return sprintf('%03d-LC-%04d', (int) substr($productCode, 4), $number);
     }
 
     /**

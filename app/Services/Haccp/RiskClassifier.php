@@ -85,14 +85,15 @@ class RiskClassifier
     }
 
     /**
-     * Replace every band, optionally re-classifying every rated stage hazard of every product.
+     * Replace every band, optionally re-classifying every rated stage hazard of every product. A hazard that
+     * ends up CCP / OPRP without a limit gets an empty card.
      *
      * @param  list<array{min_score: int, max_score: int, plan_class: ?StageHazardClass}>  $bands
-     * @return int the number of stage hazards whose class changed
+     * @return array{reclassified: int, cards: int} hazards whose class changed, empty cards added
      */
-    public function replaceRules(array $bands, bool $reclassify): int
+    public function replaceRules(array $bands, bool $reclassify): array
     {
-        $changed = DB::transaction(function () use ($bands, $reclassify): int {
+        $result = DB::transaction(function () use ($bands, $reclassify): array {
             RiskClassRule::query()->delete();
 
             foreach ($bands as $band) {
@@ -100,7 +101,7 @@ class RiskClassifier
             }
 
             if (! $reclassify) {
-                return 0;
+                return ['reclassified' => 0, 'cards' => 0];
             }
 
             $changed = 0;
@@ -117,11 +118,11 @@ class RiskClassifier
                     ->update(['plan_class' => $class]);
             }
 
-            return $changed;
+            return ['reclassified' => $changed, 'cards' => app(StageLimits::class)->addMissingCards()];
         });
 
         $this->rules = null;
 
-        return $changed;
+        return $result;
     }
 }
