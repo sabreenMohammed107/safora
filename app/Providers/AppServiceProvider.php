@@ -27,12 +27,15 @@ use App\Services\PricingService;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Route as IlluminateRoute;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -64,6 +67,22 @@ class AppServiceProvider extends ServiceProvider
         $this->registerPermissionGates();
         $this->registerTenantBindings();
         $this->registerAuditTrail();
+        $this->registerRateLimits();
+    }
+
+    /**
+     * The admin chat assistant: messages a minute and an hour per admin (config/assistant.php).
+     */
+    private function registerRateLimits(): void
+    {
+        RateLimiter::for('assistant', function (Request $request): array {
+            $who = $request->user('admin')?->id ?: $request->ip();
+
+            return [
+                Limit::perMinute((int) config('assistant.per_minute'))->by('assistant-m:'.$who),
+                Limit::perHour((int) config('assistant.per_hour'))->by('assistant-h:'.$who),
+            ];
+        });
     }
 
     /**

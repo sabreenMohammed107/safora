@@ -44,6 +44,9 @@
                         <i class="fa-solid fa-boxes-stacked w-5 text-brand"></i> {{ __('reference.nav.products') }}
                         <span class="ms-auto text-white/30 text-[10px] font-mono">HACCP</span>
                     </a>
+                    <a href="{{ route('admin.reference.plan-drafts.index') }}" class="nav-link" @if (request()->routeIs('admin.reference.plan-drafts.*')) aria-current="page" @endif>
+                        <i class="fa-solid fa-wand-magic-sparkles w-5 text-brand"></i> {{ __('assistant.drafts.nav') }}
+                    </a>
                 @endcan
 
                 <div class="pt-3 mt-2 border-t border-ink-border">
@@ -176,4 +179,6 @@
             </main>
         </div>
     </div>
+
+    <x-admin-assistant />
 </x-layouts.base>

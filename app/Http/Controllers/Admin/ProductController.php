@@ -58,7 +58,7 @@ class ProductController extends Controller
         $product = DB::transaction(function () use ($request): Product {
             Product::query()->lockForUpdate()->count();
 
-            return Product::create([...$request->productData(), 'code' => $this->nextCode()]);
+            return Product::create([...$request->productData(), 'code' => Product::nextCatalogueCode()]);
         });
 
         return redirect()->route('admin.reference.products.show', $product)->with('status', __('reference.flash.created', ['code' => $product->code]));
@@ -138,17 +138,5 @@ class ProductController extends Controller
             || ProcessFlow::query()->where('product_id', $product->id)->exists()
             || ProductDescription::query()->where('product_id', $product->id)->exists()
             || HaccpPlan::query()->where('product_id', $product->id)->exists();
-    }
-
-    /**
-     * The next free product code, e.g. PRD-0361.
-     */
-    private function nextCode(): string
-    {
-        $highest = Product::query()->where('code', 'like', 'PRD-%')->pluck('code')
-            ->map(fn (string $code): int => (int) substr($code, 4))
-            ->max() ?? 0;
-
-        return sprintf('PRD-%04d', $highest + 1);
     }
 }

@@ -187,6 +187,20 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::resource('products.stages.hazards.limits', Admin\StageCriticalLimitController::class)->only(['store', 'update', 'destroy'])
                 ->parameters(['stages' => 'stage', 'hazards' => 'hazard', 'limits' => 'criticalLimit'])->scoped();
             Route::put('products/{product}/plan-rows/{stageHazard}', [Admin\PlanRowController::class, 'update'])->name('products.plan-rows.update');
+
+            // Draft plans of new products made by the admin assistant: review, accept / reject, create the product.
+            Route::resource('plan-drafts', Admin\PlanDraftController::class)->only(['index', 'show', 'update', 'destroy'])
+                ->parameters(['plan-drafts' => 'planDraft']);
+            Route::post('plan-drafts/{planDraft}/decisions', [Admin\PlanDraftController::class, 'decide'])->name('plan-drafts.decide');
+            Route::post('plan-drafts/{planDraft}/remove', [Admin\PlanDraftController::class, 'remove'])->name('plan-drafts.remove');
+            Route::post('plan-drafts/{planDraft}/commit', [Admin\PlanDraftController::class, 'commit'])->name('plan-drafts.commit');
+        });
+
+        // Admin chat assistant (Claude + tools, App\Services\Assistant): drafts HACCP plans of new products.
+        Route::middleware(['can:haccp.manage', 'throttle:assistant'])->prefix('assistant')->name('assistant.')->group(function () {
+            Route::post('message', [Admin\AssistantController::class, 'message'])->name('message');
+            Route::post('upload', [Admin\AssistantController::class, 'upload'])->name('upload');
+            Route::post('reset', [Admin\AssistantController::class, 'reset'])->name('reset');
         });
     });
 });

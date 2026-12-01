@@ -1,4 +1,5 @@
 import Alpine from 'alpinejs';
+import { adminAssistant } from './admin-assistant';
 
 /**
  * Folds text for live search: lower case, no Latin accents, no Arabic harakat or tatweel, one alef for
@@ -155,5 +156,6 @@ window.refreshLiveRegions = refreshLiveRegions;
 Alpine.data('listSearch', listSearch);
 Alpine.data('portalShell', portalShell);
 Alpine.data('liveForm', liveForm);
+Alpine.data('adminAssistant', adminAssistant);
 
 Alpine.start();

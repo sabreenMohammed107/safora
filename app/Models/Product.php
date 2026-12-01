@@ -63,6 +63,18 @@ class Product extends Model
     }
 
     /**
+     * The next free catalogue product code, e.g. PRD-0361 (call inside a transaction that locks the products).
+     */
+    public static function nextCatalogueCode(): string
+    {
+        $highest = static::query()->where('code', 'like', 'PRD-%')->pluck('code')
+            ->map(fn (string $code): int => (int) substr($code, 4))
+            ->max() ?? 0;
+
+        return sprintf('PRD-%04d', $highest + 1);
+    }
+
+    /**
      * The next free stage code of this product, e.g. P001-S12 for PRD-0001.
      */
     public function nextStageCode(): string
