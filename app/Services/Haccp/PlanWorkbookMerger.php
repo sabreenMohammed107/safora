@@ -66,7 +66,13 @@ final class PlanWorkbookMerger
             $existingNames[$this->fold($row['name_ar'])] = $row['code'];
         }
 
-        $next = max([0, ...array_map(fn (string $code): int => (int) substr($code, 4), [...array_keys($productsByCode), ...array_values($previousCodes)])]);
+        // Numbering starts at first_product_number (room for products added in the admin, which take max + 1);
+        // when an earlier run started lower, every product is numbered again.
+        $first = (int) ($decisions['first_product_number'] ?? 1);
+        if ($previousCodes !== [] && min(array_map(fn (string $code): int => (int) substr($code, 4), $previousCodes)) < $first) {
+            $previousCodes = [];
+        }
+        $next = max([$first - 1, ...array_map(fn (string $code): int => (int) substr($code, 4), [...array_keys($productsByCode), ...array_values($previousCodes)])]);
         $productCodes = [];
         $skipProducts = $decisions['skip_products'] ?? [];
 

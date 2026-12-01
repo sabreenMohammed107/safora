@@ -110,11 +110,11 @@ class ReferenceDataAdminTest extends TestCase
         $this->assertSame(0, StageHazard::query()->whereIn('plan_class', ['CCP', 'OPRP'])->doesntHave('criticalLimits')->count(), 'Every CCP/OPRP hazard has a limit card.');
 
         // A merged plan: numbered after the main workbook, its batch code taken from the related product.
-        $grapeLeaves = Product::where('code', 'PRD-0361')->with('stages')->firstOrFail();
+        $grapeLeaves = Product::where('code', 'PRD-0401')->with('stages')->firstOrFail();
         $this->assertSame('ورق العنب', $grapeLeaves->getTranslation('name', 'ar'));
         $this->assertSame('CVL', $grapeLeaves->batch_code);
-        $this->assertSame('P361-S01', $grapeLeaves->stages->first()->code);
-        $this->assertSame('Fortified bread', Product::where('code', 'PRD-0443')->firstOrFail()->getTranslation('name', 'en'));
+        $this->assertSame('P401-S01', $grapeLeaves->stages->first()->code);
+        $this->assertSame('Fortified bread', Product::where('code', 'PRD-0483')->firstOrFail()->getTranslation('name', 'en'));
         $this->assertSame(0, ProductStage::query()->whereIn('name->ar', ['severity', 'Frequency', 'Evaluation', 'الخطورة', 'التكرار', 'التقييم'])->count());
 
         // Re-running keeps one row per code.

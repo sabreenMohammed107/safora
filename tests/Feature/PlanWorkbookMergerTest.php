@@ -228,6 +228,21 @@ class PlanWorkbookMergerTest extends TestCase
         $this->assertSame($first, $second);
     }
 
+    public function test_numbering_can_start_later_and_moves_codes_from_an_earlier_run(): void
+    {
+        // The earlier run numbered PRD-0002, PRD-0003; padding pushes one of them past 401 to catch partial reuse.
+        $earlier = $this->merge()['files'];
+        $earlier['products.json'][2]['code'] = 'PRD-0450';
+        $decisions = [...$this->decisions(), 'first_product_number' => 401];
+
+        $files = (new PlanWorkbookMerger)->merge(self::SOURCE, $this->sheets(), $earlier, $decisions)['files'];
+
+        $this->assertSame(['PRD-0001', 'PRD-0401', 'PRD-0402'], array_column($files['products.json'], 'code'));
+        $this->assertSame([], $this->newRows($files['stages.json'], 'P002-'), 'The earlier run\'s rows are gone.');
+        $this->assertSame('P401-S01', $this->newRows($files['stages.json'], 'P401-')[0]['code']);
+        $this->assertSame('401-LC-0041-1', $this->newRows($files['critical_limits.json'], '401-')[0]['code']);
+    }
+
     public function test_a_product_without_a_sector_stops_the_merge(): void
     {
         $decisions = $this->decisions();

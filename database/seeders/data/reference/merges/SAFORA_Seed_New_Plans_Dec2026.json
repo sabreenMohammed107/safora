@@ -1,5 +1,6 @@
 {
     "note": "Review decisions for docs/seed/SAFORA_Seed_New_Plans_Dec2026.xlsx, applied by `php artisan safora:seed:merge-plans`. Edit here and run the command again.",
+    "first_product_number": 401,
     "skip_products": {
         "N018": "Same name and identical plan as N017 (كيكة فانيلا توت, CAT-30/CAT-31)",
         "N079": "Flow only: no hazard analysis and no limits; PRD-0035 رقائق بطاطس already covers chips"
