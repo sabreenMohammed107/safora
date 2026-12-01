@@ -9,6 +9,7 @@ use App\Models\AssistantConversation;
 use App\Models\PlanDraft;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 
@@ -105,7 +106,12 @@ final class PlanDrafts
 
         try {
             $read = $this->reader->read(Storage::disk(self::DISK)->path($path));
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
+            Log::warning('Assistant workbook could not be read', [
+                'file' => $file->getClientOriginalName(),
+                'size' => $file->getSize(),
+                'error' => get_class($exception).': '.$exception->getMessage(),
+            ]);
             Storage::disk(self::DISK)->delete($path);
 
             return ['recognized' => false, 'sheets' => [], 'drafts' => [], 'problems' => [__('assistant.upload.unreadable')]];
