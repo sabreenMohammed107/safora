@@ -124,7 +124,7 @@
         <h2 class="font-extrabold text-[15px]">{{ __('assistant.drafts.plan') }}</h2>
 
         @forelse ($data['stages'] as $index => $stage)
-            <article @class(['card overflow-hidden', 'opacity-60' => $stage['status'] === 'rejected', 'border-2 border-dashed border-brand/50' => $stage['status'] === 'suggested'])>
+            <article id="item-{{ $stage['key'] }}" x-data="{ editing: @js(old('_key') === $stage['key']) }" @class(['card overflow-hidden scroll-mt-20', 'opacity-60' => $stage['status'] === 'rejected', 'border-2 border-dashed border-brand/50' => $stage['status'] === 'suggested'])>
                 <header class="px-4 py-3 bg-canvas/60 border-b border-black/5 flex flex-wrap items-center gap-2">
                     <span class="h-7 w-7 rounded-full bg-ink text-white text-[12px] font-bold inline-flex items-center justify-center">{{ $index + 1 }}</span>
                     <h3 class="font-extrabold text-[14px]">{{ $stage['name']['ar'] ?? '' }}@if ($stage['name']['en'] ?? null)<span class="text-ink/50 font-normal text-[12px] ms-1" dir="ltr">{{ $stage['name']['en'] }}</span>@endif</h3>
@@ -133,9 +133,13 @@
                     <span class="ms-auto inline-flex flex-wrap items-center gap-2">
                         @include('admin.reference.plan-drafts.partials.origin', ['origin' => $stage['origin']])
                         @include('admin.reference.plan-drafts.partials.decision', ['key' => $stage['key'], 'status' => $stage['status']])
+                        @include('admin.reference.plan-drafts.partials.edit-button')
                         @include('admin.reference.plan-drafts.partials.remove', ['key' => $stage['key']])
                     </span>
                 </header>
+                <div class="px-4" x-show="editing" x-cloak>
+                    @include('admin.reference.plan-drafts.partials.item-form', ['kind' => 'stage', 'item' => $stage])
+                </div>
                 @if ($stage['status'] === 'suggested')
                     <p class="px-4 pt-2 text-[12px] text-brand-deep">{{ __('assistant.drafts.stage_suggested_note') }}</p>
                 @endif
@@ -146,7 +150,7 @@
                             $class = DraftSummary::suggestedClass($hazard, $classifier);
                             $accepted = DraftSummary::acceptedLimits($hazard);
                         @endphp
-                        <div @class(['px-4 py-3 space-y-2', 'opacity-55' => $hazard['status'] === 'rejected'])>
+                        <div id="item-{{ $hazard['key'] }}" x-data="{ editing: @js(old('_key') === $hazard['key']) }" @class(['px-4 py-3 space-y-2 scroll-mt-20', 'opacity-55' => $hazard['status'] === 'rejected'])>
                             <div class="flex flex-wrap items-center gap-2">
                                 @if ($hazard['hazard'])
                                     <span class="font-mono text-[12px] font-bold" dir="ltr">{{ $hazard['hazard'] }}</span>
@@ -162,11 +166,13 @@
                                 <span class="ms-auto inline-flex flex-wrap items-center gap-2">
                                     @include('admin.reference.plan-drafts.partials.origin', ['origin' => $hazard['origin']])
                                     @include('admin.reference.plan-drafts.partials.decision', ['key' => $hazard['key'], 'status' => $hazard['status']])
+                                    @include('admin.reference.plan-drafts.partials.edit-button')
                                     @include('admin.reference.plan-drafts.partials.remove', ['key' => $hazard['key']])
                                 </span>
                             </div>
+                            @include('admin.reference.plan-drafts.partials.item-form', ['kind' => 'hazard', 'item' => $hazard])
 
-                            @if ($hazard['sl_status'] ?? null)
+                            @if (($hazard['sl_status'] ?? null) && ($hazard['sl_origin']['type'] ?? null) !== 'admin')
                                 <div class="flex flex-wrap items-center gap-2 text-[12px] ps-4 border-s-2 border-brand/40">
                                     <span class="font-bold">{{ __('assistant.drafts.sl_suggested') }}: {{ $hazard['severity'] }}×{{ $hazard['likelihood'] }}</span>
                                     @include('admin.reference.plan-drafts.partials.origin', ['origin' => $hazard['sl_origin']])
@@ -179,15 +185,19 @@
                             @endif
 
                             @foreach ($hazard['limits'] as $limit)
-                                <div @class(['flex flex-wrap items-center gap-2 text-[12.5px] ps-4 border-s-2', 'border-emerald/50' => $limit['status'] === 'accepted', 'border-brand/50' => $limit['status'] === 'suggested', 'border-black/10 opacity-55' => $limit['status'] === 'rejected'])>
-                                    <i class="fa-solid fa-temperature-half text-rose-deep"></i>
-                                    <span class="font-bold" dir="auto">{{ DraftSummary::limitSummary($limit['fields']) ?: '—' }}</span>
-                                    @if (($limit['fields']['monitoring']['ar'] ?? '') !== '')<span class="text-ink/55">· {{ $limit['fields']['monitoring']['ar'] }}</span>@endif
-                                    <span class="ms-auto inline-flex flex-wrap items-center gap-2">
-                                        @include('admin.reference.plan-drafts.partials.origin', ['origin' => $limit['origin']])
-                                        @include('admin.reference.plan-drafts.partials.decision', ['key' => $limit['key'], 'status' => $limit['status']])
-                                        @include('admin.reference.plan-drafts.partials.remove', ['key' => $limit['key']])
-                                    </span>
+                                <div id="item-{{ $limit['key'] }}" x-data="{ editing: @js(old('_key') === $limit['key']) }" @class(['ps-4 border-s-2 scroll-mt-20', 'border-emerald/50' => $limit['status'] === 'accepted', 'border-brand/50' => $limit['status'] === 'suggested', 'border-black/10 opacity-55' => $limit['status'] === 'rejected'])>
+                                    <div class="flex flex-wrap items-center gap-2 text-[12.5px]">
+                                        <i class="fa-solid fa-temperature-half text-rose-deep"></i>
+                                        <span class="font-bold" dir="auto">{{ DraftSummary::limitSummary($limit['fields']) ?: '—' }}</span>
+                                        @if (($limit['fields']['monitoring']['ar'] ?? '') !== '')<span class="text-ink/55">· {{ $limit['fields']['monitoring']['ar'] }}</span>@endif
+                                        <span class="ms-auto inline-flex flex-wrap items-center gap-2">
+                                            @include('admin.reference.plan-drafts.partials.origin', ['origin' => $limit['origin']])
+                                            @include('admin.reference.plan-drafts.partials.decision', ['key' => $limit['key'], 'status' => $limit['status']])
+                                            @include('admin.reference.plan-drafts.partials.edit-button')
+                                            @include('admin.reference.plan-drafts.partials.remove', ['key' => $limit['key']])
+                                        </span>
+                                    </div>
+                                    @include('admin.reference.plan-drafts.partials.item-form', ['kind' => 'limit', 'item' => $limit])
                                 </div>
                             @endforeach
 

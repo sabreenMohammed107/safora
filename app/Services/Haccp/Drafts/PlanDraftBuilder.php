@@ -19,8 +19,8 @@ use App\Models\StorageType;
  *
  * - every item records its origin: the uploaded workbook (excel), a product of the library (similar), the admin's
  *   own words (admin), or the assistant's own suggestion (assistant), which always waits for the admin to accept it;
- * - a critical limit only ever holds values copied from the workbook or from an existing limit, by its code: there is
- *   no operation that takes a limit value from the assistant;
+ * - a critical limit only ever holds values copied from the workbook or from an existing limit, by its code, or typed
+ *   by the admin on the draft page (updateLimit): there is no operation that takes a limit value from the assistant;
  * - hazards are general hazards of the library (LH-xx) by code, or a proposed new hazard that waits for acceptance.
  *
  * The data:
@@ -349,6 +349,70 @@ final class PlanDraftBuilder
         return $limit['key'];
     }
 
+    /**
+     * What a key is: 'stage', 'hazard' or 'limit'.
+     */
+    public function kindOf(string $key): string
+    {
+        [, $hazard, $limit] = $this->locate($key);
+
+        return $limit !== null ? 'limit' : ($hazard !== null ? 'hazard' : 'stage');
+    }
+
+    /**
+     * The admin edits a stage on the draft page.
+     *
+     * @param  array<string, string>  $name
+     */
+    public function updateStage(string $key, array $name, bool $conditional): void
+    {
+        $this->renameStage($key, $name);
+        [$stage] = $this->locate($key, 'stage');
+        $this->data['stages'][$stage]['is_conditional'] = $conditional;
+    }
+
+    /**
+     * The admin edits a hazard on the draft page: an S×L they type counts as theirs (accepted); an empty class or
+     * control measure clears it.
+     */
+    public function updateHazard(string $key, ?int $severity, ?int $likelihood, ?string $planClass, string $controlMeasure): void
+    {
+        [$stage, $index] = $this->locate($key, 'hazard');
+        $hazard = &$this->data['stages'][$stage]['hazards'][$index];
+
+        if ($severity !== $hazard['severity'] || $likelihood !== $hazard['likelihood'] || ($hazard['sl_status'] ?? null) !== null) {
+            $hazard['severity'] = $this->rating($severity);
+            $hazard['likelihood'] = $this->rating($likelihood);
+            $hazard['sl_origin'] = self::origin('admin', 'edit');
+            $hazard['sl_status'] = self::ACCEPTED;
+        }
+
+        $hazard['plan_class'] = $this->planClass($planClass);
+        $hazard['control_measure'] = trim($controlMeasure) === '' ? [] : array_filter([...$hazard['control_measure'], 'ar' => trim($controlMeasure)]);
+    }
+
+    /**
+     * The admin edits a limit on the draft page. The values are the admin's own, so the limit's origin becomes the
+     * admin (with where it came from before). The assistant has no way to call this.
+     *
+     * @param  array<string, mixed>  $fields
+     */
+    public function updateLimit(string $key, array $fields): void
+    {
+        [$stage, $hazard, $index] = $this->locate($key, 'limit');
+        $limit = &$this->data['stages'][$stage]['hazards'][$hazard]['limits'][$index];
+        $fields = array_intersect_key($fields, array_flip(self::LIMIT_FIELDS));
+
+        foreach (array_intersect(self::LIMIT_TRANSLATABLE, array_keys($fields)) as $field) {
+            $fields[$field] = array_filter([...(array) ($limit['fields'][$field] ?? []), 'ar' => $fields[$field]['ar'] ?? null]);
+        }
+
+        $limit['fields'] = array_merge($limit['fields'], $fields);
+        // The admin's values now, with where the limit first came from (a workbook row or a library limit code).
+        $limit['origin'] = self::origin('admin', $limit['origin']['ref']);
+        $limit['status'] = self::ACCEPTED;
+    }
+
     public function renameStage(string $key, array $name): void
     {
         [$stage] = $this->locate($key, 'stage');
@@ -476,7 +540,8 @@ final class PlanDraftBuilder
 
                     $type = $limit['origin']['type'] ?? null;
 
-                    if ($type !== 'excel' && $type !== 'similar') {
+                    // 'admin' only through updateLimit(): the admin's own edit on the draft page.
+                    if (! in_array($type, ['excel', 'similar', 'admin'], true)) {
                         throw new DraftException('A critical limit value can only come from the uploaded workbook or be copied from a library limit (copy_limit).');
                     }
 

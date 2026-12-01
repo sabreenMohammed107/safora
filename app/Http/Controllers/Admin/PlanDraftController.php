@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\PlanDraftItemRequest;
 use App\Http\Requests\Admin\PlanDraftRequest;
 use App\Models\GeneralHazard;
 use App\Models\PlanDraft;
@@ -88,7 +89,7 @@ class PlanDraftController extends Controller
                     $builder->decide($key, $data['decision'] === 'accept');
                 }
             });
-        }, __('assistant.drafts.decided'));
+        }, __('assistant.drafts.decided'), $data['key'] === 'all' ? null : $data['key']);
     }
 
     /**
@@ -129,7 +130,22 @@ class PlanDraftController extends Controller
         return redirect()->route('admin.reference.plan-drafts.index')->with('status', __('assistant.drafts.discarded', ['code' => $planDraft->code]));
     }
 
-    private function changing(PlanDraft $draft, callable $change, string $message): RedirectResponse
+    /**
+     * Edits one item of the draft by hand: a stage (name, conditional), a hazard (S, L, class, control measure) or a
+     * limit (operator, values, unit, time, text, monitoring). The admin's edit is recorded as the item's origin.
+     */
+    public function updateItem(PlanDraftItemRequest $request, PlanDraft $planDraft, string $key, PlanDrafts $drafts): RedirectResponse
+    {
+        return $this->changing($planDraft, function () use ($request, $planDraft, $key, $drafts): void {
+            $drafts->edit($planDraft, fn (PlanDraftBuilder $builder) => match ($builder->kindOf($key)) {
+                'stage' => $builder->updateStage($key, $request->stageName(), $request->boolean('is_conditional')),
+                'hazard' => $builder->updateHazard($key, ...$request->hazardData()),
+                'limit' => $builder->updateLimit($key, $request->limitData()),
+            });
+        }, __('assistant.drafts.item_saved'), $key);
+    }
+
+    private function changing(PlanDraft $draft, callable $change, string $message, ?string $anchor = null): RedirectResponse
     {
         try {
             $change();
@@ -137,7 +153,9 @@ class PlanDraftController extends Controller
             return back()->with('error', $exception->getMessage());
         }
 
-        return redirect()->route('admin.reference.plan-drafts.show', $draft)->with('status', $message);
+        $url = route('admin.reference.plan-drafts.show', $draft).($anchor !== null ? '#item-'.explode(':', $anchor)[0] : '');
+
+        return redirect()->to($url)->with('status', $message);
     }
 
     /**

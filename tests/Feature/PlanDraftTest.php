@@ -302,4 +302,58 @@ class PlanDraftTest extends TestCase
         $this->assertSame(PlanDraft::STATUS_DISCARDED, $draft->refresh()->status);
         $this->post(route('admin.reference.plan-drafts.decide', $draft), ['key' => $hazard, 'decision' => 'reject'])->assertSessionHas('error');
     }
+
+    public function test_any_item_can_be_rejected_and_accepted_again(): void
+    {
+        GeneralHazard::factory()->create(['code' => 'LH-07']);
+        $builder = new PlanDraftBuilder(PlanDraftBuilder::emptyData(['ar' => 'سمبوسة']));
+        $stage = $builder->addStage(['ar' => 'القلي'], false, PlanDraftBuilder::origin('excel', '02_stages صف 2'));
+        $hazard = $builder->addHazard($stage, 'LH-07', null, 5, 3, 'CCP', null, PlanDraftBuilder::origin('excel', '04_stage_hazards صف 2'));
+        $draft = PlanDraft::factory()->create(['data' => $builder->data()]);
+
+        $this->get(route('admin.reference.plan-drafts.show', $draft))->assertOk()->assertSee(__('assistant.drafts.reject'));
+
+        $this->post(route('admin.reference.plan-drafts.decide', $draft), ['key' => $hazard, 'decision' => 'reject'])
+            ->assertRedirect(route('admin.reference.plan-drafts.show', $draft).'#item-'.$hazard);
+        $this->assertSame('rejected', $draft->refresh()->data['stages'][0]['hazards'][0]['status']);
+
+        $this->post(route('admin.reference.plan-drafts.decide', $draft), ['key' => $hazard, 'decision' => 'accept']);
+        $this->assertSame('accepted', $draft->refresh()->data['stages'][0]['hazards'][0]['status']);
+    }
+
+    public function test_the_admin_edits_a_stage_a_hazard_and_a_limit_and_the_product_gets_the_edits(): void
+    {
+        $this->libraryProduct('PRD-0041', 'سمبوسة لحم', ['القلي' => [['LH-07', 5, 3, 'CCP', 72]]]);
+        $builder = new PlanDraftBuilder(PlanDraftBuilder::emptyData(['ar' => 'سمبوسة دجاج']));
+        $builder->setProduct(['sector' => 'SEC-05', 'storage' => 'FROZEN']);
+        $stage = $builder->addStage(['ar' => 'قلي'], false, PlanDraftBuilder::origin('excel', '02_stages صف 2'));
+        $hazard = $builder->addHazard($stage, 'LH-07', null, null, null, null, null, PlanDraftBuilder::origin('excel', '04_stage_hazards صف 2'));
+        $limit = $builder->copyLimit($hazard, StageCriticalLimit::query()->value('code'));
+        $draft = PlanDraft::factory()->create(['data' => $builder->data()]);
+
+        $this->put(route('admin.reference.plan-drafts.items.update', [$draft, $stage]), ['_key' => $stage, 'name' => ['ar' => 'القلي العميق', 'en' => 'Deep frying'], 'is_conditional' => '1'])
+            ->assertRedirect(route('admin.reference.plan-drafts.show', $draft).'#item-'.$stage);
+        $this->put(route('admin.reference.plan-drafts.items.update', [$draft, $hazard]), ['_key' => $hazard, 'severity' => 5, 'likelihood' => 4, 'plan_class' => 'CCP', 'control_measure' => ['ar' => 'قلي حتى 75 درجة']]);
+        $this->put(route('admin.reference.plan-drafts.items.update', [$draft, $limit]), ['_key' => $limit, 'operator' => '>=', 'target_value' => 75, 'unit' => '°C', 'monitoring' => ['ar' => 'ترمومتر لكل دفعة']]);
+        $this->put(route('admin.reference.plan-drafts.items.update', [$draft, $limit]), ['_key' => $limit, 'operator' => 'range'])
+            ->assertSessionHasErrors('value2');
+
+        $data = $draft->refresh()->data;
+        $this->assertSame(['ar' => 'القلي العميق', 'en' => 'Deep frying'], $data['stages'][0]['name']);
+        $this->assertTrue($data['stages'][0]['is_conditional']);
+        $edited = $data['stages'][0]['hazards'][0];
+        $this->assertSame([5, 4, 'accepted', 'admin'], [$edited['severity'], $edited['likelihood'], $edited['sl_status'], $edited['sl_origin']['type']]);
+        $this->assertSame('قلي حتى 75 درجة', $edited['control_measure']['ar']);
+        $this->assertSame(75.0, (float) $edited['limits'][0]['fields']['target_value']);
+        $this->assertSame('admin', $edited['limits'][0]['origin']['type']);
+        $this->assertStringContainsString(StageCriticalLimit::query()->value('code'), $edited['limits'][0]['origin']['ref'], 'the edit keeps where the limit came from');
+
+        $this->post(route('admin.reference.plan-drafts.commit', $draft))->assertRedirect();
+        $product = Product::query()->where('name->ar', 'سمبوسة دجاج')->sole();
+        $created = StageHazard::query()->whereIn('stage_id', $product->stages()->pluck('id'))->with('criticalLimits', 'stage')->sole();
+        $this->assertSame('القلي العميق', $created->stage->name);
+        $this->assertTrue($created->stage->is_conditional);
+        $this->assertSame([5, 4], [$created->severity, $created->likelihood]);
+        $this->assertSame(75.0, $created->criticalLimits->sole()->target_value);
+    }
 }

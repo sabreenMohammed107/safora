@@ -42,7 +42,7 @@ class AssistantController extends Controller
         }
 
         // One answer can take several calls to Claude (tool rounds, retries): more than PHP's usual 30 seconds.
-        @set_time_limit(max(180, (int) config('assistant.timeout') * 2));
+        self::allowLongRequest(max(180, (int) config('assistant.timeout') * 2));
 
         try {
             $reply = $agent->reply($conversation, trim($data['message']), $admin);
@@ -70,7 +70,7 @@ class AssistantController extends Controller
         /** @var Admin $admin */
         $admin = $request->user('admin');
         $conversation = $this->conversation($request, $admin);
-        @set_time_limit(180);
+        self::allowLongRequest(180);
 
         $result = $drafts->fromWorkbook($request->file('file'), $admin, $conversation);
 
@@ -123,6 +123,19 @@ class AssistantController extends Controller
         $token = $request->session()->get(self::SESSION_KEY);
 
         return $token ? substr(hash_hmac('sha256', $token.'|'.$request->user('admin')?->id, (string) config('app.key')), 0, 20) : '';
+    }
+
+    /**
+     * Raises PHP's time limit for this request to $seconds, only when a lower limit is set: an unlimited process (the
+     * console, the test runner) keeps no limit, because set_time_limit() would bind the whole process.
+     */
+    private static function allowLongRequest(int $seconds): void
+    {
+        $current = (int) ini_get('max_execution_time');
+
+        if ($current > 0 && $current < $seconds) {
+            @set_time_limit($seconds);
+        }
     }
 
     private function conversation(Request $request, Admin $admin): AssistantConversation

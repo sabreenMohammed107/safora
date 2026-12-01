@@ -193,6 +193,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 ->parameters(['plan-drafts' => 'planDraft']);
             Route::post('plan-drafts/{planDraft}/decisions', [Admin\PlanDraftController::class, 'decide'])->name('plan-drafts.decide');
             Route::post('plan-drafts/{planDraft}/remove', [Admin\PlanDraftController::class, 'remove'])->name('plan-drafts.remove');
+            Route::put('plan-drafts/{planDraft}/items/{key}', [Admin\PlanDraftController::class, 'updateItem'])
+                ->where('key', 'k[0-9]+')->name('plan-drafts.items.update');
             Route::post('plan-drafts/{planDraft}/commit', [Admin\PlanDraftController::class, 'commit'])->name('plan-drafts.commit');
         });
 
