@@ -35,7 +35,7 @@ class ReferenceDataSeederTest extends TestCase
 
         $this->assertSame(7, SectorCategory::count());
         $this->assertSame(17, Sector::count());
-        $this->assertSame(360, Product::count());
+        $this->assertSame(470, Product::count(), '360 from the main workbook + 110 merged new plans.');
         $this->assertSame('Dairy & Dairy Products', Sector::where('key', 'SEC-02')->firstOrFail()->getTranslation('name', 'en'));
 
         $product = Product::where('code', 'PRD-0001')->with(['sector', 'storageType'])->firstOrFail();

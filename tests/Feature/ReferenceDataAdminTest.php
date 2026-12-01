@@ -78,11 +78,12 @@ class ReferenceDataAdminTest extends TestCase
             HaccpLibrarySeeder::class, HazardLibrarySeeder::class, GeneralHazardSeeder::class, StageCriticalLimitSeeder::class,
         ]);
 
-        $this->assertSame(360, Product::count());
-        $this->assertSame(3513, ProductStage::count());
-        $this->assertSame(46, GeneralHazard::count());
-        $this->assertSame(9584, StageHazard::count());
-        $this->assertSame(6619, StageCriticalLimit::count());
+        // Main workbook (360 products, 46 hazards) + the merged new-plans workbook (110 products).
+        $this->assertSame(470, Product::count());
+        $this->assertSame(4907, ProductStage::count());
+        $this->assertSame(282, GeneralHazard::count());
+        $this->assertSame(12313, StageHazard::count());
+        $this->assertSame(7716, StageCriticalLimit::count());
         $this->assertSame(0, Product::query()->doesntHave('stages')->count(), 'Every product has its own stages.');
 
         $water = Product::where('code', 'PRD-0001')->firstOrFail();
@@ -108,11 +109,19 @@ class ReferenceDataAdminTest extends TestCase
         $this->assertSame(3, $htst->stageHazard->criticalLimits()->count(), 'HTST, batch and 75 °C are alternatives on one card.');
         $this->assertSame(0, StageHazard::query()->whereIn('plan_class', ['CCP', 'OPRP'])->doesntHave('criticalLimits')->count(), 'Every CCP/OPRP hazard has a limit card.');
 
+        // A merged plan: numbered after the main workbook, its batch code taken from the related product.
+        $grapeLeaves = Product::where('code', 'PRD-0361')->with('stages')->firstOrFail();
+        $this->assertSame('ورق العنب', $grapeLeaves->getTranslation('name', 'ar'));
+        $this->assertSame('CVL', $grapeLeaves->batch_code);
+        $this->assertSame('P361-S01', $grapeLeaves->stages->first()->code);
+        $this->assertSame('Fortified bread', Product::where('code', 'PRD-0443')->firstOrFail()->getTranslation('name', 'en'));
+        $this->assertSame(0, ProductStage::query()->whereIn('name->ar', ['severity', 'Frequency', 'Evaluation', 'الخطورة', 'التكرار', 'التقييم'])->count());
+
         // Re-running keeps one row per code.
         $this->seed([ProductSeeder::class, ProductStageSeeder::class, GeneralHazardSeeder::class, StageCriticalLimitSeeder::class]);
-        $this->assertSame(3513, ProductStage::count());
-        $this->assertSame(9584, StageHazard::count());
-        $this->assertSame(6619, StageCriticalLimit::count());
+        $this->assertSame(4907, ProductStage::count());
+        $this->assertSame(12313, StageHazard::count());
+        $this->assertSame(7716, StageCriticalLimit::count());
     }
 
     public function test_reference_screens_render_for_a_haccp_manager(): void

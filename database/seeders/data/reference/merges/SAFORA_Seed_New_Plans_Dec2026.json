@@ -1,0 +1,73 @@
+{
+    "note": "Review decisions for docs/seed/SAFORA_Seed_New_Plans_Dec2026.xlsx, applied by `php artisan safora:seed:merge-plans`. Edit here and run the command again.",
+    "skip_products": {
+        "N018": "Same name and identical plan as N017 (كيكة فانيلا توت, CAT-30/CAT-31)",
+        "N079": "Flow only: no hazard analysis and no limits; PRD-0035 رقائق بطاطس already covers chips"
+    },
+    "products": {
+        "N027": { "sector": "SEC-05" },
+        "N052": { "name_ar": "مياه شرب في عبوات كبيرة مرتجعة (UV)", "name_en": "Bottled water in returnable large containers (UV)" },
+        "N055": { "name_ar": "آيس كريم (إنتاج)", "name_en": "Ice cream (production)" },
+        "N069": { "name_ar": "بسكويت الآيس كريم", "name_en": "Ice cream biscuits" },
+        "N070": { "sector": "SEC-01", "name_ar": "مياه شرب معبأة (جوالين وقوارير)", "name_en": "Bottled drinking water (gallons & bottles)" },
+        "N078": { "name_ar": "قهوة (هرري، لقمتي، برية، شيوخ)", "name_en": "Coffee (Harari, Luqmati, Barriya, Shuyukh)" },
+        "N081": { "name_ar": "كريم كراميل مبرد", "name_en": "Chilled crème caramel" },
+        "N082": { "name_ar": "خبز أبيض وقمح ونخالة", "name_en": "White, wheat & bran bread" },
+        "N083": { "name_ar": "رقائق الذرة (كورن فليكس)", "name_en": "Corn flakes" },
+        "N084": { "name_ar": "إنتاج الدونات", "name_en": "Donuts production" },
+        "N085": { "name_ar": "خبز مدعّم", "name_en": "Fortified bread" },
+        "N086": { "name_ar": "خبز برجر وهوت دوج", "name_en": "Hamburger & hot dog buns" },
+        "N087": { "name_ar": "سويت رول", "name_en": "Sweet rolls" },
+        "N088": { "name_ar": "توست", "name_en": "Toast" },
+        "N089": { "name_ar": "كب كيك وكوكيز وبسكويت", "name_en": "Cupcakes, cookies & biscuits" },
+        "N092": { "name_ar": "كيك وحلويات الشوكولاتة", "name_en": "Cakes & chocolate desserts" },
+        "N093": { "name_ar": "خبز الحبوب والشباتا والكرواسون", "name_en": "Grain bread, ciabatta & croissant" },
+        "N095": { "name_ar": "وجبات الأسماك", "name_en": "Fish meals" },
+        "N100": { "name_ar": "كريمة الشوكولاتة", "name_en": "Chocolate cream" },
+        "N101": { "name_ar": "آيس كريم مانجو", "name_en": "Mango ice cream" },
+        "N102": { "name_ar": "كريمة المانجو", "name_en": "Mango cream" },
+        "N103": { "name_ar": "سولتد كراميل", "name_en": "Salted caramel" },
+        "N104": { "name_ar": "حلى النوتيلا", "name_en": "Nutella dessert" },
+        "N105": { "name_ar": "أم علي", "name_en": "Umm Ali" }
+    },
+    "drop_stage_names": ["severity", "Frequency", "Evaluation", "الخطورة", "التكرار", "التقييم"],
+    "drop_stages": {
+        "PN080-S20": "Placeholder, not a process step (لا يوجد CCP معتمد في هذه المسودة)"
+    },
+    "hazard_aliases": {
+        "LH-055": "LH-14",
+        "LH-086": "LH-20",
+        "LH-088": "LH-17",
+        "LH-091": "LH-08",
+        "LH-099": "LH-10",
+        "LH-178": "LH-05",
+        "LH-184": "LH-05",
+        "LH-239": "LH-229"
+    },
+    "hazard_types": {
+        "LH-054": "B", "LH-058": "B", "LH-059": "B", "LH-060": "B", "LH-061": "B", "LH-063": "B",
+        "LH-065": "B", "LH-066": "B", "LH-067": "B", "LH-068": "B",
+        "LH-188": "B", "LH-189": "A", "LH-190": "B", "LH-191": "B", "LH-218": "B",
+        "LH-229": "P", "LH-237": "B", "LH-243": "B", "LH-244": "P",
+        "LH-274": "B", "LH-275": "B", "LH-286": "B", "LH-287": "B", "LH-288": "B",
+        "LH-301": "P", "LH-304": "C"
+    },
+    "skip_limits": {
+        "N052-L02-1": "Hazard «غير محدد» and no limit text",
+        "N080-L08-1": "Sits on the placeholder stage PN080-S20"
+    },
+    "clear_limit_values": {
+        "N100-L01-1": "Baking at 180 °C carries a freezing limit (-18 / -2 °C)",
+        "N100-L02-1": "Baking at 180 °C carries a freezing limit (-18 / -2 °C)",
+        "N100-L03-1": "Baking at 180 °C carries a freezing limit (-18 / -2 °C)",
+        "N101-L01-1": "Mixing step carries a freezing limit (-18 / -2 °C)",
+        "N101-L02-1": "Mixing step carries a freezing limit (-18 / -2 °C)",
+        "N101-L03-1": "Mixing step carries a freezing limit (-18 / -2 °C)",
+        "N102-L01-1": "Baking at 180 °C carries a freezing limit (-18 / -2 °C)",
+        "N102-L02-1": "Baking at 180 °C carries a freezing limit (-18 / -2 °C)",
+        "N102-L03-1": "Baking at 180 °C carries a freezing limit (-18 / -2 °C)"
+    },
+    "empty_limit_texts": ["غير معتمد بعد", "غير محدد", "—"],
+    "drop_option_labels": ["من ملف العميل"],
+    "attached_justification": "من خطة التحكم في ملف المصدر (الخطر لم يكن في تحليل المخاطر)"
+}

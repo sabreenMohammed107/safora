@@ -347,5 +347,1657 @@
         "type": "B",
         "name_ar": "أبواغ Bacillus cereus في الأعشاب/الخلطة",
         "saudi_codes": []
+    },
+    {
+        "code": "LH-047",
+        "type": "B",
+        "name_ar": "استلام مواد خام أو مبردة خارج المواصفة؛ عبوة أو دفعة غير قابلة للتتبع",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-048",
+        "type": "B",
+        "name_ar": "نمو أثناء سوء الحفظ وتسرب من خام إلى جاهز أو فقد التتبع",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-049",
+        "type": "P/B",
+        "name_ar": "تلوث من الماء أو الأدوات أو شوائب الخامة",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-050",
+        "type": "B",
+        "name_ar": "نمو بسبب انتظار أو إذابة غير مضبوطة؛ تلوث من الحشوة الخام أو بين خام ومطهو",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-051",
+        "type": "A/B",
+        "name_ar": "تلوث من المناولة أو تبديل وصفة؛ وزن أو سماكة قد تبقي القلب دون معالجة كافية",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-052",
+        "type": "A",
+        "name_ar": "تلامس خامات القمح أو الحليب أو المكسرات أو غيرها بحسب الوصفة، أو استبدال بدون مراجعة",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-053",
+        "type": "P",
+        "name_ar": "شظية أداة أو جزء بلاستيك أو معدن من المعدات",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-054",
+        "type": "B",
+        "name_ar": "الخطر الحيوي في القلب بعد الطبخ",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-056",
+        "type": "A",
+        "name_ar": "حساسية/تلوث ما بعد الطبخ",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-057",
+        "type": "B",
+        "name_ar": "نمو خلال حفظ المطهو",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-058",
+        "type": "B",
+        "name_ar": "انقطاع سلسلة التبريد أو فقد الهوية",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-059",
+        "type": "B",
+        "name_ar": "فقد التحكم الحراري في التعبئة والنقل الساخن",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-060",
+        "type": "B",
+        "name_ar": "سوء استلام المطهو المبرد بالفرع",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-061",
+        "type": "B",
+        "name_ar": "بقاء خطر عند إعادة تسخين غير كافية",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-062",
+        "type": "B",
+        "name_ar": "نمو أو سموم عند انخفاض حرارة العرض أو تجاوز المدة",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-063",
+        "type": "B",
+        "name_ar": "تلوث التقديم أو خلط دفعات أو إعادة بيع المتبقي",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-064",
+        "type": "A",
+        "name_ar": "تداول مخالِف لحالة النيّئ أو حساسية",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-065",
+        "type": "B",
+        "name_ar": "سوء التجميد أو الذوبان أثناء النقل",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-066",
+        "type": "B",
+        "name_ar": "خطأ تعريف النيّئ أو فقد التحكم في البرودة",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-067",
+        "type": "B",
+        "name_ar": "فك أو تهيئة غير مضبوطة",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-068",
+        "type": "B",
+        "name_ar": "بقاء خطر في مركز المنتج النيّئ",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-069",
+        "type": "A",
+        "name_ar": "تلوث خام إلى مطهو أو انتقال حساسية",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-070",
+        "type": "B",
+        "name_ar": "ملوثات في المواد الخام أو انحراف حراري. ك/ح: تركيب أو حساسية غير معلنة.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-071",
+        "type": "P",
+        "name_ar": "تلف أو شوائب.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-072",
+        "type": "B",
+        "name_ar": "نمو أو تدهور ظروف التخزين. ك/ح: تلامس مع مواد تنظيف أو مسببات حساسية.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-073",
+        "type": "P",
+        "name_ar": "تلف العبوة.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-074",
+        "type": "B",
+        "name_ar": "تلوث من العاملين أو المعدات. ك/ح: مكون خاطئ أو وزن مضاف خاطئ أو انتقال حساسية.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-075",
+        "type": "P",
+        "name_ar": "شظايا أو أغلفة.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-076",
+        "type": "B",
+        "name_ar": "تلوث أو تعرض خارج ظروف التشغيل. ك/ح: بقايا تنظيف وتلامس.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-077",
+        "type": "P",
+        "name_ar": "شظايا من الخلاط أو القالب.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-078",
+        "type": "B",
+        "name_ar": "بقاء الخطر إن لم يتحقق الزمن والحرارة المناسبان.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-079",
+        "type": "P",
+        "name_ar": "شظايا معدات.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-080",
+        "type": "B",
+        "name_ar": "نمو أو إعادة تلوث أثناء التعرض. ح/ف: تلامس ومناولة غير مضبوطة.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-081",
+        "type": "B",
+        "name_ar": "خطر في البيض أو الألبان أو مكوّن لا يتلقى قتلًا لاحقًا. ك/ح: مواد مركبة وحساسية غير موثقة.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-082",
+        "type": "P",
+        "name_ar": "شوائب.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-083",
+        "type": "B",
+        "name_ar": "تلوث لاحق من فاكهة أو زينة أو أدوات. ك/ح: حساسية أو ألوان غير مطابقة.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-084",
+        "type": "P",
+        "name_ar": "قشور ونوى.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-085",
+        "type": "B",
+        "name_ar": "إعادة تلوث ونمو خلال التجميع. ك/ح: تلامس وتبديل حشو.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-087",
+        "type": "B",
+        "name_ar": "إعادة تلوث. ك/ح: عبوة غير مناسبة أو بطاقة لا تعلن الحساسية.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-089",
+        "type": "B",
+        "name_ar": "نمو أو سوء فصل. ك/ح وف: تبديل أو تلف العبوة.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-090",
+        "type": "B",
+        "name_ar": "انقطاع السلسلة. ك/ح: تحميل مختلط.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-092",
+        "type": "A",
+        "name_ar": "تقديم صنف ببطاقة غير مطابقة.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-093",
+        "type": "",
+        "name_ar": "ب/ك/ح/ف: إعادة منتج مجهول التعرض أو الهوية إلى المسار.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-094",
+        "type": "B",
+        "name_ar": "بقاء أخطار في خامة لا يثبت أنها جاهزة للأكل.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-095",
+        "type": "B",
+        "name_ar": "سوء تداول أو انقطاع السلسلة.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-096",
+        "type": "A",
+        "name_ar": "عبوة أو تعريف دفعة خاطئ.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-097",
+        "type": "B",
+        "name_ar": "احتمال بقاء خطر في القلب.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-098",
+        "type": "C",
+        "name_ar": "تدهور زيت عند انطباقه.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-100",
+        "type": "B",
+        "name_ar": "Potential microbial contamination",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-101",
+        "type": "C",
+        "name_ar": "Chemical contaminants (chlorine/metals)",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-102",
+        "type": "P",
+        "name_ar": "Sediments/foreign matter",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-103",
+        "type": "B",
+        "name_ar": "Biofilm growth",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-104",
+        "type": "C",
+        "name_ar": "Cleaning chemical residue",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-105",
+        "type": "P",
+        "name_ar": "Rust/particles",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-106",
+        "type": "B",
+        "name_ar": "Accumulated bacteria",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-107",
+        "type": "C",
+        "name_ar": "Carbon exhaustion",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-108",
+        "type": "P",
+        "name_ar": "Filter media carryover",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-109",
+        "type": "B",
+        "name_ar": "Micro growth",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-110",
+        "type": "P",
+        "name_ar": "Fiber/rupture",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-111",
+        "type": "B",
+        "name_ar": "Micro bypass",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-112",
+        "type": "C",
+        "name_ar": "High TDS/ions",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-113",
+        "type": "P",
+        "name_ar": "Membrane damage",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-114",
+        "type": "B",
+        "name_ar": "Contamination",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-115",
+        "type": "C",
+        "name_ar": "Incorrect dosing",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-116",
+        "type": "P",
+        "name_ar": "Particles",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-117",
+        "type": "B",
+        "name_ar": "Recontamination",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-118",
+        "type": "C",
+        "name_ar": "Chemical residue",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-119",
+        "type": "B",
+        "name_ar": "Micro contamination",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-120",
+        "type": "P",
+        "name_ar": "Fiber",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-121",
+        "type": "B",
+        "name_ar": "UV failure → survival of microorganisms",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-122",
+        "type": "P",
+        "name_ar": "Lamp/sleeve fragments",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-123",
+        "type": "B",
+        "name_ar": "Dirty bottles",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-124",
+        "type": "C",
+        "name_ar": "Chemical residues from customer use",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-125",
+        "type": "P",
+        "name_ar": "Foreign bodies",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-126",
+        "type": "B",
+        "name_ar": "Inadequate sanitation",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-127",
+        "type": "C",
+        "name_ar": "Detergent/caustic residue",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-128",
+        "type": "P",
+        "name_ar": "Fragments",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-129",
+        "type": "C",
+        "name_ar": "Residual chemicals",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-130",
+        "type": "B",
+        "name_ar": "Environmental contamination",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-131",
+        "type": "C",
+        "name_ar": "Lubricants/chemicals",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-132",
+        "type": "P",
+        "name_ar": "Cap defects",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-133",
+        "type": "C",
+        "name_ar": "Ink/adhesive migration (approved only)",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-134",
+        "type": "P",
+        "name_ar": "Label debris",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-135",
+        "type": "P",
+        "name_ar": "Damaged bottles",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-136",
+        "type": "B",
+        "name_ar": "Micro growth (if dirty)",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-137",
+        "type": "C",
+        "name_ar": "Odors/chemical storage nearby",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-138",
+        "type": "P",
+        "name_ar": "Damage",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-139",
+        "type": "B",
+        "name_ar": "Contamination during transport",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-140",
+        "type": "C",
+        "name_ar": "Heat exposure",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-141",
+        "type": "P",
+        "name_ar": "Breakage",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-143",
+        "type": "P",
+        "name_ar": "الاشتراطات الصحية للمواد الخام - مكافحة افات",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-144",
+        "type": "P",
+        "name_ar": "مطابقة مواد التعبئة والتغليف",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-145",
+        "type": "B",
+        "name_ar": "اصابات بكتيرية",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-146",
+        "type": "C",
+        "name_ar": "تلوث كيمائى",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-147",
+        "type": "B",
+        "name_ar": "درجة الحرارة التخزين",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-148",
+        "type": "C",
+        "name_ar": "فصل مخزن للمواد المسببة للحساسية عن باقى المواد الخام",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-149",
+        "type": "P",
+        "name_ar": "تلوث المنتج",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-150",
+        "type": "P",
+        "name_ar": "الاشتراطات الصحية للعمال - الادوات",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-151",
+        "type": "B",
+        "name_ar": "درجة الحرارة - الوقت",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-152",
+        "type": "C",
+        "name_ar": "وجود أثار لمواد التطهير",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-153",
+        "type": "B",
+        "name_ar": "درجة الحرارة",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-154",
+        "type": "P",
+        "name_ar": "نظافة السيارات",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-155",
+        "type": "C",
+        "name_ar": "التلوث الكيمائى",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-156",
+        "type": "P",
+        "name_ar": "الشوائب",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-157",
+        "type": "P",
+        "name_ar": "المعادن",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-158",
+        "type": "B",
+        "name_ar": "ليستريا",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-159",
+        "type": "P",
+        "name_ar": "الاشتراطات الصحية للمادة الخام - مكافحة افات - مطابقة مواد التعبئة والتغليف",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-160",
+        "type": "C",
+        "name_ar": "تلوث كيمائى -وجود عبارة مسببات الحساسية",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-161",
+        "type": "C",
+        "name_ar": "فصل مخزن للمواد المسببة للحساسية عن باقى المواد الخام - تلوث كيمائى",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-162",
+        "type": "C",
+        "name_ar": "تفاعل مواد مسببة للحساسية",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-163",
+        "type": "B",
+        "name_ar": "اصابات ميكروبية",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-164",
+        "type": "P",
+        "name_ar": "الاشتراطات الصحية للمواد الخام",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-165",
+        "type": "C",
+        "name_ar": "وجود عبارة مسببات الحساسية - تلوث كيمائى",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-167",
+        "type": "C",
+        "name_ar": "مسببات الحساسية - تلوث كيمائى",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-168",
+        "type": "C",
+        "name_ar": "مسببات الحساسية - وجود أثار لمواد التطهير",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-169",
+        "type": "C",
+        "name_ar": "فصل المواد المسببة للحساسية",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-170",
+        "type": "C",
+        "name_ar": "فصل الحمص عن المواد المسببه للحساسيه ( المكسرات - لاكتوز - صويا )",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-171",
+        "type": "B",
+        "name_ar": "المعمول : 300 درجة من 10-15 ق غريبة : 145 درجة من 35 ق برازق : 145-150 درجة من 10-15 ق",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-172",
+        "type": "P",
+        "name_ar": "الاشتراطات الصحية للمواد الخام -مطابقة مواد التعبئة ( PET )",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-173",
+        "type": "P",
+        "name_ar": "وجود شوائب فى المياه",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-174",
+        "type": "P",
+        "name_ar": "تلوث المنتج ( بالهواء الغير نقى )",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-175",
+        "type": "B",
+        "name_ar": "استلام مادة خام ملوثة ميكروبياً أو غير مطابقة",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-176",
+        "type": "C",
+        "name_ar": "متبقيات تنظيف أو إضافات غير مطابقة أو مواد غير مصرح بها",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-177",
+        "type": "P",
+        "name_ar": "كسر أو شوائب أو عبوات غير نظيفة",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-179",
+        "type": "B",
+        "name_ar": "تلوث تبادلي من الأدوات أو العاملين أو سطح العمل",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-180",
+        "type": "C",
+        "name_ar": "زيادة الحافظات أو الألوان أو مكسبات القوام عن الوصفة",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-181",
+        "type": "P",
+        "name_ar": "دخول جسم غريب أثناء الخلط",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-182",
+        "type": "B",
+        "name_ar": "تلوث المنتج من منطقة التعبئة أو العبوات",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-183",
+        "type": "P",
+        "name_ar": "عدم إحكام الغلق أو خطأ في بيانات التشغيلة والصلاحية",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-185",
+        "type": "B",
+        "name_ar": "انقطاع سلسلة التبريد أثناء النقل",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-186",
+        "type": "A",
+        "name_ar": "وجود حليب كمسبب حساسية وعدم توضيحه أو حدوث تلوث تبادلي",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-187",
+        "type": "C",
+        "name_ar": "استخدام لون غير مطابق أو جرعة أعلى من الوصفة",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-188",
+        "type": "B",
+        "name_ar": "ارتفاع حرارة المواد الخام",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-189",
+        "type": "A",
+        "name_ar": "حساسية غذائية وتلوث تبادلي",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-190",
+        "type": "B",
+        "name_ar": "نمو ميكروبي في المنتج النهائي",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-191",
+        "type": "B",
+        "name_ar": "انقطاع سلسلة التبريد",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-192",
+        "type": "B",
+        "name_ar": "تلوث/نمو ميكروبي بسبب مورد أو نقل/حفظ غير ملائم. — نوع القشطة والمعالجة وشروط النقل غير مؤكدة.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-193",
+        "type": "B",
+        "name_ar": "تكاثر ميكروبي بسبب تجاوز الحرارة/الوقت بعد الفتح. — سوء التبريد أو غياب وسم وقت الفتح.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-194",
+        "type": "A/P/B",
+        "name_ar": "تلوث من العامل أو المعدات، تعرض الحشوة، أجسام غريبة أو تلامس حساسية. — مناولة غير صحية، أدوات تالفة، فصل غير كاف.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-195",
+        "type": "A/P/B",
+        "name_ar": "تلوث، إغلاق فاشل، جسم غريب، ملصق حساسية خاطئ. — منطقة التعبئة/تبديل عبوة أو ملصق.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-196",
+        "type": "B",
+        "name_ar": "النمو قبل اكتمال التجميد عند تأخر التحميل أو قصور أداء المجمد؛ لا يقتل التجميد الميكروبات. — زمن انتظار أو سعة/حمولة غير ملائمة.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-197",
+        "type": "B",
+        "name_ar": "ذوبان/ارتفاع حرارة قد يسمح بالنمو أو يضر المنتج. — عطل مجمد أو انقطاع كهرباء/إنذار.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-198",
+        "type": "B",
+        "name_ar": "فقد سلسلة التجميد أو تلف العبوة. — تأخر أو مركبة غير مؤهلة.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-199",
+        "type": "A/C",
+        "name_ar": "إغفال الحليب أو القمح/الغلوتين أو الفستق/مسبب آخر. — تغيير وصفة/مورد/ملصق أو تلامس عرضي.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-200",
+        "type": "A/C/B",
+        "name_ar": "تلوث بيئي أو بقايا منظف/حساسية. — تطبيق خاطئ للتركيز أو ضعف التحقق.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-201",
+        "type": "P",
+        "name_ar": "معدن أو زجاج أو بلاستيك صلب من المعدات/الأدوات. — تلف معدة أو عبوة/أداة.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-202",
+        "type": "B",
+        "name_ar": "لا توجد خطوة قتل ميكروبي لاحقة داخل المنشأة. — المنتج يباع غير مخبوز ويُخبز لدى المستهلك.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-203",
+        "type": "",
+        "name_ar": "بيولوجي/حساسية/فيزيائي",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-205",
+        "type": "B",
+        "name_ar": "ممرضات أو تلوث بسبب نقل/حفظ غير مناسب. — مورد أو سلسلة تبريد غير ملائمة.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-206",
+        "type": "A/B",
+        "name_ar": "Salmonella أو تلوث؛ حساسية البيض. — بيض خام/قشرة ملوثة أو مورد غير مؤهل.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-207",
+        "type": "B",
+        "name_ar": "نمو ممرضات/فساد في مكونات تتطلب التبريد. — ارتفاع حرارة أو تجاوز الصلاحية.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-208",
+        "type": "A/C/B",
+        "name_ar": "خطأ وصفة أو مادة/جرعة غير صحيحة؛ تلوث مناولة. — أخطاء تشغيل أو أدوات غير نظيفة.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-209",
+        "type": "P/B",
+        "name_ar": "تلوث من المعدات أو نمو مع تأخير الخلط/الخبز؛ جسم غريب. — تأخير، معدات غير نظيفة، أجزاء مكسورة.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-210",
+        "type": "P/C/B",
+        "name_ar": "تلوث أو جسم غريب/تلوث كيميائي من السطح الساخن أو المعدات. — معدات أو أدوات/مواد غير مطابقة.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-211",
+        "type": "B",
+        "name_ar": "بقاء ممرضات بسبب زمن/حرارة غير كافيين أو تسخين غير متجانس. — حمولة/حجم/فرن أو برنامج غير متحقق.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-212",
+        "type": "B",
+        "name_ar": "نمو/تكوّن سموم أثناء تبريد بطيء؛ تلوث بعد المعالجة. — تكديس، تبريد غير كافٍ، تعرض في البيئة.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-213",
+        "type": "A/P/B",
+        "name_ar": "إعادة تلوث بعد المعالجة أو خطأ ملصق/إغلاق. — منطقة مفتوحة أو عبوة/ملصق غير صحيح.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-214",
+        "type": "B",
+        "name_ar": "نمو ميكروبي عند تجاوز حرارة الحفظ أو انقطاع النقل. — عطل ثلاجة أو مركبة/تأخير.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-215",
+        "type": "A/C",
+        "name_ar": "إغفال الحليب أو البيض أو مكونات أخرى/تلامس عرضي. — تغيير المورد أو الوصفة أو ملصق خاطئ.",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-216",
+        "type": "",
+        "name_ar": "بيولوجي/حساسية",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-217",
+        "type": "",
+        "name_ar": "حساسية/كيميائي/بيولوجي",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-218",
+        "type": "B",
+        "name_ar": "بيولوجي",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-219",
+        "type": "P",
+        "name_ar": "RM hygiene",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-220",
+        "type": "P",
+        "name_ar": "PM check",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-221",
+        "type": "B",
+        "name_ar": "Micro / pest control",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-222",
+        "type": "C",
+        "name_ar": "COA",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-223",
+        "type": "P",
+        "name_ar": "WH Hygiene",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-224",
+        "type": "B",
+        "name_ar": "Pest control",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-225",
+        "type": "C",
+        "name_ar": "Chemical contamination",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-226",
+        "type": "P",
+        "name_ar": "Hygiene condition for worker and tools",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-227",
+        "type": "B",
+        "name_ar": "Cleaning and sanitation program",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-228",
+        "type": "C",
+        "name_ar": "residual of chemical use",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-229",
+        "type": "P",
+        "name_ar": "Sieve 2mm",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-230",
+        "type": "B",
+        "name_ar": "Temp and time",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-231",
+        "type": "P",
+        "name_ar": "No Metal contamination",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-232",
+        "type": "P",
+        "name_ar": "Car cleaning",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-235",
+        "type": "",
+        "name_ar": "WH Hygiene - pest control",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-238",
+        "type": "C",
+        "name_ar": "resedual of chemical use",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-240",
+        "type": "C",
+        "name_ar": "resedIual of chemical use",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-241",
+        "type": "B",
+        "name_ar": "Temp",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-244",
+        "type": "P",
+        "name_ar": "Oil Impurities",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-245",
+        "type": "B",
+        "name_ar": "Oil Temp - Frying Time",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-246",
+        "type": "P",
+        "name_ar": "WH Hygiene - insects",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-248",
+        "type": "P",
+        "name_ar": "Forgien Body",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-249",
+        "type": "B",
+        "name_ar": "Microbiology",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-251",
+        "type": "P",
+        "name_ar": "مطابقة مواد التعبئة والتغليف ( البيض - جلوتين - خردل ( مسطردة )",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-252",
+        "type": "B",
+        "name_ar": "وجود خضار مصاب",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-253",
+        "type": "B",
+        "name_ar": "التلوث العرضى",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-254",
+        "type": "P",
+        "name_ar": "وجود رمال او طمي",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-255",
+        "type": "B",
+        "name_ar": "وجود ثمار مصابه",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-256",
+        "type": "B",
+        "name_ar": "الماء المستخدم نظيف وخالي من الروائح",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-257",
+        "type": "C",
+        "name_ar": "الماء المستخدم نظيف ولا يحتوي علي ملوثات كيميائيه",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-258",
+        "type": "P",
+        "name_ar": "الشوائب والاجسام الغريبة",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-259",
+        "type": "P",
+        "name_ar": "مطابقة مواد التعبئة والتغليف ( جلوتين - لاكتوز - بيض )",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-260",
+        "type": "C",
+        "name_ar": "فصل مخزن للمواد المسببة للحساسية عن باقى المواد الخام ( جلوتين - لاكتوز - بيض )",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-261",
+        "type": "B",
+        "name_ar": "فترة الصلاحية من تاريخ التفكيك",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-262",
+        "type": "C",
+        "name_ar": "موجود متبقيات من مواد مسببات الحساسية فى منتج خبز البربوش - خبز الشبات",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-263",
+        "type": "B",
+        "name_ar": "فصل الاوراق المصابة",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-264",
+        "type": "P",
+        "name_ar": "مطابقة المواد الخام",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-265",
+        "type": "P",
+        "name_ar": "الشوائب - الاجسام الغريبة",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-266",
+        "type": "B",
+        "name_ar": "نسبة الرطوبة",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-267",
+        "type": "P",
+        "name_ar": "وجود حبوب ذرة صلبة",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-268",
+        "type": "B",
+        "name_ar": "درجة الحرارة XXX - الوقت XXXX",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-269",
+        "type": "C",
+        "name_ar": "وجود طعوم بها مسببات الحساسية ( القمح - اللبن )",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-271",
+        "type": "B",
+        "name_ar": "Biological ميكروبي",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-272",
+        "type": "C",
+        "name_ar": "Chemical كيميائي",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-273",
+        "type": "P",
+        "name_ar": "Physical فيزيائي",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-274",
+        "type": "B",
+        "name_ar": "تلوث المواد الخام بمسببات الأمراض النباتية",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-275",
+        "type": "B",
+        "name_ar": "تلوث المواد الخام بمسببات الأمراض التي تشكل بوغ",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-276",
+        "type": "A",
+        "name_ar": "التلوث بالسموم والمواد الكيميائية والمواد المسببة للحساسية أو الاجسام الغريبة",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-277",
+        "type": "B",
+        "name_ar": "تكاثر مسببات الأمراض",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-278",
+        "type": "A",
+        "name_ar": "التلوث بالسموم أو المواد الكيميائية أو المواد المسببة للحساسية أو الأجسام االغريبة",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-279",
+        "type": "A",
+        "name_ar": "التلوث بالسموم أو المواد الكيميائية أو المواد المسببة للحساسية أو الأجسام الغريبة",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-280",
+        "type": "A",
+        "name_ar": "التلوث بالسمية أو المواد الكيميائية أو المواد المسببة للحساسية أو الأجسام الغريبة",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-281",
+        "type": "B",
+        "name_ar": "بقاء بكتيريا التسمم الغذائي (اثناء الطبخ)",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-282",
+        "type": "A",
+        "name_ar": "التلوث بالمواد الكيميائية السامة أو المواد المسببة للحساسية أو الأجسام الغريبة",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-283",
+        "type": "B",
+        "name_ar": "تكاثر بكتيريا التسمم الغذائي، وتشكيل السموم أو الإنبات، ونمو مسببات الأمراض التي تشكل بوغ",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-284",
+        "type": "A",
+        "name_ar": "التلوث بالسموم أو المواد الكيميائية أو المواد المسببة للحساسية أو الأجسام الأجنبية",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-285",
+        "type": "B",
+        "name_ar": "تكاثر بكتيريا التسمم الغذائي، وتشكيل السموم أو الإنبات، ونمو مسببات الأمراض التي تشكل الجراثيم",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-286",
+        "type": "B",
+        "name_ar": "التلوث العرضى مع مسببات الأمراض من الأواني والادوات",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-287",
+        "type": "B",
+        "name_ar": "لتلوث المتبادل مع مسببات الأمراض من الأواني",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-289",
+        "type": "B",
+        "name_ar": "بقاء بكتيريا التسمم الغذائي",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-290",
+        "type": "B",
+        "name_ar": "تكاثر بكتيريا التسمم الغذائي",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-291",
+        "type": "B",
+        "name_ar": "بقاء بكتيريا التسمم الغذائي (أثناء الطهي)",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-292",
+        "type": "A",
+        "name_ar": "التلوث بالبكتيريا الضارة والسامة والمواد الكيميائية والمواد المسببة للحساسية أو الاجسام الغريبة",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-293",
+        "type": "C",
+        "name_ar": "Chemical Chlorination – High / Low dosing",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-294",
+        "type": "B",
+        "name_ar": "Biological: Microorganism; e.g Total Count, Total Coliform , Fecal Coliform , Fecal Streptococcuse&, Pseudomonas Aeruginosa",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-295",
+        "type": "C",
+        "name_ar": "Foreing bodies Residual Chlorine",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-296",
+        "type": "C",
+        "name_ar": "Chemical (Chlorine)",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-297",
+        "type": "C/B",
+        "name_ar": "Chemical Contamination (Bromide) Biological Contamination",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-298",
+        "type": "C",
+        "name_ar": "Chemical (ClO2)",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-300",
+        "type": "C",
+        "name_ar": "Chemical (Fluoride)",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-301",
+        "type": "P",
+        "name_ar": "Foreing bodies",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-302",
+        "type": "B",
+        "name_ar": "Foreing bodies Micro Organism e.g. Total Count, Total Coliform & Fecal Coliform,Psudomonas",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-303",
+        "type": "B",
+        "name_ar": "Microorganism; e.g. Total Count, Total Coliform & Fecal Coliform, Psudomonas",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
+    },
+    {
+        "code": "LH-304",
+        "type": "C",
+        "name_ar": "High / Low Dose of Ozone",
+        "saudi_codes": [],
+        "source": "SAFORA_Seed_New_Plans_Dec2026"
     }
 ]
