@@ -79,7 +79,6 @@ return [
         'control_points' => 'Control points',
         'critical_limits' => 'Critical limits & temperature',
         'traceability' => 'Traceability & recall',
-        'iso_procedures' => 'Procedures & forms',
         'iso_items' => 'ISO items',
         'product_requests' => 'Product requests',
         'team' => 'Team & roles',

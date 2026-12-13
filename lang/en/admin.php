@@ -16,7 +16,6 @@ return [
         'control_points' => 'Control points CCP / OPRP',
         'hazards' => 'General hazard library',
         'iso_center' => 'ISO 22000 command center',
-        'full_files' => 'Full files',
         'client_center' => 'Client center',
         'clients' => 'Clients',
         'plans' => 'Plans & pricing',

@@ -100,7 +100,6 @@
 
                 <div class="pt-3 mt-2 border-t border-ink-border">
                     <span class="nav-link" aria-disabled="true"><i class="fa-solid fa-award w-5"></i> {{ __('admin.nav.iso_center') }} {!! $soon !!}</span>
-                    <span class="nav-link" aria-disabled="true"><i class="fa-solid fa-folder-tree w-5"></i> {{ __('admin.nav.full_files') }} {!! $soon !!}</span>
                 </div>
 
                 <div class="pt-3 mt-2 border-t border-ink-border">

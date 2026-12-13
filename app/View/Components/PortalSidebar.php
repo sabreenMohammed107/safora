@@ -89,10 +89,7 @@ class PortalSidebar extends Component
             ],
             [
                 'key' => 'iso', 'icon' => 'fa-award', 'label' => __('portal.nav.iso_pack'), 'sub' => 'ISO 22000',
-                'items' => [
-                    $item('iso_procedures', 'fa-folder-tree', $this->planHas($plan, PlanModule::Sops) ? null : PlanModule::Forms),
-                    ...array_map(fn (string $key, string $icon): array => $item($key, $icon, PlanModule::Iso), array_keys(self::ISO_PACK), self::ISO_PACK),
-                ],
+                'items' => array_map(fn (string $key, string $icon): array => $item($key, $icon, PlanModule::Iso), array_keys(self::ISO_PACK), self::ISO_PACK),
             ],
         ];
 

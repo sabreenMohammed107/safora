@@ -79,7 +79,6 @@ return [
         'control_points' => 'نقاط التحكم',
         'critical_limits' => 'الحدود الحرجة والحرارة',
         'traceability' => 'التتبع والاستدعاء',
-        'iso_procedures' => 'الإجراءات والنماذج',
         'iso_items' => 'بنود ISO',
         'product_requests' => 'طلبات المنتجات',
         'team' => 'الفريق والأدوار',
