@@ -125,6 +125,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::put('programs/{program:code}', [Admin\HaccpProgramController::class, 'update'])->name('programs.update');
             Route::delete('programs/{program:code}', [Admin\HaccpProgramController::class, 'destroy'])->name('programs.destroy');
 
+            Route::get('program-sectors', [Admin\ProgramGroupSectorController::class, 'index'])->name('program-sectors.index');
+            Route::put('program-sectors', [Admin\ProgramGroupSectorController::class, 'update'])->name('program-sectors.update');
+
             Route::get('forms', [Admin\HaccpFormController::class, 'index'])->name('forms.index');
             Route::get('forms/create', [Admin\HaccpFormController::class, 'create'])->name('forms.create');
             Route::post('forms', [Admin\HaccpFormController::class, 'store'])->name('forms.store');

@@ -57,6 +57,16 @@ class Sector extends Model
     }
 
     /**
+     * PRP groups linked to this sector (admin/haccp/program-sectors).
+     *
+     * @return BelongsToMany<HaccpProgramGroup, $this>
+     */
+    public function programGroups(): BelongsToMany
+    {
+        return $this->belongsToMany(HaccpProgramGroup::class, 'haccp_program_group_sector')->withTimestamps();
+    }
+
+    /**
      * @return HasMany<Product, $this>
      */
     public function products(): HasMany

@@ -6,6 +6,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Translatable\HasTranslations;
 
@@ -26,5 +27,15 @@ class HaccpProgramGroup extends Model
     public function programs(): HasMany
     {
         return $this->hasMany(HaccpProgram::class, 'group_id')->orderBy('sort_order');
+    }
+
+    /**
+     * Client sectors this PRP group applies to (admin/haccp/program-sectors).
+     *
+     * @return BelongsToMany<Sector, $this>
+     */
+    public function sectors(): BelongsToMany
+    {
+        return $this->belongsToMany(Sector::class, 'haccp_program_group_sector')->withTimestamps();
     }
 }

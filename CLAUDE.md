@@ -38,6 +38,7 @@ SAFORA is a bilingual (Arabic RTL default, English LTR), multi-tenant SaaS for f
 - `ClientDocument` (private disk), `ClientRequest` (product requests, code CPR-0001), `ActivityLog` (per-client business timeline, rendered via `lang/*/activity.php`), `AuditLog` (system-wide, append-only audit trail), `Admin`, `AdminRole`.
 
 **HACCP admin libraries**
+- `HaccpProgramGroup` ↔ `Sector` many to many (`haccp_program_group_sector`), edited as one matrix at `admin/haccp/program-sectors` (`ProgramGroupSectorController`, menu sub-item under PRPs, audited as `program_sectors_updated`). Admin-only for now: the portal does not filter PRPs by it yet.
 - `HaccpProgramGroup` (7) → `HaccpProgram` (PRP-01…PRP-22, route key `code`, `ProgramStatus`) → `HaccpForm` (e.g. `PRP-05-F09`, `layout_type` = `FormLayout` (10 layouts), `config` JSON, soft deletes).
 - `HaccpCriticalLimit` (CL-0001…, operator + min/max, soft deletes) ← `HaccpControlPoint` (CP-0001…, `ControlClass` CCP/OPRP/pending, S×L, decision & monitoring JSON).
 - `HaccpPlanTemplate` (per product, JSON tables, `sectors`), `HaccpPlanRef` (shared plan sections), `HaccpTraceTemplate` (TR-…, 11 tabs).

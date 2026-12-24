@@ -62,6 +62,7 @@
                             {{-- 0_HACCPCenter.html: PRPs, forms, then the product-driven plans, trace files, limits and general hazards. --}}
                             @foreach ([
                                 'prp' => ['admin.haccp.programs.index', 'admin.haccp.programs.*', 'fa-layer-group'],
+                                'prp_sectors' => ['admin.haccp.program-sectors.index', 'admin.haccp.program-sectors.*', 'fa-diagram-project'],
                                 'haccp_forms' => ['admin.haccp.forms.index', 'admin.haccp.forms.*', 'fa-table-list'],
                                 'haccp_plans' => ['admin.haccp.product-plans.index', 'admin.haccp.product-plans.*', 'fa-file-lines'],
                                 'traceability' => ['admin.haccp.product-trace.index', 'admin.haccp.product-trace.*', 'fa-route'],
@@ -70,7 +71,7 @@
                             ] as $key => [$target, $pattern, $icon])
                                 @php($current = request()->routeIs($pattern))
                                 <a href="{{ route($target) }}" @if ($current) aria-current="page" @endif
-                                   @class(['flex items-center gap-2 px-3 py-1.5 rounded-lg transition', 'bg-white/[0.08] text-white' => $current, 'text-white/65 hover:bg-white/[0.06] hover:text-white' => ! $current])>
+                                   @class(['flex items-center gap-2 px-3 py-1.5 rounded-lg transition', 'ms-4 text-[12px]' => $key === 'prp_sectors', 'bg-white/[0.08] text-white' => $current, 'text-white/65 hover:bg-white/[0.06] hover:text-white' => ! $current])>
                                     <i class="fa-solid {{ $icon }} w-4 text-xs"></i> {{ __('admin.nav.'.$key) }}
                                     @if ($key === 'prp')<span class="text-white/30 text-[10px] font-mono">PRPs</span>@endif
                                 </a>
