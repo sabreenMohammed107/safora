@@ -143,6 +143,7 @@ return [
     // «بيانات الخطة»: the plan document of a branch product (11_ClientCenter)
     'document' => [
         'open' => 'بيانات الخطة',
+        'open_hint' => '(الوثيقة · الفريق · وصف المنتج · المواد الخام)',
         'title' => 'بيانات الخطة',
         'eyebrow' => 'HACCP PLAN DOCUMENT',
         'back' => 'رجوع إلى خطة الهاسب',

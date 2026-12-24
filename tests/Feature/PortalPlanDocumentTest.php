@@ -107,6 +107,12 @@ class PortalPlanDocumentTest extends TestCase
             ->assertOk()
             ->assertSee(route('portal.product-plans.document', $this->product->code))
             ->assertSee(__('product_plans.document.open'));
+
+        // And straight from the plan cards.
+        $this->asOwnerIn($this->riyadh)->get(route('portal.product-plans.index'))
+            ->assertOk()
+            ->assertSee(route('portal.product-plans.document', $this->product->code))
+            ->assertSee(__('product_plans.document.open_hint'));
     }
 
     public function test_the_branch_reads_the_safora_document_with_its_plan(): void

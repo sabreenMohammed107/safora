@@ -143,6 +143,7 @@ return [
     // «Plan data»: the plan document of a branch product (11_ClientCenter)
     'document' => [
         'open' => 'Plan data',
+        'open_hint' => '(document · team · product description · raw materials)',
         'title' => 'Plan data',
         'eyebrow' => 'HACCP PLAN DOCUMENT',
         'back' => 'Back to the HACCP plan',

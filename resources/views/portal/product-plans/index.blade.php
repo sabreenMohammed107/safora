@@ -72,6 +72,9 @@
                 <a href="{{ route('portal.product-plans.show', $product->code) }}" class="mt-3 w-full flex flex-wrap items-center justify-center gap-1 px-3 py-2 rounded-lg bg-brand-soft text-brand-deep hover:bg-brand hover:text-ink text-[12.5px] font-extrabold transition">
                     <i class="fa-solid fa-diagram-project"></i> {{ __('product_plans.open') }} <span class="font-bold text-[11px]">{{ __('product_plans.open_hint') }}</span>
                 </a>
+                <a href="{{ route('portal.product-plans.document', $product->code) }}" class="mt-2 w-full flex flex-wrap items-center justify-center gap-1 px-3 py-2 rounded-lg bg-ink text-white hover:bg-ink-elev text-[12.5px] font-extrabold transition">
+                    <i class="fa-solid fa-table-cells text-[11px]"></i> {{ __('product_plans.document.open') }} <span class="font-bold text-[11px] text-white/70">{{ __('product_plans.document.open_hint') }}</span>
+                </a>
                 <button type="button" @click="open = !open" :aria-expanded="open.toString()" class="mt-3 text-[12px] font-bold text-teal-deep">
                     <i class="fa-solid fa-chevron-down text-[9px] transition" :class="open && 'rotate-180'"></i>
                     <span x-text="open ? @js(__('product_plans.flow_hide')) : @js(__('product_plans.flow_toggle'))">{{ __('product_plans.flow_toggle') }}</span>
