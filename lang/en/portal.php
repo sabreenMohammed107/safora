@@ -111,7 +111,7 @@ return [
         'heading' => 'Sign in',
         'intro' => 'Use the sign-in details you received from the SAFORA team.',
         'aside_title' => 'Client portal',
-        'aside_text' => 'Everything your facility needs to manage food safety under ISO 22000:2018 and SFDA requirements, in one place.',
+        'aside_text' => 'Everything your facility needs to manage food safety under HACCP certification, ISO 22000:2018 certification and SFDA requirements, in one place.',
         'features' => [
             'limits' => ['title' => 'Critical limits & control points', 'text' => 'Matched to your sectors and products'],
             'records' => ['title' => 'Daily records', 'text' => 'Fast Excel-style or form entry'],
