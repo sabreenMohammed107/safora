@@ -138,6 +138,12 @@ return [
         ],
         'company_section' => 'Facility details',
         'plan_section' => 'Choose your plan',
+        'aside_plans' => 'Two plans, by the certification your facility is after',
+        'aside_cert' => [
+            'haccp' => 'Hazard analysis & control points',
+            'iso' => 'Food safety management system',
+        ],
+        'aside_sfda' => 'Aligned with SFDA requirements',
         'cycle_label' => 'Billing cycle',
         'most_complete' => 'Most complete',
         'plan_tagline' => [

@@ -1,14 +1,31 @@
 <x-layouts.auth :title="__('portal.register.title')" eyebrow="NEW FACILITY" :heading="__('portal.register.heading')" :intro="__('portal.register.intro')" wide>
     <x-slot:aside>
-        <h2 class="text-[30px] font-extrabold leading-tight">{{ __('portal.register.aside_title') }}</h2>
-        <ol class="mt-8 space-y-4 text-[14px]">
-            @foreach (['submit', 'review', 'activate'] as $index => $step)
-                <li class="flex gap-3">
-                    <span class="w-8 h-8 shrink-0 rounded-full bg-brand text-ink font-extrabold flex items-center justify-center">{{ $index + 1 }}</span>
-                    <span class="pt-1">{{ __('portal.register.steps.'.$step) }}</span>
+        <h2 class="text-[30px] lg:text-[34px] font-extrabold leading-tight">{{ __('portal.register.aside_title') }}</h2>
+        <ol class="relative mt-8 space-y-5 text-[14px]">
+            <span class="absolute top-4 bottom-4 start-4 w-px bg-white/15" aria-hidden="true"></span>
+            @foreach (['submit' => 'fa-file-signature', 'review' => 'fa-user-check', 'activate' => 'fa-unlock-keyhole'] as $step => $icon)
+                <li class="relative flex gap-3">
+                    <span class="w-8 h-8 shrink-0 rounded-full bg-brand text-ink font-extrabold flex items-center justify-center">{{ $loop->iteration }}</span>
+                    <span class="pt-1 leading-relaxed text-white/85"><i class="fa-solid {{ $icon }} me-1 text-brand/80"></i> {{ __('portal.register.steps.'.$step) }}</span>
                 </li>
             @endforeach
         </ol>
+
+        <div class="mt-9 rounded-2xl border border-white/10 bg-white/5 p-4">
+            <p class="text-[12px] font-bold text-white/60">{{ __('portal.register.aside_plans') }}</p>
+            <div class="mt-3 grid grid-cols-2 gap-3">
+                @foreach (['haccp' => 'HACCP', 'iso' => 'ISO 22000:2018'] as $kind => $label)
+                    <div class="flex items-center gap-2.5 rounded-xl bg-white/5 px-3 py-2.5">
+                        <x-cert-seal :kind="$kind" class="h-12 w-10" />
+                        <div class="min-w-0 leading-tight">
+                            <p dir="ltr" class="text-[13px] font-extrabold text-start rtl:text-right">{{ $label }}</p>
+                            <p class="mt-0.5 text-[11px] text-white/55">{{ __('portal.register.aside_cert.'.$kind) }}</p>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+            <p class="mt-3 text-[11.5px] text-white/50"><i class="fa-solid fa-landmark me-1"></i> {{ __('portal.register.aside_sfda') }}</p>
+        </div>
     </x-slot:aside>
 
     <form method="POST" action="{{ route('portal.register.store') }}" enctype="multipart/form-data" class="mt-5 space-y-5" novalidate>

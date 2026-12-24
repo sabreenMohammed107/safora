@@ -3,8 +3,11 @@
 {{-- Split sign-in screen (prototype: 11_ClientCenter.html#portal login). --}}
 <x-layouts.base :title="$title">
     <div class="min-h-screen grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <section class="relative hidden lg:flex flex-col bg-ink text-white px-12 py-10 overflow-hidden">
+        <section class="relative hidden lg:block bg-ink text-white">
+            {{-- Pinned to the screen, so a long form (registration) never leaves the side text far below. --}}
+            <div class="sticky top-0 flex h-screen flex-col overflow-hidden px-12 py-10">
             <div class="absolute -top-24 -end-24 w-80 h-80 rounded-full bg-brand/10 blur-3xl"></div>
+            <div class="absolute -bottom-32 -start-24 w-96 h-96 rounded-full bg-teal/10 blur-3xl"></div>
             <div class="relative flex items-center gap-3">
                 <x-brand-mark class="w-11 h-11" />
                 <div dir="ltr" class="leading-none">
@@ -16,6 +19,7 @@
                 {{ $aside }}
             </div>
             <p class="relative text-[11px] text-white/40">© SAFORA — Elite Integrated Business</p>
+            </div>
         </section>
 
         <section class="flex flex-col px-6 py-8">
