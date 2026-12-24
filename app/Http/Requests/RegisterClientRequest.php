@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Enums\BillingCycle;
 use App\Rules\SaudiCrNumber;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -54,7 +55,16 @@ class RegisterClientRequest extends FormRequest
             'cr_number' => ['required', new SaudiCrNumber],
             'documents' => ['required', 'array', 'max:'.self::MAX_DOCUMENTS],
             'documents.*' => ['file', 'mimes:pdf,jpg,jpeg,png', 'max:'.self::MAX_DOCUMENT_KB],
+            'cycle' => ['required', Rule::enum(BillingCycle::class)],
         ];
+    }
+
+    /**
+     * The billing cycle the company chose (monthly / annual); it pre-fills the admin's approval form.
+     */
+    public function cycle(): BillingCycle
+    {
+        return BillingCycle::from((string) $this->validated('cycle'));
     }
 
     /**

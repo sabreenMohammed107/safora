@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Portal;
 
+use App\Enums\PortalBlock;
 use App\Http\Controllers\Controller;
 use App\Services\PortalSession;
 use Illuminate\Http\RedirectResponse;
@@ -22,6 +23,10 @@ class BlockedController extends Controller
 
         if ($block === null) {
             return redirect()->route('portal.home');
+        }
+
+        if ($block === PortalBlock::Unpaid) {
+            return redirect()->route('portal.payment');
         }
 
         return view('portal.blocked', [

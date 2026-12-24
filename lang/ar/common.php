@@ -40,6 +40,11 @@ return [
         'rejected' => 'مرفوض',
     ],
 
+    'payment_methods' => [
+        'bank_transfer' => 'تحويل بنكي (أكّده العميل)',
+        'manual' => 'سجّله فريق SAFORA',
+        'legacy' => 'قبل تفعيل الدفع',
+    ],
     'cycles' => [
         'monthly' => 'شهري',
         'annual' => 'سنوي',

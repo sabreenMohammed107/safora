@@ -83,8 +83,8 @@ class SecurityAuditTest extends TestCase
             $middleware = $route->gatherMiddleware();
             $this->assertContains('auth:client', $middleware, "{$name} must require a client.");
 
-            // Only sign-out and the "blocked" screen work while the company cannot use the portal.
-            if (! in_array($name, ['portal.logout', 'portal.blocked'], true)) {
+            // Only sign-out, the "blocked" screen and the payment screen work while the company cannot use the portal.
+            if (! in_array($name, ['portal.logout', 'portal.blocked', 'portal.payment', 'portal.payment.confirm'], true)) {
                 $this->assertContains('portal.access', $middleware, "{$name} must require portal access.");
             }
 

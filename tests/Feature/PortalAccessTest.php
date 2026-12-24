@@ -63,6 +63,7 @@ class PortalAccessTest extends TestCase
             'password' => 'Secret123',
             'password_confirmation' => 'Secret123',
             'cr_number' => '1010 998 877',
+            'cycle' => 'monthly',
             'documents' => [UploadedFile::fake()->create('cr.pdf', 100, 'application/pdf')],
         ])->assertRedirect(route('portal.login'))->assertSessionHas('status');
 

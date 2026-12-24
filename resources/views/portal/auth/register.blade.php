@@ -73,6 +73,31 @@
             <p class="sm:col-span-2 text-[11.5px] text-ink/55">{{ __('portal.register.password_hint') }}</p>
         </fieldset>
 
+        {{-- The billing cycle: pre-fills the admin's approval form, then the amount of the first payment. --}}
+        <fieldset class="space-y-2">
+            <legend class="lbl">{{ __('portal.register.plan_section', ['plan' => $plan?->name ?? '']) }} *</legend>
+            <div class="grid sm:grid-cols-2 gap-3">
+                @foreach (\App\Enums\BillingCycle::cases() as $cycle)
+                    @php
+                        $quote = $quotes[$cycle->value] ?? null;
+                    @endphp
+                    <label class="relative flex cursor-pointer flex-col gap-1 rounded-xl border-2 border-black/10 bg-white p-4 transition hover:border-brand/50 has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
+                        <input type="radio" name="cycle" value="{{ $cycle->value }}" @checked(old('cycle') === $cycle->value) required class="absolute end-4 top-4 accent-brand">
+                        <span class="text-[15px] font-extrabold">{{ __('common.cycles.'.$cycle->value) }}</span>
+                        @if ($quote)
+                            <span class="text-[20px] font-extrabold text-ink" dir="ltr">{{ number_format($quote->total / 100, 2) }} <span class="text-[12px] font-bold text-ink/60">{{ $quote->currency }}</span></span>
+                            <span class="text-[11.5px] text-ink/55">{{ __('portal.register.cycle_price_'.$cycle->value) }}</span>
+                            @if ($cycle === \App\Enums\BillingCycle::Annual && \App\Http\Controllers\Portal\RegistrationController::annualSaving($quotes) > 0)
+                                <span class="pill bg-emerald-soft text-emerald-deep w-fit text-[11px]">{{ __('portal.register.annual_saving', ['amount' => number_format(\App\Http\Controllers\Portal\RegistrationController::annualSaving($quotes) / 100, 2), 'currency' => $quote->currency]) }}</span>
+                            @endif
+                        @endif
+                    </label>
+                @endforeach
+            </div>
+            <p class="text-[11.5px] text-ink/55">{{ __('portal.register.plan_hint') }}</p>
+            @error('cycle')<p class="fld-error">{{ $message }}</p>@enderror
+        </fieldset>
+
         <label class="block">
             <span class="lbl">{{ __('portal.register.documents') }} *</span>
             <input name="documents[]" type="file" multiple required accept=".pdf,.jpg,.jpeg,.png"

@@ -6,6 +6,8 @@ return [
     'created_by_agent' => 'Added by agent :name (waiting for review)',
     'created_by_admin' => 'Added by :name from the admin console (waiting for review)',
     'approved' => 'Account approved and subscribed to :plan (:cycle)',
+    'payment_confirmed' => 'The client confirmed paying :plan (:cycle) by bank transfer — :amount',
+    'payment_recorded' => 'Payment of :plan (:cycle) recorded by hand — :amount',
     'rejected' => 'Request rejected: :reason',
     'suspended' => 'Account suspended: :reason',
     'reactivated' => 'Account reactivated',

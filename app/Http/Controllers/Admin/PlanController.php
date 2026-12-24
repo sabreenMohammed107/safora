@@ -10,6 +10,7 @@ use App\Http\Requests\Admin\PlanRequest;
 use App\Models\Plan;
 use App\Services\PriceQuote;
 use App\Services\PricingService;
+use App\Services\SubscriptionPayments;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -39,6 +40,7 @@ class PlanController extends Controller
             'plans' => $plans,
             'sampleBranches' => self::SAMPLE_BRANCHES,
             'quotes' => $plans->mapWithKeys(fn (Plan $plan): array => [$plan->id => $this->sampleQuotes($plan)]),
+            'bank' => app(SubscriptionPayments::class)->bankDetails(),
         ]);
     }
 

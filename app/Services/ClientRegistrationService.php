@@ -40,7 +40,7 @@ class ClientRegistrationService
      * @param  array{company: string, sector_category_id: int|string, contact_name: string, phone: string, email: string, cr_number: string}  $data
      * @param  list<UploadedFile>  $documents
      */
-    public function register(array $data, string $password, array $documents = [], ?Agent $referredBy = null): Client
+    public function register(array $data, string $password, array $documents = [], ?Agent $referredBy = null, ?BillingCycle $cycle = null): Client
     {
         // A registration through an active agent's referral link (/r/{code}) belongs to that agent.
         $referredBy = $referredBy?->active ? $referredBy : null;
@@ -51,7 +51,12 @@ class ClientRegistrationService
             $documents,
             $referredBy ? ClientSource::Agent : ClientSource::Website,
             temporaryPassword: false,
-            extra: ['agent_id' => $referredBy?->getKey()],
+            // The company chooses its billing cycle on the HACCP plan; the admin confirms or changes both on approval.
+            extra: [
+                'agent_id' => $referredBy?->getKey(),
+                'requested_plan_id' => $cycle ? Plan::query()->where('code', Plan::HACCP)->value('id') : null,
+                'requested_cycle' => $cycle,
+            ],
             afterCreate: function (Client $client) use ($referredBy): void {
                 $referredBy
                     ? $client->logActivity('registered_via_agent', ['agent' => $referredBy->name], actorName: $client->contact_name)

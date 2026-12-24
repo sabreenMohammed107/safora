@@ -6,6 +6,8 @@ return [
     'created_by_agent' => 'أضافه الوكيل :name (بانتظار المراجعة)',
     'created_by_admin' => 'أضافه :name من لوحة الإدارة (بانتظار المراجعة)',
     'approved' => 'اعتماد الحساب وتفعيل الاشتراك في :plan (:cycle)',
+    'payment_confirmed' => 'أكّد العميل دفع اشتراك :plan (:cycle) بالتحويل البنكي — :amount',
+    'payment_recorded' => 'تسجيل دفع اشتراك :plan (:cycle) يدوياً — :amount',
     'rejected' => 'رفض الطلب: :reason',
     'suspended' => 'إيقاف الحساب: :reason',
     'reactivated' => 'إعادة تفعيل الحساب',

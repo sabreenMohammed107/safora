@@ -148,4 +148,31 @@
             </form>
         @endforeach
     </div>
+
+    {{-- SAFORA's bank transfer details: shown to approved clients on the portal payment screen. --}}
+    <form id="bank-details" method="POST" action="{{ route('admin.payment-settings.update') }}" class="card mt-5 scroll-mt-24">
+        @csrf
+        @method('PUT')
+        <header class="px-5 py-4 border-b border-black/5">
+            <h2 class="font-extrabold"><i class="fa-solid fa-building-columns text-brand-deep"></i> {{ __('admin.plans.bank.heading') }}</h2>
+            <p class="mt-1 text-[12.5px] text-ink/60">{{ __('admin.plans.bank.intro') }}</p>
+        </header>
+        <div class="p-5 grid sm:grid-cols-2 gap-4">
+            @foreach (['account_name' => false, 'bank_name' => false, 'iban' => true, 'account_number' => true] as $field => $mono)
+                <label class="block">
+                    <span class="lbl">{{ __('admin.plans.bank.'.$field) }}</span>
+                    <input name="{{ $field }}" value="{{ old($field, $bank[$field]) }}" @class(['fld', 'font-mono' => $mono]) @if ($mono) dir="ltr" @endif>
+                    @error($field)<p class="fld-error">{{ $message }}</p>@enderror
+                </label>
+            @endforeach
+            <label class="block sm:col-span-2">
+                <span class="lbl">{{ __('admin.plans.bank.note') }}</span>
+                <textarea name="note" rows="3" class="fld">{{ old('note', $bank['note']) }}</textarea>
+                @error('note')<p class="fld-error">{{ $message }}</p>@enderror
+            </label>
+        </div>
+        <div class="flex px-5 py-3 border-t border-black/5">
+            <button type="submit" class="btn-primary ms-auto"><i class="fa-solid fa-floppy-disk"></i> {{ __('admin.plans.bank.save') }}</button>
+        </div>
+    </form>
 </x-layouts.admin>

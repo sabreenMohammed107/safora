@@ -269,6 +269,7 @@ class AgentTest extends TestCase
         $this->post(route('portal.register.store'), $this->clientForm([
             'password' => 'Secret123',
             'password_confirmation' => 'Secret123',
+            'cycle' => 'monthly',
             'documents' => [UploadedFile::fake()->create('cr.pdf', 100, 'application/pdf')],
         ]))->assertRedirect(route('portal.login'));
 

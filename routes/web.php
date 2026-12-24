@@ -51,6 +51,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware('can:clients.approve')->group(function () {
             Route::post('clients/{client}/approve', [Admin\ClientStatusController::class, 'approve'])->name('clients.approve');
             Route::post('clients/{client}/reject', [Admin\ClientStatusController::class, 'reject'])->name('clients.reject');
+            Route::post('clients/{client}/payment', [Admin\ClientPaymentController::class, 'store'])->name('clients.payment');
         });
 
         Route::middleware('can:clients.approve')->group(function () {
@@ -91,6 +92,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware('can:plans.manage')->group(function () {
             Route::get('plans', [Admin\PlanController::class, 'index'])->name('plans.index');
             Route::put('plans/{plan:code}', [Admin\PlanController::class, 'update'])->name('plans.update');
+            Route::put('payment-settings', [Admin\PaymentSettingsController::class, 'update'])->name('payment-settings.update');
         });
 
         Route::middleware('can:categories.manage')->group(function () {
@@ -280,6 +282,8 @@ Route::prefix('portal')->name('portal.')->group(function () {
     Route::middleware(['auth:client', 'auth.session', 'password.change:client'])->group(function () {
         Route::post('logout', [Portal\Auth\SessionController::class, 'destroy'])->name('logout');
         Route::get('blocked', Portal\BlockedController::class)->name('blocked');
+        Route::get('payment', [Portal\PaymentController::class, 'show'])->name('payment');
+        Route::post('payment', [Portal\PaymentController::class, 'store'])->middleware('throttle:10,1')->name('payment.confirm');
 
         Route::middleware('portal.access')->group(function () {
             Route::get('/', Portal\HomeController::class)->name('home');

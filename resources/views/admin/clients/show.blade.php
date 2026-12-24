@@ -40,6 +40,12 @@
                         </div>
                     </header>
 
+                    @if ($client->requestedPlan || $client->requested_cycle)
+                        <p x-show="mode === 'approve'" class="mx-5 mt-5 rounded-xl bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand-deep">
+                            <i class="fa-solid fa-hand-pointer"></i>
+                            {{ __('admin.clients.client_choice', ['plan' => $client->requestedPlan?->name ?? '—', 'cycle' => $client->requested_cycle ? __('common.cycles.'.$client->requested_cycle->value) : '—']) }}
+                        </p>
+                    @endif
                     <form x-show="mode === 'approve'" method="POST" action="{{ route('admin.clients.approve', $client) }}" class="p-5 grid sm:grid-cols-2 gap-4">
                         @csrf
                         <label class="block">
@@ -315,6 +321,32 @@
                             <div class="flex justify-between"><dt class="text-ink/65">{{ __('admin.clients.price.vat', ['percent' => $quote->vatRate * 100]) }}</dt><dd class="font-mono">{{ PriceQuote::toDecimal($quote->vatAmount) }}</dd></div>
                             <div class="flex justify-between border-t border-black/10 pt-1.5 font-extrabold"><dt>{{ __('admin.clients.price.total') }}</dt><dd class="font-mono">{{ PriceQuote::toDecimal($quote->total) }} {{ __('common.currency') }}</dd></div>
                         </dl>
+
+                        {{-- Payment: the portal opens once paid (client's confirmation or an admin's record). --}}
+                        @if ($subscription->isPaid())
+                            <div class="rounded-xl bg-emerald-soft px-3 py-2.5 text-emerald-deep">
+                                <p class="font-extrabold"><i class="fa-solid fa-circle-check"></i> {{ __('admin.clients.payment.paid', ['date' => $subscription->paid_at->toDateString()]) }}</p>
+                                <p class="mt-0.5 text-[12px]">
+                                    {{ $subscription->payment_method?->label() }}
+                                    @if ($subscription->paid_amount) · <span class="font-mono">{{ $subscription->paid_amount }} {{ __('common.currency') }}</span>@endif
+                                    @if ($subscription->payment_reference) · {{ __('admin.clients.payment.reference') }}: <span class="font-mono">{{ $subscription->payment_reference }}</span>@endif
+                                </p>
+                            </div>
+                        @else
+                            <div class="rounded-xl bg-amber-soft px-3 py-2.5 text-amber-deep" x-data="{ open: @js($errors->has('payment_reference')) }">
+                                <p class="font-extrabold"><i class="fa-solid fa-hourglass-half"></i> {{ __('admin.clients.payment.awaiting') }}</p>
+                                <p class="mt-0.5 text-[12px]">{{ __('admin.clients.payment.awaiting_hint', ['reference' => $subscription->transferReference()]) }}</p>
+                                @can('clients.approve')
+                                    <button type="button" x-show="!open" @click="open = true" class="btn-ghost mt-2 text-[12px]"><i class="fa-solid fa-money-bill-transfer"></i> {{ __('admin.clients.payment.record') }}</button>
+                                    <form x-show="open" x-cloak method="POST" action="{{ route('admin.clients.payment', $client) }}" class="mt-2 space-y-2">
+                                        @csrf
+                                        <input name="payment_reference" value="{{ old('payment_reference') }}" maxlength="64" placeholder="{{ __('admin.clients.payment.reference_placeholder') }}" class="fld bg-white font-mono" dir="ltr">
+                                        @error('payment_reference')<p class="fld-error">{{ $message }}</p>@enderror
+                                        <button type="submit" class="btn-primary w-full"><i class="fa-solid fa-circle-check"></i> {{ __('admin.clients.payment.record_submit') }}</button>
+                                    </form>
+                                @endcan
+                            </div>
+                        @endif
                     </div>
                 @else
                     <p class="p-5 text-sm text-ink/55">{{ __('admin.clients.no_subscription') }}</p>

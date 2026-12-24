@@ -183,6 +183,19 @@ return [
         'empty' => 'No matching clients.',
         'impersonate' => 'Open portal as admin',
         'review_heading' => 'Review registration request',
+        'payment' => [
+            'paid' => 'Paid on :date',
+            'awaiting' => 'Awaiting payment',
+            'awaiting_short' => 'Awaiting payment',
+            'awaiting_hint' => 'The portal stays closed until the client confirms the transfer. Transfer reference: :reference',
+            'reference' => 'Reference',
+            'record' => 'Record a payment',
+            'reference_placeholder' => 'Receipt or transfer number (optional)',
+            'record_submit' => 'Confirm payment and open the portal',
+            'recorded' => 'Payment recorded; the client\'s portal is open.',
+            'already_paid' => 'The subscription is already paid.',
+        ],
+        'client_choice' => 'The client chose: :plan · :cycle — already selected below; you can change it.',
         'approve' => 'Approve',
         'reject' => 'Reject',
         'fields' => [
@@ -258,6 +271,17 @@ return [
     ],
 
     'plans' => [
+        'bank' => [
+            'heading' => 'Bank transfer details',
+            'intro' => 'Shown to approved clients on the «Pay now» screen with the amount and the reference.',
+            'account_name' => 'Account name',
+            'bank_name' => 'Bank',
+            'iban' => 'IBAN',
+            'account_number' => 'Account number',
+            'note' => 'Note for the client (optional)',
+            'save' => 'Save transfer details',
+            'saved' => 'Bank transfer details saved.',
+        ],
         'title' => 'Plans & pricing',
         'intro' => 'Two plans only — they can be edited but not added or deleted. Prices apply right away to every subscribed client’s quote.',
         'subscribers' => ':count subscribed client|:count subscribed clients',

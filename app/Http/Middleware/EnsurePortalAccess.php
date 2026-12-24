@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Enums\PortalBlock;
 use App\Models\Agent;
 use App\Models\Client;
 use App\Models\ClientUser;
@@ -38,8 +39,10 @@ class EnsurePortalAccess
             return redirect()->route('agent.login');
         }
 
-        if ($user->portalBlock($this->portal->isImpersonated()) !== null) {
-            return redirect()->route('portal.blocked');
+        $block = $user->portalBlock($this->portal->isImpersonated());
+
+        if ($block !== null) {
+            return redirect()->route($block === PortalBlock::Unpaid ? 'portal.payment' : 'portal.blocked');
         }
 
         $this->portal->start($user);

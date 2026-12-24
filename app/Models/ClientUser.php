@@ -225,6 +225,8 @@ class ClientUser extends Authenticatable
             $statusBlock !== null => $statusBlock,
             $client->subscription === null => PortalBlock::NoPlan,
             $client->subscription->isExpired() => PortalBlock::Expired,
+            // Approved but not paid yet: the payment screen (an admin or agent visit is never held there).
+            ! $impersonated && ! $client->subscription->isPaid() => PortalBlock::Unpaid,
             ! $impersonated && ! $this->active => PortalBlock::UserInactive,
             ! $this->accessibleBranches()->exists() => PortalBlock::NoBranch,
             default => null,

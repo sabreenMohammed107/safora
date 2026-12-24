@@ -16,6 +16,7 @@ enum PortalBlock: string
     case Expired = 'expired';
     case UserInactive = 'user_inactive';
     case NoBranch = 'no_branch';
+    case Unpaid = 'unpaid';
 
     public function icon(): string
     {
@@ -25,6 +26,7 @@ enum PortalBlock: string
             self::NoPlan => 'fa-layer-group text-ink/50',
             self::Expired => 'fa-calendar-xmark text-amber-deep',
             self::NoBranch => 'fa-store-slash text-ink/50',
+            self::Unpaid => 'fa-money-bill-transfer text-brand-deep',
         };
     }
 

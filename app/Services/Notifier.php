@@ -10,6 +10,7 @@ use App\Models\Admin;
 use App\Models\Client;
 use App\Models\ClientRequest;
 use App\Models\ClientUser;
+use App\Models\Subscription;
 use App\Notifications\SaforaNotice;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Notification;
@@ -89,6 +90,53 @@ class Notifier
                 'emerald',
             ));
         }
+    }
+
+    /**
+     * The client confirmed its bank transfer: the portal is open, the approvers and its agent are told.
+     */
+    public function clientPaid(Subscription $subscription): void
+    {
+        $client = $subscription->client;
+        $params = [
+            'company' => $client->company,
+            'amount' => $subscription->paid_amount.' '.__('common.currency'),
+            'cycle' => __('common.cycles.'.$subscription->cycle->value),
+        ];
+
+        Notification::send($this->approvers(), new SaforaNotice(
+            'client_paid',
+            $params,
+            route('admin.clients.show', $client, absolute: false),
+            'fa-money-bill-transfer',
+            'emerald',
+        ));
+
+        $agent = $client->agent;
+
+        if ($agent !== null && $agent->active) {
+            $agent->notify(new SaforaNotice(
+                'agent_client_paid',
+                $params,
+                route('agent.clients.show', $client, absolute: false),
+                'fa-money-bill-transfer',
+                'emerald',
+            ));
+        }
+    }
+
+    /**
+     * An admin recorded the payment: the company's owners are told their portal is open.
+     */
+    public function paymentRecorded(Subscription $subscription): void
+    {
+        Notification::send($this->owners($subscription->client), new SaforaNotice(
+            'payment_recorded',
+            ['company' => $subscription->client->company],
+            route('portal.home', absolute: false),
+            'fa-circle-check',
+            'emerald',
+        ));
     }
 
     /**

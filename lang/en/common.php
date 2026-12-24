@@ -40,6 +40,11 @@ return [
         'rejected' => 'Rejected',
     ],
 
+    'payment_methods' => [
+        'bank_transfer' => 'Bank transfer (confirmed by the client)',
+        'manual' => 'Recorded by the SAFORA team',
+        'legacy' => 'Before payments were tracked',
+    ],
     'cycles' => [
         'monthly' => 'Monthly',
         'annual' => 'Annual',

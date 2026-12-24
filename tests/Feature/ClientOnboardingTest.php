@@ -196,6 +196,7 @@ class ClientOnboardingTest extends TestCase
             'password' => 'Secret123',
             'password_confirmation' => 'Secret123',
             'cr_number' => '1010456789',
+            'cycle' => 'monthly',
             'documents' => [UploadedFile::fake()->create('cr.pdf', 100, 'application/pdf')],
         ];
 

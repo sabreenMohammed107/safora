@@ -64,6 +64,9 @@ class ClientApprovalService
             return $subscription;
         });
 
+        // The client pays from the portal before it opens; nothing to pay means it opens now.
+        app(SubscriptionPayments::class)->settleIfFree($subscription, $actor);
+
         $this->notifier->clientDecided($client->refresh(), 'approved');
 
         return $subscription;

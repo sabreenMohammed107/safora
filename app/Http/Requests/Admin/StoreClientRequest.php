@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Admin;
 
+use App\Enums\BillingCycle;
 use App\Http\Requests\RegisterClientRequest;
 use App\Models\Agent;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -29,6 +30,8 @@ class StoreClientRequest extends RegisterClientRequest
             'password' => ['nullable', 'confirmed', Password::defaults()],
             'documents' => ['nullable', 'array', 'max:'.self::MAX_DOCUMENTS],
             'agent_id' => ['nullable', Rule::exists('agents', 'id')->where('active', true)],
+            // The admin chooses the plan and cycle on approval.
+            'cycle' => ['nullable', Rule::enum(BillingCycle::class)],
         ];
     }
 

@@ -119,6 +119,11 @@
                             </td>
                             <td class="px-4 py-3">
                                 <x-client-status-badge :status="$client->status" />
+                                @if ($client->status === \App\Enums\ClientStatus::Pending && $client->requested_cycle)
+                                    <p class="mt-1 text-[11px] font-bold text-ink/55">{{ __('common.cycles.'.$client->requested_cycle->value) }}</p>
+                                @elseif ($subscription && ! $subscription->isPaid())
+                                    <p class="mt-1 text-[11px] font-bold text-amber-deep"><i class="fa-solid fa-hourglass-half"></i> {{ __('admin.clients.payment.awaiting_short') }}</p>
+                                @endif
                             </td>
                             <td class="px-4 py-3 text-[12.5px] whitespace-nowrap">
                                 @if ($subscription)

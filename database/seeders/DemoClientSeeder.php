@@ -7,6 +7,7 @@ namespace Database\Seeders;
 use App\Enums\BillingCycle;
 use App\Enums\ClientStatus;
 use App\Enums\ClientUserRole;
+use App\Enums\PaymentMethod;
 use App\Enums\SectorSource;
 use App\Models\Client;
 use App\Models\ClientBranch;
@@ -98,6 +99,8 @@ class DemoClientSeeder extends Seeder
                 'discount' => 0,
                 'start_date' => today()->addDays($terms['start']),
                 'end_date' => today()->addDays($terms['end']),
+                'paid_at' => now(),
+                'payment_method' => PaymentMethod::Manual,
             ]);
         }
 
