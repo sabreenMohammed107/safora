@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Enums\AdminPermission;
+use App\Enums\ClientPermission;
 use App\Enums\ClientUserRole;
 use App\Models\Admin;
 use App\Models\Client;
 use App\Models\ClientRequest;
 use App\Models\ClientUser;
 use App\Models\Subscription;
+use App\Models\Violation;
 use App\Notifications\SaforaNotice;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Notification;
@@ -123,6 +125,48 @@ class Notifier
                 'emerald',
             ));
         }
+    }
+
+    /**
+     * An employee reported a violation: the company users who follow up violations in that branch
+     * (owners, and managers of the branch) are told, except the reporter.
+     */
+    public function violationReported(Violation $violation): void
+    {
+        $recipients = $violation->client->users()
+            ->where('active', true)
+            ->get()
+            ->filter(fn (ClientUser $user): bool => $user->id !== $violation->reported_by
+                && $user->hasPermission(ClientPermission::ViolationsManage)
+                && ($user->isOwner() || $user->branch_id === $violation->branch_id));
+
+        Notification::send($recipients, new SaforaNotice(
+            'violation_reported',
+            ['code' => $violation->code, 'branch' => $violation->branch->name, 'location' => $violation->location],
+            route('portal.violations.show', $violation, absolute: false),
+            'fa-triangle-exclamation',
+            'rose',
+        ));
+    }
+
+    /**
+     * The manager recorded the corrective action: the reporter is told the violation is closed.
+     */
+    public function violationResolved(Violation $violation): void
+    {
+        $reporter = $violation->reporter;
+
+        if ($reporter === null || ! $reporter->active || $reporter->isSupportAccount() || $reporter->id === $violation->resolved_by) {
+            return;
+        }
+
+        $reporter->notify(new SaforaNotice(
+            'violation_resolved',
+            ['code' => $violation->code],
+            route('portal.violations.show', $violation, absolute: false),
+            'fa-circle-check',
+            'emerald',
+        ));
     }
 
     /**

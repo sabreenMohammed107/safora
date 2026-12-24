@@ -140,6 +140,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('forms/{form}/map', [Admin\HaccpFormController::class, 'map'])->name('forms.map');
 
             // HACCP plans (5_HACCPPlans.html): one plan document per product.
+            Route::get('raw-materials', [Admin\RawMaterialLibraryController::class, 'index'])->name('raw-materials.index');
             Route::get('product-plans', [Admin\ProductPlanDocumentController::class, 'index'])->name('product-plans.index');
             Route::get('product-plans/materials/{key}', [Admin\ProductPlanDocumentController::class, 'material'])->name('product-plans.material')->where('key', '[A-Za-z0-9_-]+');
             Route::get('product-plans/{product:code}', [Admin\ProductPlanDocumentController::class, 'show'])->name('product-plans.show');
@@ -295,6 +296,8 @@ Route::prefix('portal')->name('portal.')->group(function () {
             Route::get('account', [Portal\AccountController::class, 'edit'])->name('account.edit');
             Route::put('account', [Portal\AccountController::class, 'update'])->name('account.update');
             Route::put('account/password', [Portal\AccountController::class, 'updatePassword'])->name('account.password');
+            Route::post('account/logo', [Portal\AccountController::class, 'updateLogo'])->middleware('throttle:10,1')->name('account.logo');
+            Route::delete('account/logo', [Portal\AccountController::class, 'destroyLogo'])->name('account.logo.destroy');
 
             Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
             Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
@@ -390,6 +393,16 @@ Route::prefix('portal')->name('portal.')->group(function () {
             });
 
             Route::get('product-requests', [Portal\ProductRequestController::class, 'index'])->name('product-requests.index');
+
+            // Violations: report (`violations.report`), follow up and record the corrective action (`violations.manage`).
+            Route::get('violations', [Portal\ViolationController::class, 'index'])->name('violations.index');
+            Route::middleware('can:violations.report')->group(function () {
+                Route::get('violations/create', [Portal\ViolationController::class, 'create'])->name('violations.create');
+                Route::post('violations', [Portal\ViolationController::class, 'store'])->middleware('throttle:20,1')->name('violations.store');
+            });
+            Route::get('violations/{violation}', [Portal\ViolationController::class, 'show'])->name('violations.show');
+            Route::get('violations/{violation}/media/{index}', [Portal\ViolationController::class, 'media'])->whereNumber('index')->name('violations.media');
+            Route::put('violations/{violation}/resolve', [Portal\ViolationController::class, 'resolve'])->middleware('can:violations.manage')->name('violations.resolve');
             Route::post('product-requests', [Portal\ProductRequestController::class, 'store'])->middleware('can:product_requests.create')->name('product-requests.store');
 
             // HACCP plans, control points, critical limits, traceability (Sprint 8): {module} is a HaccpModule value.

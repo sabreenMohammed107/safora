@@ -11,6 +11,8 @@ return [
     'messages' => [
         'client_registered' => 'عميل جديد بانتظار الاعتماد: :company (:source).',
         'product_requested' => 'طلب منتج جديد «:name» من :company.',
+        'violation_reported' => 'مخالفة جديدة :code في :branch (:location) — بانتظار الإجراء التصحيحي.',
+        'violation_resolved' => 'تم تسجيل الإجراء التصحيحي للمخالفة :code وإغلاقها.',
         'product_request_approved' => 'تم اعتماد طلب المنتج «:name» وأُضيف لفرعك.',
         'product_request_rejected' => 'رُفض طلب المنتج «:name».',
         'client_approved' => 'تم اعتماد حساب :company — ادفع الاشتراك لتفعيل بوابتك.',

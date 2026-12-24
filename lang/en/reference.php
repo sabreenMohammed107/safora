@@ -15,6 +15,11 @@ return [
     'delete_confirm' => 'Delete “:name” permanently?',
     'active_only' => 'Active',
 
+    'hazard_picker' => [
+        'placeholder' => 'Choose a hazard…',
+        'search' => 'Search by hazard name, type or code…',
+        'all_types' => 'All types',
+    ],
     'fields' => [
         'code' => 'Code',
         'name' => 'Name',

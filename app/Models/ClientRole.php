@@ -37,11 +37,12 @@ class ClientRole extends Model
             ClientPermission::PrpAccess, ClientPermission::HaccpPlansManage, ClientPermission::ControlPointsMonitor,
             ClientPermission::CriticalLimitsRecord, ClientPermission::TraceabilityManage, ClientPermission::IsoAccess,
             ClientPermission::ProductsManage, ClientPermission::ProductRequestsCreate,
+            ClientPermission::ViolationsReport, ClientPermission::ViolationsManage,
         ],
         'branch_user' => [
             ClientPermission::RecordsView, ClientPermission::RecordsCreate, ClientPermission::RecordsEdit,
             ClientPermission::PrpAccess, ClientPermission::ControlPointsMonitor, ClientPermission::CriticalLimitsRecord,
-            ClientPermission::IsoAccess, ClientPermission::ProductRequestsCreate,
+            ClientPermission::IsoAccess, ClientPermission::ProductRequestsCreate, ClientPermission::ViolationsReport,
         ],
     ];
 

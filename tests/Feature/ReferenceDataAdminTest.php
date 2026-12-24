@@ -235,6 +235,20 @@ class ReferenceDataAdminTest extends TestCase
         $this->delete(route('admin.reference.products.destroy', $private))->assertNotFound();
     }
 
+    public function test_food_spoilage_is_a_general_hazard_type(): void
+    {
+        $this->signIn();
+
+        $this->get(route('admin.reference.general-hazards.create'))->assertOk()->assertSee('الفساد الغذائي');
+        $this->post(route('admin.reference.general-hazards.store'), [
+            'group' => HazardGroup::Spoilage->value, 'name' => ['ar' => 'فساد المنتج قبل انتهاء الصلاحية'], 'active' => '1',
+        ])->assertRedirect(route('admin.reference.general-hazards.index'));
+
+        $hazard = GeneralHazard::query()->sole();
+        $this->assertSame(HazardGroup::Spoilage, $hazard->group);
+        $this->get(route('admin.reference.general-hazards.index', ['group' => 'spoilage']))->assertOk()->assertSee('فساد المنتج قبل انتهاء الصلاحية');
+    }
+
     public function test_general_hazards_link_saudi_hazards_and_are_protected_while_used_at_a_stage(): void
     {
         $salmonella = Hazard::factory()->create(['code' => 'HZ-B-001']);

@@ -12,6 +12,7 @@ return [
         'prp_sectors' => 'Groups ↔ sectors',
         'haccp_forms' => 'HACCP form builder',
         'haccp_plans' => 'HACCP plan templates',
+        'raw_materials' => 'Raw material library',
         'traceability' => 'Traceability & recall',
         'critical_limits' => 'Critical limits & temperature',
         'control_points' => 'Control points CCP / OPRP',

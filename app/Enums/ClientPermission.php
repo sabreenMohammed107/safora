@@ -29,6 +29,9 @@ enum ClientPermission: string
     case ProductsManage = 'products.manage';
     case ProductRequestsCreate = 'product_requests.create';
 
+    case ViolationsReport = 'violations.report';
+    case ViolationsManage = 'violations.manage';
+
     case BranchesManage = 'branches.manage';
     case UsersManage = 'users.manage';
     case RolesManage = 'roles.manage';
@@ -41,6 +44,7 @@ enum ClientPermission: string
             self::PrpAccess, self::PrpCustomize, self::HaccpPlansManage, self::ControlPointsMonitor,
             self::CriticalLimitsRecord, self::TraceabilityManage, self::IsoAccess => 'modules',
             self::ProductsManage, self::ProductRequestsCreate => 'products',
+            self::ViolationsReport, self::ViolationsManage => 'violations',
             self::BranchesManage, self::UsersManage, self::RolesManage, self::SubscriptionView => 'administration',
         };
     }

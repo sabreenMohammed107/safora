@@ -38,6 +38,7 @@ return [
         'records' => 'السجلات',
         'modules' => 'وحدات الخطة',
         'products' => 'المنتجات',
+        'violations' => 'المخالفات',
         'administration' => 'إدارة المنشأة',
     ],
 
@@ -59,6 +60,7 @@ return [
         'iso' => ['access' => 'إجراءات ونماذج ISO'],
         'products' => ['manage' => 'إدارة منتجات الفرع والربط'],
         'product_requests' => ['create' => 'طلب منتجات جديدة'],
+        'violations' => ['report' => 'تسجيل المخالفات', 'manage' => 'متابعة المخالفات وتسجيل الإجراء التصحيحي'],
         'branches' => ['manage' => 'إدارة الفروع'],
         'users' => ['manage' => 'إدارة المستخدمين'],
         'roles' => ['manage' => 'إدارة الأدوار والصلاحيات'],

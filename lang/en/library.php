@@ -31,7 +31,7 @@ return [
     ],
 
     'options' => [
-        'biological' => 'Biological', 'chemical' => 'Chemical', 'physical' => 'Physical', 'allergen' => 'Allergen', 'halal' => 'Halal',
+        'biological' => 'Biological', 'chemical' => 'Chemical', 'physical' => 'Physical', 'allergen' => 'Allergen', 'halal' => 'Halal', 'spoilage' => 'Food spoilage',
         'CCP' => 'CCP', 'OPRP' => 'OPRP', 'PRP' => 'PRP',
         'accepted' => 'Accepted', 'rejected' => 'Rejected', 'under_inspection' => 'Under inspection',
         'yes' => 'Yes', 'no' => 'No',

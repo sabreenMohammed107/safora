@@ -15,6 +15,7 @@ return [
         'allergen' => 'مسبب حساسية',
         'radiological' => 'إشعاعي',
         'halal' => 'حلال',
+        'spoilage' => 'الفساد الغذائي',
     ],
 
     'fields' => [

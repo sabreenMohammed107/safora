@@ -15,6 +15,7 @@ return [
         'allergen' => 'Allergen',
         'radiological' => 'Radiological',
         'halal' => 'Halal',
+        'spoilage' => 'Food spoilage',
     ],
 
     'fields' => [

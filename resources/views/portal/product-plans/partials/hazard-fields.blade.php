@@ -20,12 +20,8 @@
      }">
     <label class="block">
         <span class="lbl">{{ __('reference.fields.hazard') }} *</span>
-        <select name="hazard" class="fld" required>
-            <option value="">{{ __('product_plans.hazards.choose') }}</option>
-            @foreach ($generalHazards as $generalHazard)
-                <option value="{{ $generalHazard->code }}" @selected($value('hazard', $hazard['hazard'] ?? null) === $generalHazard->code)>{{ $generalHazard->code }} · {{ $generalHazard->name }}</option>
-            @endforeach
-        </select>
+        <x-hazard-picker name="hazard" required :value="$value('hazard', $hazard['hazard'] ?? null)" :placeholder="__('product_plans.hazards.choose')"
+                         :items="$generalHazards->map(fn ($generalHazard): array => ['value' => $generalHazard->code, 'code' => $generalHazard->code, 'name' => $generalHazard->name, 'en' => $generalHazard->getTranslation('name', 'en', false), 'type' => $generalHazard->groupLabel()])->values()" />
     </label>
     <label class="block">
         <span class="lbl">{{ __('reference.fields.severity') }}</span>

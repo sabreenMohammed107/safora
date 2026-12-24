@@ -117,6 +117,24 @@
                                     </th>
                                 @endforeach
                             </tr>
+                            {{-- «Select all» per column (no name: not posted, it only fills the column). --}}
+                            <tr class="bg-canvas/70">
+                                <th class="sticky start-0 z-10 bg-canvas border-b border-black/5 px-4 py-2 text-start text-[12px] font-extrabold text-ink/70">
+                                    <i class="fa-solid fa-check-double text-emerald-deep"></i> {{ __('haccp.program_sectors.select_all') }}
+                                </th>
+                                @foreach ($groups as $group)
+                                    <th class="border-b border-black/5 py-2 text-center">
+                                        <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-bold text-ink/60 hover:bg-white">
+                                            <input type="checkbox" class="size-4 accent-emerald"
+                                                   aria-label="{{ __('haccp.program_sectors.toggle_column', ['name' => $group->label]) }}"
+                                                   :checked="links[{{ $group->id }}].length === sectorIds.length"
+                                                   :indeterminate="links[{{ $group->id }}].length > 0 && links[{{ $group->id }}].length < sectorIds.length"
+                                                   @change="links[{{ $group->id }}] = $event.target.checked ? [...sectorIds] : []">
+                                            {{ __('haccp.program_sectors.all') }}
+                                        </label>
+                                    </th>
+                                @endforeach
+                            </tr>
                         </thead>
                         <tbody>
                             @foreach ($sectors as $sector)

@@ -33,6 +33,8 @@ return [
     'sector_revoked' => 'سحب القطاع الإضافي: :name',
     'sector_revoked_with_products' => 'سحب القطاع الإضافي: :name (وإزالة :count منتج من قائمته)',
     'product_requested' => 'طلب منتج «:name» لفرع :branch',
+    'violation_reported' => 'تسجيل مخالفة :code في فرع :branch',
+    'violation_resolved' => 'تسجيل الإجراء التصحيحي وإغلاق المخالفة :code (فرع :branch)',
     'product_request_approved' => 'اعتماد المنتج «:name» لفرع :branch (:scope)',
     'product_request_rejected' => 'رفض طلب المنتج «:name»: :note',
     'plan_copied' => 'نسخ خطة هاسب :code للفرع :branch لتخصيصها',

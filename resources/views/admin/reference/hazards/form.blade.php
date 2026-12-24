@@ -25,7 +25,7 @@
                 <label class="block">
                     <span class="lbl">{{ __('reference.fields.group') }}</span>
                     <select name="group" class="fld">
-                        @foreach ([HazardGroup::Biological, HazardGroup::Chemical, HazardGroup::Physical, HazardGroup::Allergen] as $group)
+                        @foreach (HazardGroup::forGeneralHazards() as $group)
                             <option value="{{ $group->value }}" @selected(old('group', $hazard->group?->value) === $group->value)>{{ $group->label() }}</option>
                         @endforeach
                         <option value="" @selected(old('group', $hazard->group?->value) === null)>{{ __('reference.hazards.mixed_group') }}</option>

@@ -31,7 +31,7 @@ return [
     ],
 
     'options' => [
-        'biological' => 'بيولوجي', 'chemical' => 'كيميائي', 'physical' => 'فيزيائي', 'allergen' => 'حساسية', 'halal' => 'حلال',
+        'biological' => 'بيولوجي', 'chemical' => 'كيميائي', 'physical' => 'فيزيائي', 'allergen' => 'حساسية', 'halal' => 'حلال', 'spoilage' => 'الفساد الغذائي',
         'CCP' => 'CCP', 'OPRP' => 'OPRP', 'PRP' => 'PRP',
         'accepted' => 'مقبول', 'rejected' => 'مرفوض', 'under_inspection' => 'قيد الفحص',
         'yes' => 'نعم', 'no' => 'لا',

@@ -65,6 +65,7 @@
                                 'prp_sectors' => ['admin.haccp.program-sectors.index', 'admin.haccp.program-sectors.*', 'fa-diagram-project'],
                                 'haccp_forms' => ['admin.haccp.forms.index', 'admin.haccp.forms.*', 'fa-table-list'],
                                 'haccp_plans' => ['admin.haccp.product-plans.index', 'admin.haccp.product-plans.*', 'fa-file-lines'],
+                                'raw_materials' => ['admin.haccp.raw-materials.index', 'admin.haccp.raw-materials.*', 'fa-wheat-awn'],
                                 'traceability' => ['admin.haccp.product-trace.index', 'admin.haccp.product-trace.*', 'fa-route'],
                                 'critical_limits' => ['admin.haccp.critical-limits.index', 'admin.haccp.critical-limits.*', 'fa-temperature-half'],
                                 'hazards' => ['admin.reference.general-hazards.index', 'admin.reference.general-hazards.*', 'fa-triangle-exclamation'],

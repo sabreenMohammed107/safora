@@ -17,14 +17,14 @@
     <a href="{{ route($item['route'], $params) }}" class="{{ $classes }}" @if ($active) aria-current="page" @endif :title="sidebarCollapsed ? @js($collapsedHint) : null">
 @endif
         @if ($active)<span class="absolute start-0 top-2 bottom-2 w-[3px] rounded-full bg-brand"></span>@endif
-        <i @class(['fa-solid w-5 text-center shrink-0', $item['icon'], 'text-[12px]' => $small, 'text-brand' => $active])></i>
+        <i @class(['fa-solid w-5 text-center shrink-0', $item['icon'], 'text-[12px]' => $small, 'text-brand' => $active && ! isset($item['tone']), $item['tone'] ?? '' => isset($item['tone'])])></i>
         <span class="text-start leading-snug lg:collapsed:sr-only">{{ $item['label'] }}</span>
         @if ($item['locked'])
             <i class="fa-solid fa-lock ms-auto text-[10px] lg:collapsed:hidden"></i>
         @elseif (! $item['route'])
             <span class="ms-auto rounded bg-white/10 px-1.5 text-[9.5px] text-white/45 lg:collapsed:hidden">{{ __('common.soon') }}</span>
         @elseif ($item['badge'] ?? null)
-            <span class="ms-auto font-mono text-[10.5px] px-1.5 rounded bg-white/10 lg:collapsed:hidden">{{ $item['badge'] }}</span>
+            <span @class(['ms-auto font-mono text-[10.5px] px-1.5 rounded lg:collapsed:hidden', 'bg-rose text-white font-bold' => $item['alert'] ?? false, 'bg-white/10' => ! ($item['alert'] ?? false)])>{{ $item['badge'] }}</span>
         @endif
 @if ($disabled)
     </span>

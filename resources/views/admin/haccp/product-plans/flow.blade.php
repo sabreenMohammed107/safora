@@ -62,9 +62,10 @@
                                     <div class="flex flex-wrap items-center gap-2">
                                         <span class="font-mono text-[11.5px] font-bold text-ink/50" dir="ltr" x-text="h.hazard"></span>
                                         <span x-show="!structEdit" class="font-bold flex-1 min-w-[140px]" x-text="hazardName(h.hazard)"></span>
-                                        <select x-show="structEdit" x-cloak x-model="h.hazard" @change="ensureLimit(h)" class="flex-1 min-w-[160px] border border-black/10 rounded-md px-1.5 py-1 bg-white text-[12px] outline-none">
-                                            <template x-for="g in hazards" :key="g.code"><option :value="g.code" :selected="g.code === h.hazard" x-text="g.code + ' · ' + g.ar"></option></template>
-                                        </select>
+                                        <template x-if="structEdit">
+                                            <x-hazard-picker compact class="flex-1 min-w-[180px]" model="h.hazard" @picked="h.hazard = $event.detail; ensureLimit(h)"
+                                                             items-js="hazards.map(g => ({ value: g.code, code: g.code, name: g.ar, type: g.type }))" />
+                                        </template>
                                         <span class="badge bg-canvas text-ink/60" x-text="hazardType(h.hazard)"></span>
                                         <span x-show="!structEdit" class="font-mono text-[11.5px] text-ink/60" dir="ltr" x-text="'S×L = ' + score(h)"></span>
                                         <span x-show="structEdit" x-cloak class="flex items-center gap-1 font-mono text-[11.5px] text-ink/60">S <input x-model.number="h.s" type="number" min="1" max="5" class="w-10 text-center border border-black/10 rounded-md py-0.5 bg-white"> L <input x-model.number="h.l" type="number" min="1" max="5" class="w-10 text-center border border-black/10 rounded-md py-0.5 bg-white"></span>

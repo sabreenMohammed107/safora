@@ -11,6 +11,8 @@ return [
     'messages' => [
         'client_registered' => 'New client waiting for approval: :company (:source).',
         'product_requested' => 'New product request “:name” from :company.',
+        'violation_reported' => 'New violation :code at :branch (:location) — awaiting corrective action.',
+        'violation_resolved' => 'The corrective action for violation :code was recorded and it is closed.',
         'product_request_approved' => 'Your product request “:name” was approved and added to your branch.',
         'product_request_rejected' => 'Your product request “:name” was rejected.',
         'client_approved' => ':company is approved — pay the subscription to open your portal.',

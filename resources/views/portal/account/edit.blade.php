@@ -14,6 +14,43 @@
             <div><dt class="lbl">{{ __('portal.account.contact') }}</dt><dd class="font-bold mt-1">{{ $client->contact_name ?: '—' }}</dd></div>
             <div><dt class="lbl">{{ __('common.fields.phone') }}</dt><dd class="font-bold mt-1 font-mono" dir="ltr" style="text-align: start">{{ $client->phone ?: '—' }}</dd></div>
         </dl>
+
+        {{-- Company logo, printed on the forms (owners change it). --}}
+        @php
+            $logo = $client->logoDataUri();
+        @endphp
+        <div id="logo" class="mt-4 flex flex-wrap items-center gap-4 rounded-xl border border-black/10 p-4 scroll-mt-24">
+            <div class="grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-black/10 bg-white">
+                @if ($logo)
+                    <img src="{{ $logo }}" alt="{{ __('portal.account.logo') }}" class="max-h-full max-w-full object-contain p-1">
+                @else
+                    <i class="fa-regular fa-image text-2xl text-ink/25"></i>
+                @endif
+            </div>
+            <div class="min-w-0 flex-1">
+                <p class="font-extrabold text-[13.5px]">{{ __('portal.account.logo') }}</p>
+                <p class="text-[12px] text-ink/60 mt-0.5">{{ __('portal.account.logo_hint') }}</p>
+                @error('logo')<p class="fld-error">{{ $message }}</p>@enderror
+            </div>
+            @if ($user->isOwner())
+                <div class="flex flex-wrap items-center gap-2">
+                    <form method="POST" action="{{ route('portal.account.logo') }}" enctype="multipart/form-data" x-data>
+                        @csrf
+                        <label class="btn-primary cursor-pointer px-3 py-1.5 text-xs font-bold">
+                            <i class="fa-solid fa-upload"></i> {{ $logo ? __('portal.account.logo_replace') : __('portal.account.logo_upload') }}
+                            <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" class="sr-only" @change="$el.form.submit()">
+                        </label>
+                    </form>
+                    @if ($logo)
+                        <form method="POST" action="{{ route('portal.account.logo.destroy') }}" onsubmit="return confirm(@js(__('portal.account.logo_remove_confirm')))">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn-ghost px-3 py-1.5 text-xs font-bold"><i class="fa-solid fa-trash-can"></i> {{ __('portal.account.logo_remove') }}</button>
+                        </form>
+                    @endif
+                </div>
+            @endif
+        </div>
     </section>
 
     @if ($impersonated)

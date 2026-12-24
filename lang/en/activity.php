@@ -33,6 +33,8 @@ return [
     'sector_revoked' => 'Revoked extra sector: :name',
     'sector_revoked_with_products' => 'Revoked extra sector: :name (:count products removed from the list)',
     'product_requested' => 'Requested product “:name” for :branch',
+    'violation_reported' => 'Reported violation :code at :branch',
+    'violation_resolved' => 'Recorded the corrective action and closed violation :code (:branch)',
     'product_request_approved' => 'Approved product “:name” for :branch (:scope)',
     'product_request_rejected' => 'Rejected product request “:name”: :note',
     'plan_copied' => 'Copied HACCP plan :code to branch :branch to customise it',

@@ -43,7 +43,13 @@
     <main class="sheet bg-white mx-auto my-5 p-6 shadow-sm space-y-3 max-w-[297mm]">
         <table>
             <tr>
-                <td rowspan="3" class="w-36 text-center align-middle"><span class="wordmark text-lg" dir="ltr">SAFORA</span></td>
+                <td rowspan="3" class="w-36 text-center align-middle">
+                    @if ($logo = $client->logoDataUri())
+                        <img src="{{ $logo }}" alt="{{ $client->company }}" class="mx-auto max-h-16 max-w-32 object-contain">
+                    @else
+                        <span class="wordmark text-lg" dir="ltr">SAFORA</span>
+                    @endif
+                </td>
                 <td colspan="4" class="text-center text-[15px] font-extrabold align-middle">{{ $form->getTranslation('title', $locale) }}</td>
                 <td class="w-44"><b>{{ __('forms.print.code') }}:</b> <span class="font-mono" dir="ltr">{{ $form->code }}</span>@if ($form->eib_code) <span class="font-mono text-[9px]" dir="ltr">· EIB {{ $form->eib_code }}</span>@endif</td>
             </tr>

@@ -52,6 +52,90 @@ const listSearch = (initial = '') => ({
     },
 });
 
+/**
+ * Searchable hazard picker (<x-hazard-picker>): filters the general hazards by code, name or type while
+ * typing, with type chips and keyboard moves. `value` is the picked hazard's id or code; with
+ * `x-modelable="value"` it binds to a parent model, and a `picked` event carries the new value.
+ */
+const hazardPicker = ({ items = [], value = '' } = {}) => ({
+    items: items.map((item) => ({
+        ...item,
+        value: String(item.value),
+        search: normalizeSearch(`${item.code} ${item.name} ${item.en ?? ''} ${item.type ?? ''}`),
+    })),
+    value: String(value ?? ''),
+    q: '',
+    type: '',
+    open: false,
+    active: 0,
+
+    init() {
+        this.$watch('q', () => (this.active = 0));
+        this.$watch('type', () => (this.active = 0));
+    },
+
+    get types() {
+        return [...new Set(this.items.map((item) => item.type).filter(Boolean))];
+    },
+
+    get list() {
+        const needle = normalizeSearch(this.q);
+
+        return this.items.filter((item) => (this.type === '' || item.type === this.type) && (needle === '' || item.search.includes(needle)));
+    },
+
+    get current() {
+        return this.items.find((item) => item.value === String(this.value ?? '')) ?? null;
+    },
+
+    toggle() {
+        this.open ? this.close() : this.show();
+    },
+
+    show() {
+        this.open = true;
+        this.active = Math.max(0, this.list.findIndex((item) => item.value === String(this.value ?? '')));
+        this.$nextTick(() => {
+            this.$refs.search?.focus();
+            this.scrollActive();
+        });
+    },
+
+    close() {
+        this.open = false;
+        this.q = '';
+        this.type = '';
+    },
+
+    move(step) {
+        if (this.list.length === 0) {
+            return;
+        }
+
+        this.active = (this.active + step + this.list.length) % this.list.length;
+        this.$nextTick(() => this.scrollActive());
+    },
+
+    scrollActive() {
+        this.$refs.list?.querySelector(`[data-index="${this.active}"]`)?.scrollIntoView({ block: 'nearest' });
+    },
+
+    pickActive() {
+        const item = this.list[this.active];
+
+        if (item) {
+            this.choose(item);
+        }
+    },
+
+    choose(item) {
+        this.value = item.value;
+        this.close();
+        this.$dispatch('picked', item.value);
+        this.$refs.button?.focus();
+    },
+});
+
 /** Desktop portal sidebar: icons only or full, kept in localStorage (applied early in the portal layout's head). */
 const SIDEBAR_KEY = 'safora_portal_sidebar_collapsed';
 
@@ -150,10 +234,12 @@ const liveForm = (options = {}) => ({
 window.Alpine = Alpine;
 window.normalizeSearch = normalizeSearch;
 window.listSearch = listSearch;
+window.hazardPicker = hazardPicker;
 window.liveForm = liveForm;
 window.refreshLiveRegions = refreshLiveRegions;
 
 Alpine.data('listSearch', listSearch);
+Alpine.data('hazardPicker', hazardPicker);
 Alpine.data('portalShell', portalShell);
 Alpine.data('liveForm', liveForm);
 Alpine.data('adminAssistant', adminAssistant);

@@ -20,6 +20,7 @@ use App\Models\PackagingMaterial;
 use App\Models\ProcessFlow;
 use App\Models\Product;
 use App\Models\RawMaterial;
+use App\Models\Violation;
 use App\Services\AuditLogger;
 use App\Services\PortalCounts;
 use App\Services\PortalSession;
@@ -168,6 +169,11 @@ class AppServiceProvider extends ServiceProvider
             ->whereHas('program', fn ($program) => $program->active())
             ->where('code', $value)
             ->firstOrFail());
+
+        // Company-scoped here; ViolationService::canView() also checks the branch / reporter.
+        Route::bind('violation', fn (string $value): Violation => Violation::query()
+            ->where('client_id', $tenantClientId())
+            ->findOrFail($value));
 
         // Company-scoped here; the controller also requires the record to belong to the open branch and form.
         Route::bind('prpRecord', fn (string $value): HaccpRecord => HaccpRecord::query()

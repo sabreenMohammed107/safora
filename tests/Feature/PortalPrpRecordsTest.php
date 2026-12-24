@@ -19,6 +19,8 @@ use App\Services\PortalSession;
 use Database\Seeders\HaccpProgramSeeder;
 use Database\Seeders\PlanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
@@ -150,6 +152,30 @@ class PortalPrpRecordsTest extends TestCase
 
         $outsider = ClientUser::factory()->for(Client::factory()->active())->create();
         $this->actingAs($outsider, 'client')->get(route('portal.prp.records.edit', [$this->form, $record]))->assertNotFound();
+    }
+
+    public function test_the_owner_uploads_a_logo_that_prints_on_the_forms(): void
+    {
+        Storage::fake('local');
+
+        $this->asOwnerIn($this->branchA)->get(route('portal.prp.forms.print', $this->form))->assertOk()->assertSee('SAFORA')->assertDontSee('data:image');
+
+        $this->actingAs($this->branchManager, 'client')->post(route('portal.account.logo'), ['logo' => UploadedFile::fake()->image('logo.png', 200, 80)])->assertForbidden();
+        $this->asOwnerIn($this->branchA)->post(route('portal.account.logo'), ['logo' => UploadedFile::fake()->create('logo.svg', 5, 'image/svg+xml')])->assertSessionHasErrors('logo');
+
+        $this->asOwnerIn($this->branchA)->post(route('portal.account.logo'), ['logo' => UploadedFile::fake()->image('logo.png', 200, 80)])
+            ->assertRedirect(route('portal.account.edit'));
+        $path = $this->client->refresh()->logo_path;
+        Storage::disk('local')->assertExists($path);
+
+        $this->asOwnerIn($this->branchA)->get(route('portal.prp.forms.print', $this->form))->assertSee('data:image/png;base64,', false);
+        $this->asOwnerIn($this->branchA)->get(route('portal.account.edit'))->assertSee(__('portal.account.logo_replace'));
+
+        $this->asOwnerIn($this->branchA)->post(route('portal.account.logo'), ['logo' => UploadedFile::fake()->image('new.jpg', 100, 100)]);
+        Storage::disk('local')->assertMissing($path);
+
+        $this->asOwnerIn($this->branchA)->delete(route('portal.account.logo.destroy'));
+        $this->assertNull($this->client->refresh()->logo_path);
     }
 
     public function test_all_branches_view_must_pick_a_branch_to_work_on_records(): void

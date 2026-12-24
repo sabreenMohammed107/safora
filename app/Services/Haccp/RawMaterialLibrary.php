@@ -56,6 +56,48 @@ final class RawMaterialLibrary
     }
 
     /**
+     * The whole library for the admin catalogue (admin/haccp/raw-materials): every material as a library row
+     * (role without a recipe: ingredient / additive / aid / culture), its category key, and the codes of the
+     * products whose suggested recipe uses it.
+     *
+     * @return list<array{key: string, name: string, role: string, pct: float|null, nature: string, allergens: list<string>, halal: bool, hazards: string, storage: string, spec: string, supplier: string, origin: string, type: string, products: list<string>}>
+     */
+    public function catalogue(): array
+    {
+        $usedBy = [];
+
+        foreach ($this->data()['recipes'] as $number => $recipe) {
+            foreach (explode('|', $recipe) as $part) {
+                $usedBy[explode(':', $part, 2)[0]][] = 'PRD-'.$number;
+            }
+        }
+
+        $list = [];
+
+        foreach ($this->data()['materials'] as $key => $material) {
+            $list[] = [
+                ...$this->row((string) $key),
+                'type' => (string) $material[1],
+                'products' => array_values(array_unique($usedBy[$key] ?? [])),
+            ];
+        }
+
+        usort($list, fn (array $a, array $b): int => strcmp($a['name'], $b['name']));
+
+        return $list;
+    }
+
+    /**
+     * The material categories: key → nature (e.g. "flour" → "نباتي (مطحون)").
+     *
+     * @return array<string, string>
+     */
+    public function categories(): array
+    {
+        return array_map(fn (array $type): string => (string) ($type[0] ?? ''), $this->data()['types']);
+    }
+
+    /**
      * One recipe row from a library material, with its category's hazards, storage and acceptance criteria.
      *
      * @return Row

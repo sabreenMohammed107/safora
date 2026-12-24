@@ -11,6 +11,7 @@ use App\Models\Plan;
 use App\Services\Haccp\PlanSlice;
 use App\Services\PortalCounts;
 use App\Services\PortalSession;
+use App\Services\ViolationService;
 use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
@@ -93,10 +94,22 @@ class PortalSidebar extends Component
             ],
         ];
 
-        $this->bottom = [
+        $user = $portal->user();
+        $violations = null;
+
+        if ($user->hasPermission(ClientPermission::ViolationsReport) || $user->hasPermission(ClientPermission::ViolationsManage)) {
+            $branchIds = $portal->currentBranch() ? [$portal->currentBranch()->id] : $user->accessibleBranches()->pluck('id')->all();
+            $open = $user->hasPermission(ClientPermission::ViolationsManage)
+                ? app(ViolationService::class)->visibleTo($user, $branchIds)->open()->count()
+                : null;
+            $violations = [...$item('violations', 'fa-triangle-exclamation', route: 'portal.violations.index', badge: $open), 'tone' => 'text-rose', 'alert' => true];
+        }
+
+        $this->bottom = array_values(array_filter([
+            $violations,
             $item('product_requests', 'fa-inbox', route: 'portal.product-requests.index', badge: $counts->pendingRequests()),
             $item('account', 'fa-id-card', route: 'portal.account.edit', also: ['portal.branches.*', 'portal.team.*', 'portal.subscription']),
-        ];
+        ]));
     }
 
     public function render(): View|Closure|string

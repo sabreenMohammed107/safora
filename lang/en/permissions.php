@@ -38,6 +38,7 @@ return [
         'records' => 'Records',
         'modules' => 'Plan modules',
         'products' => 'Products',
+        'violations' => 'Violations',
         'administration' => 'Company administration',
     ],
 
@@ -59,6 +60,7 @@ return [
         'iso' => ['access' => 'ISO procedures and forms'],
         'products' => ['manage' => 'Manage branch products and links'],
         'product_requests' => ['create' => 'Request new products'],
+        'violations' => ['report' => 'Report violations', 'manage' => 'Follow up violations and record the corrective action'],
         'branches' => ['manage' => 'Manage branches'],
         'users' => ['manage' => 'Manage users'],
         'roles' => ['manage' => 'Manage roles and permissions'],

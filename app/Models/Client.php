@@ -19,9 +19,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
-    'company', 'cr_number', 'contact_name', 'email', 'phone', 'sector_category_id',
+    'company', 'cr_number', 'contact_name', 'email', 'phone', 'logo_path', 'sector_category_id',
     'status', 'source', 'agent_id', 'requested_plan_id', 'requested_cycle', 'status_reason', 'registered_at', 'approved_at',
 ])]
 class Client extends Model
@@ -34,6 +35,27 @@ class Client extends Model
         'status' => 'pending',
         'source' => 'website',
     ];
+
+    /** Private disk of the company logo (`logo_path`). */
+    public const string LOGO_DISK = 'local';
+
+    /**
+     * The logo as a data URI, so printed forms carry it without another request (null when there is none).
+     */
+    public function logoDataUri(): ?string
+    {
+        if ($this->logo_path === null) {
+            return null;
+        }
+
+        $disk = Storage::disk(self::LOGO_DISK);
+
+        if (! $disk->exists($this->logo_path)) {
+            return null;
+        }
+
+        return 'data:'.($disk->mimeType($this->logo_path) ?: 'image/png').';base64,'.base64_encode((string) $disk->get($this->logo_path));
+    }
 
     /**
      * Assign the public client code (CL-1001, CL-1002, ...) once the id is known.

@@ -7,6 +7,7 @@ namespace App\Enums;
 /**
  * The group a hazard belongs to (ISO 22000 §8.5.2: biological, chemical, physical, plus allergens and
  * radiological). Halal is kept because the seeded register (HZ-H-…) uses it for halal-integrity risks.
+ * Food spoilage (الفساد الغذائي) was added for the general hazard library.
  */
 enum HazardGroup: string
 {
@@ -16,6 +17,17 @@ enum HazardGroup: string
     case Allergen = 'allergen';
     case Radiological = 'radiological';
     case Halal = 'halal';
+    case Spoilage = 'spoilage';
+
+    /**
+     * The types offered for general hazards (LH-xx); an empty type means "mixed".
+     *
+     * @return list<self>
+     */
+    public static function forGeneralHazards(): array
+    {
+        return [self::Biological, self::Chemical, self::Physical, self::Allergen, self::Spoilage];
+    }
 
     /**
      * The letter used in hazard codes, e.g. "B" in HZ-B-001.
@@ -29,6 +41,7 @@ enum HazardGroup: string
             self::Allergen => 'A',
             self::Radiological => 'R',
             self::Halal => 'H',
+            self::Spoilage => 'S',
         };
     }
 
@@ -49,6 +62,7 @@ enum HazardGroup: string
             self::Allergen => 'fa-wheat-awn',
             self::Radiological => 'fa-radiation',
             self::Halal => 'fa-star-and-crescent',
+            self::Spoilage => 'fa-hourglass-end',
         };
     }
 
@@ -62,7 +76,7 @@ enum HazardGroup: string
             self::Chemical => 'bg-amber-soft text-amber-deep',
             self::Physical => 'bg-teal-soft text-teal-deep',
             self::Allergen => 'bg-rose-soft text-rose-deep',
-            self::Radiological, self::Halal => 'bg-brand-soft text-brand-deep',
+            self::Radiological, self::Halal, self::Spoilage => 'bg-brand-soft text-brand-deep',
         };
     }
 }

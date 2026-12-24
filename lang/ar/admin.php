@@ -12,6 +12,7 @@ return [
         'prp_sectors' => 'ربط المجموعات بالقطاعات',
         'haccp_forms' => 'منشئ نماذج الهاسب',
         'haccp_plans' => 'قوالب خطط الهاسب',
+        'raw_materials' => 'مكتبة المواد الخام',
         'traceability' => 'التتبع والاستدعاء',
         'critical_limits' => 'الحدود الحرجة والحرارة',
         'control_points' => 'نقاط التحكم CCP / OPRP',

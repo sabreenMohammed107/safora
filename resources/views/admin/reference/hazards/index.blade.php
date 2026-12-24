@@ -23,7 +23,7 @@
             <input type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="{{ __('library.common.search') }}" class="fld mt-0!" aria-label="{{ __('library.common.search') }}">
             <select name="group" class="fld mt-0!" aria-label="{{ __('reference.fields.group') }}">
                 <option value="">{{ __('reference.hazards.all_groups') }}</option>
-                @foreach ([HazardGroup::Biological, HazardGroup::Chemical, HazardGroup::Physical, HazardGroup::Allergen] as $group)
+                @foreach (HazardGroup::forGeneralHazards() as $group)
                     <option value="{{ $group->value }}" @selected(($filters['group'] ?? '') === $group->value)>{{ $group->label() }}</option>
                 @endforeach
             </select>

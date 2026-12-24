@@ -15,6 +15,11 @@ return [
     'delete_confirm' => 'حذف «:name» نهائياً؟',
     'active_only' => 'مفعّل',
 
+    'hazard_picker' => [
+        'placeholder' => 'اختر الخطر…',
+        'search' => 'ابحث باسم الخطر أو النوع أو الرمز…',
+        'all_types' => 'كل الأنواع',
+    ],
     'fields' => [
         'code' => 'الرمز',
         'name' => 'الاسم',
