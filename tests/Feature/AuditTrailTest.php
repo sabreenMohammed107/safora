@@ -119,6 +119,8 @@ class AuditTrailTest extends TestCase
 
     public function test_website_registration_is_marked_as_website_and_audited(): void
     {
+        $this->seed(PlanSeeder::class);
+
         Storage::fake(ClientRegistrationService::DOCUMENT_DISK);
         $category = SectorCategory::factory()->create();
 
@@ -126,6 +128,7 @@ class AuditTrailTest extends TestCase
             'password' => 'Secret123',
             'password_confirmation' => 'Secret123',
             'cycle' => 'monthly',
+            'plan_id' => Plan::where('code', Plan::HACCP)->value('id'),
             'documents' => [UploadedFile::fake()->create('cr.pdf', 100, 'application/pdf')],
         ]))->assertRedirect(route('portal.login'));
 

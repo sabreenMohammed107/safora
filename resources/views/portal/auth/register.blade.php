@@ -73,28 +73,70 @@
             <p class="sm:col-span-2 text-[11.5px] text-ink/55">{{ __('portal.register.password_hint') }}</p>
         </fieldset>
 
-        {{-- The billing cycle: pre-fills the admin's approval form, then the amount of the first payment. --}}
-        <fieldset class="space-y-2">
-            <legend class="lbl">{{ __('portal.register.plan_section', ['plan' => $plan?->name ?? '']) }} *</legend>
+        {{-- Plan + billing cycle: pre-fill the admin's approval form, then the amount of the first payment. --}}
+        <fieldset class="space-y-3" x-data="{ cycle: @js(old('cycle', 'monthly')), plan: @js((string) old('plan_id', '')) }">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <legend class="lbl mb-0">{{ __('portal.register.plan_section') }} *</legend>
+                <div class="inline-flex rounded-xl bg-canvas p-1 text-[13px] font-bold" role="radiogroup" aria-label="{{ __('portal.register.cycle_label') }}">
+                    @foreach (\App\Enums\BillingCycle::cases() as $cycle)
+                        <label class="cursor-pointer rounded-lg px-4 py-1.5 transition" :class="cycle === @js($cycle->value) ? 'bg-white text-ink shadow-sm' : 'text-ink/55 hover:text-ink'">
+                            <input type="radio" name="cycle" value="{{ $cycle->value }}" x-model="cycle" class="sr-only" @checked(old('cycle', 'monthly') === $cycle->value)>
+                            {{ __('common.cycles.'.$cycle->value) }}
+                        </label>
+                    @endforeach
+                </div>
+            </div>
+
             <div class="grid sm:grid-cols-2 gap-3">
-                @foreach (\App\Enums\BillingCycle::cases() as $cycle)
+                @foreach ($plans as $plan)
                     @php
-                        $quote = $quotes[$cycle->value] ?? null;
+                        $isIso = $plan->code === \App\Models\Plan::ISO;
+                        $planQuotes = $quotes[$plan->id] ?? [];
+                        $saving = \App\Http\Controllers\Portal\RegistrationController::annualSaving($planQuotes);
+                        $features = trans('portal.register.plan_features.'.($isIso ? 'iso' : 'haccp'));
                     @endphp
-                    <label class="relative flex cursor-pointer flex-col gap-1 rounded-xl border-2 border-black/10 bg-white p-4 transition hover:border-brand/50 has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
-                        <input type="radio" name="cycle" value="{{ $cycle->value }}" @checked(old('cycle') === $cycle->value) required class="absolute end-4 top-4 accent-brand">
-                        <span class="text-[15px] font-extrabold">{{ __('common.cycles.'.$cycle->value) }}</span>
-                        @if ($quote)
-                            <span class="text-[20px] font-extrabold text-ink" dir="ltr">{{ number_format($quote->total / 100, 2) }} <span class="text-[12px] font-bold text-ink/60">{{ $quote->currency }}</span></span>
-                            <span class="text-[11.5px] text-ink/55">{{ __('portal.register.cycle_price_'.$cycle->value) }}</span>
-                            @if ($cycle === \App\Enums\BillingCycle::Annual && \App\Http\Controllers\Portal\RegistrationController::annualSaving($quotes) > 0)
-                                <span class="pill bg-emerald-soft text-emerald-deep w-fit text-[11px]">{{ __('portal.register.annual_saving', ['amount' => number_format(\App\Http\Controllers\Portal\RegistrationController::annualSaving($quotes) / 100, 2), 'currency' => $quote->currency]) }}</span>
-                            @endif
+                    <label class="relative flex cursor-pointer flex-col rounded-2xl border-2 bg-white p-4 transition hover:shadow-card"
+                           :class="plan === @js((string) $plan->id) ? 'border-brand ring-4 ring-brand/10' : 'border-black/10 hover:border-brand/40'">
+                        <input type="radio" name="plan_id" value="{{ $plan->id }}" x-model="plan" required class="sr-only" @checked((string) old('plan_id') === (string) $plan->id)>
+                        @if ($isIso)
+                            <span class="absolute -top-2.5 end-4 rounded-full bg-ink px-2.5 py-0.5 text-[10.5px] font-extrabold text-white">{{ __('portal.register.most_complete') }}</span>
                         @endif
+                        <span class="absolute top-4 end-4 flex h-5 w-5 items-center justify-center rounded-full border-2 transition"
+                              :class="plan === @js((string) $plan->id) ? 'border-brand bg-brand text-white' : 'border-black/20'">
+                            <i class="fa-solid fa-check text-[9px]" x-show="plan === @js((string) $plan->id)" x-cloak></i>
+                        </span>
+
+                        <div class="flex items-center gap-3 pe-6">
+                            <x-cert-seal :kind="$isIso ? 'iso' : 'haccp'" class="h-16 w-14" />
+                            <div class="min-w-0">
+                                <p class="text-[16px] font-extrabold leading-tight">{{ $plan->name }}</p>
+                                <p class="mt-0.5 text-[11.5px] font-bold text-ink/55">{{ __('portal.register.plan_tagline.'.($isIso ? 'iso' : 'haccp')) }}</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 rounded-xl bg-canvas px-3 py-2.5">
+                            @foreach ($planQuotes as $cycleKey => $quote)
+                                <div x-show="cycle === @js($cycleKey)" @if ($cycleKey !== old('cycle', 'monthly')) x-cloak @endif>
+                                    <p dir="ltr" class="text-end rtl:text-start"><span class="text-[22px] font-extrabold">{{ number_format($quote->total / 100, 2) }}</span> <span class="text-[12px] font-bold text-ink/55">{{ $quote->currency }}</span></p>
+                                    <p class="text-[11.5px] text-ink/55">{{ __('portal.register.cycle_price_'.$cycleKey) }}</p>
+                                    @if ($cycleKey === 'annual' && $saving > 0)
+                                        <span class="pill mt-1 bg-emerald-soft text-emerald-deep text-[11px]">{{ __('portal.register.annual_saving', ['amount' => number_format($saving / 100, 2), 'currency' => $quote->currency]) }}</span>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <ul class="mt-3 space-y-1.5 text-[12.5px] text-ink/75">
+                            @foreach (is_array($features) ? $features : [] as $feature)
+                                <li class="flex gap-2"><i class="fa-solid fa-circle-check mt-0.5 text-[12px] {{ $isIso ? 'text-brand-deep' : 'text-emerald' }}"></i><span>{{ $feature }}</span></li>
+                            @endforeach
+                            <li class="flex gap-2"><i class="fa-solid fa-store mt-0.5 text-[12px] text-ink/40"></i><span>{{ trans_choice('portal.register.included_branches', $plan->included_branches, ['count' => $plan->included_branches]) }}</span></li>
+                        </ul>
                     </label>
                 @endforeach
             </div>
             <p class="text-[11.5px] text-ink/55">{{ __('portal.register.plan_hint') }}</p>
+            @error('plan_id')<p class="fld-error">{{ $message }}</p>@enderror
             @error('cycle')<p class="fld-error">{{ $message }}</p>@enderror
         </fieldset>
 

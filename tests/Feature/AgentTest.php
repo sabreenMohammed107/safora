@@ -270,6 +270,7 @@ class AgentTest extends TestCase
             'password' => 'Secret123',
             'password_confirmation' => 'Secret123',
             'cycle' => 'monthly',
+            'plan_id' => Plan::where('code', Plan::HACCP)->value('id'),
             'documents' => [UploadedFile::fake()->create('cr.pdf', 100, 'application/pdf')],
         ]))->assertRedirect(route('portal.login'));
 

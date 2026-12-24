@@ -21,16 +21,16 @@ class RegistrationController extends Controller
 {
     public function create(Request $request, PricingService $pricing): View
     {
-        $plan = Plan::query()->where('code', Plan::HACCP)->first();
+        $plans = Plan::query()->active()->with(['modules', 'includedPlan'])->orderBy('price_monthly')->get();
 
         return view('portal.auth.register', [
             'categories' => SectorCategory::query()->active()->orderBy('code')->get(),
             'referringAgent' => ReferralController::referringAgent($request),
-            'plan' => $plan,
-            // One branch (the main one) with VAT, as the first payment would be.
-            'quotes' => $plan === null ? [] : collect(BillingCycle::cases())
+            'plans' => $plans,
+            // One branch (the main one) with VAT, as the first payment would be: plan id => cycle => quote.
+            'quotes' => $plans->mapWithKeys(fn (Plan $plan): array => [$plan->id => collect(BillingCycle::cases())
                 ->mapWithKeys(fn (BillingCycle $cycle): array => [$cycle->value => $pricing->quote($plan, $cycle, 1)])
-                ->all(),
+                ->all()])->all(),
         ]);
     }
 
@@ -41,6 +41,7 @@ class RegistrationController extends Controller
             $request->string('password')->value(),
             $request->documents(),
             ReferralController::referringAgent($request),
+            $request->plan(),
             $request->cycle(),
         );
 

@@ -68,12 +68,16 @@ class SubscriptionPaymentTest extends TestCase
         return [$client, $owner, $subscription];
     }
 
-    public function test_registration_saves_the_chosen_billing_cycle_and_the_admin_sees_it(): void
+    public function test_registration_saves_the_chosen_plan_and_cycle_and_the_admin_sees_it(): void
     {
         Storage::fake(ClientRegistrationService::DOCUMENT_DISK);
         $category = SectorCategory::factory()->create();
 
+        $iso = Plan::where('code', Plan::ISO)->sole();
+
         $this->get(route('portal.register'))->assertOk()
+            ->assertSee(Plan::where('code', Plan::HACCP)->sole()->name)
+            ->assertSee($iso->name)
             ->assertSee(__('common.cycles.monthly'))
             ->assertSee(__('common.cycles.annual'));
 
@@ -86,13 +90,14 @@ class SubscriptionPaymentTest extends TestCase
             'password' => 'Secret123',
             'password_confirmation' => 'Secret123',
             'cr_number' => '1010998877',
+            'plan_id' => $iso->id,
             'cycle' => 'annual',
             'documents' => [UploadedFile::fake()->create('cr.pdf', 100, 'application/pdf')],
         ])->assertRedirect(route('portal.login'));
 
         $client = Client::where('company', 'Waha Hotel')->sole();
         $this->assertSame(BillingCycle::Annual, $client->requested_cycle);
-        $this->assertSame(Plan::HACCP, $client->requestedPlan->code);
+        $this->assertSame(Plan::ISO, $client->requestedPlan->code);
 
         $this->actingAs($this->approver(), 'admin')
             ->get(route('admin.clients.show', $client))
@@ -100,10 +105,10 @@ class SubscriptionPaymentTest extends TestCase
             ->assertSee(__('admin.clients.client_choice', ['plan' => $client->requestedPlan->name, 'cycle' => __('common.cycles.annual')]));
     }
 
-    public function test_registration_requires_a_billing_cycle(): void
+    public function test_registration_requires_a_plan_and_a_billing_cycle(): void
     {
-        $this->post(route('portal.register.store'), ['company' => 'X'])->assertSessionHasErrors('cycle');
-        $this->post(route('portal.register.store'), ['company' => 'X', 'cycle' => 'weekly'])->assertSessionHasErrors('cycle');
+        $this->post(route('portal.register.store'), ['company' => 'X'])->assertSessionHasErrors(['cycle', 'plan_id']);
+        $this->post(route('portal.register.store'), ['company' => 'X', 'cycle' => 'weekly', 'plan_id' => 999])->assertSessionHasErrors(['cycle', 'plan_id']);
     }
 
     public function test_approval_leaves_the_subscription_unpaid_and_the_portal_shows_the_payment_screen(): void

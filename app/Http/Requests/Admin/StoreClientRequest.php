@@ -31,6 +31,7 @@ class StoreClientRequest extends RegisterClientRequest
             'documents' => ['nullable', 'array', 'max:'.self::MAX_DOCUMENTS],
             'agent_id' => ['nullable', Rule::exists('agents', 'id')->where('active', true)],
             // The admin chooses the plan and cycle on approval.
+            'plan_id' => ['nullable'],
             'cycle' => ['nullable', Rule::enum(BillingCycle::class)],
         ];
     }

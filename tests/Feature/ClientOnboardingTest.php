@@ -182,6 +182,8 @@ class ClientOnboardingTest extends TestCase
 
     public function test_registration_request_rules(): void
     {
+        $this->seed(PlanSeeder::class);
+
         $active = SectorCategory::factory()->create();
         $inactive = SectorCategory::factory()->create(['active' => false]);
         ClientUser::factory()->create(['email' => 'taken@example.com']);
@@ -197,6 +199,7 @@ class ClientOnboardingTest extends TestCase
             'password_confirmation' => 'Secret123',
             'cr_number' => '1010456789',
             'cycle' => 'monthly',
+            'plan_id' => Plan::where('code', Plan::HACCP)->value('id'),
             'documents' => [UploadedFile::fake()->create('cr.pdf', 100, 'application/pdf')],
         ];
 

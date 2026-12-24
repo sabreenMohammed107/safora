@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Enums\BillingCycle;
+use App\Models\Plan;
 use App\Rules\SaudiCrNumber;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -55,8 +56,17 @@ class RegisterClientRequest extends FormRequest
             'cr_number' => ['required', new SaudiCrNumber],
             'documents' => ['required', 'array', 'max:'.self::MAX_DOCUMENTS],
             'documents.*' => ['file', 'mimes:pdf,jpg,jpeg,png', 'max:'.self::MAX_DOCUMENT_KB],
+            'plan_id' => ['required', Rule::exists('plans', 'id')->where('active', true)],
             'cycle' => ['required', Rule::enum(BillingCycle::class)],
         ];
+    }
+
+    /**
+     * The plan the company chose (HACCP / ISO 22000); it pre-fills the admin's approval form.
+     */
+    public function plan(): Plan
+    {
+        return Plan::query()->findOrFail($this->integer('plan_id'));
     }
 
     /**
@@ -64,7 +74,7 @@ class RegisterClientRequest extends FormRequest
      */
     public function cycle(): BillingCycle
     {
-        return BillingCycle::from((string) $this->validated('cycle'));
+        return $this->enum('cycle', BillingCycle::class);
     }
 
     /**
