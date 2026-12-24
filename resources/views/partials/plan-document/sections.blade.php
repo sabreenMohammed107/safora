@@ -20,9 +20,10 @@
             <div class="bg-white rounded-2xl shadow-card p-5 lg:p-6 min-h-[420px] border-2 transition-colors min-w-0" :class="editMode ? 'border-amber/50' : 'border-black/[0.06]'">
                 <div x-show="editMode" x-cloak class="flex flex-wrap items-center gap-2.5 mb-5 px-3.5 py-2.5 rounded-lg bg-amber-soft border border-amber/20 text-amber-deep text-xs font-bold">
                     <i class="fa-solid fa-pen-to-square"></i> {{ __('plans.edit_banner', ['name' => $plan['nameAr']]) }}
-                    <span class="ms-auto text-[10px] font-bold text-amber-deep/60">{{ __('plans.edit_banner_hint') }}</span>
                     @if ($portal)
                         <span class="basis-full text-[11px] font-semibold text-amber-deep/80"><i class="fa-solid fa-circle-info"></i> {{ __('product_plans.document.structure_note') }}</span>
+                    @else
+                        <span class="ms-auto text-[10px] font-bold text-amber-deep/60">{{ __('plans.edit_banner_hint') }}</span>
                     @endif
                 </div>
 
