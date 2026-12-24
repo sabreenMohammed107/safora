@@ -37,4 +37,6 @@ return [
     'plan_restored' => 'Restored the SAFORA plan of :code in :branch',
     'trace_copied' => 'Copied the trace & recall file of :code to branch :branch to customise it',
     'trace_restored' => 'Restored the SAFORA trace file of :code in :branch',
+    'plan_document_copied' => 'Saved the plan data of :code for branch :branch (a copy of the SAFORA document)',
+    'plan_document_restored' => 'Restored the SAFORA plan document of :code in :branch',
 ];

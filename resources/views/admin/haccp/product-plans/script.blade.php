@@ -15,6 +15,8 @@
             clone(value) { return JSON.parse(JSON.stringify(value)); },
             toggle(list, value) { const i = list.indexOf(value); i > -1 ? list.splice(i, 1) : list.push(value); },
             toast(message) { this.toastMsg = message; clearTimeout(this.toastTimer); this.toastTimer = setTimeout(() => this.toastMsg = '', 3600); },
+            // The stages, hazards and limits are edited here in the admin; in the portal they belong to the branch's plan page.
+            get structEdit() { return this.editMode && !c.lockStructure; },
 
             // ---- lookups ----
             stageName(code) { const st = this.plan.flow.find(s => s.code === code); return st ? (st.name || st.code) : code; },
@@ -90,7 +92,7 @@
             },
 
             // ---- edit lifecycle ----
-            startEdit() { this.plan.hazards.forEach(h => this.ensureLimit(h)); this.editMode = true; },
+            startEdit() { if (!c.lockStructure) this.plan.hazards.forEach(h => this.ensureLimit(h)); this.editMode = true; },
             cancelEdit() {
                 this.plan = this.clone(this.saved); this.editMode = false; this.openRaw = [];
                 this.toast(this.t.cancelled);
@@ -114,6 +116,7 @@
                     flow: p.flow.map(s => ({ code: s.code, name: String(s.name || '').trim(), cond: !!s.cond })),
                     hazards: p.hazards.map(h => ({ stage: h.stage, hazard: h.hazard, s: n(h.s), l: n(h.l), cls: h.cls || null, measure: h.measure || '', just: h.just || '', cand: !!h.cand })),
                     limits: p.limits.map(l => ({ code: l.code, stage: l.stage, hazard: l.hazard, text: l.text || '', mon: l.mon || '', resp: l.resp || '', corr: l.corr || '', ver: l.ver || '' })),
+                    ...(p.refs ? { refs: p.refs } : {}),
                 };
             },
             async saveEdit() {

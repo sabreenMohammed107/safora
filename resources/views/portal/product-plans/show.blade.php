@@ -31,6 +31,7 @@
                 @else
                     <span class="pill bg-teal-soft text-teal-deep"><i class="fa-solid fa-shield-heart text-[10px]"></i> {{ __('product_plans.show.safora_plan') }}</span>
                 @endif
+                <a href="{{ route('portal.product-plans.document', $product->code) }}" class="btn-dark"><i class="fa-solid fa-table-cells text-[10px]"></i> {{ __('product_plans.document.open') }}</a>
                 @if ($copy && $canEdit)
                     <form method="POST" action="{{ route('portal.product-plans.restore', $product->code) }}" onsubmit="return confirm(@js(__('product_plans.show.restore_confirm', ['branch' => $branch->name, 'code' => $product->code])))">
                         @csrf

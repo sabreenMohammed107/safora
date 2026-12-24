@@ -17,7 +17,7 @@
                 <div>
                     <p class="text-[10px] font-extrabold text-ink/40 mb-1">{{ __('plans.ccp.limit') }} <span class="font-mono text-ink/30" x-show="c.lim && c.lim.code" x-text="c.lim && c.lim.code"></span></p>
                     <p x-show="c.lim && c.lim.summary" class="text-sm font-extrabold text-rose-deep mb-1"><bdi dir="ltr" x-text="c.lim && c.lim.summary"></bdi></p>
-                    <template x-if="c.lim"><textarea x-model="c.lim.text" :disabled="!editMode" rows="2" maxlength="2000" :placeholder="editMode ? @js(__('plans.ccp.limit_text')) : @js(__('plans.ccp.no_limit'))" class="w-full text-xs text-ink/70 leading-relaxed resize-none bg-transparent outline-none disabled:cursor-default placeholder:text-ink/30" :class="editMode && 'border border-black/10 rounded-md px-2 py-1.5 bg-white'"></textarea></template>
+                    <template x-if="c.lim"><textarea x-model="c.lim.text" :disabled="!structEdit" rows="2" maxlength="2000" :placeholder="structEdit ? @js(__('plans.ccp.limit_text')) : @js(__('plans.ccp.no_limit'))" class="w-full text-xs text-ink/70 leading-relaxed resize-none bg-transparent outline-none disabled:cursor-default placeholder:text-ink/30" :class="structEdit && 'border border-black/10 rounded-md px-2 py-1.5 bg-white'"></textarea></template>
                     <p x-show="!c.lim" class="text-xs text-ink/30">{{ __('plans.ccp.no_limit') }}</p>
                     <div x-show="c.alts.length" class="flex flex-wrap gap-1.5 mt-1.5">
                         <span class="text-[10px] font-bold text-ink/40">{{ __('plans.ccp.alternatives') }}</span>
@@ -26,8 +26,8 @@
                 </div>
                 <template x-if="c.lim">
                     <div class="space-y-3">
-                        <div><p class="text-[10px] font-extrabold text-ink/40 mb-1">{{ __('plans.ccp.monitoring') }}</p><textarea x-model="c.lim.mon" :disabled="!editMode" rows="1" maxlength="2000" placeholder="—" class="w-full text-xs text-ink/70 resize-none bg-transparent outline-none disabled:cursor-default" :class="editMode && 'border border-black/10 rounded-md px-2 py-1.5 bg-white'"></textarea></div>
-                        <div><p class="text-[10px] font-extrabold text-ink/40 mb-1">{{ __('plans.ccp.responsible') }}</p><input x-model="c.lim.resp" :disabled="!editMode" maxlength="2000" placeholder="—" class="w-full text-xs text-ink/70 bg-transparent outline-none disabled:cursor-default" :class="editMode && 'border border-black/10 rounded-md px-2 py-1.5 bg-white'"></div>
+                        <div><p class="text-[10px] font-extrabold text-ink/40 mb-1">{{ __('plans.ccp.monitoring') }}</p><textarea x-model="c.lim.mon" :disabled="!structEdit" rows="1" maxlength="2000" placeholder="—" class="w-full text-xs text-ink/70 resize-none bg-transparent outline-none disabled:cursor-default" :class="structEdit && 'border border-black/10 rounded-md px-2 py-1.5 bg-white'"></textarea></div>
+                        <div><p class="text-[10px] font-extrabold text-ink/40 mb-1">{{ __('plans.ccp.responsible') }}</p><input x-model="c.lim.resp" :disabled="!structEdit" maxlength="2000" placeholder="—" class="w-full text-xs text-ink/70 bg-transparent outline-none disabled:cursor-default" :class="structEdit && 'border border-black/10 rounded-md px-2 py-1.5 bg-white'"></div>
                     </div>
                 </template>
             </div>
@@ -35,8 +35,8 @@
                 <div><p class="text-[10px] font-extrabold text-ink/40 mb-1">{{ __('plans.ccp.measure') }}</p><p class="text-xs text-ink/70" x-text="c.h.measure || '—'"></p></div>
                 <template x-if="c.lim">
                     <div class="space-y-3">
-                        <div><p class="text-[10px] font-extrabold text-ink/40 mb-1">{{ __('plans.ccp.correction') }}</p><textarea x-model="c.lim.corr" :disabled="!editMode" rows="2" maxlength="2000" placeholder="—" class="w-full text-xs text-ink/70 resize-none bg-transparent outline-none disabled:cursor-default" :class="editMode && 'border border-black/10 rounded-md px-2 py-1.5 bg-white'"></textarea></div>
-                        <div><p class="text-[10px] font-extrabold text-ink/40 mb-1">{{ __('plans.ccp.verification') }}</p><textarea x-model="c.lim.ver" :disabled="!editMode" rows="1" maxlength="2000" placeholder="—" class="w-full text-xs text-ink/70 resize-none bg-transparent outline-none disabled:cursor-default" :class="editMode && 'border border-black/10 rounded-md px-2 py-1.5 bg-white'"></textarea></div>
+                        <div><p class="text-[10px] font-extrabold text-ink/40 mb-1">{{ __('plans.ccp.correction') }}</p><textarea x-model="c.lim.corr" :disabled="!structEdit" rows="2" maxlength="2000" placeholder="—" class="w-full text-xs text-ink/70 resize-none bg-transparent outline-none disabled:cursor-default" :class="structEdit && 'border border-black/10 rounded-md px-2 py-1.5 bg-white'"></textarea></div>
+                        <div><p class="text-[10px] font-extrabold text-ink/40 mb-1">{{ __('plans.ccp.verification') }}</p><textarea x-model="c.lim.ver" :disabled="!structEdit" rows="1" maxlength="2000" placeholder="—" class="w-full text-xs text-ink/70 resize-none bg-transparent outline-none disabled:cursor-default" :class="structEdit && 'border border-black/10 rounded-md px-2 py-1.5 bg-white'"></textarea></div>
                     </div>
                 </template>
             </div>

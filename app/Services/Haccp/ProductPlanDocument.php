@@ -131,13 +131,7 @@ final class ProductPlanDocument
             'reviewCycle' => (string) $detail?->review_cycle,
             'scope' => $detail?->scope ?? implode(' – ', array_filter([(string) $product->getTranslation('activity', 'ar', false), (string) $product->getTranslation('name', 'ar', false)])),
             'docStatus' => $detail?->doc_status ?? __('plans.doc.default_status'),
-            'product' => [
-                ...collect(self::DESCRIPTION_ITEMS)
-                    ->reject(fn (string $item): bool => in_array($item, self::DERIVED_ITEMS, true) && blank($description[$item] ?? null))
-                    ->map(fn (string $item): array => ['item' => $item, 'value' => (string) ($description[$item] ?? ''), 'custom' => false])
-                    ->values()->all(),
-                ...array_map(fn (array $row): array => ['item' => (string) ($row['item'] ?? ''), 'value' => (string) ($row['value'] ?? ''), 'custom' => true], $detail?->extra_rows ?? []),
-            ],
+            'product' => self::descriptionRows($description, $detail?->extra_rows ?? []),
             'flow' => $flow,
             'hazards' => $hazards,
             'limits' => $limits,
@@ -309,23 +303,65 @@ final class ProductPlanDocument
     /**
      * @param  array<string, mixed>  $plan
      */
-    private function saveDetails(Product $product, array $plan): void
+    /**
+     * Raw materials as saved: named rows only, known roles and allergens, numbers as numbers.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @return list<array<string, mixed>>
+     */
+    public static function cleanRaw(array $rows): array
     {
-        $raw = array_values(array_filter($plan['raw'], fn (array $row): bool => trim((string) $row['name']) !== ''));
-        $raw = array_map(fn (array $row): array => [
-            'key' => (string) ($row['key'] ?? ''), 'name' => trim((string) $row['name']), 'role' => (string) $row['role'],
-            'pct' => $row['pct'] === null || $row['pct'] === '' ? null : (float) $row['pct'],
+        $rows = array_values(array_filter($rows, fn (array $row): bool => trim((string) ($row['name'] ?? '')) !== ''));
+
+        return array_map(fn (array $row): array => [
+            'key' => (string) ($row['key'] ?? ''), 'name' => trim((string) $row['name']), 'role' => (string) ($row['role'] ?? ''),
+            'pct' => ($row['pct'] ?? null) === null || $row['pct'] === '' ? null : (float) $row['pct'],
             'nature' => (string) ($row['nature'] ?? ''), 'allergens' => array_values(array_intersect(RawMaterialLibrary::ALLERGENS, $row['allergens'] ?? [])),
             'halal' => (bool) ($row['halal'] ?? false),
             'hazards' => (string) ($row['hazards'] ?? ''), 'storage' => (string) ($row['storage'] ?? ''), 'spec' => (string) ($row['spec'] ?? ''),
             'supplier' => (string) ($row['supplier'] ?? ''), 'origin' => (string) ($row['origin'] ?? ''),
-        ], $raw);
+        ], $rows);
+    }
 
-        $description = collect($plan['product'])->reject(fn (array $row): bool => $row['custom'])
-            ->filter(fn (array $row): bool => in_array($row['item'], self::DESCRIPTION_ITEMS, true) && trim((string) $row['value']) !== '')
-            ->mapWithKeys(fn (array $row): array => [$row['item'] => trim((string) $row['value'])])->all();
-        $extra = collect($plan['product'])->filter(fn (array $row): bool => $row['custom'] && (trim((string) $row['item']) !== '' || trim((string) $row['value']) !== ''))
-            ->map(fn (array $row): array => ['item' => trim((string) $row['item']), 'value' => trim((string) $row['value'])])->values()->all();
+    /**
+     * The product-description rows as saved: the template items with a value, and the custom rows.
+     *
+     * @param  list<array{item: string, value: string, custom: bool}>  $rows
+     * @return array{description: array<string, string>, extra: list<array{item: string, value: string}>}
+     */
+    public static function cleanDescription(array $rows): array
+    {
+        return [
+            'description' => collect($rows)->reject(fn (array $row): bool => $row['custom'])
+                ->filter(fn (array $row): bool => in_array($row['item'], self::DESCRIPTION_ITEMS, true) && trim((string) $row['value']) !== '')
+                ->mapWithKeys(fn (array $row): array => [$row['item'] => trim((string) $row['value'])])->all(),
+            'extra' => collect($rows)->filter(fn (array $row): bool => $row['custom'] && (trim((string) $row['item']) !== '' || trim((string) $row['value']) !== ''))
+                ->map(fn (array $row): array => ['item' => trim((string) $row['item']), 'value' => trim((string) $row['value'])])->values()->all(),
+        ];
+    }
+
+    /**
+     * The product-description rows of the page from saved description items and custom rows.
+     *
+     * @param  array<string, string>  $description
+     * @param  list<array{item?: string, value?: string}>  $extra
+     * @return list<array{item: string, value: string, custom: bool}>
+     */
+    public static function descriptionRows(array $description, array $extra): array
+    {
+        return [
+            ...collect(self::DESCRIPTION_ITEMS)
+                ->reject(fn (string $item): bool => in_array($item, self::DERIVED_ITEMS, true) && blank($description[$item] ?? null))
+                ->map(fn (string $item): array => ['item' => $item, 'value' => (string) ($description[$item] ?? ''), 'custom' => false])
+                ->values()->all(),
+            ...array_map(fn (array $row): array => ['item' => (string) ($row['item'] ?? ''), 'value' => (string) ($row['value'] ?? ''), 'custom' => true], $extra),
+        ];
+    }
+
+    private function saveDetails(Product $product, array $plan): void
+    {
+        $raw = self::cleanRaw($plan['raw']);
+        ['description' => $description, 'extra' => $extra] = self::cleanDescription($plan['product']);
 
         ProductPlanDetail::query()->updateOrCreate(['product_id' => $product->id], [
             'version' => $plan['version'] ?: null,

@@ -345,6 +345,11 @@ Route::prefix('portal')->name('portal.')->group(function () {
             Route::middleware('can:haccp.plans.view')->group(function () {
                 Route::get('product-plans', [Portal\ProductPlanController::class, 'index'])->name('product-plans.index');
                 Route::get('product-plans/{planProduct}', [Portal\ProductPlanController::class, 'show'])->name('product-plans.show');
+                // «بيانات الخطة»: the plan document, SAFORA's until the branch saves its own copy.
+                Route::get('product-plans/{planProduct}/document', [Portal\ProductPlanDocumentController::class, 'show'])->name('product-plans.document');
+                Route::get('product-plans/{planProduct}/document/materials/{key}', [Portal\ProductPlanDocumentController::class, 'material'])
+                    ->where('key', '[A-Za-z0-9_-]+')->name('product-plans.document.material');
+                Route::get('product-plans/{planProduct}/document/suggested-materials', [Portal\ProductPlanDocumentController::class, 'suggested'])->name('product-plans.document.suggested');
                 Route::get('plan-hazards', [Portal\PlanHazardController::class, 'index'])->name('plan-hazards.index');
                 Route::get('plan-limits', [Portal\PlanLimitController::class, 'index'])->name('plan-limits.index');
                 Route::get('plan-controls', [Portal\PlanControlPointController::class, 'index'])->name('plan-controls.index');
@@ -353,6 +358,8 @@ Route::prefix('portal')->name('portal.')->group(function () {
                     ->where(['stage' => '[A-Za-z0-9_-]+', 'hazard' => '[A-Za-z0-9_-]+', 'limit' => '[A-Za-z0-9_-]+'])
                     ->group(function () {
                         Route::delete('copy', [Portal\ProductPlanController::class, 'destroy'])->name('restore');
+                        Route::put('document', [Portal\ProductPlanDocumentController::class, 'update'])->name('document.update');
+                        Route::delete('document', [Portal\ProductPlanDocumentController::class, 'destroy'])->name('document.restore');
                         Route::post('stages', [Portal\ProductPlanStageController::class, 'store'])->name('stages.store');
                         Route::put('stages/{stage}', [Portal\ProductPlanStageController::class, 'update'])->name('stages.update');
                         Route::post('stages/{stage}/move', [Portal\ProductPlanStageController::class, 'move'])->name('stages.move');

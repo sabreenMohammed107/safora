@@ -10,7 +10,7 @@
     <button type="button" @click="openSteps = allStepsOpen ? [] : plan.flow.map(s => s.code)" class="ms-auto px-3 py-1.5 rounded-lg bg-canvas border border-black/10 text-[11.5px] font-bold text-ink/70 hover:border-brand/50 hover:text-brand-deep">
         <i class="fa-solid text-[10px]" :class="allStepsOpen ? 'fa-compress' : 'fa-expand'"></i> <span x-text="allStepsOpen ? @js(__('plans.flow.close_all')) : @js(__('plans.flow.open_all'))"></span>
     </button>
-    <span x-show="editMode" x-cloak class="w-full text-[11px] text-ink/50"><i class="fa-regular fa-lightbulb text-brand-deep"></i> {{ __('plans.flow.edit_hint') }}</span>
+    <span x-show="structEdit" x-cloak class="w-full text-[11px] text-ink/50"><i class="fa-regular fa-lightbulb text-brand-deep"></i> {{ __('plans.flow.edit_hint') }}</span>
 </div>
 
 <div class="rounded-2xl border border-black/5 px-4 py-8" style="background: radial-gradient(rgba(7,26,42,.09) 1px, transparent 1px) 0 0 / 18px 18px, #F8F9FB;">
@@ -21,18 +21,18 @@
                 <div class="group relative h-12 w-full flex justify-center">
                     <span class="absolute inset-y-0 w-0.5 bg-gradient-to-b from-ink/25 to-brand/60"></span>
                     <i class="fa-solid fa-caret-down absolute -bottom-1.5 text-brand text-[14px]"></i>
-                    <button type="button" x-show="editMode" x-cloak @click="insertStep(i)" title="{{ __('plans.flow.insert') }}" aria-label="{{ __('plans.flow.insert') }}"
+                    <button type="button" x-show="structEdit" x-cloak @click="insertStep(i)" title="{{ __('plans.flow.insert') }}" aria-label="{{ __('plans.flow.insert') }}"
                             class="relative self-center w-7 h-7 rounded-full bg-white border border-brand/40 text-brand-deep shadow-sm opacity-0 scale-75 group-hover:opacity-100 group-hover:scale-100 focus:opacity-100 focus:scale-100 transition"><i class="fa-solid fa-plus text-[11px]"></i></button>
                 </div>
                 <div class="w-full rounded-2xl bg-white border-2 shadow-sm transition hover:shadow-md focus-within:shadow-md"
                      :class="[tone(step).node, step.cond && 'border-dashed', openSteps.includes(step.code) && 'ring-2 ring-brand/30']">
-                    <div class="flex items-center gap-3 p-3" :class="!editMode && 'cursor-pointer'" @click="!editMode && toggle(openSteps, step.code)">
+                    <div class="flex items-center gap-3 p-3" :class="!structEdit && 'cursor-pointer'" @click="!structEdit && toggle(openSteps, step.code)">
                         <span class="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center font-mono font-extrabold text-[14px] text-white shadow-inner" :class="tone(step).badge" x-text="i + 1"></span>
                         <div class="flex-1 min-w-0">
-                            <input x-model="step.name" :disabled="!editMode" placeholder="{{ __('plans.flow.stage_name') }}" data-flow-step maxlength="255"
+                            <input x-model="step.name" :disabled="!structEdit" placeholder="{{ __('plans.flow.stage_name') }}" data-flow-step maxlength="255"
                                    @keydown.enter.prevent="insertStep(i + 1)"
                                    class="w-full bg-transparent rounded-lg px-2 py-1.5 text-[14.5px] font-extrabold text-ink placeholder:text-ink/30 outline-none disabled:cursor-pointer disabled:pointer-events-none"
-                                   :class="editMode && 'hover:bg-canvas focus:bg-canvas'">
+                                   :class="structEdit && 'hover:bg-canvas focus:bg-canvas'">
                             <div class="flex flex-wrap items-center gap-1.5 px-2">
                                 <span class="font-mono text-[10px] font-bold text-ink/35" x-text="step.code"></span>
                                 <span x-show="tone(step).label" class="badge text-white" :class="tone(step).chip" x-text="tone(step).label"></span>
@@ -43,7 +43,7 @@
                                 <span x-show="!hazardsAt(step.code).length" class="text-[10.5px] text-ink/40">{{ __('plans.flow.no_hazards') }}</span>
                             </div>
                         </div>
-                        <span x-show="editMode" x-cloak class="shrink-0 flex">
+                        <span x-show="structEdit" x-cloak class="shrink-0 flex">
                             <button type="button" @click="step.cond = !step.cond" class="w-8 h-8 rounded-lg hover:bg-canvas" :class="step.cond ? 'text-brand-deep' : 'text-ink/35'" title="{{ __('plans.flow.toggle_conditional') }}"><i class="fa-solid fa-code-branch text-[11px]"></i></button>
                             <button type="button" @click="moveStep(i, -1)" :disabled="i === 0" class="w-8 h-8 rounded-lg text-ink/60 hover:bg-canvas disabled:opacity-25" title="{{ __('plans.flow.up') }}"><i class="fa-solid fa-arrow-up text-[11px]"></i></button>
                             <button type="button" @click="moveStep(i, 1)" :disabled="i === plan.flow.length - 1" class="w-8 h-8 rounded-lg text-ink/60 hover:bg-canvas disabled:opacity-25" title="{{ __('plans.flow.down') }}"><i class="fa-solid fa-arrow-down text-[11px]"></i></button>
@@ -61,22 +61,22 @@
                                 <div class="px-3 py-2.5 text-[13px]">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <span class="font-mono text-[11.5px] font-bold text-ink/50" dir="ltr" x-text="h.hazard"></span>
-                                        <span x-show="!editMode" class="font-bold flex-1 min-w-[140px]" x-text="hazardName(h.hazard)"></span>
-                                        <select x-show="editMode" x-cloak x-model="h.hazard" @change="ensureLimit(h)" class="flex-1 min-w-[160px] border border-black/10 rounded-md px-1.5 py-1 bg-white text-[12px] outline-none">
+                                        <span x-show="!structEdit" class="font-bold flex-1 min-w-[140px]" x-text="hazardName(h.hazard)"></span>
+                                        <select x-show="structEdit" x-cloak x-model="h.hazard" @change="ensureLimit(h)" class="flex-1 min-w-[160px] border border-black/10 rounded-md px-1.5 py-1 bg-white text-[12px] outline-none">
                                             <template x-for="g in hazards" :key="g.code"><option :value="g.code" :selected="g.code === h.hazard" x-text="g.code + ' · ' + g.ar"></option></template>
                                         </select>
                                         <span class="badge bg-canvas text-ink/60" x-text="hazardType(h.hazard)"></span>
-                                        <span x-show="!editMode" class="font-mono text-[11.5px] text-ink/60" dir="ltr" x-text="'S×L = ' + score(h)"></span>
-                                        <span x-show="editMode" x-cloak class="flex items-center gap-1 font-mono text-[11.5px] text-ink/60">S <input x-model.number="h.s" type="number" min="1" max="5" class="w-10 text-center border border-black/10 rounded-md py-0.5 bg-white"> L <input x-model.number="h.l" type="number" min="1" max="5" class="w-10 text-center border border-black/10 rounded-md py-0.5 bg-white"></span>
-                                        <span x-show="!editMode" class="badge" :class="clsPill(h.cls)" x-text="h.cls || '—'"></span>
-                                        <select x-show="editMode" x-cloak x-model="h.cls" @change="ensureLimit(h)" class="badge border-0 outline-none" :class="clsPill(h.cls)">
+                                        <span x-show="!structEdit" class="font-mono text-[11.5px] text-ink/60" dir="ltr" x-text="'S×L = ' + score(h)"></span>
+                                        <span x-show="structEdit" x-cloak class="flex items-center gap-1 font-mono text-[11.5px] text-ink/60">S <input x-model.number="h.s" type="number" min="1" max="5" class="w-10 text-center border border-black/10 rounded-md py-0.5 bg-white"> L <input x-model.number="h.l" type="number" min="1" max="5" class="w-10 text-center border border-black/10 rounded-md py-0.5 bg-white"></span>
+                                        <span x-show="!structEdit" class="badge" :class="clsPill(h.cls)" x-text="h.cls || '—'"></span>
+                                        <select x-show="structEdit" x-cloak x-model="h.cls" @change="ensureLimit(h)" class="badge border-0 outline-none" :class="clsPill(h.cls)">
                                             <option value="">—</option><option value="PRP">PRP</option><option value="OPRP">OPRP</option><option value="CCP">CCP</option>
                                         </select>
                                         <span x-show="h.cand" class="badge bg-rose-soft text-rose-deep"><i class="fa-solid fa-star text-[8px] me-1"></i> CCP?</span>
-                                        <button type="button" x-show="editMode" x-cloak @click="removeHazard(h)" class="w-7 h-7 rounded-lg text-rose/60 hover:bg-rose-soft" title="{{ __('plans.flow.remove_hazard') }}"><i class="fa-regular fa-trash-can text-[11px]"></i></button>
+                                        <button type="button" x-show="structEdit" x-cloak @click="removeHazard(h)" class="w-7 h-7 rounded-lg text-rose/60 hover:bg-rose-soft" title="{{ __('plans.flow.remove_hazard') }}"><i class="fa-regular fa-trash-can text-[11px]"></i></button>
                                     </div>
-                                    <p x-show="!editMode && h.measure" class="text-[12px] text-ink/60 mt-1"><span class="font-bold text-ink/45">{{ __('plans.flow.measure') }}</span><span x-text="h.measure"></span></p>
-                                    <textarea x-show="editMode" x-cloak x-model="h.measure" rows="1" maxlength="2000" placeholder="{{ __('plans.ccp.measure') }}" class="mt-1.5 w-full text-[12px] border border-black/10 rounded-md px-2 py-1 bg-white resize-none outline-none"></textarea>
+                                    <p x-show="!structEdit && h.measure" class="text-[12px] text-ink/60 mt-1"><span class="font-bold text-ink/45">{{ __('plans.flow.measure') }}</span><span x-text="h.measure"></span></p>
+                                    <textarea x-show="structEdit" x-cloak x-model="h.measure" rows="1" maxlength="2000" placeholder="{{ __('plans.ccp.measure') }}" class="mt-1.5 w-full text-[12px] border border-black/10 rounded-md px-2 py-1 bg-white resize-none outline-none"></textarea>
                                     <div class="mt-2 rounded-lg bg-canvas/70 p-2.5">
                                         <p class="text-[11.5px] font-extrabold text-ink/60"><i class="fa-solid fa-temperature-half text-brand-deep"></i> {{ __('plans.flow.limits') }} <span x-show="limitsFor(h).length > 1" class="font-bold text-ink/40">{{ __('plans.flow.alternatives') }}</span></p>
                                         <template x-for="lim in limitsFor(h)" :key="lim.code || ('new-' + lim.stage + lim.hazard)">
@@ -103,7 +103,7 @@
                             <p x-show="!hazardsAt(step.code).length" class="px-3 py-4 text-center text-[12.5px] text-ink/50">{{ __('plans.flow.empty_stage') }}</p>
                         </div>
                         <div class="mt-2 flex flex-wrap items-center gap-3">
-                            <button type="button" x-show="editMode" x-cloak @click="addHazard(step.code)" class="px-3 py-1.5 rounded-xl border-2 border-dashed border-brand/40 text-brand-deep text-[12.5px] font-extrabold hover:bg-brand-soft"><i class="fa-solid fa-plus"></i> {{ __('plans.flow.add_hazard') }}</button>
+                            <button type="button" x-show="structEdit" x-cloak @click="addHazard(step.code)" class="px-3 py-1.5 rounded-xl border-2 border-dashed border-brand/40 text-brand-deep text-[12.5px] font-extrabold hover:bg-brand-soft"><i class="fa-solid fa-plus"></i> {{ __('plans.flow.add_hazard') }}</button>
                             <p class="text-[11px] text-ink/45">{{ __('plans.flow.limits_hint') }} <a href="{{ route('admin.reference.products.show', $product) }}" class="font-bold text-brand-deep hover:underline">{{ __('plans.flow.product_page') }}</a></p>
                         </div>
                     </div>
@@ -116,7 +116,7 @@
         </li>
         <li class="flex flex-col items-center">
             <span class="h-8 w-0.5 bg-gradient-to-b from-brand/60 to-ink/25"></span>
-            <template x-if="editMode">
+            <template x-if="structEdit">
                 <div class="flex flex-col items-center">
                     <button type="button" @click="insertStep(plan.flow.length)" class="inline-flex items-center gap-2 rounded-2xl border-2 border-dashed border-brand/50 bg-white px-5 py-2.5 text-[12.5px] font-extrabold text-brand-deep hover:bg-brand-soft hover:border-brand transition"><i class="fa-solid fa-plus"></i> {{ __('plans.flow.add_stage') }}</button>
                     <span class="h-8 w-0.5 bg-ink/25"></span>

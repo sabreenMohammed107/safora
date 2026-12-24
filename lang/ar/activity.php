@@ -37,4 +37,6 @@ return [
     'plan_restored' => 'استعادة خطة SAFORA للمنتج :code في :branch',
     'trace_copied' => 'نسخ ملف التتبع والاستدعاء :code للفرع :branch لتخصيصه',
     'trace_restored' => 'استعادة ملف تتبع SAFORA للمنتج :code في :branch',
+    'plan_document_copied' => 'حفظ بيانات خطة :code لفرع :branch (نسخة من وثيقة SAFORA)',
+    'plan_document_restored' => 'استعادة وثيقة خطة SAFORA للمنتج :code في :branch',
 ];
