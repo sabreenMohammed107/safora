@@ -32,6 +32,8 @@ enum AdminPermission: string
     case RolesManage = 'roles.manage';
     case AuditView = 'audit.view';
 
+    case MailboxTeam = 'mailbox.team';
+
     public function group(): string
     {
         return match ($this) {
@@ -41,6 +43,7 @@ enum AdminPermission: string
             self::PlansManage, self::CategoriesManage => 'catalog',
             self::HaccpManage, self::IsoManage => 'content',
             self::StaffManage, self::RolesManage, self::AuditView => 'administration',
+            self::MailboxTeam => 'mailbox',
         };
     }
 

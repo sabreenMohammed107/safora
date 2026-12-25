@@ -29,7 +29,7 @@ class ClientController extends Controller
 
     public function index(Request $request): View
     {
-        $agent = $request->user('agent');
+        $agent = $request->user('agent')->agency();
         $status = ClientStatus::tryFrom($request->string('status')->value());
         $search = $request->string('q')->trim()->value();
 

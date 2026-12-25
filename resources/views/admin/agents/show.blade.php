@@ -70,6 +70,31 @@
             <x-referral-link :agent="$agent" />
 
             <section class="card">
+                <header class="px-5 py-4 border-b border-black/5 flex items-center justify-between gap-2">
+                    <h2 class="font-extrabold">{{ __('agents.team.title') }} <span class="text-ink/45 font-mono text-[12px]">({{ $members->count() }})</span></h2>
+                    <a href="{{ route('admin.mailbox.create', ['to' => 'agency:'.$agent->id]) }}" class="text-[12px] font-bold text-teal-deep hover:underline"><i class="fa-solid fa-envelope"></i> {{ __('mailbox.write_to') }}</a>
+                </header>
+                <ul class="divide-y divide-black/5">
+                    @forelse ($members as $member)
+                        <li class="flex items-center gap-2 px-5 py-2.5">
+                            <div class="min-w-0 flex-1">
+                                <p class="font-bold text-[13px] truncate">{{ $member->name }}</p>
+                                <p class="text-[11.5px] text-ink/55 font-mono truncate">{{ $member->email }}</p>
+                            </div>
+                            <span @class(['pill', 'bg-emerald-soft text-emerald-deep' => $member->active, 'bg-canvas text-ink/55' => ! $member->active])>{{ $member->active ? __('common.active') : __('common.inactive') }}</span>
+                            @include('partials.status-toggle', [
+                                'action' => route('admin.agents.status', $member),
+                                'active' => $member->active,
+                                'confirm' => __('agents.admin.confirm_deactivate', ['name' => $member->name]),
+                            ])
+                        </li>
+                    @empty
+                        <li class="px-5 py-6 text-center text-[12.5px] text-ink/55">{{ __('agents.team.empty_admin') }}</li>
+                    @endforelse
+                </ul>
+            </section>
+
+            <section class="card">
                 <header class="px-5 py-4 border-b border-black/5"><h2 class="font-extrabold">{{ __('agents.admin.details') }}</h2></header>
                 <dl class="p-5 space-y-3 text-[13px]">
                     <div><dt class="lbl">{{ __('common.fields.email') }}</dt><dd class="mt-1 font-mono font-bold break-all">{{ $agent->email }}</dd></div>

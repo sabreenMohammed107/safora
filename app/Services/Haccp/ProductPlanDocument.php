@@ -12,6 +12,7 @@ use App\Models\ProductStage;
 use App\Models\StageCriticalLimit;
 use App\Models\StageHazard;
 use App\Models\StorageType;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -91,24 +92,24 @@ final class ProductPlanDocument
         $limits = [];
 
         foreach ($product->stages as $stage) {
-            $flow[] = ['code' => $stage->code, 'name' => (string) $stage->getTranslation('name', 'ar', false), 'cond' => $stage->is_conditional];
+            $flow[] = ['code' => $stage->code, 'name' => self::text($stage, 'name'), 'cond' => $stage->is_conditional];
 
             foreach ($stage->hazards as $hazard) {
                 $hazards[] = [
                     'id' => $hazard->id, 'stage' => $stage->code, 'hazard' => $hazard->generalHazard->code,
                     's' => $hazard->severity, 'l' => $hazard->likelihood, 'cls' => $hazard->plan_class?->value ?? '',
-                    'measure' => (string) $hazard->getTranslation('control_measure', 'ar', false),
-                    'just' => (string) $hazard->getTranslation('justification', 'ar', false),
+                    'measure' => self::text($hazard, 'control_measure'),
+                    'just' => self::text($hazard, 'justification'),
                     'cand' => $hazard->ccp_candidate,
                 ];
 
                 foreach ($hazard->criticalLimits as $limit) {
                     $limits[] = [
                         'code' => $limit->code, 'card' => $limit->card, 'opt' => $limit->option_no, 'stage' => $stage->code, 'hazard' => $hazard->generalHazard->code,
-                        'label' => (string) $limit->getTranslation('option_label', 'ar', false), 'summary' => $limit->hasValue() ? $limit->summary() : '',
-                        'text' => (string) $limit->getTranslation('limit_text', 'ar', false),
-                        'mon' => (string) $limit->getTranslation('monitoring', 'ar', false), 'resp' => (string) $limit->getTranslation('responsible', 'ar', false),
-                        'corr' => (string) $limit->getTranslation('correction', 'ar', false), 'ver' => (string) $limit->getTranslation('verification', 'ar', false),
+                        'label' => self::text($limit, 'option_label'), 'summary' => $limit->hasValue() ? $limit->summary() : '',
+                        'text' => self::text($limit, 'limit_text'),
+                        'mon' => self::text($limit, 'monitoring'), 'resp' => self::text($limit, 'responsible'),
+                        'corr' => self::text($limit, 'correction'), 'ver' => self::text($limit, 'verification'),
                         'def' => $limit->is_default,
                     ];
                 }
@@ -118,10 +119,10 @@ final class ProductPlanDocument
         return [
             'id' => $product->code,
             'batch' => (string) $product->batch_code,
-            'nameAr' => (string) $product->getTranslation('name', 'ar', false),
-            'nameEn' => (string) $product->getTranslation('name', 'en', false),
-            'activity' => (string) $product->getTranslation('activity', 'ar', false),
-            'recall' => (string) $product->getTranslation('recall_example', 'ar', false),
+            'nameAr' => self::text($product, 'name'),
+            'nameEn' => app()->getLocale() === 'en' ? '' : (string) $product->getTranslation('name', 'en', false),
+            'activity' => self::text($product, 'activity'),
+            'recall' => self::text($product, 'recall_example'),
             'sectorName' => (string) $product->sector?->name,
             'storageName' => (string) $product->storageType?->name,
             'storageCode' => (string) $product->storageType?->code,
@@ -129,7 +130,7 @@ final class ProductPlanDocument
             'version' => (string) $detail?->version,
             'issueDate' => (string) $detail?->issue_date,
             'reviewCycle' => (string) $detail?->review_cycle,
-            'scope' => $detail?->scope ?? implode(' – ', array_filter([(string) $product->getTranslation('activity', 'ar', false), (string) $product->getTranslation('name', 'ar', false)])),
+            'scope' => $detail?->scope ?? implode(' – ', array_filter([self::text($product, 'activity'), self::text($product, 'name')])),
             'docStatus' => $detail?->doc_status ?? __('plans.doc.default_status'),
             'product' => self::descriptionRows($description, $detail?->extra_rows ?? []),
             'flow' => $flow,
@@ -150,7 +151,7 @@ final class ProductPlanDocument
         return GeneralHazard::query()->orderBy('code')->get(['code', 'name', 'group'])
             ->map(fn (GeneralHazard $hazard): array => [
                 'code' => $hazard->code,
-                'ar' => (string) $hazard->getTranslation('name', 'ar', false),
+                'ar' => self::text($hazard, 'name'),
                 'type' => $hazard->groupLabel(),
             ])->all();
     }
@@ -194,7 +195,7 @@ final class ProductPlanDocument
                 $stage = $product->stages()->make(['code' => $step['code'], 'sequence' => $index + 1]);
             }
 
-            $stage->setTranslation('name', 'ar', trim($step['name']));
+            self::putText($stage, 'name', $step['name']);
             $stage->is_conditional = (bool) $step['cond'];
             $stage->save();
             $ids[$stage->code] = $stage->id;
@@ -238,8 +239,8 @@ final class ProductPlanDocument
             $hazard->severity = $severity;
             $hazard->likelihood = $likelihood;
             $hazard->plan_class = $untouched ? $before : $this->classifier->resolve($severity, $likelihood, $posted);
-            $hazard->setTranslation('control_measure', 'ar', trim((string) $row['measure']));
-            $hazard->setTranslation('justification', 'ar', trim((string) $row['just']));
+            self::putText($hazard, 'control_measure', (string) $row['measure']);
+            self::putText($hazard, 'justification', (string) $row['just']);
             $hazard->ccp_candidate = (bool) ($row['cand'] ?? false);
             $hazard->save();
 
@@ -277,7 +278,7 @@ final class ProductPlanDocument
 
                 if ($limit !== null) {
                     foreach ($texts as $key => $field) {
-                        $limit->setTranslation($field, 'ar', trim((string) ($row[$key] ?? '')));
+                        self::putText($limit, $field, (string) ($row[$key] ?? ''));
                     }
                     $limit->save();
                 }
@@ -293,7 +294,7 @@ final class ProductPlanDocument
             }
 
             $this->limits->add($hazard, [
-                ...array_combine(array_values($texts), array_map(fn (string $value): ?array => $value === '' ? null : ['ar' => $value], $values)),
+                ...array_combine(array_values($texts), array_map(fn (string $value): ?array => $value === '' ? null : [app()->getLocale() => $value], $values)),
                 'control_class' => $hazard->plan_class?->value,
                 'is_default' => true,
             ]);
@@ -356,6 +357,30 @@ final class ProductPlanDocument
                 ->values()->all(),
             ...array_map(fn (array $row): array => ['item' => (string) ($row['item'] ?? ''), 'value' => (string) ($row['value'] ?? ''), 'custom' => true], $extra),
         ];
+    }
+
+    /**
+     * A translatable text in the current locale, falling back to Arabic.
+     */
+    private static function text(Model $model, string $field): string
+    {
+        return (string) $model->getTranslation($field, app()->getLocale());
+    }
+
+    /**
+     * Writes a text edited on the page into the current locale. In English an untouched Arabic fallback is not
+     * copied into the English text, so the glossary can still fill it.
+     */
+    private static function putText(Model $model, string $field, string $value): void
+    {
+        $value = trim($value);
+        $locale = app()->getLocale();
+
+        if ($locale !== 'ar' && $value === trim((string) $model->getTranslation($field, 'ar', false)) && blank($model->getTranslation($field, $locale, false))) {
+            return;
+        }
+
+        $model->setTranslation($field, $locale, $value);
     }
 
     private function saveDetails(Product $product, array $plan): void

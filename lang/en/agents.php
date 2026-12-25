@@ -55,6 +55,18 @@ return [
         'client_agent_hint' => 'Optional: the client will belong to this agent.',
     ],
 
+    'team' => [
+        'title' => 'My team',
+        'intro' => 'Team members sign in with their own accounts, work on all your clients and send and receive messages in their own name.',
+        'members' => 'Team members',
+        'main' => 'Main account',
+        'empty' => 'No members yet. Add the first one with the form.',
+        'empty_admin' => 'No team members.',
+        'add' => 'Add member',
+        'password_hint' => 'A temporary password is shown once; the member changes it at first sign-in.',
+        'flash' => ['created' => ':name was added to the team.'],
+    ],
+
     'area' => [
         'tagline' => 'AGENT PORTAL',
         'menu' => 'Agent menu',

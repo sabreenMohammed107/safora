@@ -218,7 +218,7 @@ final class CriticalLimitBoard
                 'deviation_rule' => (string) $limit->deviation_rule, 'ref_code' => (string) $limit->ref_code,
             ],
             'delete' => route('admin.haccp.critical-limits.destroy', $limit),
-            'name' => $ar('option_label') ?: $stage->name,
+            'name' => (string) $limit->option_label ?: $stage->name,
             'product' => $product->name,
         ];
     }

@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureAdminIsActive;
 use App\Http\Middleware\EnsureAgentIsActive;
 use App\Http\Middleware\EnsureAgentOwnsClient;
+use App\Http\Middleware\EnsureMainAgent;
 use App\Http\Middleware\EnsurePortalAccess;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\SecurityHeaders;
@@ -26,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin.active' => EnsureAdminIsActive::class,
             'agent.active' => EnsureAgentIsActive::class,
             'agent.client' => EnsureAgentOwnsClient::class,
+            'agent.main' => EnsureMainAgent::class,
             'password.change' => RequirePasswordChange::class,
         ]);
 

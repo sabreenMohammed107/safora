@@ -29,7 +29,7 @@ class SessionController extends Controller
         /** @var Agent $agent */
         $agent = $request->authenticate('agent');
 
-        if (! $agent->active) {
+        if (! $agent->canSignIn()) {
             Auth::guard('agent')->logout();
 
             throw ValidationException::withMessages(['email' => __('agents.auth.inactive')]);

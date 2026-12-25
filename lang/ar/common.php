@@ -22,6 +22,8 @@ return [
     'inactive' => 'موقوف',
     'system' => 'النظام',
     'currency' => 'ر.س',
+    'list_separator' => '، ',
+    'clause_separator' => '؛ ',
     'you' => 'أنت',
     'edit' => 'تعديل',
     'delete' => 'حذف',

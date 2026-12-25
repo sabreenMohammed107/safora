@@ -9,6 +9,7 @@ use App\Enums\HaccpModule;
 use App\Enums\PlanModule;
 use App\Models\Plan;
 use App\Services\Haccp\PlanSlice;
+use App\Services\Mailbox\MailboxQuery;
 use App\Services\PortalCounts;
 use App\Services\PortalSession;
 use App\Services\ViolationService;
@@ -105,7 +106,12 @@ class PortalSidebar extends Component
             $violations = [...$item('violations', 'fa-triangle-exclamation', route: 'portal.violations.index', badge: $open), 'tone' => 'text-rose', 'alert' => true];
         }
 
+        // The mailbox is the company users' own; it is closed during an admin / agent visit.
+        $mailbox = $portal->isImpersonated() || $user->isSupportAccount() ? null
+            : $item('mailbox', 'fa-envelope', route: 'portal.mailbox.index', badge: app(MailboxQuery::class)->unreadCount($user));
+
         $this->bottom = array_values(array_filter([
+            $mailbox,
             $violations,
             $item('product_requests', 'fa-inbox', route: 'portal.product-requests.index', badge: $counts->pendingRequests()),
             $item('account', 'fa-id-card', route: 'portal.account.edit', also: ['portal.branches.*', 'portal.team.*', 'portal.subscription']),

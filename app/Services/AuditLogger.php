@@ -10,6 +10,12 @@ use App\Models\Agent;
 use App\Models\AuditLog;
 use App\Models\Client;
 use App\Models\ClientUser;
+use App\Models\MailAttachment;
+use App\Models\MailDraft;
+use App\Models\MailMessage;
+use App\Models\MailParticipant;
+use App\Models\MailRecipient;
+use App\Models\MailThread;
 use BackedEnum;
 use DateTimeInterface;
 use Illuminate\Auth\Events\Failed;
@@ -37,7 +43,11 @@ class AuditLogger
     private const array IGNORED_ATTRIBUTES = ['created_at', 'updated_at', 'deleted_at', 'last_login_at', 'remember_token'];
 
     /** Models that are logs themselves. */
-    private const array UNAUDITED_MODELS = [AuditLog::class, ActivityLog::class, DatabaseNotification::class];
+    private const array UNAUDITED_MODELS = [
+        AuditLog::class, ActivityLog::class, DatabaseNotification::class,
+        // Mailbox content is private between its people; sends are logged as one "mail_sent" event.
+        MailThread::class, MailMessage::class, MailRecipient::class, MailParticipant::class, MailAttachment::class, MailDraft::class,
+    ];
 
     private const string MASK = '••••••';
 

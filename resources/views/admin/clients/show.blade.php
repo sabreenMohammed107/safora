@@ -16,6 +16,9 @@
 
     <x-slot:actions>
         <div class="flex flex-wrap items-center gap-2">
+            @if ($client->status === \App\Enums\ClientStatus::Active)
+                <a href="{{ route('admin.mailbox.create', ['to' => 'client:'.$client->id]) }}" class="btn-ghost"><i class="fa-solid fa-envelope"></i> {{ __('mailbox.write_to') }}</a>
+            @endif
             <x-client-status-badge :status="$client->status" class="text-[12px] px-3 py-1" />
             @if (auth('admin')->user()->can('clients.impersonate'))
                 <form method="POST" action="{{ route('admin.clients.impersonate', $client) }}">

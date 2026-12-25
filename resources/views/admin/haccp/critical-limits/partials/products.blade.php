@@ -20,7 +20,6 @@
         return fn (array $changes = []): string => route('admin.haccp.critical-limits.index', array_filter([...$current, ...$changes], fn ($value): bool => $value !== null && $value !== false));
     })();
     $classMeta ??= fn (?string $class): string => StageHazardClass::tryFrom((string) $class)?->badgeClasses() ?? 'bg-canvas text-ink/55';
-    $ar ??= fn ($model, string $field): string => (string) $model->getTranslation($field, 'ar', false);
     $en ??= fn ($model, string $field): string => (string) $model->getTranslation($field, 'en', false);
     $limitUrl = route('admin.haccp.critical-limits.update', '__ID__');
     // Up to hundreds of cards: their deep Blade indentation is stripped from the output (no <pre>/<textarea> here).
@@ -37,7 +36,7 @@
                 <h2 class="text-lg font-extrabold">{{ $product->name }}</h2>
                 <p class="text-xs text-ink/40 mt-0.5">
                     <span class="font-mono font-bold text-ink/55" dir="ltr">{{ $product->code }}</span>
-                    @if ($en($product, 'name')) · <span class="font-mono" dir="ltr">{{ $en($product, 'name') }}</span>@endif
+                    @if (app()->getLocale() !== 'en' && $en($product, 'name')) · <span class="font-mono" dir="ltr">{{ $en($product, 'name') }}</span>@endif
                     @if ($filters['sector'] === CriticalLimitBoard::ALL) — {{ $product->sector?->name }}@endif
                 </p>
             </div>
@@ -83,7 +82,7 @@
                     $stage = $stageHazard->stage;
                     $hazard = $stageHazard->generalHazard;
                     $class = $limit->control_class?->value ?? $stageHazard->plan_class?->value;
-                    $title = $ar($limit, 'option_label') ?: $stage->name;
+                    $title = $limit->option_label ?: $stage->name;
                     $blank = $display->isBlank();
                     $tolerance = $display->tolerance();
                     $describe = ['C' => $display->describe('C'), 'F' => $display->describe('F')];

@@ -24,6 +24,7 @@ class AgentController extends Controller
         $search = $request->string('q')->trim()->value();
 
         $agents = Agent::query()
+            ->main()
             ->withCount([
                 'clients',
                 'clients as pending_clients_count' => fn (Builder $query) => $query->where('status', ClientStatus::Pending),
@@ -55,12 +56,17 @@ class AgentController extends Controller
             ->with('credentials', $this->credentials($agent, $password));
     }
 
-    public function show(Agent $agent): View
+    public function show(Agent $agent): View|RedirectResponse
     {
+        if (! $agent->isMain()) {
+            return redirect()->route('admin.agents.show', $agent->parent_id);
+        }
+
         return view('admin.agents.show', [
             'agent' => $agent,
             'counts' => $agent->clientCounts(),
             'clients' => $agent->clients()->with(['category', 'subscription.plan'])->latest('registered_at')->limit(50)->get(),
+            'members' => $agent->members()->orderByDesc('active')->orderBy('name')->get(),
         ]);
     }
 

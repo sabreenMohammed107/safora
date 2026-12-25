@@ -58,18 +58,18 @@ final class BranchPlanDocuments
         $slice = $this->plans->plan($branch, $product);
 
         $document['flow'] = array_map(fn (array $stage): array => [
-            'code' => $stage['code'], 'name' => (string) ($stage['name']['ar'] ?? ''), 'cond' => (bool) $stage['cond'],
+            'code' => $stage['code'], 'name' => PlanSlice::text($stage['name'] ?? null), 'cond' => (bool) $stage['cond'],
         ], $slice->stages());
         $document['hazards'] = array_map(fn (array $hazard): array => [
             'id' => $hazard['stage'].'|'.$hazard['hazard'], 'stage' => $hazard['stage'], 'hazard' => $hazard['hazard'],
             's' => $hazard['s'], 'l' => $hazard['l'], 'cls' => $hazard['cls'] ?? '',
-            'measure' => (string) ($hazard['measure']['ar'] ?? ''), 'just' => (string) ($hazard['just']['ar'] ?? ''), 'cand' => (bool) $hazard['cand'],
+            'measure' => PlanSlice::text($hazard['measure'] ?? null), 'just' => PlanSlice::text($hazard['just'] ?? null), 'cand' => (bool) $hazard['cand'],
         ], $slice->hazards());
         $document['limits'] = array_map(fn (array $limit): array => [
             'code' => $limit['code'], 'card' => $limit['card'], 'opt' => $limit['opt'], 'stage' => $limit['stage'], 'hazard' => $limit['hazard'],
-            'label' => (string) ($limit['label']['ar'] ?? ''), 'summary' => self::limitSummary($limit),
-            'text' => (string) ($limit['text']['ar'] ?? ''), 'mon' => (string) ($limit['mon']['ar'] ?? ''), 'resp' => (string) ($limit['resp']['ar'] ?? ''),
-            'corr' => (string) ($limit['corr']['ar'] ?? ''), 'ver' => (string) ($limit['ver']['ar'] ?? ''), 'def' => (bool) $limit['def'],
+            'label' => PlanSlice::text($limit['label'] ?? null), 'summary' => self::limitSummary($limit),
+            'text' => PlanSlice::text($limit['text'] ?? null), 'mon' => PlanSlice::text($limit['mon'] ?? null), 'resp' => PlanSlice::text($limit['resp'] ?? null),
+            'corr' => PlanSlice::text($limit['corr'] ?? null), 'ver' => PlanSlice::text($limit['ver'] ?? null), 'def' => (bool) $limit['def'],
         ], $slice->allLimits());
 
         $document['refs'] = $this->saforaTables();

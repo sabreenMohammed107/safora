@@ -171,7 +171,7 @@ final class PlanDraftCommitter
             $card = StageCriticalLimit::nextCard($stage->product);
             StageCriticalLimit::create([
                 'stage_hazard_id' => $stageHazard->id, 'code' => $card.'-0', 'card' => $card, 'option_no' => 0,
-                'control_class' => $class->value, 'is_default' => false, 'status' => ['ar' => StageLimits::EMPTY_CARD_STATUS],
+                'control_class' => $class->value, 'is_default' => false, 'status' => ['ar' => StageLimits::EMPTY_CARD_STATUS, 'en' => StageLimits::EMPTY_CARD_STATUS_EN],
             ]);
         }
     }

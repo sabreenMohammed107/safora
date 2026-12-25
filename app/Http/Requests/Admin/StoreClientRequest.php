@@ -29,7 +29,7 @@ class StoreClientRequest extends RegisterClientRequest
             ...parent::rules(),
             'password' => ['nullable', 'confirmed', Password::defaults()],
             'documents' => ['nullable', 'array', 'max:'.self::MAX_DOCUMENTS],
-            'agent_id' => ['nullable', Rule::exists('agents', 'id')->where('active', true)],
+            'agent_id' => ['nullable', Rule::exists('agents', 'id')->where('active', true)->whereNull('parent_id')],
             // The admin chooses the plan and cycle on approval.
             'plan_id' => ['nullable'],
             'cycle' => ['nullable', Rule::enum(BillingCycle::class)],
@@ -41,7 +41,7 @@ class StoreClientRequest extends RegisterClientRequest
      */
     public function agent(): ?Agent
     {
-        return $this->filled('agent_id') ? Agent::query()->find($this->integer('agent_id')) : null;
+        return $this->filled('agent_id') ? Agent::query()->main()->find($this->integer('agent_id')) : null;
     }
 
     public function newPassword(): ?string

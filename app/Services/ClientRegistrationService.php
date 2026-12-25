@@ -53,7 +53,7 @@ class ClientRegistrationService
             temporaryPassword: false,
             // The company chooses its plan and billing cycle; the admin confirms or changes both on approval.
             extra: [
-                'agent_id' => $referredBy?->getKey(),
+                'agent_id' => $referredBy?->agencyId(),
                 'requested_plan_id' => $plan?->getKey(),
                 'requested_cycle' => $cycle,
             ],
@@ -105,7 +105,7 @@ class ClientRegistrationService
             ClientSource::Agent,
             temporaryPassword: true,
             extra: [
-                'agent_id' => $agent->getKey(),
+                'agent_id' => $agent->agencyId(),
                 'requested_plan_id' => $requestedPlan?->getKey(),
                 'requested_cycle' => $requestedCycle,
             ],

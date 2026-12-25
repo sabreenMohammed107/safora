@@ -176,7 +176,7 @@
                             matchText(key) {
                                 const names = this.hits[key] ?? [];
 
-                                return names.length ? this.matchLabel + ' ' + names.slice(0, 3).join('، ') + (names.length > 3 ? ' +' + (names.length - 3) : '') : '';
+                                return names.length ? this.matchLabel + ' ' + names.slice(0, 3).join(@js(__('common.list_separator'))) + (names.length > 3 ? ' +' + (names.length - 3) : '') : '';
                             },
                         });
                     </script>
@@ -216,8 +216,8 @@
                                    @class(['flex items-center gap-2.5 rounded-lg border px-3 py-2 transition', 'cursor-pointer' => $canManage, 'border-black/10 hover:bg-canvas has-checked:border-emerald/40 has-checked:bg-emerald-soft/60'])>
                                 <input type="checkbox" @if ($canManage) name="products[]" @endif value="{{ $product->id }}" data-product @checked($chosen->has($product->id)) @disabled(! $canManage) class="w-4 h-4 accent-emerald-600 shrink-0">
                                 <span class="min-w-0 flex-1">
-                                    <span class="block text-[13px] font-bold truncate">{{ $product->getTranslation('name', 'ar', false) ?: $product->name }}</span>
-                                    @if ($english = $product->getTranslation('name', 'en', false))
+                                    <span class="block text-[13px] font-bold truncate">{{ $product->name }}</span>
+                                    @if (app()->getLocale() !== 'en' && ($english = $product->getTranslation('name', 'en', false)))
                                         <span class="block text-[11px] text-ink/60 truncate" dir="ltr" style="text-align: start">{{ $english }}</span>
                                     @endif
                                     @if ($allMode)

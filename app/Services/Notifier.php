@@ -8,12 +8,16 @@ use App\Enums\AdminPermission;
 use App\Enums\ClientPermission;
 use App\Enums\ClientUserRole;
 use App\Models\Admin;
+use App\Models\Agent;
 use App\Models\Client;
 use App\Models\ClientRequest;
 use App\Models\ClientUser;
+use App\Models\MailMessage;
 use App\Models\Subscription;
 use App\Models\Violation;
 use App\Notifications\SaforaNotice;
+use App\Services\Mailbox\MailPeople;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Notification;
 
@@ -71,17 +75,13 @@ class Notifier
     public function clientDecided(Client $client, string $event): void
     {
         $tone = in_array($event, ['approved', 'reactivated'], true) ? 'emerald' : 'rose';
-        $agent = $client->agent;
-
-        if ($agent !== null && $agent->active) {
-            $agent->notify(new SaforaNotice(
-                'agent_client_'.$event,
-                ['company' => $client->company, 'reason' => $client->status_reason],
-                route('agent.clients.show', $client, absolute: false),
-                'fa-building-user',
-                $tone,
-            ));
-        }
+        Notification::send($this->agentTeam($client), new SaforaNotice(
+            'agent_client_'.$event,
+            ['company' => $client->company, 'reason' => $client->status_reason],
+            route('agent.clients.show', $client, absolute: false),
+            'fa-building-user',
+            $tone,
+        ));
 
         if ($event === 'approved') {
             Notification::send($this->owners($client), new SaforaNotice(
@@ -102,8 +102,8 @@ class Notifier
         $client = $subscription->client;
         $params = [
             'company' => $client->company,
-            'amount' => $subscription->paid_amount.' '.__('common.currency'),
-            'cycle' => __('common.cycles.'.$subscription->cycle->value),
+            'amount' => (string) $subscription->paid_amount,
+            'cycle' => $subscription->cycle->value,
         ];
 
         Notification::send($this->approvers(), new SaforaNotice(
@@ -114,17 +114,13 @@ class Notifier
             'emerald',
         ));
 
-        $agent = $client->agent;
-
-        if ($agent !== null && $agent->active) {
-            $agent->notify(new SaforaNotice(
-                'agent_client_paid',
-                $params,
-                route('agent.clients.show', $client, absolute: false),
-                'fa-money-bill-transfer',
-                'emerald',
-            ));
-        }
+        Notification::send($this->agentTeam($client), new SaforaNotice(
+            'agent_client_paid',
+            $params,
+            route('agent.clients.show', $client, absolute: false),
+            'fa-money-bill-transfer',
+            'emerald',
+        ));
     }
 
     /**
@@ -181,6 +177,34 @@ class Notifier
             'fa-circle-check',
             'emerald',
         ));
+    }
+
+    /**
+     * A mailbox message arrived: each recipient is told in their own area, important ones in red.
+     *
+     * @param  Collection<int, Model>  $recipients
+     */
+    public function mailReceived(MailMessage $message, Model $sender, Collection $recipients): void
+    {
+        foreach ($recipients->groupBy(fn ($person): string => MailPeople::area($person)) as $area => $people) {
+            Notification::send($people, new SaforaNotice(
+                $message->important ? 'mail_received_important' : 'mail_received',
+                ['sender' => MailPeople::name($sender), 'subject' => $message->thread->subject],
+                route($area.'.mailbox.show', $message->thread_id, absolute: false),
+                $message->important ? 'fa-circle-exclamation' : 'fa-envelope',
+                $message->important ? 'rose' : 'teal',
+            ));
+        }
+    }
+
+    /**
+     * The active logins of the client's agent: the main account and its team members.
+     *
+     * @return Collection<int, Agent>
+     */
+    private function agentTeam(Client $client): Collection
+    {
+        return $client->agent?->activeTeam()->toBase() ?? collect();
     }
 
     /**

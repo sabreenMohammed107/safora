@@ -32,6 +32,17 @@
                 <a href="{{ route('agent.clients.create') }}" class="nav-link" @if (request()->routeIs('agent.clients.create')) aria-current="page" @endif>
                     <i class="fa-solid fa-plus w-5 text-brand"></i> {{ __('agents.area.new_client') }}
                 </a>
+                <a href="{{ route('agent.mailbox.index') }}" class="nav-link" @if (request()->routeIs('agent.mailbox.*')) aria-current="page" @endif>
+                    <i class="fa-solid fa-envelope w-5 text-brand"></i> <span class="flex-1">{{ __('mailbox.title') }}</span>
+                    @if ($mailUnread = app(\App\Services\Mailbox\MailboxQuery::class)->unreadCount($agent))
+                        <span class="pill bg-brand text-white text-[10.5px] px-2">{{ $mailUnread }}</span>
+                    @endif
+                </a>
+                @if ($agent->isMain())
+                    <a href="{{ route('agent.team.index') }}" class="nav-link" @if (request()->routeIs('agent.team.*')) aria-current="page" @endif>
+                        <i class="fa-solid fa-users w-5 text-brand"></i> {{ __('agents.team.title') }}
+                    </a>
+                @endif
             </nav>
 
         </aside>

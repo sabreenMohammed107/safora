@@ -14,7 +14,6 @@
     $url = fn (array $changes = []): string => route('admin.haccp.critical-limits.index', array_filter([...$current, ...$changes], fn ($value): bool => $value !== null && $value !== false));
 
     $classMeta = fn (?string $class): string => StageHazardClass::tryFrom((string) $class)?->badgeClasses() ?? 'bg-canvas text-ink/55';
-    $ar = fn ($model, string $field): string => (string) $model->getTranslation($field, 'ar', false);
     $en = fn ($model, string $field): string => (string) $model->getTranslation($field, 'en', false);
 
     $flow = [
@@ -47,7 +46,7 @@
             'sector' => $filters['sector'] !== CriticalLimitBoard::ALL ? $filters['sector'] : (string) $sectorOptions->first()?->id,
             'optionsUrl' => route('admin.haccp.critical-limits.options'),
             'storeUrl' => route('admin.haccp.critical-limits.store'),
-            'texts' => __('critical_limits.card'),
+            'texts' => [...__('critical_limits.card'), 'separator' => __('common.clause_separator')],
             'form' => __('critical_limits.form'),
             'timeUnits' => __('critical_limits.time_units'),
             'classes' => collect(StageHazardClass::cases())->mapWithKeys(fn ($class) => [$class->value => $class->badgeClasses()]),
@@ -119,7 +118,7 @@
                             <span class="min-w-0 flex-1">
                                 <span @class(['block text-xs font-bold leading-snug whitespace-normal break-words', 'text-white' => $active])>{{ $sector['name'] }}</span>
                                 @if ($sector['code'])
-                                    <span @class(['block font-mono text-[10px] leading-snug whitespace-normal break-words', 'text-white/40' => $active, 'text-ink/35' => ! $active])>{{ $sector['code'] }}@if ($sector['name_en']) · <span dir="ltr">{{ $sector['name_en'] }}</span>@endif</span>
+                                    <span @class(['block font-mono text-[10px] leading-snug whitespace-normal break-words', 'text-white/40' => $active, 'text-ink/35' => ! $active])>{{ $sector['code'] }}@if ($sector['name_en'] && app()->getLocale() !== 'en') · <span dir="ltr">{{ $sector['name_en'] }}</span>@endif</span>
                                 @endif
                             </span>
                             <span class="shrink-0 flex items-center gap-2 font-mono text-[11px]">
@@ -202,10 +201,12 @@
                         <div @class(['flex-1 min-w-0 rounded-xl border p-4 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-x-6 gap-y-3', 'border-brand/50 bg-brand-soft/60' => $here, 'border-black/5' => ! $here])>
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <h3 class="text-[15px] font-extrabold">{{ trans('critical_limits.flow.steps.'.$number, [], 'ar') }}</h3>
+                                    <h3 class="text-[15px] font-extrabold">{{ __('critical_limits.flow.steps.'.$number) }}</h3>
                                     @if ($here)<span class="px-2 py-0.5 rounded-md bg-brand text-ink text-[10px] font-bold">{{ __('critical_limits.flow.here') }}</span>@endif
                                 </div>
-                                <p class="font-mono text-[11px] text-ink/40 mt-0.5" dir="ltr" style="text-align: start">{{ trans('critical_limits.flow.steps.'.$number, [], 'en') }}</p>
+                                @if (app()->getLocale() !== 'en')
+                                    <p class="font-mono text-[11px] text-ink/40 mt-0.5" dir="ltr" style="text-align: start">{{ trans('critical_limits.flow.steps.'.$number, [], 'en') }}</p>
+                                @endif
                                 <div class="mt-3 flex flex-wrap items-center gap-1.5">
                                     <span class="text-[11px] font-bold text-ink/45 me-1">{{ __('critical_limits.flow.output') }}</span>
                                     @if ($number === 8)
@@ -531,7 +532,7 @@
                     const r = this.shape(this.draft);
                     let text = this.describe(r, 'C').standard.replace(/^Temp /, '');
                     if (this.timeLabel(r)) text += ' — ' + this.timeLabel(r);
-                    if (r.operator === '<=' && r.v2 !== null) text += '؛ ' + config.texts.tolerance.replace(':value', this.val(r.v2, r.unit, 'C'));
+                    if (r.operator === '<=' && r.v2 !== null) text += config.texts.separator + config.texts.tolerance.replace(':value', this.val(r.v2, r.unit, 'C'));
                     return text + '.';
                 },
             });

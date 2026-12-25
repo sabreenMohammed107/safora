@@ -81,6 +81,7 @@ return [
         'traceability' => 'التتبع والاستدعاء',
         'iso_items' => 'بنود ISO',
         'product_requests' => 'طلبات المنتجات',
+        'mailbox' => 'الرسائل',
         'violations' => 'المخالفات',
         'team' => 'الفريق والأدوار',
         'branches' => 'الفروع',

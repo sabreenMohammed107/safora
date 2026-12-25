@@ -62,7 +62,7 @@
                     { item: r.storage, value: p.storageName },
                     { item: r.recall, value: p.recall },
                     { item: this.items.ingredients, value: this.rawIngredientsText, src: 'raw' },
-                    { item: this.items.allergens, value: this.rawAllergens.map(a => this.allergens[a]).join('، ') || (p.raw.length ? r.no_allergens : ''), src: 'raw' },
+                    { item: this.items.allergens, value: this.rawAllergens.map(a => this.allergens[a]).join(@js(__('common.list_separator'))) || (p.raw.length ? r.no_allergens : ''), src: 'raw' },
                 ];
             },
 
@@ -73,7 +73,7 @@
             get rawIngredientsText() {
                 return this.plan.raw.filter(r => String(r.name || '').trim() && r.role !== 'aid')
                     .map((r, i) => ({ r, i, p: Number(r.pct) || 0 })).sort((a, b) => b.p - a.p || a.i - b.i)
-                    .map(x => x.r.name + (x.p ? ' (' + this.fmtPct(x.p) + '%)' : '')).join('، ');
+                    .map(x => x.r.name + (x.p ? ' (' + this.fmtPct(x.p) + '%)' : '')).join(@js(__('common.list_separator')));
             },
             rolePill(role) { return { main: 'bg-brand-soft text-brand-deep', additive: 'bg-teal-soft text-teal-deep', aid: 'bg-canvas text-ink/60', culture: 'bg-emerald-soft text-emerald-deep' }[role] || 'bg-canvas text-ink/70'; },
             async addRawFromLibrary(key) {

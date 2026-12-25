@@ -1,7 +1,7 @@
 {{-- One notification row (the bell's dropdown and the notifications page). Opening it marks it read. --}}
 @php
     $data = $notification->data;
-    $params = array_map(fn ($value): string => (string) $value, $data['params'] ?? []);
+    $params = \App\Notifications\SaforaNotice::localizedParams($data['params'] ?? []);
     $detail = trim($params['note'] ?? $params['reason'] ?? '');
     $unread = $notification->read_at === null;
 @endphp

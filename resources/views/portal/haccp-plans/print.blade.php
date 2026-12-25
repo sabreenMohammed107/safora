@@ -66,9 +66,9 @@
             @if ($description)
                 <table>
                     <tr><th style="width: 22%">{{ __('haccp_plan.document.composition') }}</th>
-                        <td>{{ $description->rawMaterials->map(fn ($material) => $material->name.($material->pivot->percentage !== null ? ' ('.(float) $material->pivot->percentage.'%)' : ''))->join('، ') ?: $dash }}</td></tr>
-                    <tr><th>{{ __('haccp_plan.document.allergens') }}</th><td>{{ $description->allergens()->map->label()->join('، ') ?: __('materials.no_allergens') }}</td></tr>
-                    <tr><th>{{ __('haccp_plan.document.packaging') }}</th><td>{{ $description->packagingMaterials->map(fn ($material) => $material->name.' ('.$material->material_type->label().')')->join('، ') ?: $dash }}</td></tr>
+                        <td>{{ $description->rawMaterials->map(fn ($material) => $material->name.($material->pivot->percentage !== null ? ' ('.(float) $material->pivot->percentage.'%)' : ''))->join(__('common.list_separator')) ?: $dash }}</td></tr>
+                    <tr><th>{{ __('haccp_plan.document.allergens') }}</th><td>{{ $description->allergens()->map->label()->join(__('common.list_separator')) ?: __('materials.no_allergens') }}</td></tr>
+                    <tr><th>{{ __('haccp_plan.document.packaging') }}</th><td>{{ $description->packagingMaterials->map(fn ($material) => $material->name.' ('.$material->material_type->label().')')->join(__('common.list_separator')) ?: $dash }}</td></tr>
                     <tr><th>pH / aw / {{ __('materials.description.fields.moisture') }}</th><td dir="ltr">{{ $description->ph ?? $dash }} / {{ $description->water_activity ?? $dash }} / {{ $description->moisture ?? $dash }}</td></tr>
                     @foreach (['processing', 'shelf_life', 'storage_conditions', 'intended_use', 'target_consumers', 'distribution', 'labelling'] as $field)
                         <tr><th>{{ __('materials.description.fields.'.$field) }}</th><td>{{ $description->{$field} ?? $dash }}</td></tr>

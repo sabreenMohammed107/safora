@@ -37,6 +37,12 @@
                 <a href="{{ route('admin.dashboard') }}" class="nav-link" @if (request()->routeIs('admin.dashboard')) aria-current="page" @endif>
                     <i class="fa-solid fa-gauge-high w-5 text-brand"></i> {{ __('admin.nav.dashboard') }}
                 </a>
+                <a href="{{ route('admin.mailbox.index') }}" class="nav-link" @if (request()->routeIs('admin.mailbox.*')) aria-current="page" @endif>
+                    <i class="fa-solid fa-envelope w-5 text-brand"></i> <span class="flex-1">{{ __('mailbox.title') }}</span>
+                    @if ($mailUnread = app(\App\Services\Mailbox\MailboxQuery::class)->unreadCount(auth('admin')->user()))
+                        <span class="pill bg-brand text-white text-[10.5px] px-2">{{ $mailUnread }}</span>
+                    @endif
+                </a>
 
                 {{-- Each product is a HACCP plan: its own main menu entry. --}}
                 @can('haccp.manage')

@@ -60,7 +60,7 @@ class ClientController extends Controller
             'categoryId' => $categoryId,
             'source' => $source,
             'agentId' => $agentId,
-            'agents' => Agent::query()->orderBy('name')->get(['id', 'code', 'name']),
+            'agents' => Agent::query()->main()->orderBy('name')->get(['id', 'code', 'name']),
             'categories' => SectorCategory::query()->orderBy('code')->get(),
             'statusCounts' => Client::query()->toBase()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
             'pricing' => $this->pricing,
@@ -74,7 +74,7 @@ class ClientController extends Controller
     {
         return view('admin.clients.create', [
             'categories' => SectorCategory::query()->active()->orderBy('code')->get(),
-            'agents' => Agent::query()->active()->orderBy('name')->get(['id', 'code', 'name']),
+            'agents' => Agent::query()->main()->active()->orderBy('name')->get(['id', 'code', 'name']),
         ]);
     }
 

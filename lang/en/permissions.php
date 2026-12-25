@@ -11,6 +11,7 @@ return [
         'content' => 'HACCP & ISO content',
         'administration' => 'Administration',
         'agents' => 'Agents',
+        'mailbox' => 'Mailbox',
     ],
 
     'admin' => [
@@ -24,6 +25,7 @@ return [
             'accounts' => 'Manage client branches, users and passwords',
             'sectors' => 'Grant and revoke client food sectors',
         ],
+        'mailbox' => ['team' => 'Receive and answer the «SAFORA team» mailbox'],
         'agents' => ['manage' => 'Manage agents and their clients'],
         'plans' => ['manage' => 'Manage plans and pricing'],
         'categories' => ['manage' => 'Manage sector categories'],

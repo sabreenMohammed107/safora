@@ -35,6 +35,14 @@ class AgentFactory extends Factory
         ];
     }
 
+    /**
+     * A team member of the given main account.
+     */
+    public function memberOf(Agent $agency): static
+    {
+        return $this->state(fn (): array => ['parent_id' => $agency->getKey()]);
+    }
+
     public function inactive(): static
     {
         return $this->state(fn (): array => ['active' => false]);

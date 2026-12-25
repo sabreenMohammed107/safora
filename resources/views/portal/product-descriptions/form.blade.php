@@ -40,7 +40,7 @@
                             <select :name="`raw_materials[${index}][id]`" x-model="row.id" required class="fld mt-0! flex-1 min-w-56" aria-label="{{ __('materials.raw.title') }}" @disabled(! $canEdit)>
                                 <option value="">—</option>
                                 @foreach ($rawMaterials as $material)
-                                    <option value="{{ $material->id }}">{{ $material->code }} · {{ $material->name }}@if ($material->allergens->isNotEmpty()) ({{ $material->allergens->map->label()->join('، ') }})@endif</option>
+                                    <option value="{{ $material->id }}">{{ $material->code }} · {{ $material->name }}@if ($material->allergens->isNotEmpty()) ({{ $material->allergens->map->label()->join(__('common.list_separator')) }})@endif</option>
                                 @endforeach
                             </select>
                             <input type="number" step="0.01" min="0" max="100" :name="`raw_materials[${index}][percentage]`" x-model="row.percentage" class="fld mt-0! w-28 font-mono" dir="ltr"

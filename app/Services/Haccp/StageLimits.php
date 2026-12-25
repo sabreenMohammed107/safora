@@ -19,6 +19,8 @@ final class StageLimits
     /** The status of an empty card, worded as in the seed workbook. */
     public const string EMPTY_CARD_STATUS = 'لا يوجد رقم مرجعي — المصنع يحدده بدراسة';
 
+    public const string EMPTY_CARD_STATUS_EN = 'No reference value — the factory sets it by a study';
+
     /**
      * Gives every CCP / OPRP hazard without a limit an empty card (option 0), as the seed workbook does,
      * so the limits screens list it until a limit is set. A bulk insert, like the re-classification that
@@ -42,7 +44,7 @@ final class StageLimits
 
             $number = StageCriticalLimit::highestCardNumber();
             $now = now();
-            $status = json_encode(['ar' => self::EMPTY_CARD_STATUS], JSON_UNESCAPED_UNICODE);
+            $status = json_encode(['ar' => self::EMPTY_CARD_STATUS, 'en' => self::EMPTY_CARD_STATUS_EN], JSON_UNESCAPED_UNICODE);
             $rows = $hazards->map(function (StageHazard $hazard) use (&$number, $now, $status): array {
                 $card = StageCriticalLimit::cardCode((string) $hazard->getAttribute('product_code'), ++$number);
 

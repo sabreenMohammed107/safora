@@ -22,6 +22,8 @@ return [
     'inactive' => 'Inactive',
     'system' => 'System',
     'currency' => 'SAR',
+    'list_separator' => ', ',
+    'clause_separator' => '; ',
     'you' => 'You',
     'edit' => 'Edit',
     'delete' => 'Delete',

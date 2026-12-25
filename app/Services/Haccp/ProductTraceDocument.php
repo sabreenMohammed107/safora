@@ -10,6 +10,7 @@ use App\Models\ClientUser;
 use App\Models\Product;
 use App\Models\ProductTraceFile;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Lang;
 
 /**
  * A product's traceability & recall file (6_TraceabilityRecall.html): the eleven forms TR-F01 … TR-F11.
@@ -19,28 +20,10 @@ use Illuminate\Support\Collection;
  */
 final class ProductTraceDocument
 {
-    /** Where the finished product is held, by storage type. */
-    private const array STORE_LOCATION = [
-        'FROZEN' => 'مخزن التجميد', 'CHILLED' => 'مخزن التبريد', 'DRY' => 'مخزن المنتج النهائي الجاف',
-        'AMBIENT_CONTROLLED' => 'مخزن المنتج النهائي (حرارة محكومة)', 'UNSPECIFIED' => 'مخزن المنتج النهائي',
-    ];
-
     private const array COLD_STORAGE = ['FROZEN', 'CHILLED'];
 
-    /** Values hand-written in the eleven original sample files (pack size, main supplier wording, store, cold chain). */
-    private const array SAMPLE_VALUES = [
-        'PRD-0001' => ['size' => '330 مل', 'supplier' => 'مياه خام/مصدر معتمد'],
-        'PRD-0002' => ['size' => '2 كجم', 'supplier' => 'مياه معالجة'],
-        'PRD-0003' => ['size' => '250 مل', 'supplier' => 'مركز/فاكهة ومياه معالجة', 'cold' => true],
-        'PRD-0004' => ['size' => '250 مل', 'supplier' => 'مركز فاكهة/سكر/مياه'],
-        'PRD-0005' => ['size' => '330 مل', 'supplier' => 'مياه معالجة/شراب مركز/CO2'],
-        'PRD-0006' => ['size' => '250 مل', 'supplier' => 'مياه/مكونات وظيفية/منكهات'],
-        'PRD-0007' => ['size' => '750 مل', 'supplier' => 'سكر/مركزات/منكهات'],
-        'PRD-0008' => ['size' => '330 مل', 'supplier' => 'مستخلص شعير/مياه/منكهات'],
-        'PRD-0009' => ['size' => '250 مل', 'supplier' => 'قهوة/مياه/مكونات إضافية', 'location' => 'مخزن مبرد/نهائي'],
-        'PRD-0010' => ['size' => '250 مل', 'supplier' => 'شاي/مياه/سكر'],
-        'PRD-0011' => ['size' => '1 لتر', 'supplier' => 'حليب خام معتمد'],
-    ];
+    /** Sample files whose chilled product keeps the cold chain although its storage type does not say so. */
+    private const array COLD_SAMPLES = ['PRD-0003'];
 
     public function __construct(private readonly RawMaterialLibrary $raw) {}
 
@@ -54,18 +37,18 @@ final class ProductTraceDocument
     {
         $product->loadMissing(['sector', 'storageType', 'planDetail', 'traceFile']);
         $storage = (string) $product->storageType?->code;
-        $sample = self::SAMPLE_VALUES[$product->code] ?? [];
+        $sample = Lang::has('trace.template.samples.'.$product->code) ? (array) __('trace.template.samples.'.$product->code) : [];
         $materials = $this->materials($product);
         $saved = $product->traceFile;
 
         $values = [
             'batch' => $product->batch_code ?: 'PRD',
-            'name' => (string) $product->getTranslation('name', 'ar', false),
+            'name' => (string) $product->name,
             'size' => $sample['size'] ?? '',
             'supplier' => $sample['supplier'] ?? $this->mainSupplier($materials['list']),
-            'hazard' => (string) $product->getTranslation('recall_example', 'ar', false) ?: 'انحراف في سلامة المنتج يستدعي الإيقاف',
-            'location' => $sample['location'] ?? self::STORE_LOCATION[$storage] ?? self::STORE_LOCATION['UNSPECIFIED'],
-            'cold' => $sample['cold'] ?? in_array($storage, self::COLD_STORAGE, true),
+            'hazard' => (string) $product->recall_example ?: __('trace.template.default_hazard'),
+            'location' => $sample['location'] ?? __('trace.template.store.'.(in_array($storage, ['FROZEN', 'CHILLED', 'DRY', 'AMBIENT_CONTROLLED'], true) ? $storage : 'UNSPECIFIED')),
+            'cold' => in_array($product->code, self::COLD_SAMPLES, true) || in_array($storage, self::COLD_STORAGE, true),
             'invoice' => sprintf('%02d', (int) preg_replace('/\D/', '', $product->code)),
         ];
 
@@ -73,9 +56,9 @@ final class ProductTraceDocument
             'id' => $product->code,
             'batch' => $values['batch'],
             'name' => $values['name'],
-            'nameEn' => (string) $product->getTranslation('name', 'en', false),
-            'category' => (string) $product->getTranslation('activity', 'ar', false),
-            'recall' => (string) $product->getTranslation('recall_example', 'ar', false),
+            'nameEn' => app()->getLocale() === 'en' ? '' : (string) $product->getTranslation('name', 'en', false),
+            'category' => (string) $product->activity,
+            'recall' => (string) $product->recall_example,
             'sectorName' => (string) $product->sector?->name,
             'storageName' => (string) $product->storageType?->name,
             'icon' => ProductPlanDocument::SECTOR_ICONS[$product->sector?->key] ?? 'fa-box',
@@ -258,7 +241,7 @@ final class ProductTraceDocument
             $main = array_column(array_slice($ranked, 0, 2), 'name');
         }
 
-        return $main !== [] ? implode(' / ', $main).' – مورد معتمد' : 'المادة الرئيسية – مورد معتمد';
+        return $main !== [] ? __('trace.template.approved_supplier', ['materials' => implode(' / ', $main)]) : __('trace.template.main_material');
     }
 
     /**
@@ -283,71 +266,61 @@ final class ProductTraceDocument
         $batch = $t['batch'].'-260904-01';
         $invoice = fn (string $number): string => 'INV-'.$t['invoice'].$number;
         $size = $t['size'] !== '' ? $t['name'].' – '.$t['size'] : $t['name'];
+        $tx = fn (string $key): string => (string) __('trace.template.'.$key);
 
         return [
             'tr01' => [['batchCode' => $batch, 'productSize' => $size, 'prodDate' => '04/09/2026', 'mainSupplier' => $t['supplier'], 'supplierBatch' => 'SUP-'.$t['batch'].'-240903-B07',
-                'receivedDate' => '03/09/2026', 'receivedQty' => 'كمية مرتبطة حسب سجل الاستلام', 'receiptStatus' => 'accepted',
+                'receivedDate' => '03/09/2026', 'receivedQty' => $tx('received_qty'), 'receiptStatus' => 'accepted',
                 'packagingBatch' => 'PKG-'.$t['batch'].'-0826-31', 'closureBatch' => 'CLS-'.$t['batch'].'-0826-14', 'labelBatch' => 'LBL-'.$t['batch'].'-0904-08',
-                'supervisor' => 'مسؤول الإنتاج/التعبئة – مثال', 'notes' => 'تم التحقق من مطابقة المواد وبيانات التشغيلة قبل بدء التشغيل']],
+                'supervisor' => $tx('supervisor'), 'notes' => $tx('tr01_notes')]],
             'tr02' => [
-                ['batchCode' => $batch, 'customer' => 'عميل/موزع A', 'city' => 'الرياض', 'invoiceNo' => $invoice('512'), 'date' => '04/09/2026', 'qty' => '300', 'contact' => '05xxxxxxxx'],
-                ['batchCode' => $batch, 'customer' => 'عميل/فرع B', 'city' => 'الخرج', 'invoiceNo' => $invoice('518'), 'date' => '04/09/2026', 'qty' => '250', 'contact' => '05xxxxxxxx'],
-                ['batchCode' => $batch, 'customer' => 'متجر C', 'city' => 'الرياض', 'invoiceNo' => $invoice('521'), 'date' => '05/09/2026', 'qty' => '220', 'contact' => '05xxxxxxxx'],
-                ['batchCode' => $batch, 'customer' => 'موزع D', 'city' => 'القصيم', 'invoiceNo' => $invoice('527'), 'date' => '05/09/2026', 'qty' => '210', 'contact' => '05xxxxxxxx'],
+                ['batchCode' => $batch, 'customer' => $tx('customer_a'), 'city' => $tx('riyadh'), 'invoiceNo' => $invoice('512'), 'date' => '04/09/2026', 'qty' => '300', 'contact' => '05xxxxxxxx'],
+                ['batchCode' => $batch, 'customer' => $tx('customer_b'), 'city' => $tx('kharj'), 'invoiceNo' => $invoice('518'), 'date' => '04/09/2026', 'qty' => '250', 'contact' => '05xxxxxxxx'],
+                ['batchCode' => $batch, 'customer' => $tx('customer_c'), 'city' => $tx('riyadh'), 'invoiceNo' => $invoice('521'), 'date' => '05/09/2026', 'qty' => '220', 'contact' => '05xxxxxxxx'],
+                ['batchCode' => $batch, 'customer' => $tx('customer_d'), 'city' => $tx('qassim'), 'invoiceNo' => $invoice('527'), 'date' => '05/09/2026', 'qty' => '210', 'contact' => '05xxxxxxxx'],
             ],
-            'tr03' => [['incidentNo' => 'RC-'.$t['batch'].'-2026-001', 'reportedAt' => '05/09/2026 – 10:00', 'source' => 'مراجعة داخلية/نتيجة فحص/بلاغ مورد',
+            'tr03' => [['incidentNo' => 'RC-'.$t['batch'].'-2026-001', 'reportedAt' => '05/09/2026 – 10:00', 'source' => $tx('incident_source'),
                 'hazardDesc' => $t['hazard'], 'batchCode' => $batch, 'isDistributed' => 'yes', 'riskClass' => 'high',
-                'initialDecision' => 'إيقاف البيع + عزل التشغيلة + تفعيل الاستدعاء/الاختبار الوهمي', 'teamLeader' => '________________', 'mgmtApproval' => '________________']],
+                'initialDecision' => $tx('initial_decision'), 'teamLeader' => '________________', 'mgmtApproval' => '________________']],
             'tr04' => [
-                ['location' => $t['location'], 'qtyOnHand' => '220', 'holdStatus' => 'held', 'holdTag' => 'yes', 'responsible' => 'أمين المخزن', 'dateTime' => '05/09/2026 – 10:15'],
-                ['location' => 'منطقة المرتجعات/الحجز', 'qtyOnHand' => '0', 'holdStatus' => 'under_review', 'holdTag' => 'yes', 'responsible' => 'الجودة', 'dateTime' => '05/09/2026 – 10:20'],
+                ['location' => $t['location'], 'qtyOnHand' => '220', 'holdStatus' => 'held', 'holdTag' => 'yes', 'responsible' => $tx('storekeeper'), 'dateTime' => '05/09/2026 – 10:15'],
+                ['location' => $tx('returns_area'), 'qtyOnHand' => '0', 'holdStatus' => 'under_review', 'holdTag' => 'yes', 'responsible' => $tx('quality'), 'dateTime' => '05/09/2026 – 10:20'],
             ],
             'tr05' => [
-                ['time' => '10:25', 'party' => 'عميل/موزع A', 'channel' => 'هاتف + بريد', 'message' => 'إيقاف البيع وعزل 300 وحدة', 'response' => 'تم التأكيد 10:32', 'responsible' => 'المبيعات'],
-                ['time' => '10:35', 'party' => 'عميل/فرع B', 'channel' => 'هاتف', 'message' => 'إيقاف وعزل 250 وحدة', 'response' => 'تم 10:45', 'responsible' => 'المبيعات'],
-                ['time' => '10:40', 'party' => 'متجر C', 'channel' => 'هاتف + واتساب أعمال', 'message' => 'عزل 220 وحدة', 'response' => '218 متاحة؛ 2 بيعت', 'responsible' => 'المبيعات'],
-                ['time' => '10:50', 'party' => 'موزع D', 'channel' => 'هاتف', 'message' => 'إيقاف 210 وحدة قبل البيع', 'response' => 'تم 10:58', 'responsible' => 'المبيعات'],
+                ['time' => '10:25', 'party' => $tx('customer_a'), 'channel' => $tx('phone_email'), 'message' => $tx('msg_a'), 'response' => $tx('resp_a'), 'responsible' => $tx('sales')],
+                ['time' => '10:35', 'party' => $tx('customer_b'), 'channel' => $tx('phone'), 'message' => $tx('msg_b'), 'response' => $tx('resp_b'), 'responsible' => $tx('sales')],
+                ['time' => '10:40', 'party' => $tx('customer_c'), 'channel' => $tx('phone_whatsapp'), 'message' => $tx('msg_c'), 'response' => $tx('resp_c'), 'responsible' => $tx('sales')],
+                ['time' => '10:50', 'party' => $tx('customer_d'), 'channel' => $tx('phone'), 'message' => $tx('msg_d'), 'response' => $tx('resp_d'), 'responsible' => $tx('sales')],
             ],
             'tr06' => [
-                ['item' => 'إنتاج التشغيلة', 'category' => 'batch_production', 'qty' => '1200', 'source' => 'سجل الإنتاج/التعبئة'],
-                ['item' => 'مخزون المنشأة', 'category' => 'site_stock', 'qty' => '220', 'source' => 'الجرد – '.$t['location']],
-                ['item' => 'موزع', 'category' => 'distributed', 'qty' => '980', 'source' => 'الفواتير/أذونات التسليم'],
-                ['item' => 'مسترجع/موقوف', 'category' => 'recovered', 'qty' => '978', 'source' => 'تأكيدات العملاء'],
-                ['item' => 'وصل للمستهلك/غير مسترجع', 'category' => 'consumed', 'qty' => '2', 'source' => 'إفادة متجر C'],
+                ['item' => $tx('batch_production'), 'category' => 'batch_production', 'qty' => '1200', 'source' => $tx('production_record')],
+                ['item' => $tx('site_stock'), 'category' => 'site_stock', 'qty' => '220', 'source' => __('trace.template.stock_count', ['location' => $t['location']])],
+                ['item' => $tx('distributed'), 'category' => 'distributed', 'qty' => '980', 'source' => $tx('invoices')],
+                ['item' => $tx('recovered'), 'category' => 'recovered', 'qty' => '978', 'source' => $tx('customer_confirmations')],
+                ['item' => $tx('consumed'), 'category' => 'consumed', 'qty' => '2', 'source' => $tx('store_c_statement')],
             ],
             'tr07' => [
-                ['checkItem' => 'هل تم التواصل مع 100% من العملاء/الموزعين؟', 'result' => '4/4', 'verdict' => 'passed'],
-                ['checkItem' => 'هل تم تحديد الكميات لدى كل عميل؟', 'result' => 'نعم', 'verdict' => 'passed'],
-                ['checkItem' => 'هل توجد كميات غير محددة الموقع؟', 'result' => 'لا', 'verdict' => 'passed'],
-                ['checkItem' => 'هل توجد كمية وصلت للمستهلك؟', 'result' => '2 وحدة', 'verdict' => 'follow_up'],
-                ['checkItem' => $t['cold'] ? 'هل تم إيقاف البيع والمحافظة على سلسلة التبريد/التجميد؟' : 'هل تم إيقاف البيع والحفاظ على شروط التخزين المعتمدة؟', 'result' => 'نعم', 'verdict' => 'passed'],
-                ['checkItem' => 'هل يمكن إغلاق الاستدعاء؟', 'result' => 'بعد تقييم الوحدات المباعة واعتماد CAPA', 'verdict' => ''],
+                ['checkItem' => $tx('check_contacted'), 'result' => '4/4', 'verdict' => 'passed'],
+                ['checkItem' => $tx('check_quantities'), 'result' => $tx('yes'), 'verdict' => 'passed'],
+                ['checkItem' => $tx('check_unlocated'), 'result' => $tx('no'), 'verdict' => 'passed'],
+                ['checkItem' => $tx('check_consumer'), 'result' => $tx('two_units'), 'verdict' => 'follow_up'],
+                ['checkItem' => $t['cold'] ? $tx('check_cold') : $tx('check_storage'), 'result' => $tx('yes'), 'verdict' => 'passed'],
+                ['checkItem' => $tx('check_close'), 'result' => $tx('close_after'), 'verdict' => ''],
             ],
             'tr08' => [
-                ['problem' => $t['hazard'], 'rootCause' => 'قصور في خطوة تحقق/فحص قبل الإفراج أو نقص في الضوابط الوقائية',
-                    'action' => 'تحديث نقطة التحقق وقائمة الفحص قبل الإفراج عن التشغيلة', 'responsible' => 'الجودة', 'dueDate' => '10/09/2026', 'verification' => 'مراجعة أول 3 تشغيلات', 'status' => 'open'],
-                ['problem' => 'تأخر بسيط في تأكيد أحد العملاء', 'rootCause' => 'بيانات اتصال بديلة غير محدثة',
-                    'action' => 'تحديث سجل العملاء وإضافة جهة اتصال بديلة', 'responsible' => 'المبيعات', 'dueDate' => '07/09/2026', 'verification' => 'اختبار اتصال ربع سنوي', 'status' => 'in_progress'],
-                ['problem' => 'الحاجة لتعزيز ربط الفواتير بالتشغيلة', 'rootCause' => 'إدخال رقم التشغيلة غير إلزامي في نموذج التسليم',
-                    'action' => 'إضافة حقل إلزامي لرقم التشغيلة في التسليم', 'responsible' => 'الإدارة/IT', 'dueDate' => '30/09/2026', 'verification' => 'تدقيق 10 فواتير', 'status' => 'open'],
+                ['problem' => $t['hazard'], 'rootCause' => $tx('root_cause_1'),
+                    'action' => $tx('action_1'), 'responsible' => $tx('quality'), 'dueDate' => '10/09/2026', 'verification' => $tx('verify_1'), 'status' => 'open'],
+                ['problem' => $tx('problem_2'), 'rootCause' => $tx('root_cause_2'),
+                    'action' => $tx('action_2'), 'responsible' => $tx('sales'), 'dueDate' => '07/09/2026', 'verification' => $tx('verify_2'), 'status' => 'in_progress'],
+                ['problem' => $tx('problem_3'), 'rootCause' => $tx('root_cause_3'),
+                    'action' => $tx('action_3'), 'responsible' => $tx('management_it'), 'dueDate' => '30/09/2026', 'verification' => $tx('verify_3'), 'status' => 'open'],
             ],
             'tr09' => [['testNo' => 'MR-'.$t['batch'].'-2026-01', 'testDate' => '05/09/2026', 'startTime' => '10:00', 'traceCompleteTime' => '11:20', 'commCompleteTime' => '11:05',
                 'traceRate' => '100', 'balanceRate' => '100', 'controlRate' => '100', 'overallResult' => 'passed_with_improvements', 'keyImprovements' => '',
-                'closureDecision' => 'تعزيز التحقق المرتبط بالخطر: '.$t['hazard'].' – تحديث بيانات العملاء – ربط رقم التشغيلة بالفواتير']],
-            'tr10' => [['date' => '', 'customerName' => '', 'productName' => $t['name'], 'size' => $t['size'], 'batchNo' => $t['batch'].'-________', 'qtySent' => '________ وحدة',
+                'closureDecision' => __('trace.template.closure_decision', ['hazard' => $t['hazard']])]],
+            'tr10' => [['date' => '', 'customerName' => '', 'productName' => $t['name'], 'size' => $t['size'], 'batchNo' => $t['batch'].'-________', 'qtySent' => $tx('qty_sent'),
                 'reason' => $t['hazard'], 'responsibleName' => '', 'phone' => '']],
-            'tr11' => array_map(fn (string $item): array => ['item' => $item, 'yesNo' => '', 'evidence' => ''], [
-                'كل تشغيلة نهائية لمنتج '.$t['name'].' مرتبطة بالمادة/تشغيلة المورد الرئيسية',
-                'مواد التعبئة والملصقات مرتبطة بالتشغيلة',
-                'كل فاتورة/إذن تسليم يحمل رقم التشغيلة',
-                'بيانات اتصال العملاء والموزعين محدثة',
-                'منطقة العزل والمرتجعات محددة ومناسبة لـ '.$t['location'],
-                'فريق الاستدعاء وأرقام الاتصال معروفة',
-                'النماذج TR-F01 إلى TR-F09 متاحة',
-                'اختبار استدعاء وهمي منفذ ومراجع',
-                'CAPA للاختبار السابق مغلقة',
-                'سجلات المرتجعات/التصرف النهائي وشروط التخزين محفوظة',
-            ]),
+            'tr11' => array_map(fn (string $item): array => ['item' => $item, 'yesNo' => '', 'evidence' => ''], (array) __('trace.template.checklist', ['name' => $t['name'], 'location' => $t['location']])),
         ];
     }
 }

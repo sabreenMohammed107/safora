@@ -1,5 +1,6 @@
 import Alpine from 'alpinejs';
 import { adminAssistant } from './admin-assistant';
+import { mailComposer, recipientInput } from './mailbox';
 
 /**
  * Folds text for live search: lower case, no Latin accents, no Arabic harakat or tatweel, one alef for
@@ -243,5 +244,7 @@ Alpine.data('hazardPicker', hazardPicker);
 Alpine.data('portalShell', portalShell);
 Alpine.data('liveForm', liveForm);
 Alpine.data('adminAssistant', adminAssistant);
+Alpine.data('recipientInput', recipientInput);
+Alpine.data('mailComposer', mailComposer);
 
 Alpine.start();

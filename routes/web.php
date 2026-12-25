@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Agent as AgentArea;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\MailboxController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Portal;
 use App\Http\Controllers\ReferralController;
@@ -18,13 +19,33 @@ Route::post('/locale/{locale}', [LocaleController::class, 'update'])->name('loca
 |--------------------------------------------------------------------------
 */
 
-Route::prefix('admin')->name('admin.')->group(function () {
+/*
+| Mailbox routes, registered in the admin, agent and portal groups (names admin.mailbox.*, …).
+*/
+$mailboxRoutes = function (): void {
+    Route::get('mailbox', [MailboxController::class, 'index'])->name('mailbox.index');
+    Route::get('mailbox/compose', [MailboxController::class, 'create'])->name('mailbox.create');
+    Route::get('mailbox/recipients', [MailboxController::class, 'recipients'])->middleware('throttle:120,1')->name('mailbox.recipients');
+    Route::post('mailbox', [MailboxController::class, 'store'])->middleware('throttle:30,1')->name('mailbox.store');
+    Route::post('mailbox/bulk', [MailboxController::class, 'bulk'])->name('mailbox.bulk');
+    Route::post('mailbox/read-all', [MailboxController::class, 'readAll'])->name('mailbox.read-all');
+    Route::post('mailbox/drafts', [MailboxController::class, 'saveDraft'])->middleware('throttle:120,1')->name('mailbox.drafts.save');
+    Route::delete('mailbox/drafts/{draft}', [MailboxController::class, 'destroyDraft'])->whereNumber('draft')->name('mailbox.drafts.destroy');
+    Route::get('mailbox/attachments/{attachment}', [MailboxController::class, 'attachment'])->whereNumber('attachment')->name('mailbox.attachment');
+    Route::get('mailbox/messages/{message}/forward', [MailboxController::class, 'forward'])->whereNumber('message')->name('mailbox.forward');
+    Route::post('mailbox/messages/{message}/forward', [MailboxController::class, 'forwardStore'])->whereNumber('message')->middleware('throttle:30,1')->name('mailbox.forward.store');
+    Route::get('mailbox/{thread}', [MailboxController::class, 'show'])->whereNumber('thread')->name('mailbox.show');
+    Route::post('mailbox/{thread}/reply', [MailboxController::class, 'reply'])->whereNumber('thread')->middleware('throttle:30,1')->name('mailbox.reply');
+    Route::patch('mailbox/{thread}', [MailboxController::class, 'update'])->whereNumber('thread')->name('mailbox.update');
+};
+
+Route::prefix('admin')->name('admin.')->group(function () use ($mailboxRoutes) {
     Route::middleware('guest:admin')->group(function () {
         Route::get('login', [Admin\Auth\SessionController::class, 'create'])->name('login');
         Route::post('login', [Admin\Auth\SessionController::class, 'store'])->name('login.store');
     });
 
-    Route::middleware(['auth:admin', 'admin.active', 'auth.session', 'password.change:admin'])->group(function () {
+    Route::middleware(['auth:admin', 'admin.active', 'auth.session', 'password.change:admin'])->group(function () use ($mailboxRoutes) {
         Route::post('logout', [Admin\Auth\SessionController::class, 'destroy'])->name('logout');
 
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
@@ -36,6 +57,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
         Route::get('notifications/{notification}', [NotificationController::class, 'open'])->whereUuid('notification')->name('notifications.open');
+        $mailboxRoutes();
 
         // Before clients/{client}, so "create" is not read as a client id.
         Route::middleware('can:clients.create')->group(function () {
@@ -224,13 +246,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
 // An agent's referral link: remembers the agent and opens the public registration form.
 Route::get('r/{referralCode}', ReferralController::class)->where('referralCode', '[A-Za-z0-9]+')->name('referral');
 
-Route::prefix('agent')->name('agent.')->group(function () {
+Route::prefix('agent')->name('agent.')->group(function () use ($mailboxRoutes) {
     Route::middleware('guest:agent')->group(function () {
         Route::get('login', [AgentArea\Auth\SessionController::class, 'create'])->name('login');
         Route::post('login', [AgentArea\Auth\SessionController::class, 'store'])->name('login.store');
     });
 
-    Route::middleware(['auth:agent', 'agent.active', 'auth.session', 'password.change:agent'])->group(function () {
+    Route::middleware(['auth:agent', 'agent.active', 'auth.session', 'password.change:agent'])->group(function () use ($mailboxRoutes) {
         Route::post('logout', [AgentArea\Auth\SessionController::class, 'destroy'])->name('logout');
 
         Route::get('/', AgentArea\DashboardController::class)->name('dashboard');
@@ -242,6 +264,15 @@ Route::prefix('agent')->name('agent.')->group(function () {
         Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
         Route::get('notifications/{notification}', [NotificationController::class, 'open'])->whereUuid('notification')->name('notifications.open');
+        $mailboxRoutes();
+
+        // «فريقي»: the main account's team members (members get 403).
+        Route::middleware('agent.main')->group(function () {
+            Route::get('team', [AgentArea\TeamController::class, 'index'])->name('team.index');
+            Route::post('team', [AgentArea\TeamController::class, 'store'])->middleware('throttle:20,1')->name('team.store');
+            Route::patch('team/{member}/status', [AgentArea\TeamController::class, 'updateStatus'])->name('team.status');
+            Route::post('team/{member}/password', [AgentArea\TeamController::class, 'resetPassword'])->name('team.password');
+        });
 
         Route::get('clients', [AgentArea\ClientController::class, 'index'])->name('clients.index');
         Route::get('clients/create', [AgentArea\ClientController::class, 'create'])->name('clients.create');
@@ -273,7 +304,7 @@ Route::prefix('agent')->name('agent.')->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::prefix('portal')->name('portal.')->group(function () {
+Route::prefix('portal')->name('portal.')->group(function () use ($mailboxRoutes) {
     Route::middleware('guest:client')->group(function () {
         Route::get('login', [Portal\Auth\SessionController::class, 'create'])->name('login');
         Route::post('login', [Portal\Auth\SessionController::class, 'store'])->name('login.store');
@@ -283,13 +314,13 @@ Route::prefix('portal')->name('portal.')->group(function () {
         Route::post('register', [Portal\RegistrationController::class, 'store'])->middleware('throttle:5,10')->name('register.store');
     });
 
-    Route::middleware(['auth:client', 'auth.session', 'password.change:client'])->group(function () {
+    Route::middleware(['auth:client', 'auth.session', 'password.change:client'])->group(function () use ($mailboxRoutes) {
         Route::post('logout', [Portal\Auth\SessionController::class, 'destroy'])->name('logout');
         Route::get('blocked', Portal\BlockedController::class)->name('blocked');
         Route::get('payment', [Portal\PaymentController::class, 'show'])->name('payment');
         Route::post('payment', [Portal\PaymentController::class, 'store'])->middleware('throttle:10,1')->name('payment.confirm');
 
-        Route::middleware('portal.access')->group(function () {
+        Route::middleware('portal.access')->group(function () use ($mailboxRoutes) {
             Route::get('/', Portal\HomeController::class)->name('home');
             Route::put('branch', [Portal\BranchController::class, 'update'])->name('branch.update');
 
@@ -302,6 +333,7 @@ Route::prefix('portal')->name('portal.')->group(function () {
             Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
             Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
             Route::get('notifications/{notification}', [NotificationController::class, 'open'])->whereUuid('notification')->name('notifications.open');
+            $mailboxRoutes();
 
             Route::middleware('can:branches.manage')->group(function () {
                 Route::get('branches', [Portal\CompanyBranchController::class, 'index'])->name('branches.index');

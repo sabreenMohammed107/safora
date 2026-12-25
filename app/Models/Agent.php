@@ -11,7 +11,9 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -21,6 +23,8 @@ use Illuminate\Support\Str;
  * A sales agent, authenticated through the "agent" guard at /agent. Created by SAFORA admins; brings in
  * clients through a referral link (/r/{referral_code}) or by adding them, and manages their branches and
  * users. Only admins approve, reject or suspend clients. Agents are deactivated, never deleted.
+ * A main account (`parent_id` null) is the agency: it owns the clients (`clients.agent_id`) and adds team
+ * members (`parent_id` = the main account), who sign in on their own and work on all the agency's clients.
  * `password` flags and `must_change_password` are changed explicitly, never mass assigned from a form.
  */
 #[Fillable(['name', 'email', 'phone', 'city', 'notes', 'locale', 'active'])]
@@ -64,10 +68,71 @@ class Agent extends Authenticatable
             'must_change_password' => 'boolean',
             'active' => 'boolean',
             'last_login_at' => 'datetime',
+            'parent_id' => 'integer',
         ];
     }
 
     /**
+     * The main account of a team member.
+     *
+     * @return BelongsTo<Agent, $this>
+     */
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class, 'parent_id');
+    }
+
+    /**
+     * The team members of a main account.
+     *
+     * @return HasMany<Agent, $this>
+     */
+    public function members(): HasMany
+    {
+        return $this->hasMany(Agent::class, 'parent_id');
+    }
+
+    public function isMain(): bool
+    {
+        return $this->parent_id === null;
+    }
+
+    /**
+     * The agency this login works for: the main account itself, or a member's main account.
+     */
+    public function agency(): Agent
+    {
+        return $this->isMain() ? $this : $this->parent;
+    }
+
+    /**
+     * Active, and for a team member also an active main account.
+     */
+    public function canSignIn(): bool
+    {
+        return $this->active && ($this->isMain() || $this->parent?->active === true);
+    }
+
+    public function agencyId(): int
+    {
+        return (int) ($this->parent_id ?? $this->getKey());
+    }
+
+    /**
+     * The main account and its members, active ones only.
+     *
+     * @return Collection<int, Agent>
+     */
+    public function activeTeam(): Collection
+    {
+        return self::query()->active()
+            ->where(fn (Builder $query) => $query->whereKey($this->agencyId())->orWhere('parent_id', $this->agencyId()))
+            ->get();
+    }
+
+    /**
+     * Clients linked to this account. Members have none of their own: use agency()->clients().
+     *
      * @return HasMany<Client, $this>
      */
     public function clients(): HasMany
@@ -98,6 +163,15 @@ class Agent extends Authenticatable
         }
 
         return ['all' => array_sum($result), ...$result];
+    }
+
+    /**
+     * Main accounts (agencies), without team members.
+     */
+    #[Scope]
+    protected function main(Builder $query): void
+    {
+        $query->whereNull('parent_id');
     }
 
     #[Scope]

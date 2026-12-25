@@ -21,7 +21,7 @@ class EnsureAgentIsActive
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user('agent')?->active === false) {
+        if ($request->user('agent')?->canSignIn() === false) {
             Auth::guard('agent')->logout();
 
             return redirect()->route('agent.login')->withErrors(['email' => __('agents.auth.inactive')]);

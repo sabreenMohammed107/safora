@@ -23,7 +23,7 @@ class EnsureAgentOwnsClient
     {
         $client = $request->route('client');
 
-        abort_if($client instanceof Client && $client->agent_id !== $request->user('agent')?->getKey(), 404);
+        abort_if($client instanceof Client && $client->agent_id !== $request->user('agent')?->agencyId(), 404);
 
         return $next($request);
     }

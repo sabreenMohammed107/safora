@@ -81,6 +81,7 @@ return [
         'traceability' => 'Traceability & recall',
         'iso_items' => 'ISO items',
         'product_requests' => 'Product requests',
+        'mailbox' => 'Messages',
         'violations' => 'Violations',
         'team' => 'Team & roles',
         'branches' => 'Branches',

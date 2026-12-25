@@ -26,7 +26,7 @@
                     <h2 class="font-extrabold leading-snug">{{ $product->name }}</h2>
                     <p class="text-[12px] text-ink/60">{{ $product->sector->name }}</p>
                     @if ($description)
-                        <p class="text-[12px] text-ink/65">{{ $description->rawMaterials->pluck('name')->join('، ') ?: '—' }}</p>
+                        <p class="text-[12px] text-ink/65">{{ $description->rawMaterials->pluck('name')->join(__('common.list_separator')) ?: '—' }}</p>
                         <div class="flex flex-wrap gap-1">
                             @forelse ($description->allergens() as $allergen)
                                 <span class="pill bg-amber-soft text-amber-deep">{{ $allergen->label() }}</span>

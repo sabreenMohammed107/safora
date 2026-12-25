@@ -60,6 +60,6 @@ class EnsurePortalAccess
         $agent = Auth::guard('agent')->user();
 
         return $agent instanceof Agent && $agent->getKey() === $user->agent_id && $agent->active
-            && Client::query()->whereKey($user->client_id)->value('agent_id') === $agent->getKey();
+            && Client::query()->whereKey($user->client_id)->value('agent_id') === $agent->agencyId();
     }
 }

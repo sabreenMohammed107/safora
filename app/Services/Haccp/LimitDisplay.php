@@ -107,7 +107,7 @@ final class LimitDisplay
         }
 
         if ($this->tolerance() !== null) {
-            $text .= '؛ '.__('critical_limits.card.tolerance', ['value' => $this->value($this->tolerance(), 'C')]);
+            $text .= __('common.clause_separator').__('critical_limits.card.tolerance', ['value' => $this->value($this->tolerance(), 'C')]);
         }
 
         return $text.'.';

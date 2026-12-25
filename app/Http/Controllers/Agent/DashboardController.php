@@ -16,11 +16,12 @@ class DashboardController extends Controller
     public function __invoke(Request $request): View
     {
         $agent = $request->user('agent');
+        $agency = $agent->agency();
 
         return view('agent.dashboard', [
             'agent' => $agent,
-            'counts' => $agent->clientCounts(),
-            'latest' => $agent->clients()->with(['category', 'subscription.plan'])->latest('registered_at')->limit(8)->get(),
+            'counts' => $agency->clientCounts(),
+            'latest' => $agency->clients()->with(['category', 'subscription.plan'])->latest('registered_at')->limit(8)->get(),
         ]);
     }
 }

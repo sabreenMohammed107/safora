@@ -81,8 +81,8 @@
                                 <span class="font-mono text-[12px] font-extrabold text-ink/70" dir="ltr">{{ $card['code'] }}</span>
                                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold {{ $groupTone($group) }}">{{ $group?->label() ?? __('reference.hazards.mixed_group') }}</span>
                             </div>
-                            <h2 class="font-extrabold text-[15px] leading-snug mt-1">{{ $hazard?->getTranslation('name', 'ar', false) ?: ($hazard?->name ?? $card['code']) }}</h2>
-                            @if ($english = $hazard?->getTranslation('name', 'en', false))
+                            <h2 class="font-extrabold text-[15px] leading-snug mt-1">{{ $hazard?->name ?: $card['code'] }}</h2>
+                            @if (app()->getLocale() !== 'en' && ($english = $hazard?->getTranslation('name', 'en', false)))
                                 <p class="text-[11.5px] text-ink/50 leading-snug" dir="ltr" style="text-align: start">{{ $english }}</p>
                             @endif
                         </div>
@@ -138,7 +138,7 @@
                                     <li>
                                         <a href="{{ route('portal.product-plans.show', $row['product']->code).'#stage-'.$row['stage']['code'] }}" class="w-full flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1.5 px-3 py-2 hover:bg-canvas/60">
                                             <span class="min-w-0 flex-1 basis-full sm:basis-0">
-                                                <span class="block text-[12.5px] font-bold truncate">{{ $row['product']->getTranslation('name', 'ar', false) ?: $row['product']->name }}</span>
+                                                <span class="block text-[12.5px] font-bold truncate">{{ $row['product']->name }}</span>
                                                 <span class="flex items-center gap-1.5 text-[11px] text-ink/50 min-w-0"><span class="font-mono shrink-0" dir="ltr">{{ $row['stage']['code'] }}</span><span class="truncate">{{ PlanSlice::text($row['stage']['name']) }}</span></span>
                                             </span>
                                             <span class="flex items-center gap-1 shrink-0 font-mono text-[11px] font-bold" dir="ltr">
@@ -158,7 +158,7 @@
                             <div class="max-h-72 overflow-y-auto flex flex-wrap gap-1.5">
                                 @foreach ($card['products'] as $entry)
                                     <a href="{{ route('portal.product-plans.show', $entry['product']->code) }}" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-canvas text-[11.5px] text-ink/75 hover:bg-brand-soft hover:text-brand-deep" title="{{ implode('، ', $entry['stages']) }}">
-                                        <span class="font-mono text-[10.5px]" dir="ltr">{{ $entry['product']->code }}</span><span>{{ $entry['product']->getTranslation('name', 'ar', false) ?: $entry['product']->name }}</span>
+                                        <span class="font-mono text-[10.5px]" dir="ltr">{{ $entry['product']->code }}</span><span>{{ $entry['product']->name }}</span>
                                         <span class="font-mono text-ink/45">×{{ $entry['count'] }}</span>
                                         <span class="px-1.5 rounded-full font-mono text-[10px] font-extrabold {{ StageHazard::scoreBadgeClasses($entry['top']) }}">{{ $entry['top'] ?? '—' }}</span>
                                     </a>
