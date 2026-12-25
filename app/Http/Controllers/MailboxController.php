@@ -14,9 +14,13 @@ use App\Models\MailThread;
 use App\Services\Mailbox\Mailbox;
 use App\Services\Mailbox\MailboxQuery;
 use App\Services\Mailbox\MailPeople;
+use App\Services\Mailbox\MessageTranslator;
 use App\Services\Mailbox\RecipientDirectory;
+use App\Services\Mailbox\TranslationFailed;
 use App\Services\PortalSession;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -127,6 +131,35 @@ class MailboxController extends Controller
             'cc' => [],
             'subject' => $this->mailbox->forwardSubject($message->thread->subject),
             'body' => '',
+        ]);
+    }
+
+    /**
+     * A temporary machine translation of one message (Arabic ↔ English), asked for by a participant.
+     */
+    public function translate(Request $request, MailMessage $message, MessageTranslator $translator): JsonResponse
+    {
+        abort_unless(MessageTranslator::enabled(), 404);
+        $person = $this->person($request);
+        $this->participantOr404($message->thread, $person);
+        abort_if(MessageTranslator::language($message->body) === null, 422);
+
+        try {
+            $translation = $translator->translate($message);
+        } catch (TranslationFailed|ConnectionException|RequestException $exception) {
+            report($exception);
+
+            return response()->json(['message' => __('mailbox.translate.failed')], 503);
+        }
+
+        return response()->json([
+            ...$translation,
+            'notice' => __('mailbox.translate.notice', [
+                'source' => __('mailbox.translate.languages.'.$translation['source']),
+                'target' => __('mailbox.translate.languages.'.$translation['target']),
+            ]),
+            'original' => __('mailbox.translate.original', ['language' => __('mailbox.translate.languages.'.$translation['source'])]),
+            'direction' => $translation['target'] === 'ar' ? 'rtl' : 'ltr',
         ]);
     }
 

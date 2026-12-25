@@ -19,10 +19,12 @@ use App\Models\MailThread;
 use App\Models\Plan;
 use App\Models\Subscription;
 use App\Notifications\SaforaNotice;
+use App\Services\Mailbox\MessageTranslator;
 use App\Services\PortalSession;
 use Database\Seeders\PlanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -212,6 +214,70 @@ class MailboxTest extends TestCase
         $this->asClient($this->jeddahUser)->post(route('portal.mailbox.read-all'))->assertRedirect();
         $this->assertFalse(MailParticipant::query()->of($this->jeddahUser)->value('unread'));
         $this->assertTrue((bool) MailParticipant::query()->of($this->riyadhUser)->value('unread'));
+    }
+
+    public function test_a_participant_gets_a_labelled_temporary_translation_of_a_message(): void
+    {
+        config(['assistant.translation.enabled' => true, 'assistant.api_key' => 'test-key']);
+        Http::fake(['api.anthropic.com/*' => Http::response([
+            'content' => [['type' => 'thinking', 'thinking' => ''], ['type' => 'text', 'text' => 'Please send the cleaning record today.']],
+            'stop_reason' => 'end_turn',
+        ])]);
+
+        $this->asAdmin()->post(route('admin.mailbox.store'), [
+            'to' => ['client_user:'.$this->riyadhUser->id], 'subject' => 'سجل التنظيف', 'body' => 'أرسل سجل التنظيف اليوم من فضلك.',
+        ])->assertRedirect();
+        $message = MailMessage::sole();
+
+        $this->asClient($this->riyadhUser)->withSession(['locale' => 'en'])
+            ->get(route('portal.mailbox.show', $message->thread))
+            ->assertSee('Translate to English')
+            ->assertSee('mailTranslation(', false);
+
+        $this->asClient($this->riyadhUser)->withSession(['locale' => 'en'])
+            ->postJson(route('portal.mailbox.translate', $message))
+            ->assertOk()
+            ->assertJson([
+                'source' => 'ar', 'target' => 'en', 'direction' => 'ltr',
+                'text' => 'Please send the cleaning record today.',
+                'original' => 'Original text · Arabic',
+            ])
+            ->assertJsonPath('notice', fn (string $notice): bool => str_contains($notice, 'written in Arabic') && str_contains($notice, 'machine translation into English'));
+
+        // Cached: the second reader gets it without another API call; the message itself is unchanged
+        $this->asClient($this->riyadhUser)->postJson(route('portal.mailbox.translate', $message))->assertOk();
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($request): bool => $request['model'] === 'claude-opus-5-5'
+            && $request['fallbacks'] === 'default'
+            && $request->hasHeader('anthropic-beta', 'server-side-fallback-2026-07-01')
+            && str_contains($request['messages'][0]['content'], 'into English'));
+        $this->assertSame('أرسل سجل التنظيف اليوم من فضلك.', $message->fresh()->body);
+
+        // Not a participant → 404; translation off → no button and 404
+        $this->asClient($this->jeddahUser)->postJson(route('portal.mailbox.translate', $message))->assertNotFound();
+        config(['assistant.translation.enabled' => false]);
+        $this->asClient($this->riyadhUser)->get(route('portal.mailbox.show', $message->thread))->assertDontSee('mailTranslation(', false);
+        $this->asClient($this->riyadhUser)->postJson(route('portal.mailbox.translate', $message))->assertNotFound();
+    }
+
+    public function test_english_messages_are_translated_to_arabic_and_failures_are_reported(): void
+    {
+        config(['assistant.translation.enabled' => true, 'assistant.api_key' => 'test-key', 'assistant.retries' => 0]);
+        Http::fake(['api.anthropic.com/*' => Http::response(['content' => [], 'stop_reason' => 'refusal'])]);
+
+        $this->asClient($this->riyadhUser)->post(route('portal.mailbox.store'), [
+            'to' => ['client_user:'.$this->owner->id], 'subject' => 'Audit', 'body' => 'The audit is next week.',
+        ])->assertRedirect();
+        $message = MailMessage::sole();
+
+        $this->asClient($this->owner)->withSession(['locale' => 'ar'])->get(route('portal.mailbox.show', $message->thread))->assertSee('ترجمة إلى العربية');
+        $this->asClient($this->owner)->postJson(route('portal.mailbox.translate', $message))
+            ->assertStatus(503)
+            ->assertJson(['message' => __('mailbox.translate.failed')]);
+
+        $this->assertSame('en', MessageTranslator::language('The audit is next week.'));
+        $this->assertSame('ar', MessageTranslator::language('موعد التدقيق next week'));
+        $this->assertNull(MessageTranslator::language('123 – 456'));
     }
 
     public function test_attachments_are_served_to_participants_only_and_forwarding_copies_them(): void

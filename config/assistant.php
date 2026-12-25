@@ -48,6 +48,15 @@ return [
     'max_upload_kb' => 10240,
     'max_products_per_upload' => 10,
 
+    // Mailbox «translate» hint: a temporary machine translation of one message (Arabic ↔ English) on request,
+    // kept in the cache only. Off without an API key; MAIL_TRANSLATION_ENABLED=false hides the button.
+    'translation' => [
+        'enabled' => (bool) env('MAIL_TRANSLATION_ENABLED', true) && filled(env('ANTHROPIC_API_KEY')),
+        'model' => env('MAIL_TRANSLATION_MODEL', 'claude-opus-5-5'),
+        'max_tokens' => (int) env('MAIL_TRANSLATION_MAX_TOKENS', 16000),
+        'cache_days' => 30,
+    ],
+
     // Messages per admin
     'per_minute' => 20,
     'per_hour' => 200,

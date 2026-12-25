@@ -189,3 +189,58 @@ export const mailComposer = ({ draftUrl, mode = 'new', thread = null, draftId = 
         this.sending = true;
     },
 });
+
+/**
+ * The «translate» hint on one message: asks the area's `mailbox.translate` endpoint once, then toggles the
+ * translation panel (labelled with the original language) under the message.
+ */
+export const mailTranslation = ({ url, failed }) => ({
+    open: false,
+    loading: false,
+    loaded: false,
+    text: '',
+    notice: '',
+    original: '',
+    direction: 'ltr',
+    error: '',
+
+    async toggle() {
+        if (this.open) {
+            this.open = false;
+
+            return;
+        }
+
+        if (!this.loaded) {
+            await this.load();
+        }
+
+        this.open = this.loaded;
+    },
+
+    async load() {
+        this.loading = true;
+        this.error = '';
+
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf(), 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin',
+            });
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                this.error = data.message || failed;
+
+                return;
+            }
+
+            Object.assign(this, { text: data.text, notice: data.notice, original: data.original, direction: data.direction, loaded: true });
+        } catch {
+            this.error = failed;
+        } finally {
+            this.loading = false;
+        }
+    },
+});

@@ -14,6 +14,7 @@ use App\Models\HaccpCriticalLimit;
 use App\Models\HaccpPlanRef;
 use App\Models\HaccpPlanTemplate;
 use App\Models\HaccpTraceTemplate;
+use App\Models\Product;
 use App\Models\Sector;
 use App\Services\Haccp\LibrarySchema;
 use Database\Seeders\HaccpLibrarySeeder;
@@ -118,6 +119,17 @@ class HaccpLibrariesTest extends TestCase
             ->get(route('admin.haccp.plans.show', ['template' => 'legumes', 'lang' => 'en']))
             ->assertSee('Material receipt and supplier approval')
             ->assertSee('Team leader');
+    }
+
+    public function test_translate_command_fills_missing_english_in_the_reference_plans(): void
+    {
+        $product = Product::factory()->create(['name' => ['ar' => 'ورق عنب معلب'], 'activity' => ['ar' => 'ورق عنب معلب'], 'recall_example' => null]);
+        $named = Product::factory()->create(['name' => ['ar' => 'ورق عنب معلب', 'en' => 'Our own name']]);
+
+        $this->artisan('haccp:library:translate')->assertSuccessful();
+
+        $this->assertSame('Canned grape leaves', $product->fresh()->getTranslation('name', 'en', false));
+        $this->assertSame('Our own name', $named->fresh()->getTranslation('name', 'en', false));
     }
 
     public function test_libraries_require_haccp_permission(): void

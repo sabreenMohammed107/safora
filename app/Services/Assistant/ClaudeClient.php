@@ -12,7 +12,8 @@ use Throwable;
 /**
  * The Claude Messages API (POST /v1/messages), through Laravel's HTTP client so tests can Http::fake() it.
  * A connection that does not open in assistant.connect_timeout seconds (nothing was sent yet), rate limits and
- * overloaded / server errors are retried assistant.retries times.
+ * overloaded / server errors are retried assistant.retries times. `$options` adds or overrides request fields
+ * (model, max_tokens, output_config …); its `betas` key becomes the anthropic-beta header.
  */
 class ClaudeClient
 {
@@ -20,12 +21,16 @@ class ClaudeClient
      * @param  list<array<string, mixed>>  $system
      * @param  list<array<string, mixed>>  $tools
      * @param  list<array{role: string, content: mixed}>  $messages
+     * @param  array<string, mixed>  $options
      * @return array<string, mixed> the API response: content blocks, stop_reason, usage
      *
      * @throws RequestException|ConnectionException
      */
-    public function send(array $system, array $tools, array $messages): array
+    public function send(array $system, array $tools, array $messages, array $options = []): array
     {
+        $betas = (array) ($options['betas'] ?? []);
+        unset($options['betas']);
+
         $payload = [
             'model' => config('assistant.model'),
             'max_tokens' => (int) config('assistant.max_tokens'),
@@ -37,11 +42,14 @@ class ClaudeClient
             $payload['tools'] = $tools;
         }
 
+        $payload = [...$payload, ...$options];
+
         return Http::baseUrl(rtrim((string) config('assistant.base_url'), '/'))
-            ->withHeaders([
+            ->withHeaders(array_filter([
                 'x-api-key' => (string) config('assistant.api_key'),
                 'anthropic-version' => (string) config('assistant.api_version'),
-            ])
+                'anthropic-beta' => implode(',', $betas),
+            ]))
             ->acceptJson()
             ->connectTimeout((int) config('assistant.connect_timeout'))
             ->timeout((int) config('assistant.timeout'))

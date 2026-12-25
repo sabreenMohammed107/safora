@@ -1,6 +1,10 @@
-{{-- One conversation: its messages (with To / CC, files and read receipts on your own), folder actions and the reply box. --}}
+{{-- One conversation: its messages (with To / CC, files and read receipts on your own), folder actions and the reply box.
+     Messages from others offer a «translate» hint (Arabic ↔ English) when translation is on. --}}
 @php
     use App\Services\Mailbox\MailPeople;
+    use App\Services\Mailbox\MessageTranslator;
+
+    $translationOn = MessageTranslator::enabled();
 
     $lastFromOther = $messages->last(fn ($message) => ! $message->isFrom($me));
     $replyAll = $replyDraft?->mode === 'reply_all';
@@ -42,8 +46,11 @@
                     $sender = $message->sender;
                     $own = $message->isFrom($me);
                     $readers = $message->recipients->whereNotNull('read_at');
+                    $language = $translationOn && ! $own ? MessageTranslator::language($message->body) : null;
+                    $target = $language === 'ar' ? 'en' : 'ar';
                 @endphp
-                <article id="message-{{ $message->id }}" @class(['card overflow-hidden scroll-mt-24', 'ring-2 ring-rose/30' => $message->important])>
+                <article id="message-{{ $message->id }}" @class(['card overflow-hidden scroll-mt-24', 'ring-2 ring-rose/30' => $message->important])
+                         @if ($language) x-data="mailTranslation({ url: @js(route($area.'.mailbox.translate', $message)), failed: @js(__('mailbox.translate.failed')) })" @endif>
                     <header class="flex items-start gap-3 px-5 py-4 border-b border-black/5">
                         <span @class(['w-10 h-10 shrink-0 rounded-xl grid place-items-center font-extrabold text-[13px]', 'bg-brand text-white' => $own, 'bg-teal-soft text-teal-deep' => ! $own])>{{ MailPeople::initials($sender) }}</span>
                         <div class="flex-1 min-w-0">
@@ -67,10 +74,34 @@
                         <div class="shrink-0 text-end">
                             <time class="block text-[11.5px] text-ink/55 font-mono" datetime="{{ $message->created_at->toIso8601String() }}">{{ $message->created_at->format('Y-m-d H:i') }}</time>
                             <a href="{{ route($area.'.mailbox.forward', $message) }}" class="inline-flex items-center gap-1 mt-1 text-[11.5px] font-bold text-teal-deep hover:underline"><i class="fa-solid fa-share"></i> {{ __('mailbox.forward_action') }}</a>
+                            @if ($language)
+                                <button type="button" @click="toggle()" :disabled="loading" class="flex items-center gap-1 mt-1 ms-auto text-[11.5px] font-bold text-brand-deep hover:underline disabled:opacity-60">
+                                    <i class="fa-solid" :class="loading ? 'fa-spinner fa-spin' : 'fa-language'"></i>
+                                    <span x-show="! open">{{ __('mailbox.translate.action', ['language' => __('mailbox.translate.languages.'.$target)]) }}</span>
+                                    <span x-show="open" x-cloak>{{ __('mailbox.translate.hide') }}</span>
+                                </button>
+                            @endif
                         </div>
                     </header>
 
-                    <div class="px-5 py-4 text-[14px] leading-7 whitespace-pre-line break-words">{{ $message->body }}</div>
+                    @if ($language)
+                        <p x-show="open" x-cloak class="px-5 pt-3 -mb-2"><span class="pill bg-canvas text-ink/60 text-[11px]"><i class="fa-solid fa-file-lines"></i> <span x-text="original"></span></span></p>
+                    @endif
+                    <div class="px-5 py-4 text-[14px] leading-7 whitespace-pre-line break-words text-start" dir="auto">{{ $message->body }}</div>
+
+                    @if ($language)
+                        <p x-show="error" x-cloak class="mx-5 mb-4 rounded-xl bg-rose-soft text-rose-deep text-[12.5px] font-bold px-3 py-2" role="alert" x-text="error"></p>
+                        <section x-show="open" x-cloak class="mx-5 mb-4 rounded-xl border border-dashed border-amber/60 bg-amber-soft/40" aria-live="polite">
+                            <header class="flex items-start gap-2 px-4 pt-3 pb-2 border-b border-dashed border-amber/50">
+                                <i class="fa-solid fa-language text-amber-deep mt-0.5"></i>
+                                <div class="min-w-0">
+                                    <p class="text-[12.5px] font-extrabold text-amber-deep">{{ __('mailbox.translate.title') }}</p>
+                                    <p class="text-[11.5px] text-ink/60 leading-5" x-text="notice"></p>
+                                </div>
+                            </header>
+                            <div class="px-4 py-3 text-[14px] leading-7 whitespace-pre-line break-words text-ink/85" :dir="direction" lang="{{ $target }}" x-text="text"></div>
+                        </section>
+                    @endif
 
                     @if ($message->attachments->isNotEmpty())
                         <div class="px-5 pb-4 flex flex-wrap gap-2">

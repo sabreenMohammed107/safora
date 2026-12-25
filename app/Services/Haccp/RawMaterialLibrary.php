@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services\Haccp;
 
+use App\Services\Forms\FormTranslator;
+
 /**
  * The raw-material library behind the plans' "raw materials" section (raw-materials-data.js →
  * database/seeders/data/reference/raw_materials.json). Not from the seed workbook: a suggested recipe per
@@ -26,15 +28,34 @@ final class RawMaterialLibrary
     /** Categories that are additives (not food ingredients). */
     private const array ADDITIVE_TYPES = ['additive', 'emulsifier', 'flavor', 'color', 'vitamin', 'acid', 'gas'];
 
-    /** @var array{types: array<string, list<mixed>>, materials: array<string, list<string>>, recipes: array<string, string>}|null */
-    private static ?array $data = null;
+    /** @var array<string, array{types: array<string, list<mixed>>, materials: array<string, list<string>>, recipes: array<string, string>}> by locale */
+    private static array $data = [];
 
     /**
+     * The library in the current locale: the source is Arabic; other locales get the names and category texts
+     * from the reference glossary (data/reference/translations_en.csv), Arabic where a text has none.
+     *
      * @return array{types: array<string, list<mixed>>, materials: array<string, list<string>>, recipes: array<string, string>}
      */
     private function data(): array
     {
-        return self::$data ??= json_decode((string) file_get_contents(database_path('seeders/data/reference/raw_materials.json')), true);
+        $locale = app()->getLocale();
+
+        if (isset(self::$data[$locale])) {
+            return self::$data[$locale];
+        }
+
+        $data = json_decode((string) file_get_contents(database_path('seeders/data/reference/raw_materials.json')), true);
+
+        if ($locale !== 'ar') {
+            $glossary = FormTranslator::load(base_path(LibraryTranslator::REFERENCE_GLOSSARY));
+            $translate = fn (mixed $text): mixed => is_string($text) ? ($glossary[trim($text)] ?? $text) : $text;
+
+            $data['types'] = array_map(fn (array $type): array => array_map($translate, $type), $data['types']);
+            $data['materials'] = array_map(fn (array $material): array => [$translate($material[0]), ...array_slice($material, 1)], $data['materials']);
+        }
+
+        return self::$data[$locale] = $data;
     }
 
     /**

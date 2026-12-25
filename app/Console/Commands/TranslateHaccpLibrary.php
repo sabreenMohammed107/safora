@@ -11,10 +11,11 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 /**
- * Applies the Arabic → English glossary to the HACCP libraries (critical limits, CCP/OPRP, plan
- * templates and shared sections, traceability), filling only missing English.
+ * Applies the Arabic → English glossaries to the HACCP libraries (critical limits, CCP/OPRP, plan
+ * templates and shared sections, traceability, PRP programs) and the reference plans (products, stages,
+ * hazards, limits), filling only missing English.
  */
-#[Signature('haccp:library:translate {--glossary= : CSV with ar,en columns (default: database/seeders/data/library_translations.csv)}')]
+#[Signature('haccp:library:translate {--glossary= : CSV with ar,en columns (default: library, reference and form glossaries)}')]
 #[Description('Fill missing English in the HACCP libraries from the translation glossary')]
 class TranslateHaccpLibrary extends Command
 {
@@ -23,8 +24,13 @@ class TranslateHaccpLibrary extends Command
      */
     public function handle(LibraryTranslator $translator): int
     {
-        $path = $this->option('glossary') ?: base_path(LibraryTranslator::DEFAULT_GLOSSARY);
-        $glossary = FormTranslator::load($path);
+        $path = $this->option('glossary');
+        $glossary = $path
+            ? FormTranslator::load($path)
+            : FormTranslator::load(base_path(LibraryTranslator::DEFAULT_GLOSSARY))
+                + FormTranslator::load(base_path(LibraryTranslator::REFERENCE_GLOSSARY))
+                + FormTranslator::load(base_path(FormTranslator::DEFAULT_GLOSSARY));
+        $path ??= LibraryTranslator::DEFAULT_GLOSSARY;
 
         if ($glossary === []) {
             $this->error("No translations found in {$path}.");

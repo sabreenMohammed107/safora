@@ -33,6 +33,19 @@ class RawMaterialLibraryTest extends TestCase
         $this->assertSame($library->categories()['water'], $water['nature']);
     }
 
+    public function test_the_library_follows_the_page_language(): void
+    {
+        app()->setLocale('en');
+        $water = (new RawMaterialLibrary)->row('WTR');
+
+        $this->assertSame('Potable water', $water['name']);
+        $this->assertSame('Water', $water['nature']);
+        $this->assertStringNotContainsString('ماء', $water['storage']);
+
+        app()->setLocale('ar');
+        $this->assertSame('ماء صالح للشرب', (new RawMaterialLibrary)->row('WTR')['name']);
+    }
+
     public function test_admins_with_the_haccp_permission_see_the_cards(): void
     {
         Product::factory()->create(['code' => 'PRD-0002', 'name' => ['ar' => 'مياه شرب معبأة', 'en' => 'Bottled water']]);

@@ -33,6 +33,7 @@ $mailboxRoutes = function (): void {
     Route::delete('mailbox/drafts/{draft}', [MailboxController::class, 'destroyDraft'])->whereNumber('draft')->name('mailbox.drafts.destroy');
     Route::get('mailbox/attachments/{attachment}', [MailboxController::class, 'attachment'])->whereNumber('attachment')->name('mailbox.attachment');
     Route::get('mailbox/messages/{message}/forward', [MailboxController::class, 'forward'])->whereNumber('message')->name('mailbox.forward');
+    Route::post('mailbox/messages/{message}/translate', [MailboxController::class, 'translate'])->whereNumber('message')->middleware('throttle:20,1')->name('mailbox.translate');
     Route::post('mailbox/messages/{message}/forward', [MailboxController::class, 'forwardStore'])->whereNumber('message')->middleware('throttle:30,1')->name('mailbox.forward.store');
     Route::get('mailbox/{thread}', [MailboxController::class, 'show'])->whereNumber('thread')->name('mailbox.show');
     Route::post('mailbox/{thread}/reply', [MailboxController::class, 'reply'])->whereNumber('thread')->middleware('throttle:30,1')->name('mailbox.reply');

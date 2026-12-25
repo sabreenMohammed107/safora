@@ -89,10 +89,10 @@ class FormTranslator
      */
     public function walk(array $node, array $glossary, int &$filled): array
     {
-        if (array_key_exists('ar', $node) && array_key_exists('en', $node) && is_string($node['ar'])) {
+        if (array_key_exists('ar', $node) && is_string($node['ar'])) {
             $arabic = trim($node['ar']);
 
-            if (blank($node['en']) && isset($glossary[$arabic])) {
+            if (blank($node['en'] ?? null) && isset($glossary[$arabic])) {
                 $node['en'] = $glossary[$arabic];
                 $filled++;
             }
