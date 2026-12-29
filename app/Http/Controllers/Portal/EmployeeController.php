@@ -71,6 +71,31 @@ class EmployeeController extends Controller
         ]);
     }
 
+    /**
+     * «الشهادات الصحية»: one card per active employee in view with the health certificate that counts
+     * (or none), soonest expiry first; filtered in the browser by standing.
+     */
+    public function certificates(PortalSession $portal, EmployeeRegister $register): View
+    {
+        $user = $portal->user();
+        $branch = $portal->currentBranch();
+        $rank = array_flip(array_map(fn (EmployeeStanding $case): string => $case->value, EmployeeStanding::cases()));
+
+        $rows = $this->summaries($user, $branch, $register)
+            ->sortBy(fn (EmployeeSummary $row): string => $rank[$row->certificateStanding->value].($row->certificate?->expires_on->format('Ymd') ?? '00000000'))
+            ->values();
+
+        return view('portal.employees.certificates', [
+            'branch' => $branch,
+            'rows' => $rows,
+            'counts' => collect(EmployeeStanding::cases())->mapWithKeys(fn (EmployeeStanding $standing): array => [
+                $standing->value => $rows->filter(fn (EmployeeSummary $row): bool => $row->certificateStanding === $standing)->count(),
+            ])->all(),
+            'alertDays' => $register->alertDays(),
+            'canManage' => $branch !== null && $user->hasPermission(ClientPermission::EmployeesManage),
+        ]);
+    }
+
     public function export(PortalSession $portal, EmployeeRegister $register): StreamedResponse
     {
         $rows = $this->summaries($portal->user(), $portal->currentBranch(), $register);

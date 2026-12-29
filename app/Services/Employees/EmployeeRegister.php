@@ -238,6 +238,41 @@ class EmployeeRegister
     }
 
     /**
+     * Per course, among the given employees: who holds it (valid or expiring), who must hold it, how many
+     * of those are covered, and how many hold it but are expiring (course cards and course page).
+     *
+     * @param  Collection<int, EmployeeSummary>  $summaries
+     * @param  Collection<int, TrainingCourse>  $courses
+     * @return array<int, array{holders: int, required: int, covered: int, expiring: int}> keyed by course id
+     */
+    public function courseStats(Collection $summaries, Collection $courses): array
+    {
+        $stats = [];
+
+        foreach ($courses as $course) {
+            $row = ['holders' => 0, 'required' => 0, 'covered' => 0, 'expiring' => 0];
+
+            foreach ($summaries as $summary) {
+                $item = $summary->course($course->id);
+
+                if ($item === null) {
+                    continue;
+                }
+
+                $holds = $item['training'] !== null && ! $item['standing']->isProblem();
+                $row['holders'] += $holds ? 1 : 0;
+                $row['expiring'] += $holds && $item['standing'] === EmployeeStanding::Expiring ? 1 : 0;
+                $row['required'] += $item['required'] ? 1 : 0;
+                $row['covered'] += $item['required'] && $holds ? 1 : 0;
+            }
+
+            $stats[$course->id] = $row;
+        }
+
+        return $stats;
+    }
+
+    /**
      * Active employees whose health certificate is expired or missing (sidebar badge, agent list marker).
      *
      * @param  list<int>|null  $branchIds  null = every branch of the companies

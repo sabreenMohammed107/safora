@@ -10,7 +10,7 @@
         <span class="font-bold text-ink">{{ __('admin.nav.trainings') }}</span>
     </x-slot:breadcrumbs>
 
-    <div class="space-y-5" x-data="{ edit: null, blank: { id: null, code: '', name: { ar: '', en: '' }, validity_months: 12, audience: 'everyone', sort_order: {{ (int) $courses->max('sort_order') + 1 }}, active: true } }">
+    <div class="space-y-5" x-data="{ edit: null, blank: { id: null, code: '', name: { ar: '', en: '' }, description: { ar: '', en: '' }, topics: { ar: '', en: '' }, validity_months: 12, hours: null, icon: 'fa-graduation-cap', color: 'brand', audience: 'everyone', sort_order: {{ (int) $courses->max('sort_order') + 1 }}, active: true } }">
         <form method="POST" action="{{ route('admin.haccp.trainings.settings') }}" class="card p-5 flex flex-wrap items-end gap-4">
             @csrf @method('PUT')
             <label class="block">
@@ -22,46 +22,15 @@
             <button class="btn-primary"><i class="fa-solid fa-floppy-disk"></i> {{ __('employees.actions.save') }}</button>
         </form>
 
-        <section class="card">
-            <div class="flex items-center justify-between gap-2 px-4 pt-4 pb-3">
+        <section class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
                 <h2 class="font-extrabold">{{ __('employees.courses.library') }} <span class="font-mono text-[12px] text-ink/50">{{ $courses->count() }}</span></h2>
                 <button type="button" class="btn-primary" @click="edit = JSON.parse(JSON.stringify(blank))"><i class="fa-solid fa-plus"></i> {{ __('employees.actions.new_course') }}</button>
             </div>
-            <div class="overflow-x-auto">
-                <table class="w-full text-[13px] min-w-[720px]">
-                    <thead><tr class="text-[11px] font-extrabold text-ink/60 bg-canvas/60">
-                        <th class="px-4 py-2 text-start">{{ __('reference.fields.sort_order') }}</th>
-                        <th class="px-4 py-2 text-start">{{ __('employees.fields.code') }}</th>
-                        <th class="px-4 py-2 text-start">{{ __('employees.fields.course_name') }}</th>
-                        <th class="px-4 py-2 text-start">{{ __('employees.fields.validity_months') }}</th>
-                        <th class="px-4 py-2 text-start">{{ __('employees.fields.audience') }}</th>
-                        <th class="px-4 py-2 text-start">{{ __('employees.admin.used') }}</th>
-                        <th class="px-4 py-2 text-start">{{ __('library.common.status') }}</th>
-                        <th class="px-4 py-2"></th>
-                    </tr></thead>
-                    <tbody>
-                        @foreach ($courses as $course)
-                            <tr class="border-t border-black/5">
-                                <td class="px-4 py-2.5 font-mono text-ink/60">{{ $course->sort_order }}</td>
-                                <td class="px-4 py-2.5 font-mono text-[12px] font-bold whitespace-nowrap" dir="ltr">{{ $course->code }}</td>
-                                <td class="px-4 py-2.5">
-                                    <span class="font-bold">{{ $course->getTranslation('name', 'ar', false) }}</span>
-                                    <span class="block text-[11.5px] text-ink/55" dir="ltr">{{ $course->getTranslation('name', 'en', false) }}</span>
-                                </td>
-                                <td class="px-4 py-2.5">{{ $course->expires() ? __('employees.courses.months', ['count' => $course->validity_months]) : __('employees.fields.validity_none') }}</td>
-                                <td class="px-4 py-2.5"><span @class(['pill', 'bg-teal-soft text-teal-deep' => $course->audience !== TrainingAudience::Optional, 'bg-canvas text-ink/60' => $course->audience === TrainingAudience::Optional])>{{ $course->audience->label() }}</span></td>
-                                <td class="px-4 py-2.5 font-mono">{{ $used[$course->id] ?? 0 }}</td>
-                                <td class="px-4 py-2.5"><span @class(['pill', 'bg-emerald-soft text-emerald-deep' => $course->active, 'bg-canvas text-ink/55' => ! $course->active])>{{ $course->active ? __('common.active') : __('common.inactive') }}</span></td>
-                                <td class="px-4 py-2.5 text-end">
-                                    <button type="button" class="btn-ghost px-2.5!" aria-label="{{ __('employees.admin.edit', ['code' => $course->code]) }}"
-                                            @click="edit = @js(['id' => $course->id, 'code' => $course->code, 'name' => ['ar' => $course->getTranslation('name', 'ar', false), 'en' => $course->getTranslation('name', 'en', false)], 'validity_months' => $course->validity_months, 'audience' => $course->audience->value, 'sort_order' => $course->sort_order, 'active' => $course->active])">
-                                        <i class="fa-solid fa-pen"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                @foreach ($courses as $course)
+                    @include('partials.training-course-card', ['course' => $course, 'used' => $used[$course->id] ?? 0, 'edit' => $course->editPayload()])
+                @endforeach
             </div>
         </section>
 
@@ -72,7 +41,7 @@
         <div x-show="edit" x-cloak class="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/50" @keydown.escape.window="edit = null" role="dialog" aria-modal="true">
             <template x-if="edit">
                 <form method="POST" :action="edit.id ? @js(route('admin.haccp.trainings.update', 999999999)).replace('999999999', edit.id) : @js(route('admin.haccp.trainings.store'))"
-                      @click.outside="edit = null" class="bg-white rounded-2xl w-full max-w-2xl p-5 space-y-4">
+                      @click.outside="edit = null" class="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-5 space-y-4">
                     @csrf
                     <template x-if="edit.id"><input type="hidden" name="_method" value="PUT"></template>
                     <h2 class="font-extrabold" x-text="edit.id ? edit.code : @js(__('employees.actions.new_course'))"></h2>
@@ -106,6 +75,7 @@
                             <input type="checkbox" name="active" value="1" x-model="edit.active" class="w-4 h-4 accent-brand"> {{ __('reference.fields.active') }}
                         </label>
                     </div>
+                    @include('partials.training-course-fields')
                     <div class="flex justify-end gap-2 border-t border-black/5 pt-3">
                         <button type="button" class="btn-ghost" @click="edit = null">{{ __('library.common.cancel') }}</button>
                         <button class="btn-primary"><i class="fa-solid fa-floppy-disk"></i> {{ __('library.common.save') }}</button>

@@ -25,6 +25,7 @@ use App\Notifications\SaforaNotice;
 use App\Services\Employees\EmployeeRegister;
 use App\Services\Employees\EmployeeService;
 use App\Services\PortalSession;
+use Database\Seeders\DemoEmployeeSeeder;
 use Database\Seeders\PlanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -329,5 +330,73 @@ class EmployeesTest extends TestCase
             ->assertOk()->assertSee(__('employees.card.title'));
         $this->actingAs($agent, 'agent')->get(route('agent.clients.index'))
             ->assertOk()->assertSee(trans_choice('employees.card.expired_marker', 1, ['count' => 1]));
+    }
+
+    public function test_the_course_catalogue_and_course_page_show_who_holds_and_who_misses_a_course(): void
+    {
+        $holder = Employee::factory()->forBranch($this->branch)->create(['name' => 'سلمى الحاصلة', 'handles_food' => true]);
+        $missing = Employee::factory()->forBranch($this->branch)->create(['name' => 'هاني الناقص', 'handles_food' => true]);
+        app(EmployeeService::class)->addTraining($holder, $this->course('TRN-02'), ['trained_on' => today()->subMonth()->toDateString()], $this->manager);
+
+        $this->as($this->user)->get(route('portal.employees.courses.index'))
+            ->assertOk()->assertSee('TRN-02')->assertSee(__('employees.courses.coverage', ['covered' => 1, 'required' => 2]))
+            ->assertSee(route('portal.employees.courses.show', 'TRN-02'), false);
+
+        $this->as($this->user)->get(route('portal.employees.courses.show', 'TRN-02'))
+            ->assertOk()->assertSee($this->course('TRN-02')->topicList()[0])
+            ->assertSeeInOrder([__('employees.courses.holders_title'), 'سلمى الحاصلة', __('employees.courses.missing_title'), 'هاني الناقص']);
+
+        $other = TrainingCourse::factory()->forClient(Client::factory()->create())->create();
+        $this->as($this->user)->get(route('portal.employees.courses.show', $other->code))->assertNotFound();
+    }
+
+    public function test_the_certificates_page_shows_a_card_per_employee(): void
+    {
+        $valid = Employee::factory()->forBranch($this->branch)->create(['name' => 'منى السارية']);
+        EmployeeHealthCertificate::factory()->for($valid)->expiringIn(200)->create(['client_id' => $this->client->id, 'number' => '5550001112']);
+        Employee::factory()->forBranch($this->branch)->create(['name' => 'رامي بلا شهادة']);
+        Employee::factory()->forBranch($this->otherBranch)->create(['name' => 'موظف فرع آخر']);
+
+        $this->as($this->user)->get(route('portal.employees.certificates.index'))
+            ->assertOk()->assertSee('5550001112')->assertSee(__('employees.certificates.days_left', ['days' => 200]))
+            ->assertSeeInOrder(['رامي بلا شهادة', 'منى السارية'])->assertSee(__('employees.certificates.none'))
+            ->assertDontSee('موظف فرع آخر');
+    }
+
+    public function test_course_cards_keep_a_description_topics_and_a_cover(): void
+    {
+        $payload = [
+            'name' => ['ar' => 'سلامة الآلات'], 'description' => ['ar' => 'وصف قصير'], 'topics' => ['ar' => "أول\nثاني"],
+            'hours' => 6, 'icon' => 'fa-flask', 'color' => 'rose', 'audience' => 'optional', 'active' => '1',
+        ];
+
+        $this->as($this->owner)->post(route('portal.employees.courses.store'), [...$payload, 'icon' => 'fa-skull'])->assertSessionHasErrors('icon');
+        $this->as($this->owner)->post(route('portal.employees.courses.store'), $payload)->assertRedirect();
+
+        $course = TrainingCourse::query()->where('client_id', $this->client->id)->firstOrFail();
+        $this->assertSame(['أول', 'ثاني'], $course->topicList());
+        $this->assertSame(6, $course->hours);
+        $this->assertSame('fa-flask', $course->coverIcon());
+        $this->assertSame(TrainingCourse::COVERS['rose'], $course->coverClasses());
+        $this->assertSame(16, $this->course('TRN-03')->hours);
+    }
+
+    public function test_the_demo_seeder_gives_every_company_fifteen_employees_once(): void
+    {
+        Employee::factory()->forBranch($this->branch)->create();
+
+        $this->seed(DemoEmployeeSeeder::class);
+        $this->seed(DemoEmployeeSeeder::class);
+
+        $this->assertSame(DemoEmployeeSeeder::PER_CLIENT, Employee::query()->where('client_id', $this->client->id)->count());
+        $this->assertSame(1, TrainingCourse::query()->where('client_id', $this->client->id)->count());
+        $this->assertGreaterThan(20, EmployeeTraining::query()->where('client_id', $this->client->id)->count());
+        $this->assertTrue(Employee::query()->where('client_id', $this->client->id)->where('is_food_safety_officer', true)->exists());
+
+        $summaries = app(EmployeeRegister::class)->summaries(Employee::query()->where('client_id', $this->client->id)->with(['certificates', 'trainings'])->get(), $this->client);
+        $standings = $summaries->map(fn ($row) => $row->certificateStanding)->countBy(fn (EmployeeStanding $standing): string => $standing->value);
+        $this->assertGreaterThanOrEqual(1, $standings['missing'] ?? 0);
+        $this->assertGreaterThanOrEqual(1, $standings['expired'] ?? 0);
+        $this->assertGreaterThanOrEqual(1, $standings['expiring'] ?? 0);
     }
 }

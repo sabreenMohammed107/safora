@@ -451,6 +451,8 @@ Route::prefix('portal')->name('portal.')->group(function () use ($mailboxRoutes)
                 Route::get('print', [Portal\EmployeeController::class, 'print'])->name('print');
                 Route::get('matrix', [Portal\EmployeeController::class, 'matrix'])->name('matrix');
                 Route::get('courses', [Portal\TrainingCourseController::class, 'index'])->name('courses.index');
+                Route::get('courses/{courseCode}', [Portal\TrainingCourseController::class, 'show'])->name('courses.show');
+                Route::get('certificates', [Portal\EmployeeController::class, 'certificates'])->name('certificates.index');
 
                 Route::middleware('can:employees.manage')->group(function () {
                     Route::post('courses', [Portal\TrainingCourseController::class, 'store'])->name('courses.store');

@@ -13,6 +13,7 @@
     <div class="flex flex-wrap items-center gap-1.5">
         @foreach ([
             'index' => ['portal.employees.index', 'fa-users', 'back'],
+            'certificates' => ['portal.employees.certificates.index', 'fa-id-card', 'certificates'],
             'matrix' => ['portal.employees.matrix', 'fa-table-cells', 'matrix'],
             'courses' => ['portal.employees.courses.index', 'fa-graduation-cap', 'courses'],
         ] as $key => [$target, $icon, $label])

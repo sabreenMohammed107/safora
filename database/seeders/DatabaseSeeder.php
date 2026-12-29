@@ -32,7 +32,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         if (app()->environment('local')) {
-            $this->call([DemoClientSeeder::class, DemoStaffSeeder::class, DemoHaccpPlanSeeder::class]);
+            $this->call([DemoClientSeeder::class, DemoStaffSeeder::class, DemoHaccpPlanSeeder::class, DemoEmployeeSeeder::class]);
         }
     }
 }
