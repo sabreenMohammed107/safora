@@ -317,7 +317,7 @@
                 }
                 const missing = this.missing(row);
                 if (missing.length) {
-                    return { label: i18n.missing.replace(':count', missing.length), cls: 'bg-rose-soft text-rose-deep', icon: 'fa-circle-exclamation', tip: i18n.missingTip.replace(':fields', missing.map((col) => col.label).join('، ')) };
+                    return { label: i18n.missing.replace(':count', missing.length), cls: 'bg-rose-soft text-rose-deep', icon: 'fa-circle-exclamation', tip: i18n.missingTip.replace(':fields', missing.map((col) => col.label).join(@js(__('common.list_separator')))) };
                 }
                 if (row.nonconforming) {
                     return { label: i18n.nonconforming, cls: 'bg-amber-soft text-amber-deep', icon: 'fa-triangle-exclamation' };

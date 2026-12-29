@@ -16,16 +16,8 @@
         @csrf
         @if ($editing) @method('PUT') @endif
 
-        <label class="block">
-            <span class="lbl">{{ __('common.fields.name') }} *</span>
-            <input name="name" value="{{ old('name', $staff->name) }}" required class="fld">
-            @error('name')<p class="fld-error">{{ $message }}</p>@enderror
-        </label>
-        <label class="block">
-            <span class="lbl">{{ __('admin.staff.fields.title') }}</span>
-            <input name="title" value="{{ old('title', $staff->title) }}" class="fld">
-            @error('title')<p class="fld-error">{{ $message }}</p>@enderror
-        </label>
+        @include('partials.bilingual-input', ['name' => 'name', 'label' => __('common.fields.name'), 'model' => $staff, 'required' => true])
+        @include('partials.bilingual-input', ['name' => 'title', 'label' => __('admin.staff.fields.title'), 'model' => $staff])
         <label class="block sm:col-span-2">
             <span class="lbl">{{ __('common.fields.email') }} *</span>
             <input name="email" type="email" value="{{ old('email', $staff->email) }}" required dir="ltr" class="fld font-mono">

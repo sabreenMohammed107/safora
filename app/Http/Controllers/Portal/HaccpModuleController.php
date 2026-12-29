@@ -123,7 +123,7 @@ class HaccpModuleController extends Controller
             ->where('module', $module)
             ->where('ref_id', $moduleItem->getKey())
             ->where('section', $section)
-            ->with('author:id,name')
+            ->with('author:id,name,name_en')
             ->when(($filters['filter'] ?? 'all') === 'incomplete', fn ($query) => $query->where('status', RecordValidator::DRAFT))
             ->when(($filters['filter'] ?? 'all') === 'open', fn ($query) => $query->where('open_nc', true))
             ->when($filters['q'] ?? null, fn ($query, string $search) => $query->where('data', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%'))

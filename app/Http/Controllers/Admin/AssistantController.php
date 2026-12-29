@@ -77,8 +77,8 @@ class AssistantController extends Controller
         if (! $result['recognized']) {
             return response()->json([
                 'reply' => __('assistant.upload.unknown', [
-                    'sheets' => implode('، ', $result['sheets']) ?: '—',
-                    'required' => implode('، ', WorkbookDraftReader::REQUIRED_SHEETS),
+                    'sheets' => implode(__('common.list_separator'), $result['sheets']) ?: '—',
+                    'required' => implode(__('common.list_separator'), WorkbookDraftReader::REQUIRED_SHEETS),
                 ]).($result['problems'] !== [] ? ' '.implode(' ', $result['problems']) : ''),
                 'error' => true,
                 'chat' => self::chatId($request),
@@ -101,7 +101,7 @@ class AssistantController extends Controller
                 'status' => $draft->status,
                 'counts' => $draft->summary(),
             ], $result['drafts']),
-            'followup' => __('assistant.upload.followup', ['file' => $name, 'codes' => implode('، ', $codes)]),
+            'followup' => __('assistant.upload.followup', ['file' => $name, 'codes' => implode(__('common.list_separator'), $codes)]),
             'chat' => self::chatId($request),
         ], 201);
     }

@@ -48,6 +48,7 @@ abstract class ClientUserRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:255'],
+            'name_en' => ['nullable', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('client_users', 'email')->ignore($member)],
             'password' => [! $member && $this->passwordRequiredOnCreate() ? 'required' : 'nullable', 'confirmed', Password::defaults()],
             'role' => ['required', Rule::enum(ClientUserRole::class)],
@@ -69,12 +70,13 @@ abstract class ClientUserRequest extends FormRequest
     }
 
     /**
-     * @return array{name: string, email: string, role: ClientUserRole, branch_id: ?int, client_role_id: ?int, active: bool, password?: string}
+     * @return array{name: string, name_en: ?string, email: string, role: ClientUserRole, branch_id: ?int, client_role_id: ?int, active: bool, password?: string}
      */
     public function memberData(): array
     {
         return [
             'name' => $this->string('name')->trim()->value(),
+            'name_en' => $this->filled('name_en') ? $this->string('name_en')->trim()->value() : null,
             'email' => mb_strtolower($this->string('email')->trim()->value()),
             'role' => $this->enum('role', ClientUserRole::class),
             'branch_id' => $this->isMember() ? $this->integer('branch_id') : null,

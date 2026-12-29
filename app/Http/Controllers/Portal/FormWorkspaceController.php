@@ -55,7 +55,7 @@ class FormWorkspaceController extends Controller
         // The grid filters and searches in the browser: load the latest records, oldest first (Excel-like,
         // the new row sits at the bottom).
         $records = $this->records($branch, $prpForm)
-            ->with('author:id,name')
+            ->with('author:id,name,name_en')
             ->orderByDesc('record_date')
             ->orderByDesc('id')
             ->limit(RecordGrid::LIMIT)

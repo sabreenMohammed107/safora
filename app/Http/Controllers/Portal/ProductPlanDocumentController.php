@@ -47,7 +47,7 @@ class ProductPlanDocumentController extends Controller
         return view('portal.product-plans.document', [
             'product' => $planProduct,
             'branch' => $branch,
-            'copy' => $copy?->loadMissing('editor:id,name'),
+            'copy' => $copy?->loadMissing('editor:id,name,name_en'),
             'outdated' => $copy !== null && $this->documents->isOutdated($copy, $planProduct),
             'plan' => $this->documents->build($planProduct, $inBranch ? $branch : null, $copy),
             'docNo' => $this->plans->documentNumbers(collect([$planProduct]))[$planProduct->code],

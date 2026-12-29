@@ -31,7 +31,7 @@ class ClientRequestController extends Controller
             'requests' => ClientRequest::query()
                 ->products()
                 ->where('status', $status)
-                ->with(['client:id,code,company', 'branch:id,name', 'requester:id,name', 'reviewer:id,name', 'product'])
+                ->with(['client:id,code,company,company_en', 'branch:id,name,name_en', 'requester:id,name,name_en', 'reviewer:id,name,name_en', 'product'])
                 ->latest()
                 ->paginate(20)
                 ->withQueryString(),

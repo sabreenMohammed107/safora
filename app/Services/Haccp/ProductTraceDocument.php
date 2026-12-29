@@ -9,6 +9,7 @@ use App\Models\ClientBranch;
 use App\Models\ClientUser;
 use App\Models\Product;
 use App\Models\ProductTraceFile;
+use App\Services\Translation\NameText;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Lang;
 
@@ -149,7 +150,7 @@ final class ProductTraceDocument
         $file->touch();
 
         if ($created) {
-            $branch->client->logActivity('trace_copied', ['code' => $product->code, 'branch' => $branch->name], $user);
+            $branch->client->logActivity('trace_copied', ['code' => $product->code, 'branch' => NameText::of($branch)], $user);
         }
 
         return $file;
@@ -163,7 +164,7 @@ final class ProductTraceDocument
         $deleted = BranchTraceFile::query()->where('branch_id', $branch->id)->where('product_id', $product->id)->delete() > 0;
 
         if ($deleted) {
-            $branch->client->logActivity('trace_restored', ['code' => $product->code, 'branch' => $branch->name], $user);
+            $branch->client->logActivity('trace_restored', ['code' => $product->code, 'branch' => NameText::of($branch)], $user);
         }
 
         return $deleted;

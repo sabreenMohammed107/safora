@@ -43,11 +43,7 @@
             <header class="px-5 py-4 border-b border-black/5"><h2 class="font-extrabold"><i class="fa-solid fa-user-plus text-brand me-1"></i> {{ __('agents.team.add') }}</h2></header>
             <form method="POST" action="{{ route('agent.team.store') }}" class="p-5 space-y-3">
                 @csrf
-                <label class="block">
-                    <span class="lbl">{{ __('common.fields.name') }} *</span>
-                    <input name="name" value="{{ old('name') }}" required class="fld">
-                    @error('name')<p class="fld-error">{{ $message }}</p>@enderror
-                </label>
+                @include('partials.bilingual-input', ['name' => 'name', 'label' => __('common.fields.name'), 'required' => true])
                 <label class="block">
                     <span class="lbl">{{ __('common.fields.email') }} *</span>
                     <input name="email" type="email" value="{{ old('email') }}" required dir="ltr" class="fld font-mono">

@@ -10,6 +10,7 @@ use App\Models\Client;
 use App\Models\ClientBranch;
 use App\Models\ClientUser;
 use App\Models\Violation;
+use App\Services\Translation\NameText;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -59,7 +60,7 @@ class ViolationService
                     $violation->update(['media' => $stored]);
                 }
 
-                $client->logActivity('violation_reported', ['code' => $violation->code, 'branch' => $branch->name], $reporter);
+                $client->logActivity('violation_reported', ['code' => $violation->code, 'branch' => NameText::of($branch)], $reporter);
 
                 return $violation;
             });
@@ -93,7 +94,7 @@ class ViolationService
                 'resolved_at' => now(),
             ]);
 
-            $locked->client->logActivity('violation_resolved', ['code' => $locked->code, 'branch' => $locked->branch->name], $manager);
+            $locked->client->logActivity('violation_resolved', ['code' => $locked->code, 'branch' => NameText::of($locked->branch)], $manager);
             $violation->setRawAttributes($locked->getAttributes(), true);
 
             return true;

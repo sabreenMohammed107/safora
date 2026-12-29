@@ -1,11 +1,7 @@
 {{-- Registration fields shared by the admin and agent "new client" forms (password and documents optional). Expects $categories. --}}
 <fieldset class="grid sm:grid-cols-2 gap-4">
     <legend class="sr-only">{{ __('portal.register.company_section') }}</legend>
-    <label class="block sm:col-span-2">
-        <span class="lbl">{{ __('common.fields.company') }} *</span>
-        <input name="company" value="{{ old('company') }}" required class="fld">
-        @error('company')<p class="fld-error">{{ $message }}</p>@enderror
-    </label>
+    @include('partials.bilingual-input', ['name' => 'company', 'label' => __('common.fields.company'), 'required' => true, 'class' => 'sm:col-span-2'])
     <label class="block">
         <span class="lbl">{{ __('common.fields.category') }} *</span>
         <select name="sector_category_id" required class="fld">
@@ -21,11 +17,7 @@
         <input name="cr_number" value="{{ old('cr_number') }}" required dir="ltr" inputmode="numeric" placeholder="1010XXXXXX" class="fld font-mono">
         @error('cr_number')<p class="fld-error">{{ $message }}</p>@enderror
     </label>
-    <label class="block">
-        <span class="lbl">{{ __('common.fields.contact_name') }} *</span>
-        <input name="contact_name" value="{{ old('contact_name') }}" required class="fld">
-        @error('contact_name')<p class="fld-error">{{ $message }}</p>@enderror
-    </label>
+    @include('partials.bilingual-input', ['name' => 'contact_name', 'label' => __('common.fields.contact_name'), 'required' => true])
     <label class="block">
         <span class="lbl">{{ __('common.fields.phone') }} *</span>
         <input name="phone" value="{{ old('phone') }}" required dir="ltr" placeholder="+966 5X XXX XXXX" class="fld font-mono">

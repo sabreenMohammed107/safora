@@ -23,6 +23,11 @@ return [
     'system' => 'النظام',
     'currency' => 'ر.س',
     'list_separator' => '، ',
+    'english_version' => [
+        'label' => 'النسخة الإنجليزية',
+        'optional' => 'بالإنجليزية (اختياري)',
+        'auto' => 'بالإنجليزية — يُملأ تلقائياً إن تُرك فارغاً',
+    ],
     'clause_separator' => '؛ ',
     'you' => 'أنت',
     'edit' => 'تعديل',

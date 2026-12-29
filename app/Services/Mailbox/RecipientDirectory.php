@@ -191,16 +191,16 @@ class RecipientDirectory
 
         return match ($type) {
             'admin' => $search(Admin::query()->visible()->where('active', true)
-                ->whereKeyNot($sender instanceof Admin ? $sender->getKey() : 0)->orderBy('name'), ['name', 'email']),
-            'client' => $search($this->clients($sender)->orderBy('company'), ['company', 'code']),
+                ->whereKeyNot($sender instanceof Admin ? $sender->getKey() : 0)->orderBy('name'), ['name', 'name_en', 'email']),
+            'client' => $search($this->clients($sender)->orderBy('company'), ['company', 'company_en', 'code']),
             'branch' => $search(ClientBranch::query()->with('client')->where('active', true)
-                ->whereIn('client_id', $this->clients($sender)->select('id'))->orderBy('name'), ['name']),
+                ->whereIn('client_id', $this->clients($sender)->select('id'))->orderBy('name'), ['name', 'name_en']),
             'client_user' => $search($this->activeCompanyUsers()->with(['client', 'branch'])
                 ->whereIn('client_id', $this->clients($sender)->select('id'))
-                ->whereKeyNot($sender instanceof ClientUser ? $sender->getKey() : 0)->orderBy('name'), ['name', 'email']),
-            'agency' => $search($this->agencies($sender)->orderBy('name'), ['name', 'code', 'email']),
+                ->whereKeyNot($sender instanceof ClientUser ? $sender->getKey() : 0)->orderBy('name'), ['name', 'name_en', 'email']),
+            'agency' => $search($this->agencies($sender)->orderBy('name'), ['name', 'name_en', 'code', 'email']),
             'agent' => $search($this->agentLogins($sender)->with('parent')
-                ->whereKeyNot($sender instanceof Agent ? $sender->getKey() : 0)->orderBy('name'), ['name', 'email', 'code']),
+                ->whereKeyNot($sender instanceof Agent ? $sender->getKey() : 0)->orderBy('name'), ['name', 'name_en', 'email', 'code']),
         };
     }
 

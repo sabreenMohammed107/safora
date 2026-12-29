@@ -157,7 +157,7 @@
                             <h3 class="text-[12px] font-extrabold text-ink/60 mb-2"><i class="fa-solid fa-boxes-stacked text-brand-deep"></i> {{ __('product_plans.plan_hazards.all_products') }} <span class="font-mono text-ink/40">({{ $productTotal }})</span></h3>
                             <div class="max-h-72 overflow-y-auto flex flex-wrap gap-1.5">
                                 @foreach ($card['products'] as $entry)
-                                    <a href="{{ route('portal.product-plans.show', $entry['product']->code) }}" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-canvas text-[11.5px] text-ink/75 hover:bg-brand-soft hover:text-brand-deep" title="{{ implode('، ', $entry['stages']) }}">
+                                    <a href="{{ route('portal.product-plans.show', $entry['product']->code) }}" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-canvas text-[11.5px] text-ink/75 hover:bg-brand-soft hover:text-brand-deep" title="{{ implode(__('common.list_separator'), $entry['stages']) }}">
                                         <span class="font-mono text-[10.5px]" dir="ltr">{{ $entry['product']->code }}</span><span>{{ $entry['product']->name }}</span>
                                         <span class="font-mono text-ink/45">×{{ $entry['count'] }}</span>
                                         <span class="px-1.5 rounded-full font-mono text-[10px] font-extrabold {{ StageHazard::scoreBadgeClasses($entry['top']) }}">{{ $entry['top'] ?? '—' }}</span>

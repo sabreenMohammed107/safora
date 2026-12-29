@@ -8,6 +8,7 @@ use App\Enums\SectorSource;
 use App\Models\Client;
 use App\Models\Product;
 use App\Models\Sector;
+use App\Services\Translation\NameText;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -61,7 +62,10 @@ class ClientSectorService
         }
 
         if ($added !== []) {
-            $client->logActivity('sectors_added', ['names' => implode('، ', array_map(fn (Sector $sector): string => $sector->name, $added))], $actor);
+            $client->logActivity('sectors_added', ['names' => [
+                'ar' => implode(__('common.list_separator', [], 'ar'), array_map(fn (Sector $sector): string => $sector->getTranslation('name', 'ar'), $added)),
+                'en' => implode(__('common.list_separator', [], 'en'), array_map(fn (Sector $sector): string => $sector->getTranslation('name', 'en'), $added)),
+            ]], $actor);
         }
 
         return $added;
@@ -82,7 +86,7 @@ class ClientSectorService
         }
 
         $client->extraSectors()->attach($sector, ['source' => SectorSource::Granted]);
-        $client->logActivity('sector_granted', ['name' => $sector->name], $actor);
+        $client->logActivity('sector_granted', ['name' => NameText::of($sector)], $actor);
     }
 
     /**
@@ -102,7 +106,7 @@ class ClientSectorService
                 ->delete();
 
             $client->logActivity($removed > 0 ? $event.'_with_products' : $event, [
-                'name' => $sector->name,
+                'name' => NameText::of($sector),
                 'count' => $removed,
             ], $actor);
 

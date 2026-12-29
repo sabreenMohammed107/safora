@@ -4,11 +4,7 @@
 --}}
 @php($editing = $member->exists)
 
-<label class="block">
-    <span class="lbl">{{ __('common.fields.name') }} *</span>
-    <input name="name" value="{{ old('name', $member->name) }}" required class="fld">
-    @error('name')<p class="fld-error">{{ $message }}</p>@enderror
-</label>
+@include('partials.bilingual-input', ['name' => 'name', 'label' => __('common.fields.name'), 'model' => $member, 'required' => true])
 <label class="block">
     <span class="lbl">{{ __('common.fields.email') }} *</span>
     <input name="email" type="email" value="{{ old('email', $member->email) }}" required dir="ltr" class="fld font-mono">

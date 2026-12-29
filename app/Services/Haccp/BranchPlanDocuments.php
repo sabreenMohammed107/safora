@@ -11,6 +11,7 @@ use App\Models\HaccpPlanRef;
 use App\Models\Product;
 use App\Models\StageCriticalLimit;
 use App\Services\Forms\FormText;
+use App\Services\Translation\NameText;
 
 /**
  * The HACCP plan document of a branch product in the portal («بيانات الخطة», 11_ClientCenter): the same
@@ -122,7 +123,7 @@ final class BranchPlanDocuments
         $copy->touch();
 
         if ($created) {
-            $branch->client->logActivity('plan_document_copied', ['code' => $product->code, 'branch' => $branch->name], $user);
+            $branch->client->logActivity('plan_document_copied', ['code' => $product->code, 'branch' => NameText::of($branch)], $user);
         }
 
         return $copy;
@@ -136,7 +137,7 @@ final class BranchPlanDocuments
         $deleted = BranchPlanDocument::query()->where('branch_id', $branch->id)->where('product_id', $product->id)->delete() > 0;
 
         if ($deleted) {
-            $branch->client->logActivity('plan_document_restored', ['code' => $product->code, 'branch' => $branch->name], $user);
+            $branch->client->logActivity('plan_document_restored', ['code' => $product->code, 'branch' => NameText::of($branch)], $user);
         }
 
         return $deleted;
@@ -174,7 +175,7 @@ final class BranchPlanDocuments
     {
         $locale = app()->getLocale();
         $refs = HaccpPlanRef::query()->whereIn('key', array_keys(self::SITE_TABLES))->pluck('data', 'key');
-        $text = fn (mixed $value): string => FormText::in(is_array($value) ? $value : (string) ($value ?? ''), $locale);
+        $text = fn (mixed $value): string => is_array($value) ? FormText::in($value, $locale) : FormText::plainIn((string) ($value ?? ''), $locale);
         $tables = [];
 
         foreach (self::SITE_TABLES as $key => $columns) {

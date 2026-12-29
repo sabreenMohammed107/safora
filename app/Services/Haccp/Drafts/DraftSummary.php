@@ -6,6 +6,7 @@ namespace App\Services\Haccp\Drafts;
 
 use App\Enums\StageHazardClass;
 use App\Models\StageCriticalLimit;
+use App\Services\Forms\FormText;
 use App\Services\Haccp\RiskClassifier;
 
 /**
@@ -154,7 +155,7 @@ final class DraftSummary
         foreach ($data['stages'] ?? [] as $stage) {
             if ($stage['status'] === PlanDraftBuilder::ACCEPTED
                 && array_filter($stage['hazards'], fn (array $hazard): bool => $hazard['status'] === PlanDraftBuilder::ACCEPTED) === []) {
-                $issues[] = __('assistant.issues.stage_without_hazards', ['stage' => $stage['name']['ar'] ?? $stage['key']]);
+                $issues[] = __('assistant.issues.stage_without_hazards', ['stage' => FormText::in($stage['name'] ?? null) ?: $stage['key']]);
             }
         }
 

@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Client;
 use App\Models\ClientUser;
 use App\Services\PortalSession;
+use App\Services\Translation\NameText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -27,7 +28,7 @@ class ImpersonationController extends Controller
 
         PortalSession::startVisit($request->session(), $admin);
 
-        $client->logActivity('impersonated', ['name' => $admin->name], $admin);
+        $client->logActivity('impersonated', ['name' => NameText::of($admin)], $admin);
 
         return redirect()->route('portal.home');
     }

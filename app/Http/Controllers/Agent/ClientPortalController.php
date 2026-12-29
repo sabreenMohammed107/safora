@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Client;
 use App\Models\ClientUser;
 use App\Services\PortalSession;
+use App\Services\Translation\NameText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -32,7 +33,7 @@ class ClientPortalController extends Controller
         Auth::guard('client')->login(ClientUser::supportAccountFor($client, $agent));
         PortalSession::startVisit($request->session(), $agent);
 
-        $client->logActivity('agent_opened_portal', ['name' => $agent->name], $agent);
+        $client->logActivity('agent_opened_portal', ['name' => NameText::of($agent)], $agent);
 
         return redirect()->route('portal.home');
     }

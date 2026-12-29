@@ -32,6 +32,7 @@ class AgentMemberRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
+            'name_en' => ['nullable', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique(Agent::class, 'email')],
             'phone' => ['nullable', 'string', 'max:32'],
             'locale' => ['required', Rule::in(array_keys(config('safora.locales')))],
@@ -43,6 +44,6 @@ class AgentMemberRequest extends FormRequest
      */
     public function memberData(): array
     {
-        return $this->safe()->only(['name', 'email', 'phone', 'locale']);
+        return $this->safe()->only(['name', 'name_en', 'email', 'phone', 'locale']);
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use App\Services\Translation\NameText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Lang;
@@ -18,7 +19,7 @@ class SaforaNotice extends Notification
     use Queueable;
 
     /**
-     * @param  array<string, string|int|null>  $params
+     * @param  array<string, string|int|array<string, string>|null>  $params  a name may be stored as {ar, en, ref} (NameText)
      */
     public function __construct(
         public readonly string $key,
@@ -45,7 +46,7 @@ class SaforaNotice extends Notification
      */
     public static function localizedParams(array $params): array
     {
-        $params = array_map(fn (mixed $value): string => (string) $value, $params);
+        $params = array_map(fn (mixed $value): string => is_array($value) ? NameText::in($value) : (string) $value, $params);
 
         if (isset($params['cycle'])) {
             $cycle = $params['cycle'];
@@ -71,7 +72,7 @@ class SaforaNotice extends Notification
     }
 
     /**
-     * @return array{key: string, params: array<string, string|int|null>, url: string, icon: string, tone: string}
+     * @return array{key: string, params: array<string, string|int|array<string, string>|null>, url: string, icon: string, tone: string}
      */
     public function toArray(object $notifiable): array
     {

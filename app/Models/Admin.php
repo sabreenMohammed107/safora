@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\AdminPermission;
+use App\Models\Concerns\HasEnglishText;
 use App\Models\Concerns\ManagesPasswords;
 use Database\Factories\AdminFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -25,12 +26,15 @@ use Illuminate\Notifications\Notifiable;
  * permission, is left out of every staff list and count, cannot be opened or changed by other staff,
  * and nothing it does is written to the audit trail or to clients' activity timelines.
  */
-#[Fillable(['name', 'title', 'email', 'password', 'locale', 'admin_role_id', 'active'])]
+#[Fillable(['name', 'name_en', 'title', 'title_en', 'email', 'password', 'locale', 'admin_role_id', 'active'])]
 #[Hidden(['password', 'remember_token'])]
 class Admin extends Authenticatable
 {
     /** @use HasFactory<AdminFactory> */
-    use HasFactory, ManagesPasswords, Notifiable;
+    use HasEnglishText, HasFactory, ManagesPasswords, Notifiable;
+
+    /** Typed in one language, with an English version in `{field}_en` (HasEnglishText). */
+    public const array ENGLISH_TEXT = ['name', 'title'];
 
     /**
      * Get the attributes that should be cast.

@@ -7,11 +7,7 @@
             <form method="POST" action="{{ route('agent.profile.update') }}" class="p-5 grid sm:grid-cols-2 gap-4">
                 @csrf
                 @method('PUT')
-                <label class="block">
-                    <span class="lbl">{{ __('common.fields.name') }} *</span>
-                    <input name="name" value="{{ old('name', $agent->name) }}" required class="fld">
-                    @error('name')<p class="fld-error">{{ $message }}</p>@enderror
-                </label>
+                @include('partials.bilingual-input', ['name' => 'name', 'label' => __('common.fields.name'), 'model' => $agent, 'required' => true])
                 <div>
                     <p class="lbl">{{ __('common.fields.email') }}</p>
                     <p class="mt-2 font-mono font-bold" dir="ltr">{{ $agent->email }}</p>
@@ -21,11 +17,7 @@
                     <input name="phone" value="{{ old('phone', $agent->phone) }}" dir="ltr" class="fld font-mono">
                     @error('phone')<p class="fld-error">{{ $message }}</p>@enderror
                 </label>
-                <label class="block">
-                    <span class="lbl">{{ __('agents.fields.city') }}</span>
-                    <input name="city" value="{{ old('city', $agent->city) }}" class="fld">
-                    @error('city')<p class="fld-error">{{ $message }}</p>@enderror
-                </label>
+                @include('partials.bilingual-input', ['name' => 'city', 'label' => __('agents.fields.city'), 'model' => $agent])
                 <label class="block">
                     <span class="lbl">{{ __('common.language') }}</span>
                     <select name="locale" class="fld">

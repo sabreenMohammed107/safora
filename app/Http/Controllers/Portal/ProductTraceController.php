@@ -72,7 +72,7 @@ class ProductTraceController extends Controller
         return view('portal.product-trace.show', [
             'product' => $planProduct,
             'branch' => $branch,
-            'copy' => $copy?->loadMissing('editor:id,name'),
+            'copy' => $copy?->loadMissing('editor:id,name,name_en'),
             'trace' => $this->traces->build($planProduct, $copy),
             'tabs' => $this->traces->formSchema(),
             'canEdit' => $inBranch,

@@ -65,7 +65,7 @@ class FormRecordController extends Controller
         $message = __($outcome['status'] === RecordValidator::DRAFT ? 'prp.record.flash.created_draft' : 'prp.record.flash.created');
 
         if ($request->expectsJson()) {
-            return response()->json(['record' => $this->grid->row($prpForm, $record->load('author:id,name')), 'message' => $message], 201);
+            return response()->json(['record' => $this->grid->row($prpForm, $record->load('author:id,name,name_en')), 'message' => $message], 201);
         }
 
         return redirect()->route('portal.prp.forms.show', $prpForm)->with('status', $message);
@@ -88,7 +88,7 @@ class FormRecordController extends Controller
         ]);
 
         if ($request->expectsJson()) {
-            return response()->json(['record' => $this->grid->row($prpForm, $prpRecord->load('author:id,name')), 'message' => __('prp.record.flash.updated')]);
+            return response()->json(['record' => $this->grid->row($prpForm, $prpRecord->load('author:id,name,name_en')), 'message' => __('prp.record.flash.updated')]);
         }
 
         return redirect()->route('portal.prp.forms.show', $prpForm)->with('status', __('prp.record.flash.updated'));

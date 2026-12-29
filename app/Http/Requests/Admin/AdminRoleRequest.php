@@ -36,20 +36,24 @@ class AdminRoleRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:60', Rule::unique('admin_roles', 'name')->ignore($role)],
+            'name_en' => ['nullable', 'string', 'max:60'],
             'description' => ['nullable', 'string', 'max:255'],
+            'description_en' => ['nullable', 'string', 'max:255'],
             'permissions' => ['array'],
             'permissions.*' => ['string', Rule::in(array_map(fn (AdminPermission $permission): string => $permission->value, self::grantableBy($this->user('admin'))))],
         ];
     }
 
     /**
-     * @return array{name: string, description: ?string, permissions: list<AdminPermission>}
+     * @return array{name: string, name_en: ?string, description: ?string, description_en: ?string, permissions: list<AdminPermission>}
      */
     public function roleData(): array
     {
         return [
             'name' => $this->string('name')->trim()->value(),
+            'name_en' => $this->filled('name_en') ? $this->string('name_en')->trim()->value() : null,
             'description' => $this->filled('description') ? $this->string('description')->trim()->value() : null,
+            'description_en' => $this->filled('description_en') ? $this->string('description_en')->trim()->value() : null,
             'permissions' => array_map(AdminPermission::from(...), array_values(array_unique($this->input('permissions', [])))),
         ];
     }

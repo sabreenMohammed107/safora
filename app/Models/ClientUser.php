@@ -8,6 +8,7 @@ use App\Enums\ClientPermission;
 use App\Enums\ClientStatus;
 use App\Enums\ClientUserRole;
 use App\Enums\PortalBlock;
+use App\Models\Concerns\HasEnglishText;
 use App\Models\Concerns\ManagesPasswords;
 use App\Services\AuditLogger;
 use Database\Factories\ClientUserFactory;
@@ -29,12 +30,15 @@ use Illuminate\Notifications\Notifiable;
  * accounts (see supportAccountFor()); they are left out of Client::users() (scope companyUsers()), so
  * company lists, owner rules and plan limits never see them.
  */
-#[Fillable(['client_id', 'branch_id', 'client_role_id', 'name', 'email', 'role', 'password', 'locale', 'active'])]
+#[Fillable(['client_id', 'branch_id', 'client_role_id', 'name', 'name_en', 'email', 'role', 'password', 'locale', 'active'])]
 #[Hidden(['password', 'remember_token'])]
 class ClientUser extends Authenticatable
 {
     /** @use HasFactory<ClientUserFactory> */
-    use HasFactory, ManagesPasswords, Notifiable;
+    use HasEnglishText, HasFactory, ManagesPasswords, Notifiable;
+
+    /** Typed in one language, with an English version in `{field}_en` (HasEnglishText). */
+    public const array ENGLISH_TEXT = ['name'];
 
     /**
      * Get the attributes that should be cast.
@@ -142,7 +146,8 @@ class ClientUser extends Authenticatable
             ?? new self(['client_id' => $client->getKey()]);
 
         $account->fill([
-            'name' => $person->name,
+            'name' => $person->typed('name'),
+            'name_en' => $person->name_en,
             'email' => $person instanceof Agent
                 ? sprintf('support-agent-%d-%d@safora.invalid', $person->getKey(), $client->getKey())
                 : sprintf('support-%d-%d@safora.invalid', $person->getKey(), $client->getKey()),

@@ -25,6 +25,7 @@ use App\Services\AuditLogger;
 use App\Services\PortalCounts;
 use App\Services\PortalSession;
 use App\Services\PricingService;
+use App\Services\Translation\EnglishFiller;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
@@ -56,6 +57,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(PortalSession::class);
         $this->app->scoped(PortalCounts::class);
         $this->app->scoped(AuditLogger::class);
+        $this->app->scoped(EnglishFiller::class);
     }
 
     /**
@@ -68,7 +70,18 @@ class AppServiceProvider extends ServiceProvider
         $this->registerPermissionGates();
         $this->registerTenantBindings();
         $this->registerAuditTrail();
+        $this->registerEnglishFill();
         $this->registerRateLimits();
+    }
+
+    /**
+     * Data typed in Arabic only gets its English after the response (EnglishFiller, config assistant.english_fill).
+     */
+    private function registerEnglishFill(): void
+    {
+        foreach (EnglishFiller::models() as $model) {
+            $model::saved(fn (Model $saved) => $this->app->make(EnglishFiller::class)->later($saved));
+        }
     }
 
     /**

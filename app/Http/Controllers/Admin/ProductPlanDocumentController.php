@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\ProductPlanDocumentRequest;
 use App\Models\HaccpPlanRef;
 use App\Models\Product;
 use App\Models\Sector;
+use App\Services\Forms\FormText;
 use App\Services\Haccp\ProductPlanDocument;
 use App\Services\Haccp\RawMaterialLibrary;
 use Illuminate\Http\JsonResponse;
@@ -39,7 +40,8 @@ class ProductPlanDocumentController extends Controller
     {
         abort_if($product->client_id !== null, 404);
 
-        $refs = HaccpPlanRef::query()->whereIn('key', ['team', 'method', 'decision', 'prp', 'monitor', 'verify', 'deviation'])->pluck('data', 'key');
+        $refs = HaccpPlanRef::query()->whereIn('key', ['team', 'method', 'decision', 'prp', 'monitor', 'verify', 'deviation'])->pluck('data', 'key')
+            ->map(fn (mixed $rows): mixed => is_array($rows) ? FormText::plainRows($rows) : $rows);
 
         return view('admin.haccp.product-plans.show', [
             'product' => $product,

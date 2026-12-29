@@ -12,16 +12,8 @@
         @csrf
         @if ($editing) @method('PUT') @endif
 
-        <label class="block">
-            <span class="lbl">{{ __('common.fields.name') }} *</span>
-            <input name="name" value="{{ old('name', $agent->name) }}" required class="fld">
-            @error('name')<p class="fld-error">{{ $message }}</p>@enderror
-        </label>
-        <label class="block">
-            <span class="lbl">{{ __('agents.fields.city') }}</span>
-            <input name="city" value="{{ old('city', $agent->city) }}" class="fld">
-            @error('city')<p class="fld-error">{{ $message }}</p>@enderror
-        </label>
+        @include('partials.bilingual-input', ['name' => 'name', 'label' => __('common.fields.name'), 'model' => $agent, 'required' => true])
+        @include('partials.bilingual-input', ['name' => 'city', 'label' => __('agents.fields.city'), 'model' => $agent])
         <label class="block">
             <span class="lbl">{{ __('common.fields.email') }} *</span>
             <input name="email" type="email" value="{{ old('email', $agent->email) }}" required dir="ltr" autocomplete="off" class="fld font-mono">

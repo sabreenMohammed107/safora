@@ -38,9 +38,11 @@ class AgentRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
+            'name_en' => ['nullable', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('agents', 'email')->ignore($this->agent())],
             'phone' => ['nullable', 'string', 'max:32'],
             'city' => ['nullable', 'string', 'max:255'],
+            'city_en' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'locale' => ['required', Rule::in(array_keys(config('safora.locales')))],
             'active' => ['boolean'],
@@ -54,7 +56,7 @@ class AgentRequest extends FormRequest
     public function agentData(): array
     {
         return [
-            ...$this->safe()->only(['name', 'email', 'phone', 'city', 'notes', 'locale']),
+            ...$this->safe()->only(['name', 'name_en', 'email', 'phone', 'city', 'city_en', 'notes', 'locale']),
             'active' => $this->boolean('active', true),
         ];
     }

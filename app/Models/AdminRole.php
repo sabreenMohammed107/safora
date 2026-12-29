@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\AdminPermission;
+use App\Models\Concerns\HasEnglishText;
 use Database\Factories\AdminRoleFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
@@ -18,11 +19,14 @@ use Illuminate\Support\Collection;
  *
  * @property Collection<int, AdminPermission> $permissions
  */
-#[Fillable(['name', 'description', 'permissions'])]
+#[Fillable(['name', 'name_en', 'description', 'description_en', 'permissions'])]
 class AdminRole extends Model
 {
     /** @use HasFactory<AdminRoleFactory> */
-    use HasFactory;
+    use HasEnglishText, HasFactory;
+
+    /** Typed in one language, with an English version in `{field}_en` (HasEnglishText). */
+    public const array ENGLISH_TEXT = ['name', 'description'];
 
     /**
      * Get the attributes that should be cast.

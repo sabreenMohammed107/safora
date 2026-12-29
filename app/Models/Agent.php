@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\ClientStatus;
+use App\Models\Concerns\HasEnglishText;
 use App\Models\Concerns\ManagesPasswords;
 use Database\Factories\AgentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -27,12 +28,15 @@ use Illuminate\Support\Str;
  * members (`parent_id` = the main account), who sign in on their own and work on all the agency's clients.
  * `password` flags and `must_change_password` are changed explicitly, never mass assigned from a form.
  */
-#[Fillable(['name', 'email', 'phone', 'city', 'notes', 'locale', 'active'])]
+#[Fillable(['name', 'name_en', 'email', 'phone', 'city', 'city_en', 'notes', 'locale', 'active'])]
 #[Hidden(['password', 'remember_token'])]
 class Agent extends Authenticatable
 {
     /** @use HasFactory<AgentFactory> */
-    use HasFactory, ManagesPasswords, Notifiable;
+    use HasEnglishText, HasFactory, ManagesPasswords, Notifiable;
+
+    /** Typed in one language, with an English version in `{field}_en` (HasEnglishText). */
+    public const array ENGLISH_TEXT = ['name', 'city'];
 
     /** @var array<string, mixed> */
     protected $attributes = [
@@ -190,6 +194,7 @@ class Agent extends Authenticatable
 
         $query->where(fn (Builder $inner) => $inner
             ->where('name', 'like', $like)
+            ->orWhere('name_en', 'like', $like)
             ->orWhere('code', 'like', $like)
             ->orWhere('email', 'like', $like)
             ->orWhere('phone', 'like', $like)

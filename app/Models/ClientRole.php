@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\ClientPermission;
+use App\Models\Concerns\HasEnglishText;
 use Database\Factories\ClientRoleFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
@@ -20,11 +21,14 @@ use Illuminate\Support\Collection;
  *
  * @property Collection<int, ClientPermission> $permissions
  */
-#[Fillable(['client_id', 'key', 'name', 'description', 'permissions'])]
+#[Fillable(['client_id', 'key', 'name', 'name_en', 'description', 'description_en', 'permissions'])]
 class ClientRole extends Model
 {
     /** @use HasFactory<ClientRoleFactory> */
-    use HasFactory;
+    use HasEnglishText, HasFactory;
+
+    /** Typed in one language, with an English version in `{field}_en` (HasEnglishText). */
+    public const array ENGLISH_TEXT = ['name', 'description'];
 
     /**
      * Default roles created for every client (docs/sprints/03_BUSINESS_RULES.md §3).
@@ -88,6 +92,11 @@ class ClientRole extends Model
     public function displayName(): string
     {
         return $this->key !== null ? __('portal.default_roles.'.$this->key) : $this->name;
+    }
+
+    public function displayNameIn(string $locale): string
+    {
+        return $this->key !== null ? __('portal.default_roles.'.$this->key, [], $locale) : $this->textIn('name', $locale);
     }
 
     public function grants(ClientPermission $permission): bool

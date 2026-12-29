@@ -96,14 +96,14 @@ final class WorkbookDraftReader
             usort($stages, fn (array $a, array $b): int => [(float) ($a['seq'] ?? 0), $a[WorkbookReader::ROW]] <=> [(float) ($b['seq'] ?? 0), $b[WorkbookReader::ROW]]);
 
             if ($stages === []) {
-                $builder->note(__('assistant.upload.no_stages', ['product' => $id]));
+                $builder->note(PlanDraftBuilder::message('assistant.upload.no_stages', ['product' => $id]));
             }
 
             foreach ($stages as $stage) {
                 $name = trim((string) ($stage['stage_name'] ?? ''));
 
                 if ($name === '' || isset($dropNames[$name])) {
-                    $builder->note(__('assistant.upload.stage_dropped', ['stage' => $name !== '' ? $name : '—', 'row' => $stage[WorkbookReader::ROW]]));
+                    $builder->note(PlanDraftBuilder::message('assistant.upload.stage_dropped', ['stage' => $name !== '' ? $name : '—', 'row' => $stage[WorkbookReader::ROW]]));
 
                     continue;
                 }
@@ -142,11 +142,11 @@ final class WorkbookDraftReader
         ]);
 
         if ($sector !== '' && ! Sector::query()->where('key', $sector)->exists()) {
-            $builder->note(__('assistant.upload.unknown_sector', ['product' => $id, 'sector' => $sector]));
+            $builder->note(PlanDraftBuilder::message('assistant.upload.unknown_sector', ['product' => $id, 'sector' => $sector]));
         }
 
         if ($storage !== '' && ! StorageType::query()->where('code', $storage)->exists()) {
-            $builder->note(__('assistant.upload.unknown_storage', ['product' => $id, 'storage' => $storage]));
+            $builder->note(PlanDraftBuilder::message('assistant.upload.unknown_storage', ['product' => $id, 'storage' => $storage]));
         }
     }
 
@@ -185,7 +185,7 @@ final class WorkbookDraftReader
             );
 
             if ($code === null) {
-                $builder->note(__('assistant.upload.new_hazard', ['hazard' => $wording, 'row' => $row[WorkbookReader::ROW]]));
+                $builder->note(PlanDraftBuilder::message('assistant.upload.new_hazard', ['hazard' => $wording, 'row' => $row[WorkbookReader::ROW]]));
             }
 
             foreach ($limits[$stageId.'|'.$hazardId] ?? [] as $limit) {

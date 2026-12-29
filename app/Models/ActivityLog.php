@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Services\Translation\NameText;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -54,12 +55,13 @@ class ActivityLog extends Model
      */
     public function description(?string $locale = null): string
     {
+        $locale ??= app()->getLocale();
         // Older entries (e.g. "impersonated") were stored without a name; fall back to who did it.
-        $properties = ($this->properties ?? []) + ['name' => $this->actor_name];
+        $properties = NameText::all($this->properties ?? [], $locale) + ['name' => $this->actorLabel($locale)];
 
         if (isset($properties['plan'])) {
             $plan = once(fn () => Plan::all()->keyBy('code'))->get($properties['plan']);
-            $properties['plan'] = $plan?->getTranslation('name', $locale ?? app()->getLocale()) ?? $properties['plan'];
+            $properties['plan'] = $plan?->getTranslation('name', $locale) ?? $properties['plan'];
         }
 
         if (isset($properties['cycle'])) {
@@ -67,5 +69,32 @@ class ActivityLog extends Model
         }
 
         return __('activity.'.$this->event, $properties, $locale);
+    }
+
+    /**
+     * Who did it, in a language: the person's current name when the record is loaded (English when it has one),
+     * else the name stored with the entry; the registering contact for a registration.
+     */
+    public function actorLabel(?string $locale = null): string
+    {
+        $locale ??= app()->getLocale();
+
+        if ($this->actor_name === 'system') {
+            return __('common.system', [], $locale);
+        }
+
+        $actor = $this->relationLoaded('actor') ? $this->actor : null;
+
+        if ($actor !== null && method_exists($actor, 'textIn')) {
+            return $actor->textIn('name', $locale);
+        }
+
+        $client = $this->relationLoaded('client') ? $this->client : null;
+
+        if ($actor === null && $client !== null && $this->actor_name === $client->typed('contact_name')) {
+            return $client->textIn('contact_name', $locale);
+        }
+
+        return (string) $this->actor_name;
     }
 }

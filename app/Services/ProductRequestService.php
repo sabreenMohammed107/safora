@@ -11,6 +11,7 @@ use App\Models\ClientRequest;
 use App\Models\ClientUser;
 use App\Models\Product;
 use App\Models\Sector;
+use App\Services\Translation\NameText;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -44,7 +45,7 @@ class ProductRequestService
             'requested_by' => $user->id,
         ]);
 
-        $user->client->logActivity('product_requested', ['name' => $payload['name'], 'branch' => $branch->name], $user);
+        $user->client->logActivity('product_requested', ['name' => $payload['name'], 'branch' => NameText::of($branch)], $user);
         $this->notifier->productRequested($request);
 
         return $request;
@@ -84,9 +85,9 @@ class ProductRequestService
             ]);
 
             $client->logActivity('product_request_approved', [
-                'name' => $decision['name_ar'],
-                'branch' => $branch?->name,
-                'scope' => __('requests.scopes.'.$decision['scope']),
+                'name' => ['ar' => $decision['name_ar'], 'en' => (string) ($decision['name_en'] ?? '')],
+                'branch' => NameText::of($branch),
+                'scope' => ['ar' => __('requests.scopes.'.$decision['scope'], [], 'ar'), 'en' => __('requests.scopes.'.$decision['scope'], [], 'en')],
             ], $admin);
 
             return $product;

@@ -61,7 +61,7 @@
                 <details class="card p-4">
                     <summary class="font-extrabold text-[14px] cursor-pointer"><i class="fa-solid fa-file-excel text-emerald-deep me-1"></i> {{ __('assistant.drafts.notes') }} ({{ count($data['notes']) }})</summary>
                     <ul class="list-disc ps-5 space-y-1 text-[12.5px] text-ink/75 mt-2">
-                        @foreach ($data['notes'] as $note)<li>{{ $note }}</li>@endforeach
+                        @foreach ($data['notes'] as $note)<li>{{ \App\Services\Haccp\Drafts\PlanDraftBuilder::say($note) }}</li>@endforeach
                     </ul>
                 </details>
             @endif
@@ -127,7 +127,7 @@
             <article id="item-{{ $stage['key'] }}" x-data="{ editing: @js(old('_key') === $stage['key']) }" @class(['card overflow-hidden scroll-mt-20', 'opacity-60' => $stage['status'] === 'rejected', 'border-2 border-dashed border-brand/50' => $stage['status'] === 'suggested'])>
                 <header class="px-4 py-3 bg-canvas/60 border-b border-black/5 flex flex-wrap items-center gap-2">
                     <span class="h-7 w-7 rounded-full bg-ink text-white text-[12px] font-bold inline-flex items-center justify-center">{{ $index + 1 }}</span>
-                    <h3 class="font-extrabold text-[14px]">{{ $stage['name']['ar'] ?? '' }}@if ($stage['name']['en'] ?? null)<span class="text-ink/50 font-normal text-[12px] ms-1" dir="ltr">{{ $stage['name']['en'] }}</span>@endif</h3>
+                    <h3 class="font-extrabold text-[14px]">{{ \App\Services\Forms\FormText::in($stage['name'] ?? '') }}@if (app()->getLocale() === 'ar' && ($stage['name']['en'] ?? null))<span class="text-ink/50 font-normal text-[12px] ms-1" dir="ltr">{{ $stage['name']['en'] }}</span>@endif</h3>
                     @if ($stage['is_conditional'])<span class="pill bg-canvas text-ink/60 text-[11px]">{{ __('reference.stages.conditional') }}</span>@endif
                     <span class="font-mono text-[10.5px] text-ink/40" dir="ltr">{{ $stage['key'] }}</span>
                     <span class="ms-auto inline-flex flex-wrap items-center gap-2">
@@ -157,7 +157,7 @@
                                     <span class="font-bold text-[13px]">{{ $hazardNames[$hazard['hazard']] ?? '' }}</span>
                                 @else
                                     <span class="pill bg-amber-soft text-amber-deep text-[11px]"><i class="fa-solid fa-plus me-0.5"></i>{{ __('assistant.drafts.new_hazard') }}</span>
-                                    <span class="font-bold text-[13px]">{{ $hazard['new_hazard']['name']['ar'] ?? '' }}</span>
+                                    <span class="font-bold text-[13px]">{{ \App\Services\Forms\FormText::in($hazard['new_hazard']['name'] ?? '') }}</span>
                                     @if ($hazard['new_hazard']['group'] ?? null)<span class="text-[11.5px] text-ink/55">{{ __('hazards.groups.'.$hazard['new_hazard']['group']) }}</span>@endif
                                 @endif
                                 <span class="pill text-[11px] {{ \App\Models\StageHazard::scoreBadgeClasses($hazard['severity'] !== null && $hazard['likelihood'] !== null ? $hazard['severity'] * $hazard['likelihood'] : null) }}" dir="ltr">S×L {{ $hazard['severity'] ?? '?' }}×{{ $hazard['likelihood'] ?? '?' }}</span>

@@ -39,7 +39,7 @@ class AccountController extends Controller
             'client' => $client,
             'branches' => $branches,
             'mainBranchId' => $client->branches()->orderBy('id')->value('id'),
-            'users' => $user->can('users.manage') ? $client->users()->with(['branch:id,name', 'clientRole'])->orderBy('id')->get() : collect(),
+            'users' => $user->can('users.manage') ? $client->users()->with(['branch:id,name,name_en', 'clientRole'])->orderBy('id')->get() : collect(),
             'plan' => $client->subscription?->plan,
         ]);
     }
@@ -50,6 +50,7 @@ class AccountController extends Controller
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'name_en' => ['nullable', 'string', 'max:255'],
             'locale' => ['required', Rule::in(array_keys(config('safora.locales')))],
         ]);
 

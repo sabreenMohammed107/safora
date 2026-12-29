@@ -12,16 +12,8 @@
         @if ($editing) @method('PUT') @endif
 
         <section class="card p-5 grid sm:grid-cols-2 gap-4">
-            <label class="block">
-                <span class="lbl">{{ __('admin.roles.fields.name') }} *</span>
-                <input name="name" value="{{ old('name', $role->name) }}" required maxlength="60" class="fld">
-                @error('name')<p class="fld-error">{{ $message }}</p>@enderror
-            </label>
-            <label class="block">
-                <span class="lbl">{{ __('admin.roles.fields.description') }}</span>
-                <input name="description" value="{{ old('description', $role->description) }}" maxlength="255" class="fld">
-                @error('description')<p class="fld-error">{{ $message }}</p>@enderror
-            </label>
+            @include('partials.bilingual-input', ['name' => 'name', 'label' => __('admin.roles.fields.name'), 'model' => $role, 'required' => true, 'max' => 60])
+            @include('partials.bilingual-input', ['name' => 'description', 'label' => __('admin.roles.fields.description'), 'model' => $role, 'max' => 255])
         </section>
 
         <x-permission-matrix :groups="$groups" :group-labels="__('permissions.admin_groups')"

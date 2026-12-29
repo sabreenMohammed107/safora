@@ -8,6 +8,7 @@ use App\Enums\ClientUserRole;
 use App\Models\Client;
 use App\Models\ClientBranch;
 use App\Models\ClientUser;
+use App\Services\Translation\NameText;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +38,7 @@ class ClientAccountService
             }
 
             $branch = $client->branches()->create([...$data, 'code' => $client->nextBranchCode()]);
-            $client->logActivity('branch_created', ['name' => $branch->name], $actor);
+            $client->logActivity('branch_created', ['name' => NameText::of($branch)], $actor);
 
             return $branch;
         });
@@ -85,7 +86,7 @@ class ClientAccountService
                 ! $wasActive && $branch->active => 'branch_activated',
                 default => 'branch_updated',
             };
-            $client->logActivity($event, ['name' => $branch->name], $actor);
+            $client->logActivity($event, ['name' => NameText::of($branch)], $actor);
 
             return $branch;
         });
@@ -109,7 +110,7 @@ class ClientAccountService
             $user = new ClientUser([...$data, 'client_id' => $client->getKey(), 'locale' => app()->getLocale()]);
             $user->assignTemporaryPassword($password ?? ClientUser::generatePassword())->save();
 
-            $client->logActivity('team_member_created', ['name' => $user->name], $actor);
+            $client->logActivity('team_member_created', ['name' => NameText::of($user)], $actor);
 
             return $user;
         });
@@ -155,7 +156,7 @@ class ClientAccountService
                 ! $wasActive && $user->active => 'team_member_activated',
                 default => 'team_member_updated',
             };
-            $client->logActivity($event, ['name' => $user->name], $actor);
+            $client->logActivity($event, ['name' => NameText::of($user)], $actor);
 
             return $user;
         });
@@ -169,7 +170,7 @@ class ClientAccountService
         $password = ClientUser::generatePassword();
 
         $user->assignTemporaryPassword($password)->save();
-        $user->client->logActivity('password_reset', ['name' => $user->name], $actor);
+        $user->client->logActivity('password_reset', ['name' => NameText::of($user)], $actor);
 
         return $password;
     }

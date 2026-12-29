@@ -80,7 +80,7 @@ class ProductPlanController extends Controller
             'product' => $planProduct,
             'branch' => $branch,
             'plan' => $this->plans->plan($branch, $planProduct, $copy),
-            'copy' => $copy?->loadMissing('editor:id,name'),
+            'copy' => $copy?->loadMissing('editor:id,name,name_en'),
             'outdated' => $copy !== null && $this->plans->isOutdated($copy),
             'canEdit' => $inBranch && $this->portal->user()->can('haccp_plans.manage'),
             'document' => $this->plans->documentNumbers(collect([$planProduct]))[$planProduct->code],

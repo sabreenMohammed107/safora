@@ -30,9 +30,13 @@ class BranchRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:120'],
+            'name_en' => ['nullable', 'string', 'max:120'],
             'city' => ['nullable', 'string', 'max:80'],
+            'city_en' => ['nullable', 'string', 'max:80'],
             'address' => ['nullable', 'string', 'max:255'],
+            'address_en' => ['nullable', 'string', 'max:255'],
             'manager' => ['nullable', 'string', 'max:120'],
+            'manager_en' => ['nullable', 'string', 'max:120'],
             'phone' => ['nullable', 'string', 'max:32'],
             'active' => ['boolean'],
         ];
@@ -44,7 +48,7 @@ class BranchRequest extends FormRequest
     public function branchData(): array
     {
         return [
-            ...$this->safe()->only(['name', 'city', 'address', 'manager', 'phone']),
+            ...$this->safe()->only(['name', 'name_en', 'city', 'city_en', 'address', 'address_en', 'manager', 'manager_en', 'phone']),
             'active' => $this->boolean('active'),
         ];
     }

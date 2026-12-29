@@ -39,7 +39,9 @@ class StaffRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:255'],
+            'name_en' => ['nullable', 'string', 'max:255'],
             'title' => ['nullable', 'string', 'max:255'],
+            'title_en' => ['nullable', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('admins', 'email')->ignore($staff)],
             'password' => ['nullable', 'confirmed', Password::defaults()],
             'locale' => ['required', Rule::in(array_keys(config('safora.locales')))],
@@ -86,7 +88,7 @@ class StaffRequest extends FormRequest
     public function staffData(): array
     {
         return [
-            ...$this->safe()->only(['name', 'title', 'email', 'locale']),
+            ...$this->safe()->only(['name', 'name_en', 'title', 'title_en', 'email', 'locale']),
             'admin_role_id' => $this->wantsSuperAdmin() ? null : $this->integer('admin_role_id'),
             'active' => $this->boolean('active'),
         ];

@@ -418,7 +418,7 @@
                             <span class="mt-1.5 w-2 h-2 shrink-0 rounded-full bg-teal"></span>
                             <span>
                                 <span class="block font-bold">{{ $log->description() }}</span>
-                                <span class="block text-[11px] text-ink/55">{{ $log->actor_name === 'system' ? __('common.system') : $log->actor_name }} · <span class="font-mono">{{ $log->created_at->format('Y-m-d H:i') }}</span></span>
+                                <span class="block text-[11px] text-ink/55">{{ $log->actorLabel() }} · <span class="font-mono">{{ $log->created_at->format('Y-m-d H:i') }}</span></span>
                             </span>
                         </li>
                     @empty

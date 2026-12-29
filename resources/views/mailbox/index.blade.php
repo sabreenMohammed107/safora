@@ -87,7 +87,7 @@
                                     <p @class(['truncate text-[13.5px]', 'font-extrabold' => $thread->unread, 'font-semibold text-ink/80' => ! $thread->unread])>
                                         @if ($mine)
                                             <span class="text-ink/50">{{ __('mailbox.to_short') }}</span>
-                                            {{ collect($latest->to_label)->map(fn ($label) => $label['name'] ?? __('mailbox.groups.'.$label['t']))->implode('، ') }}
+                                            {{ collect($latest->to_label)->map(fn ($label) => \App\Services\Mailbox\Recipient::labelText($label))->implode(__('common.list_separator')) }}
                                         @else
                                             {{ \App\Services\Mailbox\MailPeople::name($latest?->sender) }}
                                         @endif

@@ -16,6 +16,6 @@
         <span class="font-mono text-ink/55" dir="auto">{{ $origin['ref'] }}</span>
     @endif
     @if ($origin['reason'] ?? null)
-        <span class="text-ink/60">· {{ $origin['reason'] }}</span>
+        <span class="text-ink/60">· {{ \App\Services\Haccp\Drafts\PlanDraftBuilder::say($origin['reason']) }}</span>
     @endif
 </span>

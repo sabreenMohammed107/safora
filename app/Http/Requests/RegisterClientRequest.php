@@ -48,8 +48,10 @@ class RegisterClientRequest extends FormRequest
     {
         return [
             'company' => ['required', 'string', 'max:255'],
+            'company_en' => ['nullable', 'string', 'max:255'],
             'sector_category_id' => ['required', Rule::exists('sector_categories', 'id')->where('active', true)],
             'contact_name' => ['required', 'string', 'max:255'],
+            'contact_name_en' => ['nullable', 'string', 'max:255'],
             'phone' => ['required', 'string', 'max:32'],
             'email' => ['required', 'email', 'max:255', Rule::unique('client_users', 'email')],
             'password' => ['required', 'confirmed', Password::defaults()],
@@ -82,7 +84,7 @@ class RegisterClientRequest extends FormRequest
      */
     public function companyData(): array
     {
-        return $this->safe()->only(['company', 'sector_category_id', 'contact_name', 'phone', 'email', 'cr_number']);
+        return $this->safe()->only(['company', 'company_en', 'sector_category_id', 'contact_name', 'contact_name_en', 'phone', 'email', 'cr_number']);
     }
 
     /**

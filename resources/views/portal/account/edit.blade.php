@@ -78,11 +78,7 @@
                 <form method="POST" action="{{ route('portal.account.update') }}" class="grid sm:grid-cols-2 gap-4">
                     @csrf
                     @method('PUT')
-                    <label class="block">
-                        <span class="lbl">{{ __('common.fields.name') }} *</span>
-                        <input name="name" value="{{ old('name', $user->name) }}" required class="fld">
-                        @error('name')<p class="fld-error">{{ $message }}</p>@enderror
-                    </label>
+                    @include('partials.bilingual-input', ['name' => 'name', 'label' => __('common.fields.name'), 'model' => $user, 'required' => true])
                     <label class="block">
                         <span class="lbl">{{ __('common.language') }}</span>
                         <select name="locale" class="fld">

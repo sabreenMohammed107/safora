@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\HasEnglishText;
 use Database\Factories\ClientBranchFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -17,11 +18,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * A client site. Branch-level data (products, links, records, form headers) hangs off this model.
  */
-#[Fillable(['client_id', 'code', 'name', 'city', 'address', 'manager', 'phone', 'active'])]
+#[Fillable(['client_id', 'code', 'name', 'name_en', 'city', 'city_en', 'address', 'address_en', 'manager', 'manager_en', 'phone', 'active'])]
 class ClientBranch extends Model
 {
     /** @use HasFactory<ClientBranchFactory> */
-    use HasFactory;
+    use HasEnglishText, HasFactory;
+
+    /** Typed in one language, with an English version in `{field}_en` (HasEnglishText). */
+    public const array ENGLISH_TEXT = ['name', 'city', 'address', 'manager'];
 
     /**
      * Get the attributes that should be cast.

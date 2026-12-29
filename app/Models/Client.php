@@ -8,6 +8,7 @@ use App\Enums\BillingCycle;
 use App\Enums\ClientSource;
 use App\Enums\ClientStatus;
 use App\Enums\ClientUserRole;
+use App\Models\Concerns\HasEnglishText;
 use App\Services\AuditLogger;
 use Database\Factories\ClientFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -22,13 +23,16 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
-    'company', 'cr_number', 'contact_name', 'email', 'phone', 'logo_path', 'sector_category_id',
+    'company', 'company_en', 'cr_number', 'contact_name', 'contact_name_en', 'email', 'phone', 'logo_path', 'sector_category_id',
     'status', 'source', 'agent_id', 'requested_plan_id', 'requested_cycle', 'status_reason', 'registered_at', 'approved_at',
 ])]
 class Client extends Model
 {
     /** @use HasFactory<ClientFactory> */
-    use HasFactory;
+    use HasEnglishText, HasFactory;
+
+    /** Typed in one language, with an English version in `{field}_en` (HasEnglishText). */
+    public const array ENGLISH_TEXT = ['company', 'contact_name'];
 
     /** @var array<string, mixed> */
     protected $attributes = [
@@ -156,12 +160,24 @@ class Client extends Model
         $log = new ActivityLog([
             'event' => $event,
             'properties' => $properties ?: null,
-            'actor_name' => $actorName ?? $actor?->getAttribute('name') ?? 'system',
+            'actor_name' => $actorName ?? self::typedName($actor) ?? 'system',
         ]);
 
         $log->actor()->associate($actor);
 
         return $this->activityLogs()->save($log);
+    }
+
+    /**
+     * The name of a person as typed (stored copies keep what was typed; English is read from the record).
+     */
+    public static function typedName(?Model $person): ?string
+    {
+        if ($person === null) {
+            return null;
+        }
+
+        return method_exists($person, 'typed') ? $person->typed('name') : $person->getAttribute('name');
     }
 
     /**
@@ -280,6 +296,7 @@ class Client extends Model
 
         return $query->where(fn (Builder $inner) => $inner
             ->where('company', 'like', $like)
+            ->orWhere('company_en', 'like', $like)
             ->orWhere('code', 'like', $like)
             ->orWhere('cr_number', 'like', $like)
             ->orWhere('email', 'like', $like)

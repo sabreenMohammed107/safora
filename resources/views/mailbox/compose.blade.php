@@ -59,7 +59,7 @@
                         <p class="font-extrabold text-ink/70 mb-1"><i class="fa-solid fa-share"></i> {{ __('mailbox.forward_of', ['name' => MailPeople::name($original->sender), 'date' => $original->created_at->format('Y-m-d H:i')]) }}</p>
                         <p class="whitespace-pre-line text-ink/70 max-h-60 overflow-y-auto">{{ $original->body }}</p>
                         @if ($original->attachments->isNotEmpty())
-                            <p class="mt-2 text-[12px] font-bold text-ink/60"><i class="fa-solid fa-paperclip"></i> {{ $original->attachments->pluck('name')->implode('، ') }}</p>
+                            <p class="mt-2 text-[12px] font-bold text-ink/60"><i class="fa-solid fa-paperclip"></i> {{ $original->attachments->pluck('name')->implode(__('common.list_separator')) }}</p>
                         @endif
                     </div>
                 @endif

@@ -17,6 +17,7 @@ use App\Models\Subscription;
 use App\Models\Violation;
 use App\Notifications\SaforaNotice;
 use App\Services\Mailbox\MailPeople;
+use App\Services\Translation\NameText;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Notification;
@@ -33,7 +34,7 @@ class Notifier
     {
         Notification::send($this->approvers(), new SaforaNotice(
             'client_registered',
-            ['company' => $client->company, 'source' => __('clients.sources.'.$client->source->value)],
+            ['company' => NameText::of($client, 'company'), 'source' => ['ar' => __('clients.sources.'.$client->source->value, [], 'ar'), 'en' => __('clients.sources.'.$client->source->value, [], 'en')]],
             route('admin.clients.show', $client, absolute: false),
             'fa-building-circle-arrow-right',
             'amber',
@@ -44,7 +45,7 @@ class Notifier
     {
         Notification::send($this->approvers(), new SaforaNotice(
             'product_requested',
-            ['company' => $request->client->company, 'name' => $request->payload['name'] ?? '', 'branch' => $request->branch?->name],
+            ['company' => NameText::of($request->client, 'company'), 'name' => $request->payload['name'] ?? '', 'branch' => NameText::of($request->branch)],
             route('admin.requests.index', absolute: false),
             'fa-box-open',
             'amber',
@@ -77,7 +78,7 @@ class Notifier
         $tone = in_array($event, ['approved', 'reactivated'], true) ? 'emerald' : 'rose';
         Notification::send($this->agentTeam($client), new SaforaNotice(
             'agent_client_'.$event,
-            ['company' => $client->company, 'reason' => $client->status_reason],
+            ['company' => NameText::of($client, 'company'), 'reason' => $client->status_reason],
             route('agent.clients.show', $client, absolute: false),
             'fa-building-user',
             $tone,
@@ -86,7 +87,7 @@ class Notifier
         if ($event === 'approved') {
             Notification::send($this->owners($client), new SaforaNotice(
                 'client_approved',
-                ['company' => $client->company],
+                ['company' => NameText::of($client, 'company')],
                 route('portal.home', absolute: false),
                 'fa-circle-check',
                 'emerald',
@@ -101,7 +102,7 @@ class Notifier
     {
         $client = $subscription->client;
         $params = [
-            'company' => $client->company,
+            'company' => NameText::of($client, 'company'),
             'amount' => (string) $subscription->paid_amount,
             'cycle' => $subscription->cycle->value,
         ];
@@ -138,7 +139,7 @@ class Notifier
 
         Notification::send($recipients, new SaforaNotice(
             'violation_reported',
-            ['code' => $violation->code, 'branch' => $violation->branch->name, 'location' => $violation->location],
+            ['code' => $violation->code, 'branch' => NameText::of($violation->branch), 'location' => $violation->location],
             route('portal.violations.show', $violation, absolute: false),
             'fa-triangle-exclamation',
             'rose',
@@ -172,7 +173,7 @@ class Notifier
     {
         Notification::send($this->owners($subscription->client), new SaforaNotice(
             'payment_recorded',
-            ['company' => $subscription->client->company],
+            ['company' => NameText::of($subscription->client, 'company')],
             route('portal.home', absolute: false),
             'fa-circle-check',
             'emerald',
@@ -189,7 +190,7 @@ class Notifier
         foreach ($recipients->groupBy(fn ($person): string => MailPeople::area($person)) as $area => $people) {
             Notification::send($people, new SaforaNotice(
                 $message->important ? 'mail_received_important' : 'mail_received',
-                ['sender' => MailPeople::name($sender), 'subject' => $message->thread->subject],
+                ['sender' => NameText::of($sender), 'subject' => $message->thread->subject],
                 route($area.'.mailbox.show', $message->thread_id, absolute: false),
                 $message->important ? 'fa-circle-exclamation' : 'fa-envelope',
                 $message->important ? 'rose' : 'teal',

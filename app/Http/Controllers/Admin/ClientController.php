@@ -38,7 +38,7 @@ class ClientController extends Controller
         $agentId = $request->integer('agent') ?: null;
 
         $clients = Client::query()
-            ->with(['category', 'subscription.plan', 'agent:id,code,name'])
+            ->with(['category', 'subscription.plan', 'agent:id,code,name,name_en'])
             ->withCount(['branches as active_branches_count' => fn (Builder $query) => $query->where('active', true)])
             ->withCount('documents')
             ->when($status, fn (Builder $query) => $query->withStatus($status))
@@ -60,7 +60,7 @@ class ClientController extends Controller
             'categoryId' => $categoryId,
             'source' => $source,
             'agentId' => $agentId,
-            'agents' => Agent::query()->main()->orderBy('name')->get(['id', 'code', 'name']),
+            'agents' => Agent::query()->main()->orderBy('name')->get(['id', 'code', 'name', 'name_en']),
             'categories' => SectorCategory::query()->orderBy('code')->get(),
             'statusCounts' => Client::query()->toBase()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
             'pricing' => $this->pricing,
@@ -74,7 +74,7 @@ class ClientController extends Controller
     {
         return view('admin.clients.create', [
             'categories' => SectorCategory::query()->active()->orderBy('code')->get(),
-            'agents' => Agent::query()->main()->active()->orderBy('name')->get(['id', 'code', 'name']),
+            'agents' => Agent::query()->main()->active()->orderBy('name')->get(['id', 'code', 'name', 'name_en']),
         ]);
     }
 
@@ -121,7 +121,7 @@ class ClientController extends Controller
 
         // A plain "latest 30" query reads the (client_id, created_at) index; an eager-load limit() would
         // rank every log of the client with a window function, which grows with the log.
-        $client->setRelation('activityLogs', $client->activityLogs()->limit(30)->get());
+        $client->setRelation('activityLogs', $client->activityLogs()->with('actor')->limit(30)->get()->each->setRelation('client', $client));
 
         $activeBranches = $client->branches->where('active', true)->count();
 

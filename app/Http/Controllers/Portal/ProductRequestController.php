@@ -36,7 +36,7 @@ class ProductRequestController extends Controller
                 ->products()
                 ->where('client_id', $user->client_id)
                 ->whereIn('branch_id', $this->portal->currentBranch() ? [$this->portal->currentBranch()->id] : $this->portal->branches()->pluck('id'))
-                ->with(['branch:id,name', 'requester:id,name', 'product'])
+                ->with(['branch:id,name,name_en', 'requester:id,name,name_en', 'product'])
                 ->latest()
                 ->paginate(20),
             'sectors' => $user->client->allowedSectors()->get()->sortBy(fn ($sector): string => $sector->name)->values(),

@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\ClientRoleRequest;
 use App\Models\ClientRole;
 use App\Services\PortalSession;
+use App\Services\Translation\NameText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -34,7 +35,7 @@ class TeamRoleController extends Controller
         $client = $this->portal->user()->client;
         $role = $client->roles()->create($request->roleData());
 
-        $client->logActivity('role_created', ['name' => $role->name], $this->portal->user());
+        $client->logActivity('role_created', ['name' => NameText::of($role)], $this->portal->user());
 
         return redirect()->route('portal.team.index')->with('status', __('portal.team.flash.role_created', ['name' => $role->name]));
     }
@@ -65,7 +66,7 @@ class TeamRoleController extends Controller
         }
 
         $teamRole->save();
-        $teamRole->client->logActivity('role_updated', ['name' => $teamRole->displayName()], $this->portal->user());
+        $teamRole->client->logActivity('role_updated', ['name' => NameText::of($teamRole)], $this->portal->user());
 
         return redirect()->route('portal.team.index')->with('status', __('portal.team.flash.role_updated', ['name' => $teamRole->displayName()]));
     }
@@ -76,11 +77,11 @@ class TeamRoleController extends Controller
             return back()->with('error', __('portal.team.flash.role_in_use'));
         }
 
-        $name = $teamRole->displayName();
+        $name = NameText::of($teamRole);
         $teamRole->delete();
         $this->portal->user()->client->logActivity('role_deleted', ['name' => $name], $this->portal->user());
 
-        return redirect()->route('portal.team.index')->with('status', __('portal.team.flash.role_deleted', ['name' => $name]));
+        return redirect()->route('portal.team.index')->with('status', __('portal.team.flash.role_deleted', ['name' => NameText::in($name)]));
     }
 
     private function form(ClientRole $role): View

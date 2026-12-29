@@ -7,16 +7,8 @@
             <form method="POST" action="{{ route('admin.profile.update') }}" class="p-5 grid sm:grid-cols-2 gap-4">
                 @csrf
                 @method('PUT')
-                <label class="block">
-                    <span class="lbl">{{ __('common.fields.name') }} *</span>
-                    <input name="name" value="{{ old('name', $admin->name) }}" required class="fld">
-                    @error('name')<p class="fld-error">{{ $message }}</p>@enderror
-                </label>
-                <label class="block">
-                    <span class="lbl">{{ __('admin.staff.fields.title') }}</span>
-                    <input name="title" value="{{ old('title', $admin->title) }}" class="fld">
-                    @error('title')<p class="fld-error">{{ $message }}</p>@enderror
-                </label>
+                @include('partials.bilingual-input', ['name' => 'name', 'label' => __('common.fields.name'), 'model' => $admin, 'required' => true])
+                @include('partials.bilingual-input', ['name' => 'title', 'label' => __('admin.staff.fields.title'), 'model' => $admin])
                 <div>
                     <p class="lbl">{{ __('common.fields.email') }}</p>
                     <p class="mt-2 font-mono font-bold" dir="ltr">{{ $admin->email }}</p>

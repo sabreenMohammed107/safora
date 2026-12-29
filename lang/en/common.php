@@ -23,6 +23,11 @@ return [
     'system' => 'System',
     'currency' => 'SAR',
     'list_separator' => ', ',
+    'english_version' => [
+        'label' => 'English version',
+        'optional' => 'In English (optional)',
+        'auto' => 'In English — filled in automatically if left empty',
+    ],
     'clause_separator' => '; ',
     'you' => 'You',
     'edit' => 'Edit',

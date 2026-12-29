@@ -14,6 +14,7 @@ use App\Models\Client;
 use App\Models\ClientDocument;
 use App\Models\ClientRole;
 use App\Models\Plan;
+use App\Services\Translation\NameText;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -37,7 +38,7 @@ class ClientRegistrationService
     /**
      * Self-registration from the public website: the owner chose their own password.
      *
-     * @param  array{company: string, sector_category_id: int|string, contact_name: string, phone: string, email: string, cr_number: string}  $data
+     * @param  array{company: string, company_en?: ?string, contact_name_en?: ?string, sector_category_id: int|string, contact_name: string, phone: string, email: string, cr_number: string}  $data
      * @param  list<UploadedFile>  $documents
      */
     public function register(array $data, string $password, array $documents = [], ?Agent $referredBy = null, ?Plan $plan = null, ?BillingCycle $cycle = null): Client
@@ -59,9 +60,9 @@ class ClientRegistrationService
             ],
             afterCreate: function (Client $client) use ($referredBy): void {
                 $referredBy
-                    ? $client->logActivity('registered_via_agent', ['agent' => $referredBy->name], actorName: $client->contact_name)
-                    : $client->logActivity('registered', actorName: $client->contact_name);
-                $this->audit->record('registered', $client, $referredBy ? ['agent' => $referredBy->code] : [], actorName: $client->contact_name);
+                    ? $client->logActivity('registered_via_agent', ['agent' => NameText::of($referredBy)], actorName: $client->typed('contact_name'))
+                    : $client->logActivity('registered', actorName: $client->typed('contact_name'));
+                $this->audit->record('registered', $client, $referredBy ? ['agent' => $referredBy->code] : [], actorName: $client->typed('contact_name'));
                 $this->notifier->clientRegistered($client);
             },
         );
@@ -71,7 +72,7 @@ class ClientRegistrationService
      * A client added by an admin from the client center. It lands as pending like a website registration;
      * the owner's password is temporary and must be changed at first sign-in.
      *
-     * @param  array{company: string, sector_category_id: int|string, contact_name: string, phone: string, email: string, cr_number: string}  $data
+     * @param  array{company: string, company_en?: ?string, contact_name_en?: ?string, sector_category_id: int|string, contact_name: string, phone: string, email: string, cr_number: string}  $data
      * @param  list<UploadedFile>  $documents
      */
     public function createByAdmin(array $data, string $password, Admin $admin, array $documents = [], ?Agent $forAgent = null): Client
@@ -84,7 +85,7 @@ class ClientRegistrationService
             temporaryPassword: true,
             extra: ['agent_id' => $forAgent?->getKey()],
             afterCreate: function (Client $client) use ($admin): void {
-                $client->logActivity('created_by_admin', ['name' => $admin->name], $admin);
+                $client->logActivity('created_by_admin', ['name' => NameText::of($admin)], $admin);
             },
         );
     }
@@ -93,7 +94,7 @@ class ClientRegistrationService
      * A client added by an agent from the agent dashboard, with the plan and billing cycle the agent asks for.
      * It lands as pending; only an admin approves it (the request pre-fills the approval form).
      *
-     * @param  array{company: string, sector_category_id: int|string, contact_name: string, phone: string, email: string, cr_number: string}  $data
+     * @param  array{company: string, company_en?: ?string, contact_name_en?: ?string, sector_category_id: int|string, contact_name: string, phone: string, email: string, cr_number: string}  $data
      * @param  list<UploadedFile>  $documents
      */
     public function createByAgent(array $data, string $password, Agent $agent, ?Plan $requestedPlan, ?BillingCycle $requestedCycle, array $documents = []): Client
@@ -110,14 +111,14 @@ class ClientRegistrationService
                 'requested_cycle' => $requestedCycle,
             ],
             afterCreate: function (Client $client) use ($agent): void {
-                $client->logActivity('created_by_agent', ['name' => $agent->name], $agent);
+                $client->logActivity('created_by_agent', ['name' => NameText::of($agent)], $agent);
                 $this->notifier->clientRegistered($client);
             },
         );
     }
 
     /**
-     * @param  array{company: string, sector_category_id: int|string, contact_name: string, phone: string, email: string, cr_number: string}  $data
+     * @param  array{company: string, company_en?: ?string, contact_name_en?: ?string, sector_category_id: int|string, contact_name: string, phone: string, email: string, cr_number: string}  $data
      * @param  list<UploadedFile>  $documents
      * @param  array<string, mixed>  $extra
      * @param  callable(Client): void  $afterCreate
@@ -138,8 +139,10 @@ class ClientRegistrationService
 
                 $client->branches()->create([
                     'code' => $client->nextBranchCode(),
-                    'name' => __('portal.main_branch'),
-                    'manager' => $client->contact_name,
+                    'name' => __('portal.main_branch', [], 'ar'),
+                    'name_en' => __('portal.main_branch', [], 'en'),
+                    'manager' => $client->typed('contact_name'),
+                    'manager_en' => $client->contact_name_en,
                     'phone' => $client->phone,
                     'active' => true,
                 ]);
@@ -147,7 +150,8 @@ class ClientRegistrationService
                 ClientRole::createDefaultsFor($client);
 
                 $owner = $client->users()->make([
-                    'name' => $client->contact_name,
+                    'name' => $client->typed('contact_name'),
+                    'name_en' => $client->contact_name_en,
                     'email' => $client->email,
                     'role' => ClientUserRole::Owner,
                     'locale' => app()->getLocale(),

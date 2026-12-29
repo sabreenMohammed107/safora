@@ -32,7 +32,7 @@ class TeamController extends Controller
         $agency = $request->user('agent');
         $password = Agent::generatePassword();
 
-        $member = new Agent([...$request->memberData(), 'city' => $agency->city, 'active' => true]);
+        $member = new Agent([...$request->memberData(), 'city' => $agency->typed('city'), 'city_en' => $agency->city_en, 'active' => true]);
         $member->parent()->associate($agency);
         $member->assignTemporaryPassword($password)->save();
 

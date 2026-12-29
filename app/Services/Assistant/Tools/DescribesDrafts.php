@@ -7,6 +7,7 @@ namespace App\Services\Assistant\Tools;
 use App\Models\PlanDraft;
 use App\Services\Haccp\Drafts\DraftException;
 use App\Services\Haccp\Drafts\DraftSummary;
+use App\Services\Haccp\Drafts\PlanDraftBuilder;
 use App\Services\Haccp\RiskClassifier;
 
 /** A draft as the assistant reads it, and as the chat card shows it. */
@@ -49,7 +50,7 @@ trait DescribesDrafts
     {
         $classifier = app(RiskClassifier::class);
         $data = $draft->data;
-        $origin = fn (array $origin): string => $origin['type'].($origin['ref'] !== '' ? ': '.$origin['ref'] : '').(($origin['reason'] ?? null) ? ' ('.$origin['reason'].')' : '');
+        $origin = fn (array $origin): string => $origin['type'].($origin['ref'] !== '' ? ': '.$origin['ref'] : '').(($origin['reason'] ?? null) ? ' ('.PlanDraftBuilder::say($origin['reason']).')' : '');
 
         return [
             'code' => $draft->code,
@@ -58,7 +59,7 @@ trait DescribesDrafts
             'product' => array_diff_key($data['product'], ['origin' => true]),
             'summary' => $draft->summary(),
             'issues' => DraftSummary::issues($data),
-            'workbook_notes' => array_slice($data['notes'], 0, 30),
+            'workbook_notes' => array_map(PlanDraftBuilder::say(...), array_slice($data['notes'], 0, 30)),
             'stages' => array_map(fn (array $stage): array => [
                 'key' => $stage['key'],
                 'name' => $stage['name']['ar'] ?? '',

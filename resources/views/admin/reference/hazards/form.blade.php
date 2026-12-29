@@ -78,7 +78,7 @@
                     <div class="flex flex-wrap gap-1.5">
                         @foreach ($byProduct as $rows)
                             @php($product = $rows->first()->stage->product)
-                            <a href="{{ route('admin.reference.products.show', $product).'#row-'.$rows->first()->id }}" class="pill bg-canvas text-ink/75 hover:bg-brand-soft hover:text-brand-deep" title="{{ $rows->map(fn ($row) => $row->stage->name)->join('، ') }}">
+                            <a href="{{ route('admin.reference.products.show', $product).'#row-'.$rows->first()->id }}" class="pill bg-canvas text-ink/75 hover:bg-brand-soft hover:text-brand-deep" title="{{ $rows->map(fn ($row) => $row->stage->name)->join(__('common.list_separator')) }}">
                                 <span class="font-mono text-[10.5px]" dir="ltr">{{ $product->code }}</span> {{ $product->name }} <span class="font-mono text-ink/45">×{{ $rows->count() }}</span>
                             </a>
                         @endforeach

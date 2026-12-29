@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\ProductStage;
 use App\Models\StageCriticalLimit;
 use App\Models\StageHazard;
+use App\Services\Translation\NameText;
 use Closure;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -87,7 +88,7 @@ class ProductPlans
     {
         return BranchProductPlan::query()
             ->whereIn('branch_id', collect($branchIds)->all())
-            ->with('editor:id,name')
+            ->with('editor:id,name,name_en')
             ->get()
             ->groupBy('branch_id')
             ->map(fn (Collection $plans): Collection => $plans->keyBy('product_id'));
@@ -191,7 +192,7 @@ class ProductPlans
             $copy->save();
 
             if ($created) {
-                $branch->client->logActivity('plan_copied', ['code' => $product->code, 'branch' => $branch->name], $user);
+                $branch->client->logActivity('plan_copied', ['code' => $product->code, 'branch' => NameText::of($branch)], $user);
             }
 
             return $result;
@@ -206,7 +207,7 @@ class ProductPlans
         $deleted = BranchProductPlan::query()->where('branch_id', $branch->id)->where('product_id', $product->id)->delete() > 0;
 
         if ($deleted) {
-            $branch->client->logActivity('plan_restored', ['code' => $product->code, 'branch' => $branch->name], $user);
+            $branch->client->logActivity('plan_restored', ['code' => $product->code, 'branch' => NameText::of($branch)], $user);
         }
 
         return $deleted;

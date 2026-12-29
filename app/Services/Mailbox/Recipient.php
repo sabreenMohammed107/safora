@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Mailbox;
 
+use App\Services\Translation\NameText;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
@@ -29,6 +30,28 @@ final readonly class Recipient
     public function label(): string
     {
         return $this->name ?? __('mailbox.groups.'.$this->type);
+    }
+
+    /**
+     * A stored To / CC pick in the reader's language: a person, company or branch is read from its record
+     * (English when it has one), a group from the translation files.
+     *
+     * @param  array{t: string, id?: ?int, name?: ?string}  $label
+     */
+    public static function labelText(array $label): string
+    {
+        [$type, $field] = match ($label['t']) {
+            'admin' => ['admin', 'name'],
+            'agent', 'agency' => ['agent', 'name'],
+            'client_user' => ['client_user', 'name'],
+            'client' => ['client', 'company'],
+            'branch' => ['branch', 'name'],
+            default => [null, null],
+        };
+
+        $name = $type !== null ? NameText::live($type, $label['id'] ?? null, $field, $label['name'] ?? null) : ($label['name'] ?? null);
+
+        return $name ?? __('mailbox.groups.'.$label['t']);
     }
 
     /**

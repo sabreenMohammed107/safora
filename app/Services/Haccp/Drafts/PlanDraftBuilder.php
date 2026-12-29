@@ -100,7 +100,35 @@ final class PlanDraftBuilder
             throw new DraftException("Unknown origin {$type}.");
         }
 
-        return ['type' => $type, 'ref' => mb_substr($ref, 0, 200), 'reason' => $reason === null ? null : mb_substr($reason, 0, 500)];
+        return ['type' => $type, 'ref' => mb_substr($ref, 0, 200), 'reason' => $reason === null || str_starts_with($reason, self::MESSAGE) ? $reason : mb_substr($reason, 0, 500)];
+    }
+
+    /** Prefix of a note or reason stored as a translation key, so it reads in the language of whoever opens the draft. */
+    public const string MESSAGE = 'trans:';
+
+    /**
+     * A note or reason stored as a translation key with its parameters (see say()).
+     *
+     * @param  array<string, string|int>  $params
+     */
+    public static function message(string $key, array $params = []): string
+    {
+        return self::MESSAGE.$key.'|'.json_encode($params, JSON_UNESCAPED_UNICODE);
+    }
+
+    /**
+     * A stored note or reason in the current language: message() keys are translated now, older plain texts
+     * are shown as they were stored.
+     */
+    public static function say(?string $text): string
+    {
+        if ($text === null || ! str_starts_with($text, self::MESSAGE)) {
+            return (string) $text;
+        }
+
+        [$key, $params] = array_pad(explode('|', substr($text, strlen(self::MESSAGE)), 2), 2, '[]');
+
+        return (string) __($key, (array) json_decode($params, true));
     }
 
     /**
@@ -476,7 +504,7 @@ final class PlanDraftBuilder
 
     public function note(string $note): void
     {
-        $this->data['notes'][] = mb_substr($note, 0, 500);
+        $this->data['notes'][] = mb_substr($note, 0, str_starts_with($note, self::MESSAGE) ? 2000 : 500);
     }
 
     public function wasChecked(string $signature): bool

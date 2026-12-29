@@ -127,8 +127,8 @@ final class DraftGapFinder
                     continue;
                 }
 
-                $codes = $having->pluck('code')->implode('، ');
-                [$previousKey] = $builder->copyStagesFrom($product->code, [$stage->code], $previousKey ?? 'start', PlanDraftBuilder::SUGGESTED, __('assistant.gaps.stage_reason', ['count' => $having->count(), 'total' => $similar->count(), 'products' => $codes]));
+                $codes = $having->pluck('code')->implode(__('common.list_separator'));
+                [$previousKey] = $builder->copyStagesFrom($product->code, [$stage->code], $previousKey ?? 'start', PlanDraftBuilder::SUGGESTED, PlanDraftBuilder::message('assistant.gaps.stage_reason', ['count' => $having->count(), 'total' => $similar->count(), 'products' => $codes]));
                 $builder->markChecked($signature);
                 $draftNames[] = $name;
                 $draftKeys[] = $previousKey;
@@ -163,8 +163,8 @@ final class DraftGapFinder
 
             /** @var StageHazard $example */
             $example = $hazards->first();
-            $reason = __('assistant.gaps.hazard_reason', ['count' => $stagesWithIt, 'total' => $matched->count()]);
-            $refs = $hazards->map(fn (StageHazard $hazard): string => $hazard->stage->product->code ?? '')->unique()->implode('، ');
+            $reason = PlanDraftBuilder::message('assistant.gaps.hazard_reason', ['count' => $stagesWithIt, 'total' => $matched->count()]);
+            $refs = $hazards->map(fn (StageHazard $hazard): string => $hazard->stage->product->code ?? '')->unique()->implode(__('common.list_separator'));
             $key = $builder->addHazard(
                 $stage['key'], (string) $code, null,
                 $this->median($hazards->pluck('severity')), $this->median($hazards->pluck('likelihood')),
@@ -193,8 +193,8 @@ final class DraftGapFinder
 
         $s = (int) $this->median($rated->pluck('severity'));
         $l = (int) $this->median($rated->pluck('likelihood'));
-        $refs = $rated->map(fn (StageHazard $candidate): string => $candidate->stage->product->code.' · '.$candidate->stage->code)->unique()->take(3)->implode('، ');
-        $builder->suggestRating($hazard['key'], $s, $l, PlanDraftBuilder::origin('similar', $refs, __('assistant.gaps.rating_reason', ['count' => $rated->count()])));
+        $refs = $rated->map(fn (StageHazard $candidate): string => $candidate->stage->product->code.' · '.$candidate->stage->code)->unique()->take(3)->implode(__('common.list_separator'));
+        $builder->suggestRating($hazard['key'], $s, $l, PlanDraftBuilder::origin('similar', $refs, PlanDraftBuilder::message('assistant.gaps.rating_reason', ['count' => $rated->count()])));
         $builder->markChecked($signature);
         $added[] = __('assistant.gaps.rating', ['hazard' => $hazard['hazard'], 'severity' => $s, 'likelihood' => $l]);
     }
@@ -223,7 +223,7 @@ final class DraftGapFinder
             return;
         }
 
-        $builder->copyLimit($hazard['key'], $limit->code, PlanDraftBuilder::SUGGESTED, __('assistant.gaps.limit_reason'));
+        $builder->copyLimit($hazard['key'], $limit->code, PlanDraftBuilder::SUGGESTED, PlanDraftBuilder::message('assistant.gaps.limit_reason'));
         $builder->markChecked($signature);
         $added[] = __('assistant.gaps.limit', ['hazard' => $hazard['hazard'], 'limit' => $limit->code, 'summary' => $limit->summary()]);
     }

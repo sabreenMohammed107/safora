@@ -57,6 +57,16 @@ return [
         'cache_days' => 30,
     ],
 
+    // English for data typed in Arabic only (names of companies, branches, people, roles; products, stages and
+    // limits added without English): EnglishFiller fills the empty English after the response, and
+    // `php artisan safora:english:fill` fills what is still missing. Off without an API key or with ENGLISH_FILL_ENABLED=false.
+    'english_fill' => [
+        'enabled' => (bool) env('ENGLISH_FILL_ENABLED', true) && filled(env('ANTHROPIC_API_KEY')),
+        'model' => env('ENGLISH_FILL_MODEL', 'claude-opus-5-5'),
+        'max_tokens' => 16000,
+        'batch' => 40,
+    ],
+
     // Messages per admin
     'per_minute' => 20,
     'per_hour' => 200,
