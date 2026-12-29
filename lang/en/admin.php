@@ -13,6 +13,7 @@ return [
         'haccp_forms' => 'HACCP form builder',
         'haccp_plans' => 'HACCP plan templates',
         'raw_materials' => 'Raw material library',
+        'trainings' => 'Training courses',
         'traceability' => 'Traceability & recall',
         'critical_limits' => 'Critical limits & temperature',
         'control_points' => 'Control points CCP / OPRP',

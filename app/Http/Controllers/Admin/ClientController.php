@@ -16,6 +16,7 @@ use App\Models\Plan;
 use App\Models\SectorCategory;
 use App\Services\ClientRegistrationService;
 use App\Services\ClientSectorService;
+use App\Services\Employees\EmployeeRegister;
 use App\Services\PricingService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -134,6 +135,7 @@ class ClientController extends Controller
             'allowedSectorCount' => $client->allowedSectors()->count(),
             'grantableSectors' => $this->sectors->grantable($client),
             'clientProductCount' => $this->sectors->productCount($client),
+            'employeeOverview' => app(EmployeeRegister::class)->branchOverview($client),
         ]);
     }
 }

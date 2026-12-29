@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ClientBranch;
 use App\Models\HaccpRecord;
 use App\Models\Plan;
+use App\Services\Employees\EmployeeRegister;
 use App\Services\PortalCounts;
 use App\Services\PortalSession;
 use Illuminate\Support\Collection;
@@ -24,6 +25,7 @@ class HomeController extends Controller
     public function __construct(
         private readonly PortalSession $portal,
         private readonly PortalCounts $counts,
+        private readonly EmployeeRegister $register,
     ) {}
 
     public function __invoke(): View
@@ -46,6 +48,8 @@ class HomeController extends Controller
             'compare' => $user->isOwner() && $branches->count() > 1 ? $this->branchStats($branches) : null,
             'safety' => $user->can('haccp.plans.view') ? $this->counts->safety() : null,
             'modules' => $this->modules($subscription->plan),
+            'expiring' => $user->can('employees.view') ? $this->register->upcoming($this->register->summaries($this->register->activeEmployees($client->id, $this->counts->branchIds()), $client)) : null,
+            'alertDays' => $this->register->alertDays(),
         ]);
     }
 

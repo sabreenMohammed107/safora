@@ -92,6 +92,15 @@ class SecurityAuditTest extends TestCase
                 $this->assertContains('can:prp.access', $middleware, "{$name} must require prp.access.");
             }
 
+            // Employees & certificates: read with employees.view, every change with employees.manage.
+            if (str_starts_with($name, 'portal.employees.')) {
+                $this->assertContains('can:employees.view', $middleware, "{$name} must require employees.view.");
+
+                if (! in_array('GET', $route->methods(), true)) {
+                    $this->assertContains('can:employees.manage', $middleware, "{$name} must require employees.manage.");
+                }
+            }
+
             if (str_starts_with($name, 'portal.haccp.')) {
                 $this->assertContains('can:haccp.module,module', $middleware, "{$name} must require the module's permission.");
             }

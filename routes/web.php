@@ -148,6 +148,12 @@ Route::prefix('admin')->name('admin.')->group(function () use ($mailboxRoutes) {
             Route::put('programs/{program:code}', [Admin\HaccpProgramController::class, 'update'])->name('programs.update');
             Route::delete('programs/{program:code}', [Admin\HaccpProgramController::class, 'destroy'])->name('programs.destroy');
 
+            // Training courses for the portal's «العاملون والشهادات», and the expiry alert window.
+            Route::get('trainings', [Admin\TrainingCourseController::class, 'index'])->name('trainings.index');
+            Route::post('trainings', [Admin\TrainingCourseController::class, 'store'])->name('trainings.store');
+            Route::put('trainings/settings', [Admin\TrainingCourseController::class, 'settings'])->name('trainings.settings');
+            Route::put('trainings/{course}', [Admin\TrainingCourseController::class, 'update'])->whereNumber('course')->name('trainings.update');
+
             Route::get('program-sectors', [Admin\ProgramGroupSectorController::class, 'index'])->name('program-sectors.index');
             Route::put('program-sectors', [Admin\ProgramGroupSectorController::class, 'update'])->name('program-sectors.update');
 
@@ -436,6 +442,37 @@ Route::prefix('portal')->name('portal.')->group(function () use ($mailboxRoutes)
             Route::get('violations/{violation}', [Portal\ViolationController::class, 'show'])->name('violations.show');
             Route::get('violations/{violation}/media/{index}', [Portal\ViolationController::class, 'media'])->whereNumber('index')->name('violations.media');
             Route::put('violations/{violation}/resolve', [Portal\ViolationController::class, 'resolve'])->middleware('can:violations.manage')->name('violations.resolve');
+
+            // Employees, health certificates and training (HACCP pack, PRP module): read with employees.view,
+            // changes with employees.manage in the open branch; company courses are added by owners.
+            Route::middleware('can:employees.view')->prefix('employees')->name('employees.')->group(function () {
+                Route::get('/', [Portal\EmployeeController::class, 'index'])->name('index');
+                Route::get('export', [Portal\EmployeeController::class, 'export'])->name('export');
+                Route::get('print', [Portal\EmployeeController::class, 'print'])->name('print');
+                Route::get('matrix', [Portal\EmployeeController::class, 'matrix'])->name('matrix');
+                Route::get('courses', [Portal\TrainingCourseController::class, 'index'])->name('courses.index');
+
+                Route::middleware('can:employees.manage')->group(function () {
+                    Route::post('courses', [Portal\TrainingCourseController::class, 'store'])->name('courses.store');
+                    Route::put('courses/{trainingCourse}', [Portal\TrainingCourseController::class, 'update'])->name('courses.update');
+                    Route::get('session', [Portal\EmployeeRecordController::class, 'session'])->name('session.create');
+                    Route::post('session', [Portal\EmployeeRecordController::class, 'storeSession'])->middleware('throttle:20,1')->name('session.store');
+                    Route::get('create', [Portal\EmployeeController::class, 'create'])->name('create');
+                    Route::post('/', [Portal\EmployeeController::class, 'store'])->middleware('throttle:30,1')->name('store');
+                    Route::get('{employee}/edit', [Portal\EmployeeController::class, 'edit'])->name('edit');
+                    Route::put('{employee}', [Portal\EmployeeController::class, 'update'])->name('update');
+                    Route::patch('{employee}/status', [Portal\EmployeeController::class, 'status'])->name('status');
+                    Route::patch('{employee}/officer', [Portal\EmployeeController::class, 'officer'])->name('officer');
+                    Route::post('{employee}/certificates', [Portal\EmployeeRecordController::class, 'storeCertificate'])->middleware('throttle:30,1')->name('certificates.store');
+                    Route::delete('{employee}/certificates/{certificate}', [Portal\EmployeeRecordController::class, 'destroyCertificate'])->name('certificates.destroy');
+                    Route::post('{employee}/trainings', [Portal\EmployeeRecordController::class, 'storeTraining'])->middleware('throttle:30,1')->name('trainings.store');
+                    Route::delete('{employee}/trainings/{training}', [Portal\EmployeeRecordController::class, 'destroyTraining'])->name('trainings.destroy');
+                });
+
+                Route::get('{employee}', [Portal\EmployeeController::class, 'show'])->name('show');
+                Route::get('{employee}/certificates/{certificate}/file', [Portal\EmployeeRecordController::class, 'certificateFile'])->name('certificates.file');
+                Route::get('{employee}/trainings/{training}/file', [Portal\EmployeeRecordController::class, 'trainingFile'])->name('trainings.file');
+            });
             Route::post('product-requests', [Portal\ProductRequestController::class, 'store'])->middleware('can:product_requests.create')->name('product-requests.store');
 
             // HACCP plans, control points, critical limits, traceability (Sprint 8): {module} is a HaccpModule value.

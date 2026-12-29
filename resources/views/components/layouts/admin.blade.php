@@ -75,6 +75,7 @@
                                 'traceability' => ['admin.haccp.product-trace.index', 'admin.haccp.product-trace.*', 'fa-route'],
                                 'critical_limits' => ['admin.haccp.critical-limits.index', 'admin.haccp.critical-limits.*', 'fa-temperature-half'],
                                 'hazards' => ['admin.reference.general-hazards.index', 'admin.reference.general-hazards.*', 'fa-triangle-exclamation'],
+                                'trainings' => ['admin.haccp.trainings.index', 'admin.haccp.trainings.*', 'fa-graduation-cap'],
                             ] as $key => [$target, $pattern, $icon])
                                 @php($current = request()->routeIs($pattern))
                                 <a href="{{ route($target) }}" @if ($current) aria-current="page" @endif

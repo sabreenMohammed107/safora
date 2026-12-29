@@ -282,6 +282,8 @@
                 </div>
             </section>
 
+            @include('partials.employees-overview', ['overview' => $employeeOverview])
+
             {{-- ───── Documents ───── --}}
             <section class="card">
                 <header class="px-5 py-4 border-b border-black/5"><h2 class="font-extrabold">{{ __('admin.clients.sections.documents') }}</h2></header>

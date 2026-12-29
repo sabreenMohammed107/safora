@@ -67,6 +67,7 @@ return [
         'haccp_pack' => 'HACCP pack',
         'iso_pack' => 'ISO pack',
         'prp' => 'Prerequisite programmes (PRPs)',
+        'employees' => 'Employees & certificates',
         'haccp_plans' => 'HACCP plans',
         'plan_hazards' => 'Hazard library',
         'hazard_analysis' => 'Hazard analysis',

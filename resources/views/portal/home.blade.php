@@ -83,6 +83,31 @@
         </section>
     @endif
 
+    @if ($expiring !== null)
+        {{-- Employees: health certificates and trainings that expire within the alert window or have expired. --}}
+        <section class="card p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="font-extrabold"><i class="fa-solid fa-id-card-clip text-teal"></i> {{ __('employees.home.title') }} <span class="font-mono text-[12px] text-ink/50">{{ $expiring->count() }}</span></h2>
+                <a href="{{ route('portal.employees.index', ['tab' => 'expiring']) }}" class="text-[12px] font-bold text-teal-deep hover:underline">{{ __('employees.actions.view_all') }}</a>
+            </div>
+            @if ($expiring->isEmpty())
+                <p class="mt-2 text-[12.5px] text-ink/55"><i class="fa-solid fa-circle-check text-emerald"></i> {{ __('employees.home.empty', ['days' => $alertDays]) }}</p>
+            @else
+                <ul class="mt-3 divide-y divide-black/5">
+                    @foreach ($expiring->take(5) as $item)
+                        <li>
+                            <a href="{{ route('portal.employees.show', $item['employee']) }}" class="flex flex-wrap items-center gap-3 py-2 hover:bg-canvas rounded-lg px-2">
+                                <span class="font-bold text-[13px]">{{ $item['employee']->name }}</span>
+                                <span class="text-[12px] text-ink/60">{{ $item['document'] }}</span>
+                                <span class="ms-auto">@include('portal.employees.partials.standing', ['standing' => $item['standing'], 'text' => $item['date']->toDateString()])</span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+    @endif
+
     @if ($safety)
         {{-- Food-safety data from the HACCP plans of the branch products (11_ClientCenter portalStats) --}}
         <section class="card p-5">

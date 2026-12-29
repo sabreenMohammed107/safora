@@ -146,6 +146,8 @@
                     </table>
                 </div>
             </section>
+
+            @include('partials.employees-overview', ['overview' => $employeeOverview])
         </div>
 
         <div class="space-y-5">

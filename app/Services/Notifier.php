@@ -10,8 +10,10 @@ use App\Enums\ClientUserRole;
 use App\Models\Admin;
 use App\Models\Agent;
 use App\Models\Client;
+use App\Models\ClientBranch;
 use App\Models\ClientRequest;
 use App\Models\ClientUser;
+use App\Models\Employee;
 use App\Models\MailMessage;
 use App\Models\Subscription;
 use App\Models\Violation;
@@ -144,6 +146,49 @@ class Notifier
             'fa-triangle-exclamation',
             'rose',
         ));
+    }
+
+    /**
+     * The daily expiry run: the branch's owners and the users who manage its employees hear about health
+     * certificates and trainings that expire soon or have expired. One item links to the employee, several
+     * to the list.
+     *
+     * @param  list<array{employee: Employee, document: string, date: string, days: int}>  $items
+     */
+    public function employeeDocumentsExpiring(ClientBranch $branch, array $items): void
+    {
+        $recipients = $branch->client->users()
+            ->where('active', true)
+            ->get()
+            ->filter(fn (ClientUser $user): bool => $user->hasPermission(ClientPermission::EmployeesManage)
+                && ($user->isOwner() || $user->branch_id === $branch->id));
+
+        if ($recipients->isEmpty() || $items === []) {
+            return;
+        }
+
+        $expired = count(array_filter($items, fn (array $item): bool => $item['days'] < 0));
+
+        if (count($items) === 1) {
+            $item = $items[0];
+            $notice = new SaforaNotice(
+                $item['days'] < 0 ? 'employee_document_expired' : 'employee_document_expiring',
+                ['name' => $item['employee']->name, 'document' => $item['document'], 'date' => $item['date'], 'days' => max(0, $item['days'])],
+                route('portal.employees.show', $item['employee'], absolute: false),
+                'fa-id-card',
+                $item['days'] < 0 ? 'rose' : 'amber',
+            );
+        } else {
+            $notice = new SaforaNotice(
+                'employee_documents_expiring',
+                ['count' => count($items), 'expired' => $expired, 'branch' => NameText::of($branch)],
+                route('portal.employees.index', ['tab' => $expired > 0 ? 'expired' : 'expiring'], absolute: false),
+                'fa-id-card',
+                $expired > 0 ? 'rose' : 'amber',
+            );
+        }
+
+        Notification::send($recipients, $notice);
     }
 
     /**

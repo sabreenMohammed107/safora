@@ -45,6 +45,9 @@
                             <td class="px-4 py-3">
                                 <a href="{{ route('agent.clients.show', $client) }}" class="font-extrabold hover:text-teal-deep">{{ $client->company }}</a>
                                 <p class="font-mono text-[11px] text-ink/60 whitespace-nowrap">{{ $client->code }} · {{ $client->cr_number }}</p>
+                                @if (($expiredCertificates[$client->id] ?? 0) > 0)
+                                    <p class="mt-0.5 text-[11px] font-bold text-rose-deep"><i class="fa-solid fa-triangle-exclamation"></i> {{ trans_choice('employees.card.expired_marker', $expiredCertificates[$client->id], ['count' => $expiredCertificates[$client->id]]) }}</p>
+                                @endif
                             </td>
                             <td class="px-4 py-3">
                                 <p class="font-semibold">{{ $client->contact_name }}</p>

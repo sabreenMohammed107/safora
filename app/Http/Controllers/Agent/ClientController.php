@@ -13,6 +13,7 @@ use App\Models\ClientUser;
 use App\Models\Plan;
 use App\Models\SectorCategory;
 use App\Services\ClientRegistrationService;
+use App\Services\Employees\EmployeeRegister;
 use App\Services\PricingService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -44,6 +45,7 @@ class ClientController extends Controller
 
         return view('agent.clients.index', [
             'clients' => $clients,
+            'expiredCertificates' => app(EmployeeRegister::class)->expiredCertificateCounts($clients->pluck('id')->all()),
             'status' => $status,
             'search' => $search,
             'counts' => $agent->clientCounts(),
@@ -100,6 +102,7 @@ class ClientController extends Controller
         return view('agent.clients.show', [
             'client' => $client,
             'quote' => $client->subscription ? $this->pricing->quoteSubscription($client->subscription, $activeBranches) : null,
+            'employeeOverview' => app(EmployeeRegister::class)->branchOverview($client),
         ]);
     }
 }

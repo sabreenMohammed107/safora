@@ -41,6 +41,7 @@ return [
         'modules' => 'Plan modules',
         'products' => 'Products',
         'violations' => 'Violations',
+        'employees' => 'Employees & certificates',
         'administration' => 'Company administration',
     ],
 
@@ -63,6 +64,7 @@ return [
         'products' => ['manage' => 'Manage branch products and links'],
         'product_requests' => ['create' => 'Request new products'],
         'violations' => ['report' => 'Report violations', 'manage' => 'Follow up violations and record the corrective action'],
+        'employees' => ['view' => 'View employees, health certificates and training', 'manage' => 'Add employees and record their certificates and training'],
         'branches' => ['manage' => 'Manage branches'],
         'users' => ['manage' => 'Manage users'],
         'roles' => ['manage' => 'Manage roles and permissions'],

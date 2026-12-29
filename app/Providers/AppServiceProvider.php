@@ -10,6 +10,9 @@ use App\Models\ClientBranch;
 use App\Models\ClientRequest;
 use App\Models\ClientRole;
 use App\Models\ClientUser;
+use App\Models\Employee;
+use App\Models\EmployeeHealthCertificate;
+use App\Models\EmployeeTraining;
 use App\Models\HaccpForm;
 use App\Models\HaccpPlan;
 use App\Models\HaccpProgram;
@@ -20,6 +23,7 @@ use App\Models\PackagingMaterial;
 use App\Models\ProcessFlow;
 use App\Models\Product;
 use App\Models\RawMaterial;
+use App\Models\TrainingCourse;
 use App\Models\Violation;
 use App\Services\AuditLogger;
 use App\Services\PortalCounts;
@@ -185,6 +189,26 @@ class AppServiceProvider extends ServiceProvider
 
         // Company-scoped here; ViolationService::canView() also checks the branch / reporter.
         Route::bind('violation', fn (string $value): Violation => Violation::query()
+            ->where('client_id', $tenantClientId())
+            ->findOrFail($value));
+
+        // Employees bind by code within the company; EmployeeRegister::canView() also checks the branch.
+        // Certificates and trainings are company-scoped here; the controller ties them to the {employee}.
+        Route::bind('employee', fn (string $value): Employee => Employee::query()
+            ->where('client_id', $tenantClientId())
+            ->where('code', $value)
+            ->firstOrFail());
+
+        Route::bind('certificate', fn (string $value): EmployeeHealthCertificate => EmployeeHealthCertificate::query()
+            ->where('client_id', $tenantClientId())
+            ->findOrFail($value));
+
+        Route::bind('training', fn (string $value): EmployeeTraining => EmployeeTraining::query()
+            ->where('client_id', $tenantClientId())
+            ->findOrFail($value));
+
+        // Only the company's own courses can be edited from the portal (SAFORA's are read-only there).
+        Route::bind('trainingCourse', fn (string $value): TrainingCourse => TrainingCourse::query()
             ->where('client_id', $tenantClientId())
             ->findOrFail($value));
 

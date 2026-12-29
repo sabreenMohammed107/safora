@@ -67,6 +67,7 @@ return [
         'haccp_pack' => 'حزمة الهاسب',
         'iso_pack' => 'حزمة الأيزو',
         'prp' => 'برامج المتطلبات الأولية PRPs',
+        'employees' => 'العاملون والشهادات',
         'haccp_plans' => 'خطط الهاسب',
         'plan_hazards' => 'مكتبة المخاطر',
         'hazard_analysis' => 'تحليل المخاطر',

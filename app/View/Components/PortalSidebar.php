@@ -8,6 +8,7 @@ use App\Enums\ClientPermission;
 use App\Enums\HaccpModule;
 use App\Enums\PlanModule;
 use App\Models\Plan;
+use App\Services\Employees\EmployeeRegister;
 use App\Services\Haccp\PlanSlice;
 use App\Services\Mailbox\MailboxQuery;
 use App\Services\PortalCounts;
@@ -71,6 +72,10 @@ class PortalSidebar extends Component
         ];
 
         $products = $counts->products()->count();
+        $employees = $gate->allows(ClientPermission::EmployeesView->value);
+        $expiredCertificates = $employees
+            ? (app(EmployeeRegister::class)->expiredCertificateCounts([$portal->user()->client_id], $counts->branchIds())[$portal->user()->client_id] ?? 0)
+            : 0;
         $rows = $plans ? $counts->planRows() : null;
 
         $this->top = [
@@ -83,6 +88,7 @@ class PortalSidebar extends Component
                 'key' => 'haccp', 'icon' => 'fa-shield-heart', 'label' => __('portal.nav.haccp_pack'), 'sub' => 'HACCP',
                 'items' => [
                     $item('prp', 'fa-layer-group', PlanModule::Prp, $gate->allows(ClientPermission::PrpAccess->value) ? 'portal.prp.index' : null, $counts->programs()),
+                    [...$item('employees', 'fa-id-card-clip', PlanModule::Prp, $employees ? 'portal.employees.index' : null, $expiredCertificates), 'alert' => $expiredCertificates > 0],
                     $item('haccp_plans', 'fa-diagram-project', PlanModule::Haccp, $plans ? 'portal.product-plans.index' : null, $plans ? $products : null, ['portal.plan-controls.*']),
                     $item('plan_hazards', 'fa-triangle-exclamation', PlanModule::Haccp, $plans ? 'portal.plan-hazards.index' : null, $rows['hazards'] ?? null),
                     $item('critical_limits', 'fa-temperature-half', PlanModule::Limits, $plans ? 'portal.plan-limits.index' : null, $rows ? count(array_filter($rows['limits'], fn (array $row): bool => PlanSlice::hasValue($row['limit']))) : null),
