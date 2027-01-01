@@ -46,7 +46,7 @@ class EmployeeService
                 $this->storeCertificate($employee, $certificate, $file, $stored);
             }
 
-            $client->logActivity('employee_added', ['code' => $employee->code, 'name' => $employee->name, 'branch' => NameText::of($branch)], $actor);
+            $client->logActivity('employee_added', ['code' => $employee->code, 'name' => NameText::of($employee), 'branch' => NameText::of($branch)], $actor);
 
             return $employee;
         });
@@ -65,7 +65,7 @@ class EmployeeService
     public function setActive(Employee $employee, bool $active, ClientUser $actor): void
     {
         $employee->update(['active' => $active, 'is_food_safety_officer' => $active && $employee->is_food_safety_officer]);
-        $employee->client->logActivity($active ? 'employee_reactivated' : 'employee_deactivated', ['code' => $employee->code, 'name' => $employee->name], $actor);
+        $employee->client->logActivity($active ? 'employee_reactivated' : 'employee_deactivated', ['code' => $employee->code, 'name' => NameText::of($employee)], $actor);
     }
 
     public function setOfficer(Employee $employee, bool $officer): void
@@ -80,7 +80,7 @@ class EmployeeService
     {
         return $this->withFiles(function (array &$stored) use ($employee, $data, $actor, $file): EmployeeHealthCertificate {
             $certificate = $this->storeCertificate($employee, $data, $file, $stored);
-            $employee->client->logActivity('health_certificate_added', ['code' => $employee->code, 'name' => $employee->name, 'date' => $certificate->expires_on->toDateString()], $actor);
+            $employee->client->logActivity('health_certificate_added', ['code' => $employee->code, 'name' => NameText::of($employee), 'date' => $certificate->expires_on->toDateString()], $actor);
 
             return $certificate;
         });
@@ -94,7 +94,7 @@ class EmployeeService
         return $this->withFiles(function (array &$stored) use ($employee, $course, $data, $actor, $file): EmployeeTraining {
             $attachment = $file !== null ? $this->storeFile($file, "clients/{$employee->client_id}/employees/{$employee->id}", $stored) : [];
             $training = $this->storeTraining($employee, $course, $data, $attachment);
-            $employee->client->logActivity('training_recorded', ['code' => $employee->code, 'name' => $employee->name, 'course' => NameText::of($course)], $actor);
+            $employee->client->logActivity('training_recorded', ['code' => $employee->code, 'name' => NameText::of($employee), 'course' => NameText::of($course)], $actor);
 
             return $training;
         });

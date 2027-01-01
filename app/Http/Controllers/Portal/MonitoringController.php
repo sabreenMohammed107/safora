@@ -115,7 +115,7 @@ class MonitoringController extends Controller
             ->where('stage_code', $stage)
             ->where('hazard_code', $hazard)
             ->whereBetween('recorded_at', [$month->utc(), $month->endOfMonth()->utc()])
-            ->with(['recorder:id,name,name_en', 'releaser:id,name,name_en', 'noter:id,name,name_en', 'employee:id,code,name', 'branch.client'])
+            ->with(['recorder:id,name,name_en', 'releaser:id,name,name_en', 'noter:id,name,name_en', 'employee:id,code,name,name_en', 'branch.client'])
             ->orderByDesc('recorded_at')
             ->get();
 

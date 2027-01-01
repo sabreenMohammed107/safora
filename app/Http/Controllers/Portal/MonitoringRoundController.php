@@ -60,7 +60,7 @@ class MonitoringRoundController extends Controller
             'showingAll' => $showingAll || $request->boolean('all'),
             'slot' => $slot,
             'total' => $points->count(),
-            'employees' => Employee::query()->where('branch_id', $branch->id)->where('active', true)->orderBy('name')->get(['id', 'code', 'name']),
+            'employees' => Employee::query()->where('branch_id', $branch->id)->where('active', true)->orderBy('name')->get(['id', 'code', 'name', 'name_en']),
         ]);
     }
 

@@ -32,44 +32,44 @@ class DemoEmployeeSeeder extends Seeder
     public const int PER_CLIENT = 15;
 
     /**
-     * Job slots: title, category, handles food. The first two are the food safety officers.
+     * Job slots: title, category, handles food, English title. The first two are the food safety officers.
      *
-     * @var list<array{0: string, 1: EmployeeCategory, 2: bool}>
+     * @var list<array{0: string, 1: EmployeeCategory, 2: bool, 3: string}>
      */
     private const array ROSTER = [
-        ['مسؤول سلامة الغذاء', EmployeeCategory::Supervisor, true],
-        ['مشرف المطبخ', EmployeeCategory::Supervisor, true],
-        ['مشرف وردية', EmployeeCategory::Supervisor, true],
-        ['طاهٍ رئيسي', EmployeeCategory::FoodHandler, true],
-        ['طاهٍ', EmployeeCategory::FoodHandler, true],
-        ['طاهٍ', EmployeeCategory::FoodHandler, true],
-        ['مساعد طاهٍ', EmployeeCategory::FoodHandler, true],
-        ['مساعد طاهٍ', EmployeeCategory::FoodHandler, true],
-        ['معد سلطات ومقبلات', EmployeeCategory::FoodHandler, true],
-        ['خباز', EmployeeCategory::FoodHandler, true],
-        ['عامل تحضير', EmployeeCategory::FoodHandler, true],
-        ['أمين مستودع', EmployeeCategory::Other, true],
-        ['عامل نظافة', EmployeeCategory::Other, false],
-        ['سائق توصيل', EmployeeCategory::Other, false],
-        ['محاسب', EmployeeCategory::Administrative, false],
+        ['مسؤول سلامة الغذاء', EmployeeCategory::Supervisor, true, 'Food safety officer'],
+        ['مشرف المطبخ', EmployeeCategory::Supervisor, true, 'Kitchen supervisor'],
+        ['مشرف وردية', EmployeeCategory::Supervisor, true, 'Shift supervisor'],
+        ['طاهٍ رئيسي', EmployeeCategory::FoodHandler, true, 'Head chef'],
+        ['طاهٍ', EmployeeCategory::FoodHandler, true, 'Cook'],
+        ['طاهٍ', EmployeeCategory::FoodHandler, true, 'Cook'],
+        ['مساعد طاهٍ', EmployeeCategory::FoodHandler, true, 'Assistant cook'],
+        ['مساعد طاهٍ', EmployeeCategory::FoodHandler, true, 'Assistant cook'],
+        ['معد سلطات ومقبلات', EmployeeCategory::FoodHandler, true, 'Salad and starters maker'],
+        ['خباز', EmployeeCategory::FoodHandler, true, 'Baker'],
+        ['عامل تحضير', EmployeeCategory::FoodHandler, true, 'Prep worker'],
+        ['أمين مستودع', EmployeeCategory::Other, true, 'Storekeeper'],
+        ['عامل نظافة', EmployeeCategory::Other, false, 'Cleaner'],
+        ['سائق توصيل', EmployeeCategory::Other, false, 'Delivery driver'],
+        ['محاسب', EmployeeCategory::Administrative, false, 'Accountant'],
     ];
 
     /**
-     * Name, nationality, Saudi (national ID starts with 1, iqama with 2).
+     * Name, nationality, Saudi (national ID starts with 1, iqama with 2), English name.
      *
-     * @var list<array{0: string, 1: string, 2: bool}>
+     * @var list<array{0: string, 1: string, 2: bool, 3: string}>
      */
     private const array PEOPLE = [
-        ['عبدالرحمن محمد العتيبي', 'سعودي', true], ['فيصل سعد القحطاني', 'سعودي', true], ['نوف عبدالله الشهري', 'سعودية', true],
-        ['تركي ناصر الدوسري', 'سعودي', true], ['ريم خالد الزهراني', 'سعودية', true], ['ماجد فهد الحربي', 'سعودي', true],
-        ['محمد أحمد عبدالعزيز', 'مصري', false], ['أحمد سمير حسن', 'مصري', false], ['محمود إبراهيم السيد', 'مصري', false],
-        ['خالد يوسف النابلسي', 'أردني', false], ['سامر عادل الحلبي', 'سوري', false], ['عمر حسين اليمني', 'يمني', false],
-        ['راجيش كومار', 'هندي', false], ['أنيل نير', 'هندي', false], ['محمد عرفان', 'باكستاني', false],
-        ['عمران علي خان', 'باكستاني', false], ['جون كارلو سانتوس', 'فلبيني', false], ['ماريا كريستينا رييس', 'فلبينية', false],
-        ['رحيم الدين', 'بنغلاديشي', false], ['كمال حسين', 'بنغلاديشي', false], ['بيكاش ثابا', 'نيبالي', false],
-        ['يوسف عبدالله آدم', 'سوداني', false], ['مصطفى عثمان الطيب', 'سوداني', false], ['إسماعيل حسن علي', 'إثيوبي', false],
-        ['حسن محمود فرج', 'مصري', false], ['سارة محمد العمري', 'سعودية', true], ['بدر علي المطيري', 'سعودي', true],
-        ['وليد كمال منصور', 'لبناني', false], ['أرجون ميهتا', 'هندي', false], ['ناصر سالم باوزير', 'سعودي', true],
+        ['عبدالرحمن محمد العتيبي', 'سعودي', true, 'Abdulrahman Mohammed Al-Otaibi'], ['فيصل سعد القحطاني', 'سعودي', true, 'Faisal Saad Al-Qahtani'], ['نوف عبدالله الشهري', 'سعودية', true, 'Nouf Abdullah Al-Shehri'],
+        ['تركي ناصر الدوسري', 'سعودي', true, 'Turki Nasser Al-Dosari'], ['ريم خالد الزهراني', 'سعودية', true, 'Reem Khalid Al-Zahrani'], ['ماجد فهد الحربي', 'سعودي', true, 'Majed Fahad Al-Harbi'],
+        ['محمد أحمد عبدالعزيز', 'مصري', false, 'Mohamed Ahmed Abdelaziz'], ['أحمد سمير حسن', 'مصري', false, 'Ahmed Samir Hassan'], ['محمود إبراهيم السيد', 'مصري', false, 'Mahmoud Ibrahim El-Sayed'],
+        ['خالد يوسف النابلسي', 'أردني', false, 'Khaled Yousef Al-Nabulsi'], ['سامر عادل الحلبي', 'سوري', false, 'Samer Adel Al-Halabi'], ['عمر حسين اليمني', 'يمني', false, 'Omar Hussein Al-Yamani'],
+        ['راجيش كومار', 'هندي', false, 'Rajesh Kumar'], ['أنيل نير', 'هندي', false, 'Anil Nair'], ['محمد عرفان', 'باكستاني', false, 'Muhammad Irfan'],
+        ['عمران علي خان', 'باكستاني', false, 'Imran Ali Khan'], ['جون كارلو سانتوس', 'فلبيني', false, 'John Carlo Santos'], ['ماريا كريستينا رييس', 'فلبينية', false, 'Maria Cristina Reyes'],
+        ['رحيم الدين', 'بنغلاديشي', false, 'Rahim Uddin'], ['كمال حسين', 'بنغلاديشي', false, 'Kamal Hossain'], ['بيكاش ثابا', 'نيبالي', false, 'Bikash Thapa'],
+        ['يوسف عبدالله آدم', 'سوداني', false, 'Yousif Abdalla Adam'], ['مصطفى عثمان الطيب', 'سوداني', false, 'Mustafa Osman Al-Tayeb'], ['إسماعيل حسن علي', 'إثيوبي', false, 'Ismail Hassen Ali'],
+        ['حسن محمود فرج', 'مصري', false, 'Hassan Mahmoud Farag'], ['سارة محمد العمري', 'سعودية', true, 'Sarah Mohammed Al-Omari'], ['بدر علي المطيري', 'سعودي', true, 'Bader Ali Al-Mutairi'],
+        ['وليد كمال منصور', 'لبناني', false, 'Walid Kamal Mansour'], ['أرجون ميهتا', 'هندي', false, 'Arjun Mehta'], ['ناصر سالم باوزير', 'سعودي', true, 'Nasser Salem Bawazir'],
     ];
 
     /**
@@ -120,8 +120,8 @@ class DemoEmployeeSeeder extends Seeder
         $sessions = [];
 
         for ($slot = 0; $slot < $count; $slot++) {
-            [$title, $category, $handlesFood] = self::ROSTER[$slot];
-            [$name, $nationality, $saudi] = $people[$slot];
+            [$title, $category, $handlesFood, $titleEn] = self::ROSTER[$slot];
+            [$name, $nationality, $saudi, $nameEn] = $people[$slot];
             $branch = $branches[$slot % $branches->count()];
             $officer = $slot === 0 || ($slot === 1 && $branches->count() > 1);
 
@@ -130,7 +130,9 @@ class DemoEmployeeSeeder extends Seeder
                 'branch_id' => $branch->id,
                 'code' => sprintf('EMP-%03d', ++$lastCode),
                 'name' => $name,
+                'name_en' => $nameEn,
                 'job_title' => $title,
+                'job_title_en' => $titleEn,
                 'category' => $category,
                 'handles_food' => $handlesFood,
                 'nationality' => $nationality,

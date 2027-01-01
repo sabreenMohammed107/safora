@@ -10,6 +10,7 @@ use App\Models\Client;
 use App\Models\ClientBranch;
 use App\Models\ClientRole;
 use App\Models\ClientUser;
+use App\Models\Employee;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -28,6 +29,7 @@ final class NameText
         'admin' => Admin::class,
         'agent' => Agent::class,
         'client_role' => ClientRole::class,
+        'employee' => Employee::class,
     ];
 
     /**

@@ -174,7 +174,7 @@ class Notifier
             $item = $items[0];
             $notice = new SaforaNotice(
                 $item['days'] < 0 ? 'employee_document_expired' : 'employee_document_expiring',
-                ['name' => $item['employee']->name, 'document' => $item['document'], 'date' => $item['date'], 'days' => max(0, $item['days'])],
+                ['name' => NameText::of($item['employee']), 'document' => $item['document'], 'date' => $item['date'], 'days' => max(0, $item['days'])],
                 route('portal.employees.show', $item['employee'], absolute: false),
                 'fa-id-card',
                 $item['days'] < 0 ? 'rose' : 'amber',

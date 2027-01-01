@@ -11,6 +11,7 @@ use App\Models\Client;
 use App\Models\ClientBranch;
 use App\Models\ClientRole;
 use App\Models\ClientUser;
+use App\Models\Employee;
 use App\Models\GeneralHazard;
 use App\Models\Product;
 use App\Models\ProductStage;
@@ -43,6 +44,7 @@ class EnglishFiller
         Client::class => ['company' => 'company', 'contact_name' => 'person'],
         ClientBranch::class => ['name' => 'branch', 'city' => 'city', 'address' => 'address', 'manager' => 'person'],
         ClientUser::class => ['name' => 'person'],
+        Employee::class => ['name' => 'person', 'job_title' => 'title'],
         Admin::class => ['name' => 'person', 'title' => 'title'],
         Agent::class => ['name' => 'person', 'city' => 'city'],
         AdminRole::class => ['name' => 'role', 'description' => 'role'],

@@ -33,7 +33,9 @@ class EmployeeRequest extends FormRequest
 
         $rules = [
             'name' => ['required', 'string', 'max:150'],
+            'name_en' => ['nullable', 'string', 'max:150'],
             'job_title' => ['nullable', 'string', 'max:120'],
+            'job_title_en' => ['nullable', 'string', 'max:120'],
             'category' => ['required', Rule::enum(EmployeeCategory::class)],
             'handles_food' => ['boolean'],
             'nationality' => ['nullable', 'string', 'max:80'],
@@ -86,7 +88,9 @@ class EmployeeRequest extends FormRequest
     {
         $data = [
             'name' => trim($this->string('name')->value()),
+            'name_en' => $this->filled('name_en') ? trim($this->string('name_en')->value()) : null,
             'job_title' => $this->filled('job_title') ? trim($this->string('job_title')->value()) : null,
+            'job_title_en' => $this->filled('job_title_en') ? trim($this->string('job_title_en')->value()) : null,
             'category' => $this->enum('category', EmployeeCategory::class),
             'handles_food' => $this->boolean('handles_food'),
             'nationality' => $this->filled('nationality') ? trim($this->string('nationality')->value()) : null,

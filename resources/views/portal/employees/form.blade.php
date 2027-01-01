@@ -26,16 +26,8 @@
         <fieldset class="space-y-4">
             <legend class="font-extrabold text-[14px]">{{ __('employees.form.basics') }}</legend>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <label class="block lg:col-span-2">
-                    <span class="lbl">{{ __('employees.fields.name') }} <span class="text-rose-deep">*</span></span>
-                    <input name="name" value="{{ old('name', $employee->name) }}" maxlength="150" required class="fld">
-                    @error('name')<p class="fld-error">{{ $message }}</p>@enderror
-                </label>
-                <label class="block">
-                    <span class="lbl">{{ __('employees.fields.job_title') }}</span>
-                    <input name="job_title" value="{{ old('job_title', $employee->job_title) }}" maxlength="120" class="fld">
-                    @error('job_title')<p class="fld-error">{{ $message }}</p>@enderror
-                </label>
+                @include('partials.bilingual-input', ['name' => 'name', 'label' => __('employees.fields.name'), 'model' => $employee, 'required' => true, 'max' => 150, 'class' => 'lg:col-span-2'])
+                @include('partials.bilingual-input', ['name' => 'job_title', 'label' => __('employees.fields.job_title'), 'model' => $employee, 'max' => 120])
                 <label class="block">
                     <span class="lbl">{{ __('employees.fields.category') }} <span class="text-rose-deep">*</span></span>
                     <select name="category" class="fld" required>

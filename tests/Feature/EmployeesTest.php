@@ -116,6 +116,30 @@ class EmployeesTest extends TestCase
         $this->as($this->user)->get(route('portal.employees.certificates.file', [$employee, $certificate]))->assertOk();
     }
 
+    public function test_an_employee_has_an_english_name_and_job_title(): void
+    {
+        $this->as($this->manager)->post(route('portal.employees.store'), [
+            'name' => 'أحمد علي', 'name_en' => 'Ahmed Ali',
+            'job_title' => 'طاهٍ', 'job_title_en' => 'Cook',
+            'category' => EmployeeCategory::FoodHandler->value,
+            'handles_food' => '1',
+        ])->assertRedirect(route('portal.employees.show', 'EMP-001'));
+
+        $employee = Employee::query()->where('code', 'EMP-001')->firstOrFail();
+        $this->assertSame(['أحمد علي', 'Ahmed Ali', 'طاهٍ', 'Cook'], [$employee->typed('name'), $employee->name_en, $employee->typed('job_title'), $employee->job_title_en]);
+
+        $this->as($this->manager)->get(route('portal.employees.show', $employee))->assertSee('أحمد علي')->assertDontSee('Ahmed Ali');
+        $this->as($this->manager)->withSession([PortalSession::BRANCH_KEY => $this->branch->id, 'locale' => 'en'])
+            ->get(route('portal.employees.show', $employee))->assertSee('Ahmed Ali')->assertSee('Cook')->assertDontSee('أحمد علي');
+
+        // The edit form keeps each language in its own field, whatever the interface language.
+        $this->as($this->manager)->withSession([PortalSession::BRANCH_KEY => $this->branch->id, 'locale' => 'en'])
+            ->get(route('portal.employees.edit', $employee))->assertSee('name="name" value="أحمد علي"', false)->assertSee('name="name_en" value="Ahmed Ali"', false);
+
+        $stored = ActivityLog::query()->where('event', 'employee_added')->sole()->properties['name'];
+        $this->assertSame(['ar' => 'أحمد علي', 'en' => 'Ahmed Ali'], array_intersect_key($stored, ['ar' => 1, 'en' => 1]));
+    }
+
     public function test_standing_follows_the_certificate_and_the_required_courses(): void
     {
         $employee = Employee::factory()->forBranch($this->branch)->create(['name' => 'سعيد']);

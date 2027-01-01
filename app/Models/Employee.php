@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\EmployeeCategory;
+use App\Models\Concerns\HasEnglishText;
 use Database\Factories\EmployeeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -22,14 +23,17 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * Employees who leave are deactivated, never deleted. The ID / iqama number is stored encrypted.
  */
 #[Fillable([
-    'client_id', 'branch_id', 'client_user_id', 'code', 'name', 'job_title', 'category', 'handles_food',
+    'client_id', 'branch_id', 'client_user_id', 'code', 'name', 'name_en', 'job_title', 'job_title_en', 'category', 'handles_food',
     'nationality', 'phone', 'national_id', 'hired_on', 'is_food_safety_officer', 'active', 'notes',
 ])]
 #[Hidden(['national_id'])]
 class Employee extends Model
 {
     /** @use HasFactory<EmployeeFactory> */
-    use HasFactory;
+    use HasEnglishText, HasFactory;
+
+    /** Typed in one language, with an English version in `{field}_en` (HasEnglishText). */
+    public const array ENGLISH_TEXT = ['name', 'job_title'];
 
     /** @var array<string, mixed> */
     protected $attributes = [
