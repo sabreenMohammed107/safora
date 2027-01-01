@@ -106,7 +106,7 @@
                             </tr></thead>
                             <tbody>
                                 @foreach ($points as $point)
-                                    <tr class="border-t border-black/5 align-top" x-data="{ frequency: @js($point->frequency->value) }">
+                                    <tr class="border-t border-black/5 align-top" x-data="{ frequency: @js($point->followsLibrary() ? '' : $point->frequency->value), library: @js($point->libraryFrequency->value) }">
                                         <td class="px-3 py-2">
                                             <input type="hidden" name="points[{{ $point->key }}][active]" value="0">
                                             <input type="checkbox" name="points[{{ $point->key }}][active]" value="1" class="mt-1 size-4 accent-emerald" @checked($point->active)>
@@ -119,13 +119,14 @@
                                         <td class="px-3 py-2" dir="auto">{{ $point->summary() }}</td>
                                         <td class="px-3 py-2">
                                             <div class="flex flex-wrap gap-1">
-                                                <select name="points[{{ $point->key }}][frequency]" x-model="frequency" class="fld mt-0! w-36 py-1.5! text-[12px]">
+                                                <select name="points[{{ $point->key }}][frequency]" x-model="frequency" class="fld mt-0! w-56 py-1.5! text-[12px]">
+                                                    <option value="">{{ __('monitoring.settings.library_default', ['frequency' => $point->libraryFrequencyLabel()]) }}</option>
                                                     @foreach (MonitoringFrequency::cases() as $case)
                                                         <option value="{{ $case->value }}">{{ __('monitoring.frequency_short.'.$case->value) }}</option>
                                                     @endforeach
                                                 </select>
                                                 <input type="number" min="1" max="12" name="points[{{ $point->key }}][hours]" value="{{ $point->hours ?? 2 }}" x-show="frequency === 'hours'" class="fld mt-0! w-16 py-1.5! font-mono text-[12px]" dir="ltr" aria-label="{{ __('monitoring.settings.hours') }}">
-                                                <select name="points[{{ $point->key }}][weekday]" x-show="frequency === 'weekly'" class="fld mt-0! w-28 py-1.5! text-[12px]">
+                                                <select name="points[{{ $point->key }}][weekday]" x-show="frequency === 'weekly' || (frequency === '' && library === 'weekly')" class="fld mt-0! w-28 py-1.5! text-[12px]">
                                                     @foreach (range(0, 6) as $day)
                                                         <option value="{{ $day }}" @selected($point->weekday === $day)>{{ __('monitoring.weekdays.'.$day) }}</option>
                                                     @endforeach
@@ -140,7 +141,7 @@
                                                 @endforeach
                                             </select>
                                         </td>
-                                        <td class="px-3 py-2"><input name="points[{{ $point->key }}][location]" value="{{ $point->location }}" maxlength="100" class="fld mt-0! w-36 py-1.5! text-[12px]" placeholder="{{ __('monitoring.settings.location_hint') }}"></td>
+                                        <td class="px-3 py-2"><input name="points[{{ $point->key }}][location]" value="{{ $point->location }}" maxlength="100" dir="auto" class="fld mt-0! w-36 py-1.5! text-[12px]" placeholder="{{ __('monitoring.settings.location_hint') }}"></td>
                                         <td class="px-3 py-2"><input type="number" min="0" max="999" name="points[{{ $point->key }}][sort]" value="{{ $point->setting?->sort ?: '' }}" class="fld mt-0! w-16 py-1.5! font-mono text-[12px]" dir="ltr"></td>
                                     </tr>
                                 @endforeach

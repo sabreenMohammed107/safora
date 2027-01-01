@@ -112,7 +112,7 @@
                             <dd class="font-bold">{{ $point->frequencyLabel() }}</dd>
                             @if ($point->location)
                                 <dt class="text-ink/50">{{ __('monitoring.location') }}</dt>
-                                <dd class="font-bold">{{ $point->location }}</dd>
+                                <dd class="font-bold"><bdi>{{ $point->location }}</bdi></dd>
                             @endif
                             <dt class="text-ink/50">{{ __('monitoring.last_reading') }}</dt>
                             <dd class="font-bold">

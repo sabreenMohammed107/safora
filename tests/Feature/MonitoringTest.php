@@ -271,6 +271,24 @@ class MonitoringTest extends TestCase
         $this->assertSame(4, $row->hours);
     }
 
+    public function test_a_branch_keeps_following_the_library_frequency_until_it_chooses_its_own(): void
+    {
+        $this->as($this->manager)->put(route('portal.monitoring.settings.update'), [
+            'rounds' => ['08:00'], 'late_minutes' => 30,
+            'points' => [$this->ccp => ['active' => '1', 'frequency' => ''], $this->oprp => ['active' => '1', 'frequency' => 'daily']],
+        ])->assertRedirect();
+
+        StageCriticalLimit::query()->update(['monitoring_frequency' => 'hours', 'monitoring_hours' => 4]);
+        $this->board()->forget($this->branch);
+        $points = $this->board()->points($this->branch)->keyBy('key');
+
+        $this->assertSame([MonitoringFrequency::Hours, 4], [$points[$this->ccp]->frequency, $points[$this->ccp]->hours], 'Saving the settings did not pin the point.');
+        $this->assertTrue($points[$this->ccp]->followsLibrary());
+        $this->assertSame(MonitoringFrequency::Daily, $points[$this->oprp]->frequency, 'The branch\'s own choice stays.');
+
+        $this->as($this->manager)->get(route('portal.monitoring.settings'))->assertOk()->assertSee(__('monitoring.settings.library_default', ['frequency' => MonitoringFrequency::Hours->label(4)]));
+    }
+
     public function test_readings_lock_at_the_end_of_the_day_without_a_sign_off(): void
     {
         $this->round([$this->ccp => ['value' => '75', 'time_value' => '15']]);

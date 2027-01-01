@@ -205,9 +205,9 @@ class MonitoringBoard
             /** @var MonitoringPoint|null $setting */
             $setting = $settings->get($key);
             $default = $library->get($row['limit']['code'] ?? '');
-            $frequency = $setting?->frequency
-                ?? MonitoringFrequency::tryFrom((string) $default?->monitoring_frequency)
-                ?? MonitoringFrequency::Round;
+            $libraryFrequency = MonitoringFrequency::tryFrom((string) $default?->monitoring_frequency) ?? MonitoringFrequency::Round;
+            $libraryHours = $libraryFrequency === MonitoringFrequency::Hours ? max(1, (int) ($default?->monitoring_hours ?? 2)) : null;
+            $frequency = $setting?->frequency ?? $libraryFrequency;
 
             return new MonitoringPointRow(
                 key: $key,
@@ -220,12 +220,14 @@ class MonitoringBoard
                 limit: $row['limit'],
                 active: $setting?->active ?? true,
                 frequency: $frequency,
-                hours: $frequency === MonitoringFrequency::Hours ? max(1, (int) ($setting?->hours ?? $default?->monitoring_hours ?? 2)) : null,
+                hours: $frequency === MonitoringFrequency::Hours ? ($setting?->frequency === null ? $libraryHours : max(1, (int) ($setting->hours ?? 2))) : null,
                 weekday: $setting?->weekday ?? self::DEFAULT_WEEKDAY,
                 officerId: $setting?->officer_id ?? $branch->monitoring_officer_id,
                 location: $setting?->location,
                 sort: ($setting?->sort ?: 1000) * 10000 + ++$order,
                 setting: $setting,
+                libraryFrequency: $libraryFrequency,
+                libraryHours: $libraryHours,
             );
         })->sortBy('sort')->values();
     }

@@ -37,7 +37,25 @@ final class MonitoringPointRow
         public readonly ?string $location,
         public readonly int $sort,
         public readonly ?MonitoringPoint $setting,
+        public readonly MonitoringFrequency $libraryFrequency = MonitoringFrequency::Round,
+        public readonly ?int $libraryHours = null,
     ) {}
+
+    /**
+     * True while the branch keeps SAFORA's frequency for the point (it never chose its own).
+     */
+    public function followsLibrary(): bool
+    {
+        return $this->setting?->frequency === null;
+    }
+
+    /**
+     * SAFORA's frequency for the point, from its library limit.
+     */
+    public function libraryFrequencyLabel(): string
+    {
+        return $this->libraryFrequency->label($this->libraryHours);
+    }
 
     public function stageName(): string
     {

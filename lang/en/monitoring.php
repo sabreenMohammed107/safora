@@ -221,6 +221,7 @@ return [
         'point' => 'Point',
         'order' => 'Order',
         'hours' => 'Every how many hours',
+        'library_default' => 'SAFORA default (:frequency)',
         'branch_officer' => 'Branch officer',
         'location_hint' => 'e.g. Oven 2',
         'save' => 'Save setup',

@@ -69,7 +69,7 @@
                             <a href="{{ route('portal.monitoring.show', $task->point->routeParams()) }}" class="min-w-0 grow hover:underline">
                                 <span class="font-bold">{{ $task->point->product->name }}</span>
                                 <span class="text-ink/55">· {{ $task->point->stageName() }}</span>
-                                @if ($task->point->location)<span class="text-ink/45">· {{ $task->point->location }}</span>@endif
+                                @if ($task->point->location)<span class="text-ink/45">· <bdi>{{ $task->point->location }}</bdi></span>@endif
                             </a>
                             <span class="text-[12px] text-ink/60" dir="auto">{{ $task->point->summary() }}</span>
                             @if ($task->reading)

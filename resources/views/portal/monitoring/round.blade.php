@@ -46,7 +46,7 @@
                         <div class="flex flex-wrap items-center gap-1.5">
                             <span @class(['pill text-[11px] font-extrabold', 'bg-rose-soft text-rose-deep' => $point->cls === 'CCP', 'bg-amber-soft text-amber-deep' => $point->cls !== 'CCP'])>{{ $point->number }}</span>
                             <span class="font-mono text-[11px] text-ink/50">{{ $point->product->code }}</span>
-                            @if ($point->location)<span class="text-[11.5px] text-ink/55"><i class="fa-solid fa-location-dot"></i> {{ $point->location }}</span>@endif
+                            @if ($point->location)<span class="text-[11.5px] text-ink/55"><i class="fa-solid fa-location-dot"></i> <bdi>{{ $point->location }}</bdi></span>@endif
                         </div>
                         <h3 class="mt-1 font-extrabold">{{ $point->product->name }} <span class="font-normal text-ink/60">· {{ $point->stageName() }}</span></h3>
                         <p class="text-[12px] text-ink/55">{{ $point->hazardName }}</p>

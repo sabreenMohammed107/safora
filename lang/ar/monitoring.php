@@ -33,7 +33,7 @@ return [
     ],
     'frequency_short' => [
         'round' => 'كل جولة',
-        'hours' => 'كل X ساعة',
+        'hours' => 'كل عدد من الساعات',
         'daily' => 'يومياً',
         'weekly' => 'أسبوعياً',
     ],
@@ -221,6 +221,7 @@ return [
         'point' => 'النقطة',
         'order' => 'الترتيب',
         'hours' => 'كل كم ساعة',
+        'library_default' => 'افتراضي SAFORA (:frequency)',
         'branch_officer' => 'مسؤول الفرع',
         'location_hint' => 'مثلاً الفرن 2',
         'save' => 'حفظ الإعداد',

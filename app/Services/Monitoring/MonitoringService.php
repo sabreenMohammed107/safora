@@ -299,7 +299,9 @@ class MonitoringService
                     continue;
                 }
 
-                $frequency = MonitoringFrequency::tryFrom((string) ($settings['frequency'] ?? '')) ?? $row->frequency;
+                // Empty = keep following SAFORA's frequency, so a later change in the library still reaches the branch.
+                $frequency = MonitoringFrequency::tryFrom((string) ($settings['frequency'] ?? ''));
+                $effective = $frequency ?? $row->libraryFrequency;
                 $officer = isset($settings['officer_id']) && in_array((int) $settings['officer_id'], $officers, true) ? (int) $settings['officer_id'] : null;
 
                 MonitoringPoint::query()->updateOrCreate(
@@ -309,7 +311,7 @@ class MonitoringService
                         'active' => (bool) ($settings['active'] ?? false),
                         'frequency' => $frequency,
                         'hours' => $frequency === MonitoringFrequency::Hours ? max(1, min(12, (int) ($settings['hours'] ?? 2))) : null,
-                        'weekday' => $frequency === MonitoringFrequency::Weekly ? max(0, min(6, (int) ($settings['weekday'] ?? 0))) : null,
+                        'weekday' => $effective === MonitoringFrequency::Weekly ? max(0, min(6, (int) ($settings['weekday'] ?? 0))) : null,
                         'officer_id' => $officer,
                         'location' => self::text($settings['location'] ?? null, 100),
                         'sort' => max(0, min(999, (int) ($settings['sort'] ?? 0))),
