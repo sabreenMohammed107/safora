@@ -276,6 +276,21 @@ class EmployeesTest extends TestCase
         Notification::assertSentTo($this->owner, SaforaNotice::class, fn (SaforaNotice $notice): bool => $notice->key === 'employee_document_expired');
     }
 
+    public function test_expiry_alerts_name_an_expiring_course_in_the_reader_language(): void
+    {
+        $employee = Employee::factory()->forBranch($this->branch)->create();
+        EmployeeTraining::factory()->for($employee)->create([
+            'training_course_id' => $this->course('TRN-01')->id,
+            'expires_on' => today()->addDays(5),
+        ]);
+
+        $this->artisan('safora:employees:expiry-alerts')->assertSuccessful();
+
+        $notice = $this->owner->notifications()->sole();
+        $this->assertSame('employee_document_expiring', $notice->data['key']);
+        $this->assertSame($this->course('TRN-01')->getTranslation('name', 'ar'), SaforaNotice::localizedParams($notice->data['params'])['document']);
+    }
+
     public function test_a_renewed_certificate_stops_the_alerts(): void
     {
         Notification::fake();

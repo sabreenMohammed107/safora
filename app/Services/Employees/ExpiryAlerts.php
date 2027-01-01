@@ -63,11 +63,11 @@ class ExpiryAlerts
             ->with(['employee.branch.client', 'course'])
             ->get();
 
-        /** @var Collection<int, list<array{employee: Employee, document: string, date: string, days: int, record: Model, stage: int}>> $byBranch */
+        /** @var Collection<int, list<array{employee: Employee, document: array<string, string>|string, date: string, days: int, record: Model, stage: int}>> $byBranch */
         $byBranch = collect();
 
         foreach ($certificates as $certificate) {
-            $this->collect($byBranch, $certificate, $certificate->employee, __('employees.health_certificate'), $window);
+            $this->collect($byBranch, $certificate, $certificate->employee, ['ar' => __('employees.health_certificate', [], 'ar'), 'en' => __('employees.health_certificate', [], 'en')], $window);
         }
 
         foreach ($trainings as $training) {
@@ -104,8 +104,9 @@ class ExpiryAlerts
 
     /**
      * @param  Collection<int, list<array<string, mixed>>>  $byBranch
+     * @param  array{ar: string, en: string, ref?: string}|string  $document  stored as a bilingual name (NameText)
      */
-    private function collect(Collection $byBranch, EmployeeHealthCertificate|EmployeeTraining $record, Employee $employee, string $document, int $window): void
+    private function collect(Collection $byBranch, EmployeeHealthCertificate|EmployeeTraining $record, Employee $employee, array|string $document, int $window): void
     {
         $client = $employee->branch->client;
 
