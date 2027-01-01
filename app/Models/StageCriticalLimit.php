@@ -22,6 +22,7 @@ use Spatie\Translatable\HasTranslations;
     'target_value', 'value2', 'unit', 'time_operator', 'time_value', 'time_unit', 'deviation_rule', 'operating_limit',
     'gauge_min', 'gauge_max', 'limit_text', 'ref_code', 'ref_product_scope', 'source', 'is_default', 'reference_note',
     'eib_reference', 'monitoring', 'responsible', 'correction', 'verification', 'record_code_pattern', 'status',
+    'monitoring_frequency', 'monitoring_hours',
 ])]
 class StageCriticalLimit extends Model
 {
@@ -53,6 +54,7 @@ class StageCriticalLimit extends Model
             'gauge_min' => 'float',
             'gauge_max' => 'float',
             'is_default' => 'boolean',
+            'monitoring_hours' => 'integer',
         ];
     }
 

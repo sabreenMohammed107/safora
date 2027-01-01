@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\BillingCycle;
 use App\Enums\ClientSource;
 use App\Enums\ClientStatus;
+use App\Enums\PlanModule;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreClientRequest;
 use App\Models\Agent;
@@ -17,6 +18,7 @@ use App\Models\SectorCategory;
 use App\Services\ClientRegistrationService;
 use App\Services\ClientSectorService;
 use App\Services\Employees\EmployeeRegister;
+use App\Services\Monitoring\MonitoringBoard;
 use App\Services\PricingService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -136,6 +138,7 @@ class ClientController extends Controller
             'grantableSectors' => $this->sectors->grantable($client),
             'clientProductCount' => $this->sectors->productCount($client),
             'employeeOverview' => app(EmployeeRegister::class)->branchOverview($client),
+            'monitoringOverview' => $client->subscription?->plan?->hasModule(PlanModule::Ccp) ? app(MonitoringBoard::class)->overview($client) : null,
         ]);
     }
 }

@@ -15,6 +15,7 @@ use App\Models\ClientRequest;
 use App\Models\ClientUser;
 use App\Models\Employee;
 use App\Models\MailMessage;
+use App\Models\MonitoringReading;
 use App\Models\Subscription;
 use App\Models\Violation;
 use App\Notifications\SaforaNotice;
@@ -189,6 +190,116 @@ class Notifier
         }
 
         Notification::send($recipients, $notice);
+    }
+
+    /**
+     * A round found deviations: the branch's monitoring managers (else the owners) hear at once, with what
+     * the quality officer decided. One deviation links to its control point, several to the follow-up.
+     *
+     * @param  list<MonitoringReading>  $readings
+     */
+    public function monitoringDeviations(ClientBranch $branch, array $readings, ClientUser $by): void
+    {
+        $recipients = $this->monitoringManagers($branch)->reject(fn (ClientUser $user): bool => $user->id === $by->id);
+
+        if ($recipients->isEmpty() || $readings === []) {
+            return;
+        }
+
+        $first = $readings[0];
+        $ccp = collect($readings)->contains(fn (MonitoringReading $reading): bool => $reading->cls === 'CCP');
+
+        $notice = count($readings) === 1
+            ? new SaforaNotice(
+                'monitoring_deviation',
+                ['cls' => $first->cls, 'product' => NameText::of($first->product), 'value' => $first->valueText(), 'disposition' => $first->disposition?->value ?? '', 'branch' => NameText::of($branch)],
+                route('portal.monitoring.show', ['planProduct' => $first->product->code, 'stage' => $first->stage_code, 'hazard' => $first->hazard_code], absolute: false),
+                'fa-temperature-arrow-up',
+                $ccp ? 'rose' : 'amber',
+            )
+            : new SaforaNotice(
+                'monitoring_deviations',
+                ['count' => count($readings), 'branch' => NameText::of($branch)],
+                route('portal.monitoring.review', absolute: false),
+                'fa-temperature-arrow-up',
+                $ccp ? 'rose' : 'amber',
+            );
+
+        Notification::send($recipients, $notice);
+    }
+
+    /**
+     * Readings of a round are late: stage 1 the quality officers, 2 the managers, 3 the owners.
+     *
+     * @param  Collection<int, ClientUser>  $recipients
+     */
+    public function monitoringLate(ClientBranch $branch, Collection $recipients, int $count, string $time, int $stage): void
+    {
+        if ($recipients->isEmpty() || $count === 0) {
+            return;
+        }
+
+        Notification::send($recipients, new SaforaNotice(
+            $stage === 1 ? 'monitoring_late' : 'monitoring_late_escalated',
+            ['count' => $count, 'time' => $time, 'branch' => NameText::of($branch)],
+            route('portal.monitoring.tasks', absolute: false),
+            'fa-clock',
+            $stage === 1 ? 'amber' : 'rose',
+        ));
+    }
+
+    /**
+     * A product has been on hold for a day: the officers and managers are reminded to decide.
+     *
+     * @param  Collection<int, ClientUser>  $recipients
+     */
+    public function monitoringHoldOpen(MonitoringReading $reading, Collection $recipients): void
+    {
+        Notification::send($recipients, new SaforaNotice(
+            'monitoring_hold_open',
+            ['code' => $reading->code, 'product' => NameText::of($reading->product), 'branch' => NameText::of($reading->branch)],
+            route('portal.monitoring.index', ['filter' => 'hold'], absolute: false),
+            'fa-hand',
+            'amber',
+        ));
+    }
+
+    /**
+     * A period ended without the sign-off the company chose: the managers are reminded.
+     */
+    public function monitoringApprovalDue(ClientBranch $branch, string $period): void
+    {
+        Notification::send($this->monitoringManagers($branch), new SaforaNotice(
+            'monitoring_approval_due',
+            ['period' => $period, 'branch' => NameText::of($branch)],
+            route('portal.monitoring.review', ['tab' => 'approval'], absolute: false),
+            'fa-file-signature',
+            'amber',
+        ));
+    }
+
+    /**
+     * Members who follow up the branch's monitoring; the owners when there are none.
+     *
+     * @return Collection<int, ClientUser>
+     */
+    public function monitoringManagers(ClientBranch $branch): Collection
+    {
+        $managers = $branch->client->users()->where('active', true)->get()
+            ->filter(fn (ClientUser $user): bool => ! $user->isOwner() && $user->coversBranch($branch->id) && $user->hasPermission(ClientPermission::MonitoringManage))
+            ->values()->toBase();
+
+        return $managers->isNotEmpty() ? $managers : $this->owners($branch->client);
+    }
+
+    /**
+     * Owners of the branch's company.
+     *
+     * @return Collection<int, ClientUser>
+     */
+    public function companyOwners(ClientBranch $branch): Collection
+    {
+        return $this->owners($branch->client);
     }
 
     /**

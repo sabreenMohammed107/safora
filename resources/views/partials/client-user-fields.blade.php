@@ -50,6 +50,22 @@
         </select>
         @error('branch_id')<p class="fld-error">{{ $message }}</p>@enderror
     </label>
+    @if ($branches->count() > 1)
+        @php($extra = array_map('intval', (array) old('extra_branch_ids', $member->extra_branch_ids ?? [])))
+        <div class="sm:col-span-2" x-show="role === 'member'">
+            <span class="lbl">{{ __('portal.team.extra_branches') }}</span>
+            <p class="text-[11px] text-ink/50">{{ __('portal.team.extra_branches_hint') }}</p>
+            <div class="mt-1.5 flex flex-wrap gap-2">
+                @foreach ($branches as $branch)
+                    <label class="inline-flex items-center gap-1.5 rounded-lg border border-black/10 px-2.5 py-1.5 text-[12.5px] font-bold cursor-pointer has-checked:border-teal has-checked:bg-teal-soft/40">
+                        <input type="checkbox" name="extra_branch_ids[]" value="{{ $branch->id }}" class="accent-teal" :disabled="role !== 'member'" @checked(in_array($branch->id, $extra, true))>
+                        {{ $branch->name }}
+                    </label>
+                @endforeach
+            </div>
+            @error('extra_branch_ids.*')<p class="fld-error">{{ $message }}</p>@enderror
+        </div>
+    @endif
     <label class="block" x-show="role === 'member'">
         <span class="lbl">{{ __('portal.team.columns.role') }} *</span>
         <select name="client_role_id" class="fld" :disabled="role !== 'member'">

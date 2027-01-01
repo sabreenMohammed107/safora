@@ -149,6 +149,8 @@ Route::prefix('admin')->name('admin.')->group(function () use ($mailboxRoutes) {
             Route::delete('programs/{program:code}', [Admin\HaccpProgramController::class, 'destroy'])->name('programs.destroy');
 
             // Training courses for the portal's «العاملون والشهادات», and the expiry alert window.
+            Route::get('monitoring', [Admin\MonitoringController::class, 'index'])->middleware('can:clients.view')->name('monitoring.index');
+            Route::put('monitoring/defaults', [Admin\MonitoringController::class, 'defaults'])->name('monitoring.defaults');
             Route::get('trainings', [Admin\TrainingCourseController::class, 'index'])->name('trainings.index');
             Route::post('trainings', [Admin\TrainingCourseController::class, 'store'])->name('trainings.store');
             Route::put('trainings/settings', [Admin\TrainingCourseController::class, 'settings'])->name('trainings.settings');
@@ -474,6 +476,30 @@ Route::prefix('portal')->name('portal.')->group(function () use ($mailboxRoutes)
                 Route::get('{employee}', [Portal\EmployeeController::class, 'show'])->name('show');
                 Route::get('{employee}/certificates/{certificate}/file', [Portal\EmployeeRecordController::class, 'certificateFile'])->name('certificates.file');
                 Route::get('{employee}/trainings/{training}/file', [Portal\EmployeeRecordController::class, 'trainingFile'])->name('trainings.file');
+            });
+            // Daily monitoring (HACCP pack, plan module Ccp): monitoring.view reads; monitoring.record takes the
+            // rounds and decides on held products; monitoring.manage sets up, follows up and signs off. Writes
+            // work on the open branch; corrections are checked in the controller (record, or manage once locked).
+            Route::middleware('can:monitoring.view')->prefix('monitoring')->name('monitoring.')->group(function () {
+                Route::get('/', [Portal\MonitoringController::class, 'index'])->name('index');
+                Route::get('tasks', [Portal\MonitoringController::class, 'tasks'])->name('tasks');
+                Route::get('points/{planProduct}/{stage}/{hazard}', [Portal\MonitoringController::class, 'show'])->name('show');
+                Route::put('readings/{monitoringReading}/correct', [Portal\MonitoringRoundController::class, 'correct'])->name('readings.correct');
+
+                Route::middleware('can:monitoring.record')->group(function () {
+                    Route::get('round', [Portal\MonitoringRoundController::class, 'create'])->name('round');
+                    Route::post('round', [Portal\MonitoringRoundController::class, 'store'])->middleware('throttle:30,1')->name('round.store');
+                    Route::put('readings/{monitoringReading}/release', [Portal\MonitoringRoundController::class, 'release'])->name('readings.release');
+                });
+
+                Route::middleware('can:monitoring.manage')->group(function () {
+                    Route::get('review', [Portal\MonitoringReviewController::class, 'index'])->name('review');
+                    Route::post('review/approve', [Portal\MonitoringReviewController::class, 'approve'])->name('review.approve');
+                    Route::put('readings/{monitoringReading}/note', [Portal\MonitoringReviewController::class, 'note'])->name('readings.note');
+                    Route::get('settings', [Portal\MonitoringSettingsController::class, 'edit'])->name('settings');
+                    Route::put('settings', [Portal\MonitoringSettingsController::class, 'update'])->name('settings.update');
+                    Route::put('settings/company', [Portal\MonitoringSettingsController::class, 'updateCompany'])->name('settings.company');
+                });
             });
             Route::post('product-requests', [Portal\ProductRequestController::class, 'store'])->middleware('can:product_requests.create')->name('product-requests.store');
 

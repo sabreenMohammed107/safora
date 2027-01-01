@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Portal;
 
+use App\Enums\ClientPermission;
+use App\Enums\MonitoringTaskState;
 use App\Enums\PlanModule;
 use App\Http\Controllers\Controller;
 use App\Models\ClientBranch;
+use App\Models\ClientUser;
 use App\Models\HaccpRecord;
 use App\Models\Plan;
 use App\Services\Employees\EmployeeRegister;
+use App\Services\Monitoring\MonitoringBoard;
+use App\Services\Monitoring\MonitoringTask;
 use App\Services\PortalCounts;
 use App\Services\PortalSession;
 use Illuminate\Support\Collection;
@@ -26,6 +31,7 @@ class HomeController extends Controller
         private readonly PortalSession $portal,
         private readonly PortalCounts $counts,
         private readonly EmployeeRegister $register,
+        private readonly MonitoringBoard $monitoring,
     ) {}
 
     public function __invoke(): View
@@ -50,7 +56,33 @@ class HomeController extends Controller
             'modules' => $this->modules($subscription->plan),
             'expiring' => $user->can('employees.view') ? $this->register->upcoming($this->register->summaries($this->register->activeEmployees($client->id, $this->counts->branchIds()), $client)) : null,
             'alertDays' => $this->register->alertDays(),
+            'monitoring' => $this->monitoringCard($user),
         ]);
+    }
+
+    /**
+     * «مهام المراقبة اليوم»: today's readings in the open branch, open holds and, for managers, the periods
+     * waiting for their sign-off. Null outside a branch, without the permission or without control points.
+     *
+     * @return array{stats: array<string, int|null>, next: ?string, holds: int, pending: int}|null
+     */
+    private function monitoringCard(ClientUser $user): ?array
+    {
+        $branch = $this->portal->currentBranch();
+
+        if ($branch === null || ! $user->can(ClientPermission::MonitoringView->value) || $this->monitoring->points($branch)->isEmpty()) {
+            return null;
+        }
+
+        $tasks = $this->monitoring->tasks($branch, MonitoringBoard::today());
+        $next = collect($tasks)->first(fn (MonitoringTask $task): bool => $task->state === MonitoringTaskState::Upcoming);
+
+        return [
+            'stats' => $this->monitoring->stats($tasks),
+            'next' => $next?->time(),
+            'holds' => $this->monitoring->holdCounts([$branch->id])[$branch->id] ?? 0,
+            'pending' => $user->hasPermission(ClientPermission::MonitoringManage) ? count($this->monitoring->pendingPeriods($branch)) : 0,
+        ];
     }
 
     /**

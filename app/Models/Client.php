@@ -8,6 +8,7 @@ use App\Enums\BillingCycle;
 use App\Enums\ClientSource;
 use App\Enums\ClientStatus;
 use App\Enums\ClientUserRole;
+use App\Enums\MonitoringApproval;
 use App\Models\Concerns\HasEnglishText;
 use App\Services\AuditLogger;
 use Database\Factories\ClientFactory;
@@ -25,6 +26,7 @@ use Illuminate\Support\Facades\Storage;
 #[Fillable([
     'company', 'company_en', 'cr_number', 'contact_name', 'contact_name_en', 'email', 'phone', 'logo_path', 'sector_category_id',
     'status', 'source', 'agent_id', 'requested_plan_id', 'requested_cycle', 'status_reason', 'registered_at', 'approved_at',
+    'monitoring_approval', 'monitoring_approval_day',
 ])]
 class Client extends Model
 {
@@ -86,6 +88,8 @@ class Client extends Model
             'requested_cycle' => BillingCycle::class,
             'registered_at' => 'datetime',
             'approved_at' => 'datetime',
+            'monitoring_approval' => MonitoringApproval::class,
+            'monitoring_approval_day' => 'integer',
         ];
     }
 

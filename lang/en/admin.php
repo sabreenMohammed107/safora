@@ -14,6 +14,7 @@ return [
         'haccp_plans' => 'HACCP plan templates',
         'raw_materials' => 'Raw material library',
         'trainings' => 'Training courses',
+        'monitoring' => 'Monitoring follow-up',
         'traceability' => 'Traceability & recall',
         'critical_limits' => 'Critical limits & temperature',
         'control_points' => 'Control points CCP / OPRP',

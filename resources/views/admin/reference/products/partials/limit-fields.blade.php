@@ -3,6 +3,7 @@
     came from this same form, since a template page holds many of these forms.
 --}}
 @php
+    use App\Enums\MonitoringFrequency;
     use App\Enums\StageHazardClass;
     use App\Models\StageCriticalLimit;
 
@@ -61,6 +62,23 @@
                     <option value="{{ $class->value }}" @selected($value('control_class', $limit->control_class?->value) === $class->value)>{{ $class->label() }}</option>
                 @endforeach
             </select>
+        </label>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end" x-data="{ frequency: @js((string) $value('monitoring_frequency', $limit->monitoring_frequency)) }">
+        <label class="block sm:col-span-2">
+            <span class="lbl">{{ __('monitoring.library.frequency') }}</span>
+            <select name="monitoring_frequency" x-model="frequency" class="fld">
+                <option value="">{{ __('monitoring.library.none') }}</option>
+                @foreach (MonitoringFrequency::cases() as $frequency)
+                    <option value="{{ $frequency->value }}">{{ __('monitoring.frequency_short.'.$frequency->value) }}</option>
+                @endforeach
+            </select>
+            <span class="mt-1 block text-[11px] text-ink/50">{{ __('monitoring.library.frequency_hint') }}</span>
+        </label>
+        <label class="block" x-show="frequency === 'hours'">
+            <span class="lbl">{{ __('monitoring.library.hours') }}</span>
+            <input type="number" min="1" max="12" name="monitoring_hours" value="{{ $value('monitoring_hours', $limit->monitoring_hours ?? 2) }}" class="fld font-mono" dir="ltr">
         </label>
     </div>
 

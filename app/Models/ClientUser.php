@@ -30,7 +30,7 @@ use Illuminate\Notifications\Notifiable;
  * accounts (see supportAccountFor()); they are left out of Client::users() (scope companyUsers()), so
  * company lists, owner rules and plan limits never see them.
  */
-#[Fillable(['client_id', 'branch_id', 'client_role_id', 'name', 'name_en', 'email', 'role', 'password', 'locale', 'active'])]
+#[Fillable(['client_id', 'branch_id', 'extra_branch_ids', 'client_role_id', 'name', 'name_en', 'email', 'role', 'password', 'locale', 'active'])]
 #[Hidden(['password', 'remember_token'])]
 class ClientUser extends Authenticatable
 {
@@ -55,6 +55,7 @@ class ClientUser extends Authenticatable
             'last_login_at' => 'datetime',
             'admin_id' => 'integer',
             'agent_id' => 'integer',
+            'extra_branch_ids' => 'array',
         ];
     }
 
@@ -208,7 +209,25 @@ class ClientUser extends Authenticatable
     {
         $branches = $this->client->branches()->active()->orderBy('code');
 
-        return $this->isOwner() ? $branches : $branches->whereKey($this->branch_id);
+        return $this->isOwner() ? $branches : $branches->whereKey($this->memberBranchIds());
+    }
+
+    /**
+     * A member's own branch first, then the extra branches they also cover (e.g. a quality officer).
+     *
+     * @return list<int>
+     */
+    public function memberBranchIds(): array
+    {
+        return array_values(array_unique(array_filter([(int) $this->branch_id, ...array_map('intval', $this->extra_branch_ids ?? [])])));
+    }
+
+    /**
+     * Whether this user works in the branch: owners in all of them, members in their own and extra ones.
+     */
+    public function coversBranch(int $branchId): bool
+    {
+        return $this->isOwner() || in_array($branchId, $this->memberBranchIds(), true);
     }
 
     /**

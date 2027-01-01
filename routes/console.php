@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 // Needs the server cron: * * * * * php artisan schedule:run (CLAUDE.md §9b).
 Schedule::command('safora:employees:expiry-alerts')->dailyAt('07:00')->withoutOverlapping();
+Schedule::command('safora:monitoring:alerts')->everyFifteenMinutes()->withoutOverlapping();

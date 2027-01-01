@@ -10,10 +10,13 @@ return [
 
     'default_roles' => [
         'branch_manager' => 'مسؤول فرع',
+        'quality_officer' => 'مسؤول الجودة',
         'branch_user' => 'مستخدم فرع',
     ],
 
     'team' => [
+        'extra_branches' => 'فروع إضافية يغطيها',
+        'extra_branches_hint' => 'للمستخدم اللي بيشتغل في أكتر من فرع (زي مسؤول الجودة): يقدر يفتح الفروع دي كمان بنفس دوره.',
         'search_members' => 'ابحث بالاسم أو البريد أو الفرع',
         'search_roles' => 'ابحث عن دور',
         'title' => 'الفريق والأدوار',
@@ -68,6 +71,7 @@ return [
         'iso_pack' => 'حزمة الأيزو',
         'prp' => 'برامج المتطلبات الأولية PRPs',
         'employees' => 'العاملون والشهادات',
+        'monitoring' => 'المراقبة اليومية',
         'haccp_plans' => 'خطط الهاسب',
         'plan_hazards' => 'مكتبة المخاطر',
         'hazard_analysis' => 'تحليل المخاطر',

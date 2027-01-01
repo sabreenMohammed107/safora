@@ -40,6 +40,8 @@ return [
     'training_recorded' => 'سجّل دورة «:course» للموظف :code :name',
     'training_session_recorded' => 'سجّل جلسة تدريب «:course» لعدد :count موظف في :branch',
     'violation_reported' => 'تسجيل مخالفة :code في فرع :branch',
+    'monitoring_deviation' => 'تسجيل انحراف مراقبة :code في :product بفرع :branch (:disposition)',
+    'monitoring_approved' => 'اعتماد سجلات المراقبة :period في فرع :branch',
     'violation_resolved' => 'تسجيل الإجراء التصحيحي وإغلاق المخالفة :code (فرع :branch)',
     'product_request_approved' => 'اعتماد المنتج «:name» لفرع :branch (:scope)',
     'product_request_rejected' => 'رفض طلب المنتج «:name»: :note',

@@ -212,6 +212,6 @@ class PortalTeamTest extends TestCase
 
     public function test_registration_creates_default_roles(): void
     {
-        $this->assertSame(['branch_manager', 'branch_user'], $this->client->roles()->orderBy('id')->pluck('key')->all());
+        $this->assertSame(['branch_manager', 'quality_officer', 'branch_user'], $this->client->roles()->orderBy('id')->pluck('key')->all());
     }
 }

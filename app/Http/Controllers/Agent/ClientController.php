@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Agent;
 
 use App\Enums\BillingCycle;
 use App\Enums\ClientStatus;
+use App\Enums\PlanModule;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Agent\StoreClientRequest;
 use App\Models\Client;
@@ -14,6 +15,7 @@ use App\Models\Plan;
 use App\Models\SectorCategory;
 use App\Services\ClientRegistrationService;
 use App\Services\Employees\EmployeeRegister;
+use App\Services\Monitoring\MonitoringBoard;
 use App\Services\PricingService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -46,6 +48,7 @@ class ClientController extends Controller
         return view('agent.clients.index', [
             'clients' => $clients,
             'expiredCertificates' => app(EmployeeRegister::class)->expiredCertificateCounts($clients->pluck('id')->all()),
+            'monitoring' => app(MonitoringBoard::class)->clientActivity($clients->pluck('id')->all()),
             'status' => $status,
             'search' => $search,
             'counts' => $agent->clientCounts(),
@@ -103,6 +106,7 @@ class ClientController extends Controller
             'client' => $client,
             'quote' => $client->subscription ? $this->pricing->quoteSubscription($client->subscription, $activeBranches) : null,
             'employeeOverview' => app(EmployeeRegister::class)->branchOverview($client),
+            'monitoringOverview' => $client->subscription?->plan?->hasModule(PlanModule::Ccp) ? app(MonitoringBoard::class)->overview($client) : null,
         ]);
     }
 }

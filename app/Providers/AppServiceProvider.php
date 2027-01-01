@@ -19,6 +19,7 @@ use App\Models\HaccpProgram;
 use App\Models\HaccpRecord;
 use App\Models\HaccpTeamMember;
 use App\Models\HazardAnalysis;
+use App\Models\MonitoringReading;
 use App\Models\PackagingMaterial;
 use App\Models\ProcessFlow;
 use App\Models\Product;
@@ -241,6 +242,11 @@ class AppServiceProvider extends ServiceProvider
 
         // An active product (catalogue or the company's own) that one of the company's branches makes;
         // the plan controllers narrow it to the open branch (or the branches in "all branches" mode).
+        // Company-scoped here; the monitoring controllers also tie it to the open branch.
+        Route::bind('monitoringReading', fn (string $value): MonitoringReading => MonitoringReading::query()
+            ->where('client_id', $tenantClientId())
+            ->findOrFail($value));
+
         Route::bind('planProduct', fn (string $value): Product => Product::query()
             ->active()
             ->where('code', $value)

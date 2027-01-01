@@ -60,7 +60,8 @@ class TeamMemberRequest extends ClientUserRequest
             }
 
             $changesOwnAccess = $member?->is($actor) && ! $actor->isOwner()
-                && ($this->integer('client_role_id') !== $member->client_role_id || $this->integer('branch_id') !== $member->branch_id);
+                && ($this->integer('client_role_id') !== $member->client_role_id || $this->integer('branch_id') !== $member->branch_id
+                    || $this->extraBranchIds() !== ($member->extra_branch_ids ?: null));
 
             if ($changesOwnAccess) {
                 $validator->errors()->add('client_role_id', __('portal.team.errors.self_access'));

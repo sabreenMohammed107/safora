@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Admin;
 
+use App\Enums\MonitoringFrequency;
 use App\Enums\StageHazardClass;
 use App\Http\Requests\Concerns\ReadsTranslations;
 use App\Models\StageCriticalLimit;
@@ -53,6 +54,8 @@ class StageCriticalLimitRequest extends FormRequest
             'deviation_rule' => ['nullable', 'string', 'max:120'],
             'ref_code' => ['nullable', 'string', 'max:32'],
             'is_default' => ['boolean'],
+            'monitoring_frequency' => ['nullable', Rule::enum(MonitoringFrequency::class)],
+            'monitoring_hours' => ['nullable', 'integer', 'min:1', 'max:12'],
         ];
 
         foreach (self::TEXTS as $field) {
@@ -99,6 +102,13 @@ class StageCriticalLimitRequest extends FormRequest
 
         foreach (self::TEXTS as $field) {
             $data[$field] = $this->localized($field) ?: null;
+        }
+
+        // Only forms that show the monitoring frequency change it (the limits board edits the rest).
+        if ($this->has('monitoring_frequency')) {
+            $frequency = $this->enum('monitoring_frequency', MonitoringFrequency::class);
+            $data['monitoring_frequency'] = $frequency?->value;
+            $data['monitoring_hours'] = $frequency === MonitoringFrequency::Hours ? ($this->integer('monitoring_hours') ?: 2) : null;
         }
 
         return $data;

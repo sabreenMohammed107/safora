@@ -17,6 +17,12 @@ return [
     'vat_rate' => (float) env('SAFORA_VAT_RATE', 0.15),
 
     /*
+    | The clock the companies work by: round times, "today" and due readings of the daily monitoring are
+    | in this zone (the app itself stores UTC).
+    */
+    'timezone' => env('SAFORA_TIMEZONE', 'Asia/Riyadh'),
+
+    /*
     |--------------------------------------------------------------------------
     | Languages
     |--------------------------------------------------------------------------

@@ -63,6 +63,10 @@ class SaforaNotice extends Notification
             $params['cycle'] = Lang::has('common.cycles.'.$cycle) ? (string) __('common.cycles.'.$cycle) : $params['cycle'];
         }
 
+        if (isset($params['disposition']) && Lang::has('monitoring.disposition.'.$params['disposition'])) {
+            $params['disposition'] = (string) __('monitoring.disposition.'.$params['disposition']);
+        }
+
         if (isset($params['amount'])) {
             $amount = trim(str_replace([trans('common.currency', [], 'ar'), trans('common.currency', [], 'en')], '', $params['amount']));
             $params['amount'] = $amount.' '.__('common.currency');

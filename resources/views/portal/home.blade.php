@@ -83,6 +83,41 @@
         </section>
     @endif
 
+    @if ($monitoring !== null)
+        {{-- Daily monitoring: today's readings in the open branch, holds and sign-offs waiting. --}}
+        <section class="card p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="font-extrabold"><i class="fa-solid fa-temperature-arrow-up text-rose"></i> {{ __('monitoring.home.title') }}</h2>
+                <a href="{{ route('portal.monitoring.tasks') }}" class="text-[12px] font-bold text-teal-deep hover:underline">{{ __('monitoring.home.open_tasks') }}</a>
+            </div>
+            @if ($monitoring['stats']['total'] === 0)
+                <p class="mt-2 text-[12.5px] text-ink/55">{{ __('monitoring.home.nothing') }}</p>
+            @else
+                <div class="mt-3 flex flex-wrap items-center gap-4">
+                    <p class="text-2xl font-extrabold">{{ __('monitoring.home.progress', ['done' => $monitoring['stats']['done'], 'due' => $monitoring['stats']['due']]) }}</p>
+                    @if ($monitoring['stats']['percent'] !== null)
+                        <div class="h-2 w-40 overflow-hidden rounded-full bg-canvas"><div class="h-full rounded-full bg-teal" style="width: {{ $monitoring['stats']['percent'] }}%"></div></div>
+                    @endif
+                    <div class="flex flex-wrap gap-2 text-[12px] font-bold">
+                        @if ($monitoring['stats']['open'] > 0)<span class="pill bg-amber-soft text-amber-deep">{{ __('monitoring.home.open', ['count' => $monitoring['stats']['open']]) }}</span>@endif
+                        @if ($monitoring['stats']['deviation'] > 0)<span class="pill bg-rose-soft text-rose-deep">{{ __('monitoring.home.deviations', ['count' => $monitoring['stats']['deviation']]) }}</span>@endif
+                        @if ($monitoring['next'])<span class="pill bg-canvas text-ink/70">{{ __('monitoring.home.next', ['time' => $monitoring['next']]) }}</span>@endif
+                    </div>
+                </div>
+            @endif
+            @if ($monitoring['holds'] > 0 || $monitoring['pending'] > 0)
+                <div class="mt-3 flex flex-wrap gap-3 text-[12.5px] font-bold">
+                    @if ($monitoring['holds'] > 0)
+                        <a href="{{ route('portal.monitoring.index', ['filter' => 'hold']) }}" class="text-amber-deep hover:underline"><i class="fa-solid fa-hand"></i> {{ __('monitoring.home.holds', ['count' => $monitoring['holds']]) }}</a>
+                    @endif
+                    @if ($monitoring['pending'] > 0)
+                        <a href="{{ route('portal.monitoring.review', ['tab' => 'approval']) }}" class="text-teal-deep hover:underline"><i class="fa-solid fa-file-signature"></i> {{ __('monitoring.home.pending', ['count' => $monitoring['pending']]) }}</a>
+                    @endif
+                </div>
+            @endif
+        </section>
+    @endif
+
     @if ($expiring !== null)
         {{-- Employees: health certificates and trainings that expire within the alert window or have expired. --}}
         <section class="card p-5">

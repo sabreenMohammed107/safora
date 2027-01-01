@@ -68,6 +68,10 @@ class ActivityLog extends Model
             $properties['cycle'] = __('common.cycles.'.$properties['cycle'], [], $locale);
         }
 
+        if (isset($properties['disposition'])) {
+            $properties['disposition'] = __('monitoring.disposition.'.$properties['disposition'], [], $locale);
+        }
+
         return __('activity.'.$this->event, $properties, $locale);
     }
 

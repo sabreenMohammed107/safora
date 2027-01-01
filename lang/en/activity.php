@@ -40,6 +40,8 @@ return [
     'training_recorded' => 'Recorded training “:course” for :code :name',
     'training_session_recorded' => 'Recorded a “:course” session for :count employees at :branch',
     'violation_reported' => 'Reported violation :code at :branch',
+    'monitoring_deviation' => 'Recorded monitoring deviation :code in :product at :branch (:disposition)',
+    'monitoring_approved' => 'Signed off the monitoring records :period at :branch',
     'violation_resolved' => 'Recorded the corrective action and closed violation :code (:branch)',
     'product_request_approved' => 'Approved product “:name” for :branch (:scope)',
     'product_request_rejected' => 'Rejected product request “:name”: :note',

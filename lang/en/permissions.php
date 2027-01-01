@@ -42,6 +42,7 @@ return [
         'products' => 'Products',
         'violations' => 'Violations',
         'employees' => 'Employees & certificates',
+        'monitoring' => 'Daily monitoring',
         'administration' => 'Company administration',
     ],
 
@@ -65,6 +66,7 @@ return [
         'product_requests' => ['create' => 'Request new products'],
         'violations' => ['report' => 'Report violations', 'manage' => 'Follow up violations and record the corrective action'],
         'employees' => ['view' => 'View employees, health certificates and training', 'manage' => 'Add employees and record their certificates and training'],
+        'monitoring' => ['view' => 'View daily monitoring and today\'s tasks', 'record' => 'Monitoring rounds, readings and product decisions', 'manage' => 'Set up, follow up and sign off monitoring'],
         'branches' => ['manage' => 'Manage branches'],
         'users' => ['manage' => 'Manage users'],
         'roles' => ['manage' => 'Manage roles and permissions'],

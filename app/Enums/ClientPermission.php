@@ -35,6 +35,10 @@ enum ClientPermission: string
     case EmployeesView = 'employees.view';
     case EmployeesManage = 'employees.manage';
 
+    case MonitoringView = 'monitoring.view';
+    case MonitoringRecord = 'monitoring.record';
+    case MonitoringManage = 'monitoring.manage';
+
     case BranchesManage = 'branches.manage';
     case UsersManage = 'users.manage';
     case RolesManage = 'roles.manage';
@@ -49,6 +53,7 @@ enum ClientPermission: string
             self::ProductsManage, self::ProductRequestsCreate => 'products',
             self::ViolationsReport, self::ViolationsManage => 'violations',
             self::EmployeesView, self::EmployeesManage => 'employees',
+            self::MonitoringView, self::MonitoringRecord, self::MonitoringManage => 'monitoring',
             self::BranchesManage, self::UsersManage, self::RolesManage, self::SubscriptionView => 'administration',
         };
     }
@@ -61,7 +66,7 @@ enum ClientPermission: string
         return match ($this) {
             self::PrpAccess, self::PrpCustomize, self::EmployeesView, self::EmployeesManage => PlanModule::Prp,
             self::HaccpPlansManage => PlanModule::Haccp,
-            self::ControlPointsMonitor => PlanModule::Ccp,
+            self::ControlPointsMonitor, self::MonitoringView, self::MonitoringRecord, self::MonitoringManage => PlanModule::Ccp,
             self::CriticalLimitsRecord => PlanModule::Limits,
             self::TraceabilityManage => PlanModule::Trace,
             self::IsoAccess => PlanModule::Iso,

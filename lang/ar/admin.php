@@ -14,6 +14,7 @@ return [
         'haccp_plans' => 'قوالب خطط الهاسب',
         'raw_materials' => 'مكتبة المواد الخام',
         'trainings' => 'الدورات التدريبية',
+        'monitoring' => 'متابعة المراقبة',
         'traceability' => 'التتبع والاستدعاء',
         'critical_limits' => 'الحدود الحرجة والحرارة',
         'control_points' => 'نقاط التحكم CCP / OPRP',

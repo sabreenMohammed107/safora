@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * A client site. Branch-level data (products, links, records, form headers) hangs off this model.
  */
-#[Fillable(['client_id', 'code', 'name', 'name_en', 'city', 'city_en', 'address', 'address_en', 'manager', 'manager_en', 'phone', 'active'])]
+#[Fillable(['client_id', 'code', 'name', 'name_en', 'city', 'city_en', 'address', 'address_en', 'manager', 'manager_en', 'phone', 'active', 'monitoring_rounds', 'monitoring_late_minutes', 'monitoring_officer_id'])]
 class ClientBranch extends Model
 {
     /** @use HasFactory<ClientBranchFactory> */
@@ -36,7 +36,20 @@ class ClientBranch extends Model
     {
         return [
             'active' => 'boolean',
+            'monitoring_rounds' => 'array',
+            'monitoring_late_minutes' => 'integer',
+            'monitoring_officer_id' => 'integer',
         ];
+    }
+
+    /**
+     * The branch's default quality officer for the monitoring rounds.
+     *
+     * @return BelongsTo<ClientUser, $this>
+     */
+    public function monitoringOfficer(): BelongsTo
+    {
+        return $this->belongsTo(ClientUser::class, 'monitoring_officer_id');
     }
 
     /**

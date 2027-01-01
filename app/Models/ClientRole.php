@@ -43,12 +43,20 @@ class ClientRole extends Model
             ClientPermission::ProductsManage, ClientPermission::ProductRequestsCreate,
             ClientPermission::ViolationsReport, ClientPermission::ViolationsManage,
             ClientPermission::EmployeesView, ClientPermission::EmployeesManage,
+            ClientPermission::MonitoringView, ClientPermission::MonitoringManage,
+        ],
+        // Measures the control points on rounds and decides what happens to the product after a deviation.
+        'quality_officer' => [
+            ClientPermission::RecordsView, ClientPermission::RecordsCreate, ClientPermission::RecordsEdit,
+            ClientPermission::PrpAccess, ClientPermission::CriticalLimitsRecord, ClientPermission::IsoAccess,
+            ClientPermission::ViolationsReport, ClientPermission::EmployeesView,
+            ClientPermission::MonitoringView, ClientPermission::MonitoringRecord,
         ],
         'branch_user' => [
             ClientPermission::RecordsView, ClientPermission::RecordsCreate, ClientPermission::RecordsEdit,
             ClientPermission::PrpAccess, ClientPermission::ControlPointsMonitor, ClientPermission::CriticalLimitsRecord,
             ClientPermission::IsoAccess, ClientPermission::ProductRequestsCreate, ClientPermission::ViolationsReport,
-            ClientPermission::EmployeesView,
+            ClientPermission::EmployeesView, ClientPermission::MonitoringView,
         ],
     ];
 

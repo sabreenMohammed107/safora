@@ -148,6 +148,10 @@
             </section>
 
             @include('partials.employees-overview', ['overview' => $employeeOverview])
+
+            @if ($monitoringOverview)
+                @include('partials.monitoring-overview', ['overview' => $monitoringOverview])
+            @endif
         </div>
 
         <div class="space-y-5">

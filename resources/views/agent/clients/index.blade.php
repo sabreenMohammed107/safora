@@ -35,6 +35,7 @@
                         <th class="px-4 py-2.5 text-start">{{ __('admin.clients.columns.contact') }}</th>
                         <th class="px-4 py-2.5 text-start">{{ __('admin.clients.columns.plan') }}</th>
                         <th class="px-4 py-2.5 text-start">{{ __('admin.clients.columns.status') }}</th>
+                        <th class="px-4 py-2.5 text-start">{{ __('monitoring.overview.column') }}</th>
                         <th class="px-4 py-2.5 text-start">{{ __('admin.clients.columns.expiry') }}</th>
                         <th class="px-4 py-2.5 text-end"></th>
                     </tr>
@@ -65,6 +66,7 @@
                                 @endif
                             </td>
                             <td class="px-4 py-3"><x-client-status-badge :status="$client->status" /></td>
+                            <td class="px-4 py-3">@include('partials.monitoring-activity', ['activity' => $client->status === \App\Enums\ClientStatus::Active ? ($monitoring[$client->id] ?? null) : null])</td>
                             <td class="px-4 py-3 text-[12.5px] font-mono whitespace-nowrap">{{ $client->subscription?->end_date->toDateString() ?? '—' }}</td>
                             <td class="px-4 py-3 text-end">
                                 <div class="inline-flex items-center gap-1.5">
@@ -80,7 +82,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-4 py-12 text-center text-sm text-ink/55">
+                            <td colspan="7" class="px-4 py-12 text-center text-sm text-ink/55">
                                 <i class="fa-solid fa-building-circle-xmark text-2xl text-ink/25 block mb-2"></i>{{ __('agents.dashboard.empty') }}
                             </td>
                         </tr>

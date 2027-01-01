@@ -56,6 +56,8 @@ abstract class ClientUserRequest extends FormRequest
                 Rule::requiredIf($this->isMember()), 'nullable',
                 Rule::exists('client_branches', 'id')->where('client_id', $clientId),
             ],
+            'extra_branch_ids' => ['nullable', 'array', 'max:50'],
+            'extra_branch_ids.*' => ['integer', Rule::exists('client_branches', 'id')->where('client_id', $clientId)],
             'client_role_id' => [
                 Rule::requiredIf($this->isMember()), 'nullable',
                 Rule::exists('client_roles', 'id')->where('client_id', $clientId),
@@ -70,7 +72,7 @@ abstract class ClientUserRequest extends FormRequest
     }
 
     /**
-     * @return array{name: string, name_en: ?string, email: string, role: ClientUserRole, branch_id: ?int, client_role_id: ?int, active: bool, password?: string}
+     * @return array{name: string, name_en: ?string, email: string, role: ClientUserRole, branch_id: ?int, extra_branch_ids: ?list<int>, client_role_id: ?int, active: bool, password?: string}
      */
     public function memberData(): array
     {
@@ -80,9 +82,25 @@ abstract class ClientUserRequest extends FormRequest
             'email' => mb_strtolower($this->string('email')->trim()->value()),
             'role' => $this->enum('role', ClientUserRole::class),
             'branch_id' => $this->isMember() ? $this->integer('branch_id') : null,
+            'extra_branch_ids' => $this->isMember() ? $this->extraBranchIds() : null,
             'client_role_id' => $this->isMember() ? $this->integer('client_role_id') : null,
             'active' => $this->boolean('active'),
             ...($this->filled('password') ? ['password' => $this->string('password')->value()] : []),
         ];
+    }
+
+    /**
+     * The other branches a member also covers (never their own branch), or null for none.
+     *
+     * @return list<int>|null
+     */
+    public function extraBranchIds(): ?array
+    {
+        $ids = collect((array) $this->input('extra_branch_ids', []))
+            ->map(fn (mixed $id): int => (int) $id)
+            ->reject(fn (int $id): bool => $id === $this->integer('branch_id') || $id <= 0)
+            ->unique()->sort()->values()->all();
+
+        return $ids === [] ? null : $ids;
     }
 }

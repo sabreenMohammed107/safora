@@ -10,10 +10,13 @@ return [
 
     'default_roles' => [
         'branch_manager' => 'Branch manager',
+        'quality_officer' => 'Quality officer',
         'branch_user' => 'Branch user',
     ],
 
     'team' => [
+        'extra_branches' => 'Extra branches covered',
+        'extra_branches_hint' => 'For someone who works in more than one branch (such as a quality officer): they may also open these branches, with the same role.',
         'search_members' => 'Search by name, email or branch',
         'search_roles' => 'Search roles',
         'title' => 'Team & roles',
@@ -68,6 +71,7 @@ return [
         'iso_pack' => 'ISO pack',
         'prp' => 'Prerequisite programmes (PRPs)',
         'employees' => 'Employees & certificates',
+        'monitoring' => 'Daily monitoring',
         'haccp_plans' => 'HACCP plans',
         'plan_hazards' => 'Hazard library',
         'hazard_analysis' => 'Hazard analysis',
