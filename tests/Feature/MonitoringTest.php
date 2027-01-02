@@ -32,6 +32,7 @@ use App\Services\Monitoring\MonitoringBoard;
 use App\Services\Monitoring\MonitoringEvaluator;
 use App\Services\PortalSession;
 use Carbon\CarbonImmutable;
+use Database\Seeders\DemoMonitoringSeeder;
 use Database\Seeders\PlanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
@@ -466,5 +467,35 @@ class MonitoringTest extends TestCase
         $this->actingAs($agent, 'agent')->get(route('agent.clients.show', $this->client))
             ->assertOk()
             ->assertSee(__('monitoring.overview.intro'));
+    }
+
+    public function test_the_demo_seeder_gives_a_company_two_weeks_of_monitoring(): void
+    {
+        $this->seed(DemoMonitoringSeeder::class);
+
+        $readings = MonitoringReading::query()->where('branch_id', $this->branch->id)->get();
+        $deviations = $readings->where('within_limit', false);
+
+        $this->assertSame(ApprovalMode::Daily, $this->client->fresh()->monitoring_approval);
+        $this->assertGreaterThan(40, $readings->count());
+        $this->assertSame([$this->officer->id], $readings->pluck('recorded_by')->unique()->values()->all());
+        $this->assertSame(13, (int) MonitoringBoard::local($readings->min('recorded_at'))->startOfDay()->diffInDays(MonitoringBoard::today()));
+        $this->assertCount(5, $deviations);
+        $this->assertTrue($deviations->every(fn (MonitoringReading $reading): bool => $reading->immediate_action !== null && $reading->disposition !== null));
+        $this->assertSame(1, $deviations->filter(fn (MonitoringReading $reading): bool => $reading->isOnHold())->count());
+        $this->assertSame(1, $deviations->whereNotNull('released_at')->count());
+        $this->assertGreaterThan(0, $deviations->whereNotNull('manager_note')->count());
+        $this->assertSame(1, $readings->filter(fn (MonitoringReading $reading): bool => $reading->corrections !== null)->count());
+
+        // Signed off up to three days ago; yesterday and the day before still wait for the manager.
+        $this->assertGreaterThan(8, MonitoringApproval::query()->where('branch_id', $this->branch->id)->count());
+        $this->assertCount(2, $this->board()->pendingPeriods($this->branch));
+        $this->assertSame(MonitoringFrequency::Daily, $this->board()->points($this->branch)[1]->frequency);
+        $this->assertSame($this->officer->id, $this->branch->fresh()->monitoring_officer_id);
+
+        // History sends nothing, and a second run adds nothing.
+        $this->assertDatabaseCount('notifications', 0);
+        $this->seed(DemoMonitoringSeeder::class);
+        $this->assertSame($readings->count(), MonitoringReading::query()->where('branch_id', $this->branch->id)->count());
     }
 }
