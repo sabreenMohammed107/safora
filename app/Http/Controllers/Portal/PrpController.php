@@ -20,8 +20,9 @@ use Illuminate\View\View;
 
 /**
  * Client "PRP programs" (Sprint 7, 02_CLIENT_PORTAL.md): the active programs by group with counters,
- * a search over programs and forms (name, code or EIB code), and each program's page. There is no
- * manual assignment — every active form of an active program is shown. Counters follow the open branch,
+ * a search over programs and forms (name, code or EIB code), and each program's page. A company sees the
+ * groups linked to its client sector (admin/haccp/program-sectors), with every active form of their active
+ * programs; what it saved under a group that is no longer linked is kept but not shown. Counters follow the open branch,
  * or every branch of the company in the owner's "all branches" view.
  */
 class PrpController extends Controller
@@ -31,16 +32,18 @@ class PrpController extends Controller
     public function index(Request $request): View
     {
         $search = trim((string) ($request->validate(['q' => ['nullable', 'string', 'max:100']])['q'] ?? ''));
-        $clientId = $this->portal->user()->client_id;
+        $client = $this->portal->user()->client;
 
         $groups = HaccpProgramGroup::query()
-            ->with(['programs' => fn ($query) => $query->active()->withCount(['forms' => fn ($forms) => $forms->active()])])
+            ->with(['programs' => fn ($query) => $query->active()->visibleTo($client)->withCount(['forms' => fn ($forms) => $forms->active()])])
             ->orderBy('sort_order')
             ->get();
+        $programIds = $groups->flatMap(fn (HaccpProgramGroup $group) => $group->programs->modelKeys())->all();
 
-        $customs = HaccpProgramCustom::query()->where('client_id', $clientId)->get()->keyBy('program_id');
+        $customs = HaccpProgramCustom::query()->where('client_id', $client->id)->whereIn('program_id', $programIds)->get()->keyBy('program_id');
         $recordsByProgram = $this->records()
             ->join('haccp_forms', 'haccp_forms.id', '=', 'haccp_records.form_id')
+            ->whereIn('haccp_forms.program_id', $programIds)
             ->selectRaw('haccp_forms.program_id, count(*) as total, sum(haccp_records.open_nc) as open_nc')
             ->groupBy('haccp_forms.program_id')
             ->get()
@@ -108,7 +111,7 @@ class PrpController extends Controller
 
         return HaccpForm::query()
             ->active()
-            ->whereHas('program', fn ($program) => $program->active())
+            ->whereHas('program', fn ($program) => $program->active()->visibleTo($this->portal->user()->client))
             ->where(fn ($query) => $query
                 ->where('code', 'like', $like)->orWhere('eib_code', 'like', $like)
                 ->orWhere('title->ar', 'like', $like)->orWhere('title->en', 'like', $like)

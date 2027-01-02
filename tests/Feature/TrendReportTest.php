@@ -10,6 +10,7 @@ use App\Models\ClientBranch;
 use App\Models\ClientUser;
 use App\Models\HaccpForm;
 use App\Models\HaccpProgram;
+use App\Models\HaccpProgramGroup;
 use App\Models\HaccpRecord;
 use App\Models\Plan;
 use App\Models\Subscription;
@@ -40,6 +41,7 @@ class TrendReportTest extends TestCase
 
         $this->seed([PlanSeeder::class, HaccpProgramSeeder::class]);
         $client = Client::factory()->active()->create();
+        HaccpProgramGroup::query()->each(fn (HaccpProgramGroup $group) => $group->categories()->attach($client->sector_category_id));
         $this->branch = ClientBranch::factory()->for($client)->create();
         $this->owner = ClientUser::factory()->for($client)->create();
         Subscription::factory()->for($client)->create(['plan_id' => Plan::where('code', Plan::HACCP)->value('id')]);

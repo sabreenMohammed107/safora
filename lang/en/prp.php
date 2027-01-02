@@ -6,6 +6,10 @@ return [
     'eyebrow' => 'HACCP pack · the base before hazard analysis',
     'heading' => 'Prerequisite programmes (PRPs)',
     'lead' => ':count programmes from the SAFORA library. Each has acceptance criteria, controls, steps, evidence, a deviation response, a HACCP link and forms to fill.',
+    'none' => [
+        'title' => 'No programmes are available for your sector yet',
+        'body' => 'SAFORA sets the prerequisite programmes by the sector your company works in. Contact the SAFORA team to have the right programmes enabled for yours.',
+    ],
     'groups' => 'Programme group',
     'all_groups' => 'All',
     'search' => 'Search a program or form — name, code (PRP-02, PRP-02-F01) or EIB code (P13-F05)…',

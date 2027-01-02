@@ -6,8 +6,19 @@
     <div class="max-w-2xl">
         <p class="text-[11.5px] font-bold text-ink/55">{{ __('prp.eyebrow') }}</p>
         <h1 class="text-xl font-extrabold">{{ __('prp.heading') }}</h1>
-        <p class="text-[12.5px] text-ink/65 mt-0.5">{{ __('prp.lead', ['count' => $programTotal]) }}</p>
+        @if ($programTotal > 0)
+            <p class="text-[12.5px] text-ink/65 mt-0.5">{{ __('prp.lead', ['count' => $programTotal]) }}</p>
+        @endif
     </div>
+
+    @if ($programTotal === 0)
+        {{-- The company's client sector has no linked PRP group (admin/haccp/program-sectors). --}}
+        <div class="card p-10 text-center">
+            <span class="mx-auto grid size-12 place-items-center rounded-xl bg-canvas text-ink/45"><i class="fa-solid fa-layer-group"></i></span>
+            <p class="mt-3 font-extrabold">{{ __('prp.none.title') }}</p>
+            <p class="mx-auto mt-1 max-w-md text-[12.5px] text-ink/65">{{ __('prp.none.body') }}</p>
+        </div>
+    @else
 
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         @foreach (['customized' => 'text-ink', 'reviewed' => 'text-emerald-deep', 'with_records' => 'text-teal-deep', 'open_nc' => $counters['open_nc'] ? 'text-rose-deep' : 'text-ink/40'] as $key => $color)
@@ -87,4 +98,5 @@
         </section>
     @endforeach
     </div>
+    @endif
 </x-layouts.portal>

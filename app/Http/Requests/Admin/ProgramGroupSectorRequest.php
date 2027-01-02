@@ -9,8 +9,8 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * The whole PRP group ↔ sector matrix, posted as links[group id][] = sector id. A sector may be in
- * several groups, so there is no `distinct` rule (it compares across every group); duplicates are dropped.
+ * The whole PRP group ↔ client sector matrix, posted as links[group id][] = sector category id. A client
+ * sector may be in several groups, so there is no `distinct` rule (it compares across every group); duplicates are dropped.
  */
 class ProgramGroupSectorRequest extends FormRequest
 {
@@ -27,19 +27,19 @@ class ProgramGroupSectorRequest extends FormRequest
         return [
             'links' => ['nullable', 'array'],
             'links.*' => ['array'],
-            'links.*.*' => ['integer', Rule::exists('sectors', 'id')],
+            'links.*.*' => ['integer', Rule::exists('sector_categories', 'id')],
         ];
     }
 
     /**
-     * Sector ids per group id; groups that were not posted have no sectors.
+     * Sector category ids per group id; groups that were not posted have none.
      *
      * @return array<int, list<int>>
      */
     public function links(): array
     {
         return collect((array) $this->validated('links', []))
-            ->mapWithKeys(fn (array $sectorIds, int|string $groupId): array => [(int) $groupId => array_values(array_unique(array_map('intval', $sectorIds)))])
+            ->mapWithKeys(fn (array $categoryIds, int|string $groupId): array => [(int) $groupId => array_values(array_unique(array_map('intval', $categoryIds)))])
             ->all();
     }
 }

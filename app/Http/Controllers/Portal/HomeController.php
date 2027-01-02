@@ -50,7 +50,7 @@ class HomeController extends Controller
             'periodPercent' => (int) round(min(100, max(0, $subscription->start_date->diffInDays(today()) / $total * 100))),
             'sectorCount' => $client->allowedSectors()->count(),
             'productCount' => $this->counts->products()->count(),
-            'recordCount' => HaccpRecord::query()->where('client_id', $client->id)->whereIn('branch_id', $this->counts->branchIds())->count(),
+            'recordCount' => HaccpRecord::query()->visibleTo($client)->where('client_id', $client->id)->whereIn('branch_id', $this->counts->branchIds())->count(),
             'compare' => $user->isOwner() && $branches->count() > 1 ? $this->branchStats($branches) : null,
             'safety' => $user->can('haccp.plans.view') ? $this->counts->safety() : null,
             'modules' => $this->modules($subscription->plan),
@@ -94,6 +94,7 @@ class HomeController extends Controller
     private function branchStats(Collection $branches): Collection
     {
         $stats = HaccpRecord::query()
+            ->visibleTo($this->portal->user()->client)
             ->whereIn('branch_id', $branches->pluck('id'))
             ->toBase()
             ->selectRaw('branch_id, count(*) as total, sum(case when record_date = ? then 1 else 0 end) as today, sum(case when record_date >= ? then 1 else 0 end) as week, sum(case when open_nc then 1 else 0 end) as open_nc, max(record_date) as last_date', [today()->toDateString(), today()->subDays(6)->toDateString()])

@@ -45,7 +45,7 @@ return [
         'impersonation_ended' => 'خروج من بوابة العميل',
         'password_viewed' => 'عرض كلمة مرور',
         'registered' => 'تسجيل منشأة',
-        'program_sectors_updated' => 'ربط مجموعة PRP بالقطاعات',
+        'program_sectors_updated' => 'ربط مجموعة PRP بقطاعات العملاء',
         'created' => 'إضافة',
         'updated' => 'تعديل',
         'deleted' => 'حذف',

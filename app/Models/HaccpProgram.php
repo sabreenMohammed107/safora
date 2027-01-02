@@ -115,4 +115,14 @@ class HaccpProgram extends Model
     {
         return $query->where('status', ProgramStatus::Active);
     }
+
+    /**
+     * Programs whose group is linked to the company's client sector (admin/haccp/program-sectors), read live.
+     * A sector without links, or a company without a sector, has no programs.
+     */
+    #[Scope]
+    protected function visibleTo(Builder $query, ?Client $client): Builder
+    {
+        return $query->whereHas('group.categories', fn (Builder $category) => $category->whereKey($client?->sector_category_id));
+    }
 }

@@ -7,22 +7,23 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ProgramGroupSectorRequest;
 use App\Models\HaccpProgramGroup;
-use App\Models\Sector;
+use App\Models\SectorCategory;
 use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
- * HACCP center: which client sectors each PRP group applies to (many to many), edited as one matrix.
+ * HACCP center: which client sectors (SectorCategory: hospitals, restaurants…) each PRP group
+ * applies to (many to many), edited as one matrix.
  */
 class ProgramGroupSectorController extends Controller
 {
     public function index(): View
     {
         return view('admin.haccp.program-sectors', [
-            'groups' => HaccpProgramGroup::query()->with('sectors:id')->withCount('programs')->orderBy('sort_order')->get(),
-            'sectors' => Sector::query()->orderBy('key')->get(),
+            'groups' => HaccpProgramGroup::query()->with('categories:id')->withCount('programs')->orderBy('sort_order')->get(),
+            'categories' => SectorCategory::query()->withCount(['clients', 'sectors'])->orderBy('code')->get(),
         ]);
     }
 
@@ -31,13 +32,13 @@ class ProgramGroupSectorController extends Controller
         $links = $request->links();
 
         DB::transaction(function () use ($links, $audit): void {
-            foreach (HaccpProgramGroup::query()->with('sectors:id')->get() as $group) {
-                $changes = $group->sectors()->sync($links[$group->getKey()] ?? []);
+            foreach (HaccpProgramGroup::query()->with('categories:id')->get() as $group) {
+                $changes = $group->categories()->sync($links[$group->getKey()] ?? []);
 
                 if ($changes['attached'] !== [] || $changes['detached'] !== []) {
                     $audit->record('program_sectors_updated', $group, [
-                        'attached' => Sector::query()->whereKey($changes['attached'])->pluck('key')->all(),
-                        'detached' => Sector::query()->whereKey($changes['detached'])->pluck('key')->all(),
+                        'attached' => SectorCategory::query()->whereKey($changes['attached'])->pluck('code')->all(),
+                        'detached' => SectorCategory::query()->whereKey($changes['detached'])->pluck('code')->all(),
                     ]);
                 }
             }

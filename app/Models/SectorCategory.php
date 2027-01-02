@@ -51,6 +51,16 @@ class SectorCategory extends Model
         return $this->hasMany(Client::class);
     }
 
+    /**
+     * PRP groups linked to this client sector (admin/haccp/program-sectors).
+     *
+     * @return BelongsToMany<HaccpProgramGroup, $this>
+     */
+    public function programGroups(): BelongsToMany
+    {
+        return $this->belongsToMany(HaccpProgramGroup::class, 'haccp_program_group_category')->withTimestamps();
+    }
+
     #[Scope]
     protected function active(Builder $query): Builder
     {

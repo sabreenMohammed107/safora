@@ -176,15 +176,17 @@ class AppServiceProvider extends ServiceProvider
             ->where('client_id', $tenantClientId())
             ->findOrFail($value));
 
-        // Clients only ever see active PRP programs and active forms of active programs; drafts are 404.
+        // Clients only ever see active PRP programs of the groups linked to their sector, and active forms of
+        // those programs; drafts and other sectors' programs are 404.
         Route::bind('prpProgram', fn (string $value): HaccpProgram => HaccpProgram::query()
             ->active()
+            ->visibleTo(Auth::guard('client')->user()?->client)
             ->where('code', $value)
             ->firstOrFail());
 
         Route::bind('prpForm', fn (string $value): HaccpForm => HaccpForm::query()
             ->active()
-            ->whereHas('program', fn ($program) => $program->active())
+            ->whereHas('program', fn ($program) => $program->active()->visibleTo(Auth::guard('client')->user()?->client))
             ->where('code', $value)
             ->firstOrFail());
 

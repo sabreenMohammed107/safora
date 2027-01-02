@@ -9,7 +9,7 @@ return [
         'requests' => 'Client requests',
         'haccp_center' => 'HACCP command center',
         'prp' => 'Prerequisite programs',
-        'prp_sectors' => 'Groups ↔ sectors',
+        'prp_sectors' => 'Groups ↔ client sectors',
         'haccp_forms' => 'HACCP form builder',
         'haccp_plans' => 'HACCP plan templates',
         'raw_materials' => 'Raw material library',

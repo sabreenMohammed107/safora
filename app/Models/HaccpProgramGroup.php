@@ -30,12 +30,12 @@ class HaccpProgramGroup extends Model
     }
 
     /**
-     * Client sectors this PRP group applies to (admin/haccp/program-sectors).
+     * Client sectors (hospitals, restaurants…) this PRP group applies to (admin/haccp/program-sectors).
      *
-     * @return BelongsToMany<Sector, $this>
+     * @return BelongsToMany<SectorCategory, $this>
      */
-    public function sectors(): BelongsToMany
+    public function categories(): BelongsToMany
     {
-        return $this->belongsToMany(Sector::class, 'haccp_program_group_sector')->withTimestamps();
+        return $this->belongsToMany(SectorCategory::class, 'haccp_program_group_category')->withTimestamps();
     }
 }

@@ -6,6 +6,8 @@ namespace App\Models;
 
 use App\Enums\HaccpModule;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -75,5 +77,16 @@ class HaccpRecord extends Model
     public function author(): BelongsTo
     {
         return $this->belongsTo(ClientUser::class, 'created_by');
+    }
+
+    /**
+     * Leaves out records of PRP programs the company's sector no longer shows (HaccpProgram::visibleTo());
+     * they are kept and come back with the link. Module records have no form and always count.
+     */
+    #[Scope]
+    protected function visibleTo(Builder $query, Client $client): Builder
+    {
+        return $query->where(fn (Builder $record) => $record->whereNull('form_id')
+            ->orWhereHas('form.program', fn (Builder $program) => $program->visibleTo($client)));
     }
 }

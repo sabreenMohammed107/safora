@@ -12,6 +12,7 @@ use App\Models\ClientUser;
 use App\Models\HaccpForm;
 use App\Models\HaccpProgram;
 use App\Models\HaccpProgramCustom;
+use App\Models\HaccpProgramGroup;
 use App\Models\HaccpRecord;
 use App\Models\Plan;
 use App\Models\Subscription;
@@ -51,6 +52,7 @@ class PortalPrpRecordsTest extends TestCase
 
         $this->seed([PlanSeeder::class, HaccpProgramSeeder::class]);
         $this->client = Client::factory()->active()->create();
+        HaccpProgramGroup::query()->each(fn (HaccpProgramGroup $group) => $group->categories()->attach($this->client->sector_category_id));
         $this->branchA = ClientBranch::factory()->for($this->client)->create(['name' => 'Riyadh']);
         $this->branchB = ClientBranch::factory()->for($this->client)->create(['name' => 'Jeddah']);
         $this->owner = ClientUser::factory()->for($this->client)->create();
@@ -92,6 +94,56 @@ class PortalPrpRecordsTest extends TestCase
         $this->get(route('portal.prp.forms.show', 'PRP-01-F02'))->assertNotFound();
 
         $this->get(route('portal.prp.index', ['q' => 'P01-F01']))->assertSee('PRP-01-F01');
+    }
+
+    public function test_a_company_sees_only_the_groups_linked_to_its_sector(): void
+    {
+        $this->asOwnerIn($this->branchA)->post(route('portal.prp.records.store', $this->form), $this->record(['result' => 'fail']));
+        $record = HaccpRecord::query()->firstOrFail();
+        $linked = HaccpProgram::query()->where('code', 'PRP-01')->firstOrFail();
+        $hidden = HaccpProgram::query()->where('group_id', '!=', $linked->group_id)->orderBy('code')->firstOrFail();
+        $hiddenForm = HaccpForm::factory()->create(['code' => $hidden->code.'-F01', 'program_id' => $hidden->id]);
+        $this->client->category->programGroups()->sync([$linked->group_id]);
+
+        $this->get(route('portal.prp.index'))->assertOk()
+            ->assertSee(route('portal.prp.show', $linked))
+            ->assertDontSee(route('portal.prp.show', $hidden))
+            ->assertViewHas('groups', fn ($groups): bool => $groups->sum(fn ($group): int => $group->programs->count()) === HaccpProgram::query()->where('group_id', $linked->group_id)->count());
+        $this->get(route('portal.prp.index', ['q' => $hidden->code]))->assertViewHas('matches', fn ($matches): bool => $matches->isEmpty());
+        $this->get(route('portal.prp.show', $hidden))->assertNotFound();
+        $this->get(route('portal.prp.customize.edit', $hidden))->assertNotFound();
+        $this->get(route('portal.prp.forms.show', $hiddenForm))->assertNotFound();
+        $this->get(route('portal.prp.forms.print', $hiddenForm))->assertNotFound();
+        $this->post(route('portal.prp.records.store', $hiddenForm), $this->record())->assertNotFound();
+
+        // Another company's sector does not open the group for this one.
+        Client::factory()->active()->create()->category->programGroups()->attach($hidden->group_id);
+        $this->get(route('portal.prp.show', $hidden))->assertNotFound();
+
+        $this->get(route('portal.home'))->assertViewHas('recordCount', 1);
+        $this->assertSame(1, HaccpRecord::query()->visibleTo($this->client)->whereKey($record)->count());
+    }
+
+    public function test_a_sector_without_links_shows_no_programs_and_keeps_the_records(): void
+    {
+        $this->asOwnerIn($this->branchA)->post(route('portal.prp.records.store', $this->form), $this->record(['result' => 'fail']));
+        HaccpProgramCustom::create(['client_id' => $this->client->id, 'program_id' => $this->form->program_id, 'version' => 1, 'status' => HaccpProgramCustom::DRAFT, 'fields' => []]);
+        $groups = $this->client->category->programGroups()->pluck('haccp_program_groups.id')->all();
+        $this->client->category->programGroups()->detach();
+
+        $this->get(route('portal.prp.index'))->assertOk()
+            ->assertSee(__('prp.none.title'))
+            ->assertDontSee('PRP-01')
+            ->assertViewHas('counters', ['customized' => 0, 'reviewed' => 0, 'with_records' => 0, 'open_nc' => 0]);
+        $this->get(route('portal.prp.forms.show', $this->form))->assertNotFound();
+        $this->get(route('portal.home'))->assertOk()->assertViewHas('recordCount', 0);
+
+        $this->client->category->programGroups()->sync($groups);
+        $this->get(route('portal.prp.index'))->assertSee('PRP-01')->assertDontSee(__('prp.none.title'));
+        $this->get(route('portal.home'))->assertViewHas('recordCount', 1);
+
+        $this->client->update(['sector_category_id' => null]);
+        $this->assertSame(0, HaccpProgram::query()->visibleTo($this->client)->count(), 'A company without a sector has no programs.');
     }
 
     public function test_prp_access_requires_the_permission(): void

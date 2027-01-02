@@ -45,7 +45,7 @@ return [
         'impersonation_ended' => 'Left client portal',
         'password_viewed' => 'Viewed a password',
         'registered' => 'Registered',
-        'program_sectors_updated' => 'PRP group sectors updated',
+        'program_sectors_updated' => 'PRP group client sectors updated',
         'created' => 'Added',
         'updated' => 'Updated',
         'deleted' => 'Deleted',

@@ -60,9 +60,12 @@ final class PortalCounts
             ->get();
     }
 
+    /**
+     * Active PRP programs of the groups linked to the company's sector.
+     */
     public function programs(): int
     {
-        return HaccpProgram::query()->active()->count();
+        return HaccpProgram::query()->active()->visibleTo($this->portal->user()->client)->count();
     }
 
     public function pendingRequests(): int
