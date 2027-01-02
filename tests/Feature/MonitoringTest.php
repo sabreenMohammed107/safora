@@ -10,6 +10,7 @@ use App\Enums\MonitoringApproval as ApprovalMode;
 use App\Enums\MonitoringFrequency;
 use App\Enums\MonitoringTaskState;
 use App\Enums\ProductDisposition;
+use App\Enums\SectorSource;
 use App\Enums\StageHazardClass;
 use App\Models\Admin;
 use App\Models\Agent;
@@ -497,5 +498,17 @@ class MonitoringTest extends TestCase
         $this->assertDatabaseCount('notifications', 0);
         $this->seed(DemoMonitoringSeeder::class);
         $this->assertSame($readings->count(), MonitoringReading::query()->where('branch_id', $this->branch->id)->count());
+    }
+
+    public function test_the_demo_seeder_adds_products_to_a_branch_whose_products_have_no_control_point(): void
+    {
+        $this->client->extraSectors()->attach($this->product->sector_id, ['source' => SectorSource::Granted]);
+        $plain = Product::factory()->create(['sector_id' => $this->product->sector_id]);
+        $this->otherBranch->products()->attach($plain);
+
+        $this->seed(DemoMonitoringSeeder::class);
+
+        $this->assertTrue($this->otherBranch->products()->whereKey($this->product->id)->exists());
+        $this->assertGreaterThan(0, MonitoringReading::query()->where('branch_id', $this->otherBranch->id)->count());
     }
 }

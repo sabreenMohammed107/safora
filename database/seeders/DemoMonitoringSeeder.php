@@ -57,7 +57,7 @@ class DemoMonitoringSeeder extends Seeder
     public const int MAX_ACTIVE_POINTS = 40;
 
     /** Products given to a branch that makes nothing yet. */
-    public const int PRODUCTS_FOR_EMPTY_BRANCH = 2;
+    public const int PRODUCTS_FOR_BRANCH_WITHOUT_POINTS = 2;
 
     /**
      * Days ago → the decision of that day's deviation.
@@ -166,7 +166,7 @@ class DemoMonitoringSeeder extends Seeder
         $officers = [];
 
         foreach ($branches as $position => $branch) {
-            if ($this->board->products($branch)->isEmpty()) {
+            if ($this->board->points($branch, withInactive: true)->isEmpty()) {
                 $this->addProducts($client, $branch);
                 $this->board->forget($branch);
             }
@@ -192,7 +192,7 @@ class DemoMonitoringSeeder extends Seeder
     /* ───────────── setup ───────────── */
 
     /**
-     * Products of the company's sectors with a numeric CCP limit, for a branch that makes nothing yet.
+     * Products of the company's sectors with a numeric CCP limit, for a branch with no control point yet.
      */
     private function addProducts(Client $client, ClientBranch $branch): void
     {
@@ -209,7 +209,7 @@ class DemoMonitoringSeeder extends Seeder
             return;
         }
 
-        $chosen = array_slice($this->random->shuffleArray($candidates), 0, self::PRODUCTS_FOR_EMPTY_BRANCH);
+        $chosen = array_slice($this->random->shuffleArray($candidates), 0, self::PRODUCTS_FOR_BRANCH_WITHOUT_POINTS);
         $branch->products()->syncWithoutDetaching($chosen);
     }
 
