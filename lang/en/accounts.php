@@ -40,6 +40,9 @@ return [
     'password' => [
         'reset' => 'Reset password',
         'confirm_reset' => 'Create a new temporary password for “:name”? Their current password stops working immediately.',
+        'copy' => 'Copy password',
+        'unknown' => 'Not known yet: it shows after their next sign-in or a reset',
+        'show_failed' => 'The password could not be shown. Refresh the page and try again.',
         'temporary' => 'Temporary',
         'pending_change' => 'Must change the password at next sign-in',
         'generate_hint' => 'Leave empty to generate a temporary password. It must be changed at first sign-in.',

@@ -52,4 +52,18 @@ return [
         'password' => env('SAFORA_ADMIN_PASSWORD'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Show Passwords (demo and test sites only)
+    |--------------------------------------------------------------------------
+    |
+    | Lets admins show the password of any portal user or agent. While on, an
+    | encrypted copy of each password is kept next to its hash, so anyone with
+    | the database and APP_KEY can read them all. Before real clients sign in,
+    | turn it off and run `php artisan safora:passwords:recover --forget`.
+    |
+    */
+
+    'show_passwords' => (bool) env('SAFORA_SHOW_PASSWORDS', false),
+
 ];

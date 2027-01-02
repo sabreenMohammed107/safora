@@ -40,7 +40,7 @@ use Illuminate\Support\Str;
 class AuditLogger
 {
     /** Bookkeeping columns that never make an update worth logging and are left out of snapshots. */
-    private const array IGNORED_ATTRIBUTES = ['created_at', 'updated_at', 'deleted_at', 'last_login_at', 'remember_token'];
+    private const array IGNORED_ATTRIBUTES = ['created_at', 'updated_at', 'deleted_at', 'last_login_at', 'remember_token', 'readable_password'];
 
     /** Models that are logs themselves. */
     private const array UNAUDITED_MODELS = [

@@ -8,7 +8,9 @@ use App\Enums\ClientStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AgentRequest;
 use App\Models\Agent;
+use App\Services\AuditLogger;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -97,6 +99,17 @@ class AgentController extends Controller
         $agent->forceFill(['active' => (bool) $request->validate(['active' => ['required', 'boolean']])['active']])->save();
 
         return back()->with('status', __($agent->active ? 'agents.flash.activated' : 'agents.flash.deactivated', ['name' => $agent->name]));
+    }
+
+    /**
+     * The agent's current password, null when it is not known yet (config safora.show_passwords only).
+     */
+    public function showPassword(Agent $agent, AuditLogger $audit): JsonResponse
+    {
+        abort_unless(config('safora.show_passwords'), 404);
+        $audit->record('password_viewed', $agent);
+
+        return response()->json(['password' => $agent->readablePassword()])->header('Cache-Control', 'no-store, private');
     }
 
     /**

@@ -110,6 +110,7 @@ Route::prefix('admin')->name('admin.')->group(function () use ($mailboxRoutes) {
             Route::put('clients/{client}/users/{user}', [Admin\ClientUserController::class, 'update'])->name('clients.users.update');
             Route::patch('clients/{client}/users/{user}/status', [Admin\ClientUserController::class, 'updateStatus'])->name('clients.users.status');
             Route::post('clients/{client}/users/{user}/password', [Admin\ClientUserController::class, 'resetPassword'])->name('clients.users.password');
+            Route::post('clients/{client}/users/{user}/password/show', [Admin\ClientUserController::class, 'showPassword'])->name('clients.users.password.show');
         });
 
         Route::middleware('can:plans.manage')->group(function () {
@@ -140,6 +141,7 @@ Route::prefix('admin')->name('admin.')->group(function () use ($mailboxRoutes) {
             Route::resource('agents', Admin\AgentController::class)->except(['destroy']);
             Route::patch('agents/{agent}/status', [Admin\AgentController::class, 'updateStatus'])->name('agents.status');
             Route::post('agents/{agent}/password', [Admin\AgentController::class, 'resetPassword'])->name('agents.password');
+            Route::post('agents/{agent}/password/show', [Admin\AgentController::class, 'showPassword'])->name('agents.password.show');
         });
 
         Route::middleware('can:haccp.manage')->prefix('haccp')->name('haccp.')->group(function () {

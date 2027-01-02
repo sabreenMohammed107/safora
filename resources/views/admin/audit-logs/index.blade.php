@@ -5,6 +5,7 @@
         'logout' => 'bg-canvas text-ink/65',
         'login_failed' => 'bg-rose-soft text-rose-deep',
         'impersonated' => 'bg-amber-soft text-amber-deep',
+        'password_viewed' => 'bg-amber-soft text-amber-deep',
         'registered' => 'bg-brand-soft text-brand-deep',
         'created' => 'bg-emerald-soft text-emerald-deep',
         'updated' => 'bg-amber-soft text-amber-deep',

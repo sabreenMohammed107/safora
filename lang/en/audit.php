@@ -43,6 +43,7 @@ return [
         'login_failed' => 'Failed sign-in',
         'impersonated' => 'Opened portal as admin',
         'impersonation_ended' => 'Left client portal',
+        'password_viewed' => 'Viewed a password',
         'registered' => 'Registered',
         'program_sectors_updated' => 'PRP group sectors updated',
         'created' => 'Added',

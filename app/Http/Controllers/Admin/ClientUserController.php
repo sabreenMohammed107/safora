@@ -10,7 +10,9 @@ use App\Http\Requests\Admin\ClientUserRequest;
 use App\Models\Client;
 use App\Models\ClientRole;
 use App\Models\ClientUser;
+use App\Services\AuditLogger;
 use App\Services\ClientAccountService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -64,6 +66,17 @@ class ClientUserController extends Controller
         return redirect()->route('admin.clients.show', $client)
             ->with('status', __('accounts.flash.password_reset', ['name' => $user->name]))
             ->with('credentials', $this->credentials($client, $user, $password));
+    }
+
+    /**
+     * The account's current password, null when it is not known yet (config safora.show_passwords only).
+     */
+    public function showPassword(Client $client, ClientUser $user, AuditLogger $audit): JsonResponse
+    {
+        abort_unless(config('safora.show_passwords'), 404);
+        $audit->record('password_viewed', $user);
+
+        return response()->json(['password' => $user->readablePassword()])->header('Cache-Control', 'no-store, private');
     }
 
     public function updateStatus(Request $request, Client $client, ClientUser $user): RedirectResponse

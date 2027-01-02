@@ -250,7 +250,12 @@
                         <tbody>
                             @foreach ($client->users as $user)
                                 <tr class="border-t border-black/5">
-                                    <td class="px-4 py-2.5"><span class="font-bold">{{ $user->name }}</span><span class="block font-mono text-[11px] text-ink/55">{{ $user->email }}</span></td>
+                                    <td class="px-4 py-2.5">
+                                        <span class="font-bold">{{ $user->name }}</span><span class="block font-mono text-[11px] text-ink/55">{{ $user->email }}</span>
+                                        @can('clients.accounts')
+                                            @include('partials.show-password', ['action' => route('admin.clients.users.password.show', [$client, $user])])
+                                        @endcan
+                                    </td>
                                     <td class="px-4 py-2.5 whitespace-nowrap">{{ $user->roleLabel() }}</td>
                                     <td class="px-4 py-2.5 whitespace-nowrap">{{ $user->branch?->name ?? __('portal.branches.all') }}</td>
                                     <td class="px-4 py-2.5 text-[12px] text-ink/65 whitespace-nowrap">{{ $user->last_login_at?->diffForHumans() ?? '—' }}</td>

@@ -31,7 +31,7 @@ use Illuminate\Notifications\Notifiable;
  * company lists, owner rules and plan limits never see them.
  */
 #[Fillable(['client_id', 'branch_id', 'extra_branch_ids', 'client_role_id', 'name', 'name_en', 'email', 'role', 'password', 'locale', 'active'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'readable_password', 'remember_token'])]
 class ClientUser extends Authenticatable
 {
     /** @use HasFactory<ClientUserFactory> */
@@ -122,6 +122,14 @@ class ClientUser extends Authenticatable
     public function isSupportAccount(): bool
     {
         return $this->admin_id !== null || $this->agent_id !== null;
+    }
+
+    /**
+     * Support accounts never sign in with a password, so theirs is never kept.
+     */
+    protected function allowsReadablePassword(): bool
+    {
+        return ! $this->isSupportAccount();
     }
 
     /**

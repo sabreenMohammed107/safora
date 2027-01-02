@@ -43,6 +43,7 @@ return [
         'login_failed' => 'محاولة دخول فاشلة',
         'impersonated' => 'دخول البوابة كأدمن',
         'impersonation_ended' => 'خروج من بوابة العميل',
+        'password_viewed' => 'عرض كلمة مرور',
         'registered' => 'تسجيل منشأة',
         'program_sectors_updated' => 'ربط مجموعة PRP بالقطاعات',
         'created' => 'إضافة',

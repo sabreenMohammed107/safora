@@ -9,6 +9,7 @@
         <div class="flex flex-wrap items-center gap-2">
             <span @class(['pill text-[12px] px-3 py-1', 'bg-emerald-soft text-emerald-deep' => $agent->active, 'bg-canvas text-ink/55' => ! $agent->active])>{{ $agent->active ? __('common.active') : __('common.inactive') }}</span>
             <a href="{{ route('admin.agents.edit', $agent) }}" class="btn-ghost"><i class="fa-solid fa-pen"></i> {{ __('common.edit') }}</a>
+            @include('partials.show-password', ['action' => route('admin.agents.password.show', $agent), 'label' => true])
             <form method="POST" action="{{ route('admin.agents.password', $agent) }}" onsubmit="return confirm(@js(__('accounts.password.confirm_reset', ['name' => $agent->name])))">
                 @csrf
                 <button type="submit" class="btn-ghost"><i class="fa-solid fa-key"></i> {{ __('accounts.password.reset') }}</button>
@@ -76,12 +77,13 @@
                 </header>
                 <ul class="divide-y divide-black/5">
                     @forelse ($members as $member)
-                        <li class="flex items-center gap-2 px-5 py-2.5">
+                        <li class="flex flex-wrap items-center gap-2 px-5 py-2.5">
                             <div class="min-w-0 flex-1">
                                 <p class="font-bold text-[13px] truncate">{{ $member->name }}</p>
                                 <p class="text-[11.5px] text-ink/55 font-mono truncate">{{ $member->email }}</p>
                             </div>
                             <span @class(['pill', 'bg-emerald-soft text-emerald-deep' => $member->active, 'bg-canvas text-ink/55' => ! $member->active])>{{ $member->active ? __('common.active') : __('common.inactive') }}</span>
+                            @include('partials.show-password', ['action' => route('admin.agents.password.show', $member)])
                             @include('partials.status-toggle', [
                                 'action' => route('admin.agents.status', $member),
                                 'active' => $member->active,

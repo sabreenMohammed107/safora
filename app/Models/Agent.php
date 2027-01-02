@@ -29,7 +29,7 @@ use Illuminate\Support\Str;
  * `password` flags and `must_change_password` are changed explicitly, never mass assigned from a form.
  */
 #[Fillable(['name', 'name_en', 'email', 'phone', 'city', 'city_en', 'notes', 'locale', 'active'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'readable_password', 'remember_token'])]
 class Agent extends Authenticatable
 {
     /** @use HasFactory<AgentFactory> */
@@ -74,6 +74,11 @@ class Agent extends Authenticatable
             'last_login_at' => 'datetime',
             'parent_id' => 'integer',
         ];
+    }
+
+    protected function allowsReadablePassword(): bool
+    {
+        return true;
     }
 
     /**

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\Agent;
+use App\Models\ClientUser;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -65,7 +67,18 @@ class LoginRequest extends FormRequest
 
         RateLimiter::clear($this->throttleKey());
 
-        return Auth::guard($guard)->user();
+        $user = Auth::guard($guard)->user();
+
+        // Demo sites: accounts from before passwords could be shown are kept at their next sign-in.
+        if ($user instanceof ClientUser || $user instanceof Agent) {
+            $user->keepReadablePassword($this->string('password')->value());
+
+            if ($user->isDirty('readable_password')) {
+                $user->saveQuietly();
+            }
+        }
+
+        return $user;
     }
 
     /**
