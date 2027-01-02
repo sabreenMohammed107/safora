@@ -124,6 +124,11 @@
         @apply mt-1 w-full rounded-lg border border-black/10 bg-white px-3 py-2.5 text-[13.5px] outline-none focus:border-teal focus:ring-4 focus:ring-teal/10;
     }
 
+    /* Edge draws its own eye; <x-password-input> has one. */
+    input[type='password']::-ms-reveal {
+        display: none;
+    }
+
     .fld-error {
         @apply mt-1 text-xs font-bold text-rose-deep;
     }

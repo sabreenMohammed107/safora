@@ -34,12 +34,12 @@
     </label>
     <label class="block">
         <span class="lbl">{{ __('common.fields.password') }}</span>
-        <input name="password" type="password" dir="ltr" autocomplete="new-password" class="fld font-mono">
+        <x-password-input name="password" autocomplete="new-password" />
         @error('password')<p class="fld-error">{{ $message }}</p>@enderror
     </label>
     <label class="block">
         <span class="lbl">{{ __('common.fields.password_confirmation') }}</span>
-        <input name="password_confirmation" type="password" dir="ltr" autocomplete="new-password" class="fld font-mono">
+        <x-password-input name="password_confirmation" autocomplete="new-password" />
     </label>
     <p class="sm:col-span-2 text-[11.5px] text-ink/55">{{ __('admin.clients.create.password_hint') }}</p>
 </fieldset>

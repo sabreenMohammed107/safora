@@ -26,13 +26,13 @@
         </label>
         <label class="block">
             <span class="lbl">{{ __('common.fields.password') }}</span>
-            <input name="password" type="password" dir="ltr" autocomplete="new-password" class="fld font-mono">
+            <x-password-input name="password" autocomplete="new-password" />
             <p class="mt-1 text-[11px] text-ink/50">{{ $editing ? __('accounts.password.admin_edit_hint') : __('accounts.password.generate_hint') }}</p>
             @error('password')<p class="fld-error">{{ $message }}</p>@enderror
         </label>
         <label class="block">
             <span class="lbl">{{ __('common.fields.password_confirmation') }}</span>
-            <input name="password_confirmation" type="password" dir="ltr" autocomplete="new-password" class="fld font-mono">
+            <x-password-input name="password_confirmation" autocomplete="new-password" />
         </label>
         <label class="block">
             <span class="lbl">{{ __('common.language') }}</span>

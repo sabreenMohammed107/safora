@@ -156,4 +156,29 @@ class PasswordManagementTest extends TestCase
         $this->assertSame('New Name', $admin->fresh()->name);
         $this->assertSame('en', session('locale'));
     }
+
+    public function test_every_password_field_has_a_show_password_button(): void
+    {
+        $assertEyes = function (string $url, int $fields): void {
+            $html = $this->get($url)->assertOk()->getContent();
+
+            $this->assertSame($fields, substr_count($html, 'type="password"'), $url);
+            $this->assertSame($fields, substr_count($html, '@click="show = ! show"'), $url);
+        };
+
+        foreach (['admin.login', 'agent.login', 'portal.login'] as $login) {
+            $assertEyes(route($login), 1);
+        }
+        $assertEyes(route('portal.register'), 2);
+
+        $this->actingAs(Admin::factory()->create(), 'admin');
+        $assertEyes(route('admin.profile.edit'), 3);
+        $assertEyes(route('admin.staff.create'), 2);
+        $assertEyes(route('admin.agents.create'), 2);
+        $assertEyes(route('admin.clients.create'), 2);
+
+        $this->actingAs($this->activeOwner(), 'client');
+        $assertEyes(route('portal.account.edit'), 3);
+        $assertEyes(route('portal.team.members.create'), 2);
+    }
 }

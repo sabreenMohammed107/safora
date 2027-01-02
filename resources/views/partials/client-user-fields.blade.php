@@ -12,13 +12,13 @@
 </label>
 <label class="block">
     <span class="lbl">{{ __('common.fields.password') }}</span>
-    <input name="password" type="password" dir="ltr" autocomplete="new-password" class="fld font-mono">
+    <x-password-input name="password" autocomplete="new-password" />
     <p class="mt-1 text-[11px] text-ink/50">{{ $passwordHint }}</p>
     @error('password')<p class="fld-error">{{ $message }}</p>@enderror
 </label>
 <label class="block">
     <span class="lbl">{{ __('common.fields.password_confirmation') }}</span>
-    <input name="password_confirmation" type="password" dir="ltr" autocomplete="new-password" class="fld font-mono">
+    <x-password-input name="password_confirmation" autocomplete="new-password" />
 </label>
 
 <fieldset class="sm:col-span-2 rounded-xl border border-black/10 p-4 grid sm:grid-cols-2 gap-4"
